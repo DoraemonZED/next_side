@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>vLLM 与高性能推理 · 大模型学习</title>
   <meta name="description" content="推理与部署第62课：vLLM 与高性能推理">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">推理与部署　/　第 62 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-10b662c9ee"><span class="num">02</span><span>从静态组批到连续批处理</span></a><a class="" href="#s-be82711970"><span class="num">03</span><span>为什么要把 KV 拆成块</span></a><a class="" href="#s-35218cbfad"><span class="num">04</span><span>用 Python 模拟连续批处理</span></a><a class="" href="#s-eed2099020"><span class="num">05</span><span>从 MiniMind 走到 vLLM</span></a><a class="" href="#s-85fab4e164"><span class="num">06</span><span>练习与解答</span></a><a class="sub" href="#s-79adf53738"><span>块长 16，三个请求分别保存 1、16、17 个位置，共分配多少？</span></a><a class="sub" href="#s-beab2d893c"><span>三条请求都从第 0 秒发出，各输出 80 个词元，分别在 2、3、4 秒完成。整体吞吐是多少？</span></a><a class="sub" href="#s-076ce0a28e"><span>吞吐变高而用户等第一字更久，矛盾吗？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
@@ -52,30 +52,30 @@
 <p>块更小时，请求最后一块中未使用的位置通常更少，但需要管理更多块，映射和调度的开销可能增加。实际块大小受实现与硬件限制。这个例子讨论分配策略，与 GQA 通过减少键值头来缩小每个词元所需字节数属于两种可以叠加的优化。</p>
 <h2 id="s-35218cbfad">用 Python 模拟连续批处理<a class="anchor" href="#s-35218cbfad" aria-label="本节链接">#</a></h2>
 <p>用 Python 标准库记录每个请求完成的轮次。先按顺序加入两个任务，只有某个任务归零时才回收它的位置。将等待队列中的任务放到下一轮空槽。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> deque
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">simulate</span>(<span class="hljs-params">lengths, slots, refill</span>):
-    <span class="hljs-keyword">assert</span> slots &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> <span class="hljs-built_in">all</span>(n &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> lengths)
-    queue = deque(<span class="hljs-built_in">enumerate</span>(lengths))
-    active, done, t = {}, {}, <span class="hljs-number">0</span>
-    <span class="hljs-keyword">while</span> queue <span class="hljs-keyword">or</span> active:
-        <span class="hljs-keyword">if</span> refill <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> active:
-            <span class="hljs-keyword">while</span> queue <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(active) &lt; slots:
-                req, length = queue.popleft()
-                active[req] = length
-        t += <span class="hljs-number">1</span>
-        <span class="hljs-keyword">for</span> req <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(active):
-            active[req] -= <span class="hljs-number">1</span>
-            <span class="hljs-keyword">if</span> active[req] == <span class="hljs-number">0</span>:
-                done[req] = t
-                <span class="hljs-keyword">del</span> active[req]
-    <span class="hljs-keyword">return</span> t, done
-
-slow = simulate([<span class="hljs-number">2</span>, <span class="hljs-number">5</span>, <span class="hljs-number">1</span>], <span class="hljs-number">2</span>, <span class="hljs-literal">False</span>)
-fast = simulate([<span class="hljs-number">2</span>, <span class="hljs-number">5</span>, <span class="hljs-number">1</span>], <span class="hljs-number">2</span>, <span class="hljs-literal">True</span>)
-<span class="hljs-keyword">assert</span> slow == (<span class="hljs-number">6</span>, {<span class="hljs-number">0</span>: <span class="hljs-number">2</span>, <span class="hljs-number">1</span>: <span class="hljs-number">5</span>, <span class="hljs-number">2</span>: <span class="hljs-number">6</span>})
-<span class="hljs-keyword">assert</span> fast == (<span class="hljs-number">5</span>, {<span class="hljs-number">0</span>: <span class="hljs-number">2</span>, <span class="hljs-number">1</span>: <span class="hljs-number">5</span>, <span class="hljs-number">2</span>: <span class="hljs-number">3</span>})
-<span class="hljs-built_in">print</span>(slow, fast)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">collections</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">deque</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">simulate</span>(<span class="hljs-params">lengths,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">slots,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">refill</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">slots</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(n</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">n</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">lengths)</span></span>
+<span class="code-line">    <span class="code-token">queue</span> <span class="code-token">=</span> <span class="code-token">deque(<span class="hljs-built_in">enumerate</span>(lengths))</span></span>
+<span class="code-line">    <span class="code-token">active,</span> <span class="code-token">done,</span> <span class="code-token">t</span> <span class="code-token">=</span> <span class="code-token">{},</span> <span class="code-token">{},</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">while</span></span> <span class="code-token">queue</span> <span class="code-token"><span class="hljs-keyword">or</span></span> <span class="code-token">active:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">refill</span> <span class="code-token"><span class="hljs-keyword">or</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">active:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">while</span></span> <span class="code-token">queue</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(active)</span> <span class="code-token">&lt;</span> <span class="code-token">slots:</span></span>
+<span class="code-line">                <span class="code-token">req,</span> <span class="code-token">length</span> <span class="code-token">=</span> <span class="code-token">queue.popleft()</span></span>
+<span class="code-line">                <span class="code-token">active[req]</span> <span class="code-token">=</span> <span class="code-token">length</span></span>
+<span class="code-line">        <span class="code-token">t</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">req</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">list</span>(active):</span></span>
+<span class="code-line">            <span class="code-token">active[req]</span> <span class="code-token">-=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">active[req]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span>:</span></span>
+<span class="code-line">                <span class="code-token">done[req]</span> <span class="code-token">=</span> <span class="code-token">t</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">del</span></span> <span class="code-token">active[req]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">t,</span> <span class="code-token">done</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">slow</span> <span class="code-token">=</span> <span class="code-token">simulate([<span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-number">1</span>],</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">fast</span> <span class="code-token">=</span> <span class="code-token">simulate([<span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-number">1</span>],</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">slow</span> <span class="code-token">==</span> <span class="code-token">(<span class="hljs-number">6</span>,</span> <span class="code-token">{<span class="hljs-number">0</span>:</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">1</span>:</span> <span class="code-token"><span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-number">2</span>:</span> <span class="code-token"><span class="hljs-number">6</span>})</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">fast</span> <span class="code-token">==</span> <span class="code-token">(<span class="hljs-number">5</span>,</span> <span class="code-token">{<span class="hljs-number">0</span>:</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">1</span>:</span> <span class="code-token"><span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-number">2</span>:</span> <span class="code-token"><span class="hljs-number">3</span>})</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(slow,</span> <span class="code-token">fast)</span></span>
 </code></pre></div>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>把三条长度都改成 5。前两条会同时结束，第三条仍要等到第 6 轮才能进入。两种方式的完成轮数相同。用这一组反例就能看出，不能把一种请求分布的收益当作通用的速度倍数。</p>
@@ -83,11 +83,16 @@ fast = simulate([<span class="hljs-number">2</span>, <span class="hljs-number">5
 <h2 id="s-eed2099020">从 MiniMind 走到 vLLM<a class="anchor" href="#s-eed2099020" aria-label="本节链接">#</a></h2>
 <p>固定版本的 <code>trainer/rollout_engine.py</code> 提供 Torch 与 SGLang 路径。这里另用 vLLM 学习服务调度，不把 SGLang 的调用参数套给它。若要部署自己的权重，先对照 <code>scripts/convert_model.py</code> 的转换路径，核验导出的配置类、权重、分词器以及当前 vLLM 后端的模型兼容表。</p>
 <p>下面用本机已有、确认受支持的模型目录作为输入。要求终端已有 vLLM、可用计算设备和足够内存。目录指向兼容的完整模型，<code>2048</code> 是本次实验选择的总上下文上限，需在模型支持范围内。先查看本地版本的帮助，再决定参数。</p>
-<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">vllm serve --<span class="hljs-built_in">help</span>
-vllm serve ./local-model --host 127.0.0.1 --port 8000 \
-  --served-model-name study --max-model-len 2048
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">vllm</span> <span class="code-token">serve</span> <span class="code-token">--<span class="hljs-built_in">help</span></span></span>
+<span class="code-line"><span class="code-token">vllm</span> <span class="code-token">serve</span> <span class="code-token">./local-model</span> <span class="code-token">--host</span> <span class="code-token">127.0.0.1</span> <span class="code-token">--port</span> <span class="code-token">8000</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--served-model-name</span> <span class="code-token">study</span> <span class="code-token">--max-model-len</span> <span class="code-token">2048</span></span>
 </code></pre></div>
-<p>用相同的一批输入做两次实验。先逐条发送，再以固定并发发送。分别记录请求发出时刻、第一段有效输出时刻、结束时刻与生成词元数。首词等待时间包含排队和预填充。整体吞吐用所有输出词元之和除以从首个请求发出到最后一个完成的总时长。延迟统计既要记录中位数，也要记录耗时较长的请求，避免平均结果掩盖排队问题。</p>
+<p>用相同的一批输入做两次实验。先逐条发送，再以固定并发发送。分别记录请求发出时刻、第一段有效输出时刻、结束时刻与生成词元数。两项重要指标的口径不同：</p>
+<ul>
+<li>**首词等待时间：**包含排队和预填充。</li>
+<li>**整体吞吐：**所有输出词元之和除以从首个请求发出到最后一个完成的总时长。</li>
+</ul>
+<p>延迟统计既要记录中位数，也要记录耗时较长的请求，避免平均结果掩盖排队问题。</p>
 <h2 id="s-85fab4e164">练习与解答<a class="anchor" href="#s-85fab4e164" aria-label="本节链接">#</a></h2>
 <h3 id="s-79adf53738">块长 16，三个请求分别保存 1、16、17 个位置，共分配多少？<a class="anchor" href="#s-79adf53738" aria-label="本节链接">#</a></h3>
 <p>需要 1、1、2 块。总空间 64 个位置，实际使用 34 个，空余 30 个。这里没有计算前缀共享和管理元数据。</p>

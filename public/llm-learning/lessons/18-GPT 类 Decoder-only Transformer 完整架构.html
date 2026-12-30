@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>GPT 类 Decoder-only Transformer 完整架构 · 大模型学习</title>
   <meta name="description" content="Transformer 原理第18课：GPT 类 Decoder-only Transformer 完整架构">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">Transformer 原理　/　第 18 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-685acac5fa"><span class="num">01</span><span>一、GPT 的完整架构</span></a><a class="" href="#s-e92556178d"><span class="num">02</span><span>二、为什么 GPT 叫 Decoder-only？</span></a><a class="sub" href="#s-07b6e3c376"><span>Decoder-only 为什么能生成文本？</span></a><a class="" href="#s-0bd43ea7ce"><span class="num">03</span><span>三、GPT 的输入：Token ID 如何进入模型？</span></a><a class="" href="#s-7ad25105ce"><span class="num">04</span><span>四、经过多个 Transformer Block</span></a><a class="" href="#s-07a69a8aea"><span class="num">05</span><span>五、Final RMSNorm：为什么最后还要归一化？</span></a><a class="" href="#s-92d0c6fbce"><span class="num">06</span><span>六、LM Head：隐藏向量如何变成词表分数？</span></a><a class="sub" href="#s-8b3106e4b7"><span>1. Logits 如何转换成概率？</span></a><a class="sub" href="#s-87e8867be6"><span>2. 选择下一个 Token</span></a><a class="" href="#s-ffac68462b"><span class="num">07</span><span>七、一个容易忽略的重点：为什么只取最后一个位置？</span></a><a class="" href="#s-1a34b5fb1d"><span class="num">08</span><span>八、完整生成过程：从输入到输出</span></a><a class="" href="#s-57fc31a526"><span class="num">09</span><span>九、训练和推理有什么区别？</span></a><a class="sub" href="#s-c7c753b55e"><span>训练阶段</span></a><a class="sub" href="#s-61bba4537c"><span>推理阶段</span></a><a class="" href="#s-ae4c592fb3"><span class="num">10</span><span>十、完整 GPT 架构代码</span></a><a class="" href="#s-8e1a0dae93"><span class="num">11</span><span>十一、现在认识 MiniMind 的模型配置</span></a><a class="" href="#s-cd44d3b8dc"><span class="num">12</span><span>十二、本课总结：GPT 究竟是什么？</span></a><a class="" href="#s-79e5b9a67f"><span class="num">13</span><span>十三、本阶段综合测试</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -27,58 +27,64 @@
       <h1>GPT 类 Decoder-only Transformer 完整架构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 18 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="18"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
-<p>一个 Transformer Block 的输出仍是一组隐藏向量，并不是文字。GPT 要真正生成内容，需把文本转成 Token ID，再查词嵌入矩阵、依次经过多个使用因果注意力的 Block，最后通过输出线性层得到词表中的候选分数。每次从这些分数选出下一个 Token，这便是 Decoder-only GPT 的生成过程。</p>
+<p>一个 Transformer Block 的输出仍是一组隐藏向量，并不是文字。GPT 要真正生成内容，需要经过以下阶段：</p>
+<ol>
+<li><strong>输入文本</strong>：转成 Token ID，再查词嵌入矩阵。</li>
+<li><strong>特征处理</strong>：依次经过多个使用因果注意力的 Block。</li>
+<li><strong>输出预测</strong>：通过输出线性层得到词表中的候选分数，选出下一个 Token。</li>
+</ol>
+<p>这便是 Decoder-only GPT 的生成过程。</p>
 </section>
 <h2 id="s-685acac5fa">一、GPT 的完整架构<a class="anchor" href="#s-685acac5fa" aria-label="本节链接">#</a></h2>
 <figure><img src="../assets/images/564267e5a6022a05356e.jpg" alt="The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium" /><figcaption><span class="figure-no">图 18-01</span>The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium</figcaption></figure>
 <p><a href="https://medium.com/%40lmpo/decoder-only-transformer-models-a-comprehensive-overview-c54dc3286d71">medium.com</a></p>
 <p>GPT 的核心结构可以简化成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">用户输入文本
-     │
-     ↓
-  Tokenizer
-     │
-     ↓
-   Token IDs
-     │
-     ↓
-  Embedding
-     │
-     ↓
-┌─────────────────────┐
-│ Transformer Block 1 │
-└─────────────────────┘
-     │
-     ↓
-┌─────────────────────┐
-│ Transformer Block 2 │
-└─────────────────────┘
-     │
-     ↓
-         ...
-     │
-     ↓
-┌─────────────────────┐
-│ Transformer Block N │
-└─────────────────────┘
-     │
-     ↓
-  Final RMSNorm
-     │
-     ↓
-    LM Head
-     │
-     ↓
-    Logits
-     │
-     ↓
-  预测下一个 Token
-     │
-     ↓
-  Tokenizer 解码
-     │
-     ↓
-    输出文本
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">用户输入文本</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">  <span class="code-token">Tokenizer</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">   <span class="code-token">Token</span> <span class="code-token">IDs</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">  <span class="code-token">Embedding</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">┌─────────────────────┐</span></span>
+<span class="code-line"><span class="code-token">│</span> <span class="code-token">Transformer</span> <span class="code-token">Block</span> <span class="code-token">1</span> <span class="code-token">│</span></span>
+<span class="code-line"><span class="code-token">└─────────────────────┘</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">┌─────────────────────┐</span></span>
+<span class="code-line"><span class="code-token">│</span> <span class="code-token">Transformer</span> <span class="code-token">Block</span> <span class="code-token">2</span> <span class="code-token">│</span></span>
+<span class="code-line"><span class="code-token">└─────────────────────┘</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">         <span class="code-token">...</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">┌─────────────────────┐</span></span>
+<span class="code-line"><span class="code-token">│</span> <span class="code-token">Transformer</span> <span class="code-token">Block</span> <span class="code-token">N</span> <span class="code-token">│</span></span>
+<span class="code-line"><span class="code-token">└─────────────────────┘</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">  <span class="code-token">Final</span> <span class="code-token">RMSNorm</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">    <span class="code-token">LM</span> <span class="code-token">Head</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">    <span class="code-token">Logits</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">  <span class="code-token">预测下一个</span> <span class="code-token">Token</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">  <span class="code-token">Tokenizer</span> <span class="code-token">解码</span></span>
+<span class="code-line">     <span class="code-token">│</span></span>
+<span class="code-line">     <span class="code-token">↓</span></span>
+<span class="code-line">    <span class="code-token">输出文本</span></span>
 </code></pre></div>
 <p>图中间的 Embedding、多个 Transformer Block、最终归一化及输出层，都是模型内部的一次前向计算；Token 的选择以及下一轮生成发生在其输出之后。</p>
 <h2 id="s-e92556178d">二、为什么 GPT 叫 Decoder-only？<a class="anchor" href="#s-e92556178d" aria-label="本节链接">#</a></h2>
@@ -97,45 +103,45 @@
 <p>用带因果掩码的 Self-Attention，每个位置只能读取当前和此前已出现的 Token，再预测下一个 Token。</p>
 <h3 id="s-07b6e3c376">Decoder-only 为什么能生成文本？<a class="anchor" href="#s-07b6e3c376" aria-label="本节链接">#</a></h3>
 <p>假设输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span></span>
 </code></pre></div>
 <p>模型需要预测：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">苹果</span></span>
 </code></pre></div>
 <p>模型不知道后面正确的文字是什么，只能根据目前的输入给下一个 Token 评分。</p>
 <p>每轮选出的 Token 都会追加到序列末尾，供下一轮再次预测。这种依赖此前输出的逐步生成方式称为自回归（Autoregressive）。</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
-   ↓ 预测
-我 喜欢 苹果
-   ↓ 预测
-我 喜欢 苹果 手机
-   ↓ 预测
-我 喜欢 苹果 手机。
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">预测</span></span>
+<span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">预测</span></span>
+<span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span> <span class="code-token">手机</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">预测</span></span>
+<span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span> <span class="code-token">手机。</span></span>
 </code></pre></div>
 <h2 id="s-0bd43ea7ce">三、GPT 的输入：Token ID 如何进入模型？<a class="anchor" href="#s-0bd43ea7ce" aria-label="本节链接">#</a></h2>
 <p>假设用户输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢人工智能
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我喜欢人工智能</span></span>
 </code></pre></div>
 <p>经过 Tokenizer，假设得到：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">input_ids = [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>, <span class="hljs-number">412</span>]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">input_ids</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">101</span>,</span> <span class="code-token"><span class="hljs-number">205</span>,</span> <span class="code-token"><span class="hljs-number">309</span>,</span> <span class="code-token"><span class="hljs-number">412</span>]</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这里的 ID 只是示意。</p>
 </aside>
 <p>假设模型配置：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">vocab_size = <span class="hljs-number">6400</span>
-hidden_size = <span class="hljs-number">512</span>
-num_hidden_layers = <span class="hljs-number">8</span>
-num_attention_heads = <span class="hljs-number">8</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">vocab_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">6400</span></span></span>
+<span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line"><span class="code-token">num_hidden_layers</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"><span class="code-token">num_attention_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
 </code></pre></div>
 <p>Embedding 矩阵形状：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>6400</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">E\in\mathbb{R}^{6400\times512}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6400</span><span class="mbin mtight">×</span><span class="mord mtight">512</span></span></span></span></span></span></span></span></span></span></span></span></span>
 <p>每个 Token ID 都从这个矩阵中查出对应的 512 维向量。</p>
 <p>输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 4]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">4]</span></span>
 </code></pre></div>
 <p>输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 4, 512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
 </code></pre></div>
 <p>这里：</p>
 <ul>
@@ -160,17 +166,17 @@ num_attention_heads = <span class="hljs-number">8</span>
 <p>一直到：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mi>N</mi></msub><mo>=</mo><mi>B</mi><mi>l</mi><mi>o</mi><mi>c</mi><msub><mi>k</mi><mi>N</mi></msub><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_N=Block_N(X_{N-1})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">Bl</span><span class="mord mathnormal">oc</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
 <p>假设有 8 层 Block：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding
-   ↓ [1,4,512]
-Block 1
-   ↓ [1,4,512]
-Block 2
-   ↓ [1,4,512]
-Block 3
-   ↓ [1,4,512]
-...
-Block 8
-   ↓ [1,4,512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">[1,4,512]</span></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">1</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">[1,4,512]</span></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">2</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">[1,4,512]</span></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">3</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">[1,4,512]</span></span>
+<span class="code-line"><span class="code-token">...</span></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">8</span></span>
+<span class="code-line">   <span class="code-token">↓</span> <span class="code-token">[1,4,512]</span></span>
 </code></pre></div>
 <p>每层都会进一步处理 Token 特征。</p>
 <p><strong>重要：每个 Block 都不会改变 Token 数量和 hidden_size。</strong></p>
@@ -180,32 +186,33 @@ Block 8
 <p>经过所有 Transformer Block 后，还会进行一次最终归一化：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mi>R</mi><mi>M</mi><mi>S</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>N</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H=RMSNorm(X_N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">RMSN</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[1,4,512]
-输出：[1,4,512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：[1,4,512]</span></span>
+<span class="code-line"><span class="code-token">输出：[1,4,512]</span></span>
 </code></pre></div>
 <p>Block 内部通常有两次 RMSNorm，模型末尾又单独设置一个 Final RMSNorm。经过所有 Block 后，隐藏向量的尺度仍可能变化。Final RMSNorm 先把它归一化，再交给输出层产生预测分数。</p>
 <h2 id="s-92d0c6fbce">六、LM Head：隐藏向量如何变成词表分数？<a class="anchor" href="#s-92d0c6fbce" aria-label="本节链接">#</a></h2>
 <p>之前我们学习 MNIST 时，模型最后一层是：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">10</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">nn.Linear(<span class="hljs-number">128</span>,</span> <span class="code-token"><span class="hljs-number">10</span>)</span></span>
 </code></pre></div>
 <p>因为 MNIST 只有 10 个类别。</p>
 <p>MNIST 给 10 个数字类别评分；GPT 的输出层改为给词表中所有 Token 评分，输出维度就是词表大小。</p>
 <p>假设：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
-vocab_size = <span class="hljs-number">6400</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line"><span class="code-token">vocab_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">6400</span></span></span>
 </code></pre></div>
 <p>LM Head 就是：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-number">6400</span>, bias=<span class="hljs-literal">False</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">lm_head</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(<span class="hljs-number">512</span>,</span> <span class="code-token"><span class="hljs-number">6400</span>,</span> <span class="code-token">bias=<span class="hljs-literal">False</span>)</span></span>
 </code></pre></div>
 <p>数学表达：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mi>o</mi><mi>g</mi><mi>i</mi><mi>t</mi><mi>s</mi><mo>=</mo><mi>H</mi><msubsup><mi>W</mi><mrow><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">Logits=HW_{head}^T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">L</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mord mathnormal">i</span><span class="mord mathnormal">t</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1383em;vertical-align:-0.247em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">h</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">d</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span>
 <p>形状变化：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">H：[1,4,512]
-       ↓ LM Head
-Logits：[1,4,6400]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">H：[1,4,512]</span></span>
+<span class="code-line">       <span class="code-token">↓</span> <span class="code-token">LM</span> <span class="code-token">Head</span></span>
+<span class="code-line"><span class="code-token">Logits：[1,4,6400]</span></span>
 </code></pre></div>
 <p>如果一个序列有多个位置，每个位置都会获得 6400 个分数，分别代表词表的 6400 个 Token 作为它下一个 Token 的预测分数。</p>
-<p>某个位置的隐藏向量与输出权重的第 j 行做 512 维点积，得到候选 Token j 的分数。矩阵运算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>512</mn><mo stretchy="false">]</mo><mo>×</mo><mo stretchy="false">[</mo><mn>512</mn><mo separator="true">,</mo><mn>6400</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,4,512]\times[512,6400]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">512</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">512</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6400</span><span class="mclose">]</span></span></span></span> 沿 512 维特征轴求和，批次与位置不变，因而得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>6400</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,4,6400]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6400</span><span class="mclose">]</span></span></span></span>。</p>
+<p>某个位置的隐藏向量与输出权重的第 j 行做 512 维点积，得到候选 Token j 的分数。</p>
+<p>矩阵运算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>512</mn><mo stretchy="false">]</mo><mo>×</mo><mo stretchy="false">[</mo><mn>512</mn><mo separator="true">,</mo><mn>6400</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,4,512]\times[512,6400]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">512</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">512</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6400</span><span class="mclose">]</span></span></span></span> 沿 512 维特征轴求和，批次与位置不变，因而得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>6400</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,4,6400]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6400</span><span class="mclose">]</span></span></span></span>。</p>
 <p>例如：</p>
 <p><strong>最后一个位置的预测分数（示意）</strong></p>
 <p><strong>苹果</strong></p>
@@ -224,30 +231,30 @@ Logits：[1,4,6400]
 <p>使用 Softmax：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">P_i=\frac{e^{z_i}}{\sum_j e^{z_j}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4632em;vertical-align:-1.1218em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3414em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6065em;"><span style="top:-3.0051em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.044em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.044em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1218em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
 <p>例如三个 Token 的 Logits：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">logits = [<span class="hljs-number">2.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.1</span>]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">2.0</span>,</span> <span class="code-token"><span class="hljs-number">1.0</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>]</span></span>
 </code></pre></div>
 <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">z_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是候选 i 的原始分数，分母遍历整个词表。本例只有三个候选，第一项的概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>e</mi><mn>1</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0.1</mn></msup><mo stretchy="false">)</mo><mo>≈</mo><mn>0.659</mn></mrow><annotation encoding="application/x-tex">e^2/(e^2+e^1+e^{0.1})\approx0.659</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.1</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.659</span></span></span></span>。归一化的数学原理与第 13 课相同，只是这里沿词表轴计算，而不是键位置轴。</p>
 <p>经过 Softmax 后：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果：0.659
-香蕉：0.242
-手机：0.099
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">苹果：0.659</span></span>
+<span class="code-line"><span class="code-token">香蕉：0.242</span></span>
+<span class="code-line"><span class="code-token">手机：0.099</span></span>
 </code></pre></div>
 <p>概率加起来等于 1。</p>
 <h3 id="s-87e8867be6">2. 选择下一个 Token<a class="anchor" href="#s-87e8867be6" aria-label="本节链接">#</a></h3>
 <p>最简单的方式是选择概率最大的 Token：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">next_token = torch.argmax(logits, dim=-<span class="hljs-number">1</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">next_token</span> <span class="code-token">=</span> <span class="code-token">torch.argmax(logits,</span> <span class="code-token">dim=-<span class="hljs-number">1</span>)</span></span>
 </code></pre></div>
 <p>这叫 Greedy Decoding（贪心解码）。</p>
 <p>Temperature、Top-K、Top-P 可调节采样分布，具体见第 59 课。</p>
 <h2 id="s-ffac68462b">七、一个容易忽略的重点：为什么只取最后一个位置？<a class="anchor" href="#s-ffac68462b" aria-label="本节链接">#</a></h2>
 <p>假设输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span> <span class="code-token">手机</span></span>
 </code></pre></div>
 <p>经过 LM Head，输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">位置1：[6400个分数]
-位置2：[6400个分数]
-位置3：[6400个分数]
-位置4：[6400个分数]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">位置1：[6400个分数]</span></span>
+<span class="code-line"><span class="code-token">位置2：[6400个分数]</span></span>
+<span class="code-line"><span class="code-token">位置3：[6400个分数]</span></span>
+<span class="code-line"><span class="code-token">位置4：[6400个分数]</span></span>
 </code></pre></div>
 <p>每个位置都预测它后面的 Token：</p>
 <div class="table-wrap"><table>
@@ -277,43 +284,43 @@ Logits：[1,4,6400]
 </tbody>
 </table></div>
 <p>生成时，模型已经收到如下完整序列：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span> <span class="code-token">手机</span></span>
 </code></pre></div>
 <p>前面位置的下一个 Token 都已存在于输入中。要继续生成，应取最后一个位置的输出，预测这段序列之后的 Token。</p>
 <p>这里三轴依次为批次、序列位置、词表。索引第二轴的最后一个位置后，该轴被消去，所有词表候选保留，形状由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>6400</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,4,6400]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6400</span><span class="mclose">]</span></span></span></span> 变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>6400</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,6400]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6400</span><span class="mclose">]</span></span></span></span>。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">last_logits = logits[:, -<span class="hljs-number">1</span>, :]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">last_logits</span> <span class="code-token">=</span> <span class="code-token">logits[:,</span> <span class="code-token">-<span class="hljs-number">1</span>,</span> <span class="code-token">:]</span></span>
 </code></pre></div>
 <p>形状：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 6400]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">6400]</span></span>
 </code></pre></div>
 <p>再进行 Softmax 和采样，得到下一个 Token ID。</p>
 <h2 id="s-1a34b5fb1d">八、完整生成过程：从输入到输出<a class="anchor" href="#s-1a34b5fb1d" aria-label="本节链接">#</a></h2>
 <p>假设用户输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">今天天气</span></span>
 </code></pre></div>
 <p>假设 Tokenizer 编码后：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">input_ids = [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">input_ids</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">101</span>,</span> <span class="code-token"><span class="hljs-number">205</span>,</span> <span class="code-token"><span class="hljs-number">309</span>]</span></span>
 </code></pre></div>
 <p>模型执行：</p>
 <p><strong>第一轮</strong></p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309]
-预测：412（很好）
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：[101,</span> <span class="code-token">205,</span> <span class="code-token">309]</span></span>
+<span class="code-line"><span class="code-token">预测：412（很好）</span></span>
 </code></pre></div>
 <p><strong>第二轮</strong></p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309, 412]
-预测：513（适合）
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：[101,</span> <span class="code-token">205,</span> <span class="code-token">309,</span> <span class="code-token">412]</span></span>
+<span class="code-line"><span class="code-token">预测：513（适合）</span></span>
 </code></pre></div>
 <p><strong>第三轮</strong></p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309, 412, 513]
-预测：614（出门）
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：[101,</span> <span class="code-token">205,</span> <span class="code-token">309,</span> <span class="code-token">412,</span> <span class="code-token">513]</span></span>
+<span class="code-line"><span class="code-token">预测：614（出门）</span></span>
 </code></pre></div>
 <p><strong>第四轮</strong></p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309, 412, 513, 614]
-预测：EOS
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：[101,</span> <span class="code-token">205,</span> <span class="code-token">309,</span> <span class="code-token">412,</span> <span class="code-token">513,</span> <span class="code-token">614]</span></span>
+<span class="code-line"><span class="code-token">预测：EOS</span></span>
 </code></pre></div>
 <p>EOS 表示序列结束（如果模型和生成模板使用了这个结束 Token）。</p>
 <p>最后 Tokenizer 将 ID 解码为文字：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气很好，适合出门。
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">今天天气很好，适合出门。</span></span>
 </code></pre></div>
 <p><strong>自回归生成流程</strong></p>
 <ol>
@@ -348,15 +355,16 @@ Logits：[1,4,6400]
 <h2 id="s-57fc31a526">九、训练和推理有什么区别？<a class="anchor" href="#s-57fc31a526" aria-label="本节链接">#</a></h2>
 <h3 id="s-c7c753b55e">训练阶段<a class="anchor" href="#s-c7c753b55e" aria-label="本节链接">#</a></h3>
 <p>假设训练文本：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span> <span class="code-token">手机</span></span>
 </code></pre></div>
 <p>模型输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span></span>
 </code></pre></div>
 <p>训练标签：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">喜欢 苹果 手机
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">喜欢</span> <span class="code-token">苹果</span> <span class="code-token">手机</span></span>
 </code></pre></div>
-<p>每个位置都以它之后真实出现的 Token 为目标，这叫 Next Token Prediction（下一个 Token 预测）。训练时整段文本可以并行进入模型，因为 Causal Mask 禁止各位置读取未来。最后比较各位置的预测分布和真实标签，计算交叉熵损失（Cross Entropy Loss）。</p>
+<p>每个位置都以它之后真实出现的 Token 为目标，这叫 <strong>Next Token Prediction（下一个 Token 预测）</strong>。</p>
+<p>训练时整段文本可以并行进入模型，因为 Causal Mask 禁止各位置读取未来。最后比较各位置的预测分布和真实标签，计算交叉熵损失（Cross Entropy Loss）。</p>
 <p>例如：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -381,19 +389,24 @@ Logits：[1,4,6400]
 </tbody>
 </table></div>
 <p>训练时不只使用最后一个位置，有有效真实标签的所有位置都可以参与损失计算。</p>
-<p>每个位置的交叉熵取真实标签概率的负自然对数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">-\ln p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span></span></span></span>。延续上例，真实标签若为“苹果”，损失 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.659</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>0.417</mn></mrow><annotation encoding="application/x-tex">-\ln(0.659)\approx0.417</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mopen">(</span><span class="mord">0.659</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.417</span></span></span></span>；若为“手机”，损失约 2.317（使用未舍入的概率）。越不相信正确答案，损失越大。对有效位置的损失求平均，再反向传播；详细推导见第 34 课。</p>
+<p>每个位置的交叉熵取真实标签概率的负自然对数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">-\ln p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span></span></span></span>。延续上例：</p>
+<ul>
+<li>真实标签为“苹果”：损失 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.659</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>0.417</mn></mrow><annotation encoding="application/x-tex">-\ln(0.659)\approx0.417</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mopen">(</span><span class="mord">0.659</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.417</span></span></span></span>。</li>
+<li>真实标签为“手机”：损失约 2.317（使用未舍入的概率）。</li>
+</ul>
+<p><strong>越不相信正确答案，损失越大。</strong> 对有效位置的损失求平均，再反向传播；详细推导见第 34 课。</p>
 <h3 id="s-61bba4537c">推理阶段<a class="anchor" href="#s-61bba4537c" aria-label="本节链接">#</a></h3>
 <p>用户输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span></span>
 </code></pre></div>
 <p>模型预测：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">苹果</span></span>
 </code></pre></div>
 <p>然后继续：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">苹果</span></span>
 </code></pre></div>
 <p>预测：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">手机
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">手机</span></span>
 </code></pre></div>
 <p>普通文本推理只有输入与模型自己的预测，没有用于训练的正确标签，因此无需计算训练损失、反向传播或更新权重。</p>
 <div class="table-wrap"><table>
@@ -439,80 +452,80 @@ Logits：[1,4,6400]
 </table></div>
 <h2 id="s-ae4c592fb3">十、完整 GPT 架构代码<a class="anchor" href="#s-ae4c592fb3" aria-label="本节链接">#</a></h2>
 <p>用前文实现的 RMSNorm、Attention 和 SwiGLU 构建教学版 GPT 主体。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
-
-
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">GPTModel</span>(nn.Module):
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">
-        self,
-        vocab_size=<span class="hljs-number">6400</span>,
-        hidden_size=<span class="hljs-number">512</span>,
-        num_layers=<span class="hljs-number">8</span>,
-        num_heads=<span class="hljs-number">8</span>,
-        intermediate_size=<span class="hljs-number">1365</span>
-    </span>):
-        <span class="hljs-built_in">super</span>().__init__()
-
-        <span class="hljs-comment"># Token ID → 向量</span>
-        <span class="hljs-variable language_">self</span>.embedding = nn.Embedding(
-            vocab_size,
-            hidden_size
-        )
-
-        <span class="hljs-comment"># 多层 Transformer Block</span>
-        <span class="hljs-variable language_">self</span>.layers = nn.ModuleList([
-            TransformerBlock(
-                hidden_size,
-                num_heads,
-                intermediate_size
-            )
-            <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_layers)
-        ])
-
-        <span class="hljs-comment"># 最终归一化</span>
-        <span class="hljs-variable language_">self</span>.norm = nn.RMSNorm(hidden_size)
-
-        <span class="hljs-comment"># 隐藏向量 → 词表分数</span>
-        <span class="hljs-variable language_">self</span>.lm_head = nn.Linear(
-            hidden_size,
-            vocab_size,
-            bias=<span class="hljs-literal">False</span>
-        )
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, input_ids</span>):
-
-        <span class="hljs-comment"># [B,T] → [B,T,C]</span>
-        x = <span class="hljs-variable language_">self</span>.embedding(input_ids)
-
-        <span class="hljs-comment"># 依次通过 Transformer Blocks</span>
-        <span class="hljs-keyword">for</span> layer <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.layers:
-            x = layer(x)
-
-        <span class="hljs-comment"># Final RMSNorm</span>
-        x = <span class="hljs-variable language_">self</span>.norm(x)
-
-        <span class="hljs-comment"># [B,T,C] → [B,T,Vocab]</span>
-        logits = <span class="hljs-variable language_">self</span>.lm_head(x)
-
-        <span class="hljs-keyword">return</span> logits
-
-
-<span class="hljs-comment"># 创建模型</span>
-model = GPTModel()
-
-<span class="hljs-comment"># 假设输入 1 个句子，4 个 Token</span>
-input_ids = torch.tensor([
-    [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>, <span class="hljs-number">412</span>]
-])
-
-logits = model(input_ids)
-
-<span class="hljs-built_in">print</span>(logits.shape)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">GPTModel</span>(nn.Module):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__init__</span>(</span></span>
+<span class="code-line"><span class="hljs-params">        </span><span class="code-token"><span class="hljs-params">self,</span></span></span>
+<span class="code-line"><span class="hljs-params">        </span><span class="code-token"><span class="hljs-params">vocab_size=</span><span class="hljs-params"><span class="hljs-number">6400</span></span><span class="hljs-params">,</span></span></span>
+<span class="code-line"><span class="hljs-params">        </span><span class="code-token"><span class="hljs-params">hidden_size=</span><span class="hljs-params"><span class="hljs-number">512</span></span><span class="hljs-params">,</span></span></span>
+<span class="code-line"><span class="hljs-params">        </span><span class="code-token"><span class="hljs-params">num_layers=</span><span class="hljs-params"><span class="hljs-number">8</span></span><span class="hljs-params">,</span></span></span>
+<span class="code-line"><span class="hljs-params">        </span><span class="code-token"><span class="hljs-params">num_heads=</span><span class="hljs-params"><span class="hljs-number">8</span></span><span class="hljs-params">,</span></span></span>
+<span class="code-line"><span class="hljs-params">        </span><span class="code-token"><span class="hljs-params">intermediate_size=</span><span class="hljs-params"><span class="hljs-number">1365</span></span></span></span>
+<span class="code-line"><span class="hljs-params">    </span><span class="code-token">):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">super</span>().__init__()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">ID</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">→</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">向量</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.embedding</span> <span class="code-token">=</span> <span class="code-token">nn.Embedding(</span></span>
+<span class="code-line">            <span class="code-token">vocab_size,</span></span>
+<span class="code-line">            <span class="code-token">hidden_size</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">多层</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Transformer</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Block</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.layers</span> <span class="code-token">=</span> <span class="code-token">nn.ModuleList([</span></span>
+<span class="code-line">            <span class="code-token">TransformerBlock(</span></span>
+<span class="code-line">                <span class="code-token">hidden_size,</span></span>
+<span class="code-line">                <span class="code-token">num_heads,</span></span>
+<span class="code-line">                <span class="code-token">intermediate_size</span></span>
+<span class="code-line">            <span class="code-token">)</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(num_layers)</span></span>
+<span class="code-line">        <span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">最终归一化</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.norm</span> <span class="code-token">=</span> <span class="code-token">nn.RMSNorm(hidden_size)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">隐藏向量</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">→</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">词表分数</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.lm_head</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(</span></span>
+<span class="code-line">            <span class="code-token">hidden_size,</span></span>
+<span class="code-line">            <span class="code-token">vocab_size,</span></span>
+<span class="code-line">            <span class="code-token">bias=<span class="hljs-literal">False</span></span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">forward</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">input_ids</span>):</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">[B,T]</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">→</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">[B,T,C]</span></span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-variable language_">self</span>.embedding(input_ids)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">依次通过</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Transformer</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Blocks</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">layer</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.layers:</span></span>
+<span class="code-line">            <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">layer(x)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Final</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">RMSNorm</span></span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-variable language_">self</span>.norm(x)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">[B,T,C]</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">→</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">[B,T,Vocab]</span></span></span>
+<span class="code-line">        <span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-variable language_">self</span>.lm_head(x)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">logits</span></span>
+<span class="code-line"></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">创建模型</span></span></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">GPTModel()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">假设输入</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">1</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">个句子，4</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">个</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token</span></span></span>
+<span class="code-line"><span class="code-token">input_ids</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">101</span>,</span> <span class="code-token"><span class="hljs-number">205</span>,</span> <span class="code-token"><span class="hljs-number">309</span>,</span> <span class="code-token"><span class="hljs-number">412</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">model(input_ids)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(logits.shape)</span></span>
 </code></pre></div>
 <p>预期输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">torch.Size([1, 4, 6400])
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">torch.Size([1,</span> <span class="code-token">4,</span> <span class="code-token">6400])</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这里的代码仍然是教学版：</p>
@@ -526,13 +539,13 @@ logits = model(input_ids)
 </aside>
 <h2 id="s-8e1a0dae93">十一、现在认识 MiniMind 的模型配置<a class="anchor" href="#s-8e1a0dae93" aria-label="本节链接">#</a></h2>
 <p>以下为 MiniMind 配置参数示例：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-meta">@dataclass</span>
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">MiniMindConfig</span>:
-    vocab_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">6400</span>
-    hidden_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">512</span>
-    num_hidden_layers: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span>
-    num_attention_heads: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span>
-    intermediate_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">1365</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-meta">@dataclass</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">MiniMindConfig</span>:</span></span>
+<span class="code-line">    <span class="code-token">vocab_size:</span> <span class="code-token"><span class="hljs-built_in">int</span></span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">6400</span></span></span>
+<span class="code-line">    <span class="code-token">hidden_size:</span> <span class="code-token"><span class="hljs-built_in">int</span></span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers:</span> <span class="code-token"><span class="hljs-built_in">int</span></span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line">    <span class="code-token">num_attention_heads:</span> <span class="code-token"><span class="hljs-built_in">int</span></span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line">    <span class="code-token">intermediate_size:</span> <span class="code-token"><span class="hljs-built_in">int</span></span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1365</span></span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不同版本和模型规模可能有差异。</p>
@@ -580,27 +593,27 @@ logits = model(input_ids)
 <p>完整架构可概括为：</p>
 <p><strong>GPT 是一个接收 Token ID，通过多层 Transformer 网络提取上下文特征，再通过 LM Head 预测下一个 Token 的自回归语言模型。</strong></p>
 <p>完整流程：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">文本
- ↓
-Tokenizer
- ↓
-Token IDs
- ↓
-Embedding
- ↓
-Transformer Blocks × N
- ↓
-Final RMSNorm
- ↓
-LM Head
- ↓
-Logits
- ↓
-Softmax / Sampling
- ↓
-下一个 Token
- ↓
-循环生成
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">文本</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Tokenizer</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Token</span> <span class="code-token">IDs</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Embedding</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Transformer</span> <span class="code-token">Blocks</span> <span class="code-token">×</span> <span class="code-token">N</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Final</span> <span class="code-token">RMSNorm</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">LM</span> <span class="code-token">Head</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Logits</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Softmax</span> <span class="code-token">/</span> <span class="code-token">Sampling</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">下一个</span> <span class="code-token">Token</span></span>
+<span class="code-line"> <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">循环生成</span></span>
 </code></pre></div>
 <h2 id="s-79e5b9a67f">十三、本阶段综合测试<a class="anchor" href="#s-79e5b9a67f" aria-label="本节链接">#</a></h2>
 <p><strong>第二阶段综合测试</strong></p>

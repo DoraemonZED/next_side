@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>Ollama 与本地模型推理 · 大模型学习</title>
   <meta name="description" content="推理与部署第61课：Ollama 与本地模型推理">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">推理与部署　/　第 61 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-5cb4c33bba"><span class="num">02</span><span>推理所需的权重、分词器与对话模板</span></a><a class="" href="#s-8e22b38f30"><span class="num">03</span><span>MiniMind 的模型导出与加载方式</span></a><a class="" href="#s-8a58f3b219"><span class="num">04</span><span>通过本地 API 调用模型</span></a><a class="" href="#s-2a14fbf202"><span class="num">05</span><span>区分冷启动耗时与词元生成速度</span></a><a class="" href="#s-85fab4e164"><span class="num">06</span><span>练习与解答</span></a><a class="sub" href="#s-850c0fb998"><span>模型可以回答，却反复打印角色标签，先查什么？</span></a><a class="sub" href="#s-30bc36a911"><span>用现成模型跑通接口，能证明 MiniMind 权重可导入吗？</span></a><a class="sub" href="#s-a4fa0bef47"><span>首次总耗时 6 秒，再次为 2 秒，能否说逐词速度提升了三倍？</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
@@ -42,7 +42,12 @@
 <p>设训练词表把「蓝」放在第 31 行，另一个分词器却把它编成 47。即使两张词表恰好都有 6400 行，读取的向量仍不同。即使词表一致，如果模板缺少助手起始标记，模型也可能继续生成用户发言。遇到此类问题，先检查一条短句的完整输入编号和角色标记，不要先靠调温度尝试修复。</p>
 </aside>
 <h2 id="s-8e22b38f30">MiniMind 的模型导出与加载方式<a class="anchor" href="#s-8e22b38f30" aria-label="本节链接">#</a></h2>
-<p>本书指定提交的 <code>scripts/convert_model.py</code> 中有两种有用的导出思路。<code>convert_torch2transformers_minimind</code> 保留项目自己的模型类；<code>convert_torch2transformers</code> 尝试按稠密或专家结构构造对应的 Qwen3 系列对象。先查看实际配置和权重映射。把文件后缀改成 <code>.gguf</code> 不会产生新格式。</p>
+<p>本书指定提交的 <code>scripts/convert_model.py</code> 中有两种导出思路：</p>
+<ul>
+<li><code>convert_torch2transformers_minimind</code> 保留项目自己的模型类。</li>
+<li><code>convert_torch2transformers</code> 尝试按稠密或专家结构构造对应的 Qwen3 系列对象。</li>
+</ul>
+<p>先查看实际配置和权重映射。把文件后缀改成 <code>.gguf</code> 不会产生新格式。</p>
 <p>Ollama 的导入文档描述了通过 <code>Modelfile</code> 引用兼容的 GGUF 或受支持的模型目录。一个转换成功的 Transformers 目录仍需验证目标引擎是否识别架构、分词器和量化格式。这里分成两步实验。先用本机已有、能够运行的模型验证 HTTP 调用，再在具备兼容导出文件时核对自己的模型。</p>
 <p>| 手里的材料 | 下一项检查 | 通过的依据 |
 | --- | --- | --- |
@@ -51,43 +56,43 @@
 | 已注册的本地模型 | 查看名称和版本，再发一条短请求 | 有响应、能结束，字段和模板符合预期 |</p>
 <h2 id="s-8a58f3b219">通过本地 API 调用模型<a class="anchor" href="#s-8a58f3b219" aria-label="本节链接">#</a></h2>
 <p>下面的客户端要求本机已运行 Ollama，并且已有一个本地聊天模型。在终端设置环境变量 <code>LOCAL_MODEL</code>，值要与本机模型清单中的完整名称相同。此例没有拉取模型的步骤。请求只包含一道无敏感信息的算术题。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> json, os
-<span class="hljs-keyword">from</span> urllib.request <span class="hljs-keyword">import</span> Request, urlopen
-
-base = <span class="hljs-string">&quot;http://127.0.0.1:11434/api/&quot;</span>
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">ask</span>(<span class="hljs-params">endpoint, payload=<span class="hljs-literal">None</span></span>):
-    raw = <span class="hljs-literal">None</span> <span class="hljs-keyword">if</span> payload <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> json.dumps(payload).encode()
-    req = Request(base + endpoint, data=raw,
-                  headers={<span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>})
-    <span class="hljs-keyword">with</span> urlopen(req, timeout=<span class="hljs-number">90</span>) <span class="hljs-keyword">as</span> r:
-        <span class="hljs-keyword">return</span> json.load(r)
-
-name = os.environ[<span class="hljs-string">&quot;LOCAL_MODEL&quot;</span>]
-items = ask(<span class="hljs-string">&quot;tags&quot;</span>)[<span class="hljs-string">&quot;models&quot;</span>]
-<span class="hljs-keyword">if</span> name <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> {m.get(<span class="hljs-string">&quot;name&quot;</span>) <span class="hljs-keyword">or</span> m.get(<span class="hljs-string">&quot;model&quot;</span>) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> items}:
-    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;请先核对本机模型清单&quot;</span>)
-reply = ask(<span class="hljs-string">&quot;chat&quot;</span>, {
-    <span class="hljs-string">&quot;model&quot;</span>: name, <span class="hljs-string">&quot;stream&quot;</span>: <span class="hljs-literal">False</span>,
-    <span class="hljs-string">&quot;messages&quot;</span>: [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;只写出 7 加 5 的结果&quot;</span>}],
-    <span class="hljs-string">&quot;options&quot;</span>: {<span class="hljs-string">&quot;temperature&quot;</span>: <span class="hljs-number">0</span>, <span class="hljs-string">&quot;num_predict&quot;</span>: <span class="hljs-number">32</span>}
-})
-<span class="hljs-built_in">print</span>(reply[<span class="hljs-string">&quot;message&quot;</span>][<span class="hljs-string">&quot;content&quot;</span>], reply.get(<span class="hljs-string">&quot;done_reason&quot;</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json,</span> <span class="code-token">os</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">urllib.request</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Request,</span> <span class="code-token">urlopen</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">base</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;http://127.0.0.1:11434/api/&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">ask</span>(<span class="hljs-params">endpoint,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">payload=</span><span class="hljs-params"><span class="hljs-literal">None</span></span>):</span></span>
+<span class="code-line">    <span class="code-token">raw</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">payload</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token">json.dumps(payload).encode()</span></span>
+<span class="code-line">    <span class="code-token">req</span> <span class="code-token">=</span> <span class="code-token">Request(base</span> <span class="code-token">+</span> <span class="code-token">endpoint,</span> <span class="code-token">data=raw,</span></span>
+<span class="code-line">                  <span class="code-token">headers={<span class="hljs-string">&quot;Content-Type&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;application/json&quot;</span>})</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">urlopen(req,</span> <span class="code-token">timeout=<span class="hljs-number">90</span>)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">json.load(r)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">name</span> <span class="code-token">=</span> <span class="code-token">os.environ[<span class="hljs-string">&quot;LOCAL_MODEL&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">items</span> <span class="code-token">=</span> <span class="code-token">ask(<span class="hljs-string">&quot;tags&quot;</span>)[<span class="hljs-string">&quot;models&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">name</span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">{m.get(<span class="hljs-string">&quot;name&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">or</span></span> <span class="code-token">m.get(<span class="hljs-string">&quot;model&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">m</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">items}:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;请先核对本机模型清单&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">reply</span> <span class="code-token">=</span> <span class="code-token">ask(<span class="hljs-string">&quot;chat&quot;</span>,</span> <span class="code-token">{</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;model&quot;</span>:</span> <span class="code-token">name,</span> <span class="code-token"><span class="hljs-string">&quot;stream&quot;</span>:</span> <span class="code-token"><span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;messages&quot;</span>:</span> <span class="code-token">[{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;只写出</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">7</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">加</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">5</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">的结果&quot;</span>}],</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;options&quot;</span>:</span> <span class="code-token">{<span class="hljs-string">&quot;temperature&quot;</span>:</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-string">&quot;num_predict&quot;</span>:</span> <span class="code-token"><span class="hljs-number">32</span>}</span></span>
+<span class="code-line"><span class="code-token">})</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(reply[<span class="hljs-string">&quot;message&quot;</span>][<span class="hljs-string">&quot;content&quot;</span>],</span> <span class="code-token">reply.get(<span class="hljs-string">&quot;done_reason&quot;</span>))</span></span>
 </code></pre></div>
 <p><code>/api/chat</code> 接收消息数组，答案在 <code>message.content</code>。若使用 <code>/api/generate</code> 传入一个提示字符串，常规生成文本位于 <code>response</code>。这里关闭流式返回，让客户端一次解析完整 JSON。启用流式输出时需要逐条收集消息片段，再读最后的统计字段。</p>
 <h2 id="s-2a14fbf202">区分冷启动耗时与词元生成速度<a class="anchor" href="#s-2a14fbf202" aria-label="本节链接">#</a></h2>
 <p>模型刚载入时总耗时可能主要花在读权重。记录冷请求，再在模型仍驻留时重复同样的提示。用生成数量除以生成耗时，得到解码速度。Ollama 的耗时字段以纳秒计。以下输入完全手造，只用来练习统计。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">rate</span>(<span class="hljs-params">count, duration_ns</span>):
-    <span class="hljs-keyword">if</span> duration_ns &lt;= <span class="hljs-number">0</span>:
-        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
-    <span class="hljs-keyword">return</span> count * <span class="hljs-number">1_000_000_000</span> / duration_ns
-
-sample = <span class="hljs-built_in">dict</span>(eval_count=<span class="hljs-number">24</span>, eval_duration=<span class="hljs-number">800_000_000</span>,
-              total_duration=<span class="hljs-number">2_400_000_000</span>)
-decode = rate(sample[<span class="hljs-string">&quot;eval_count&quot;</span>], sample[<span class="hljs-string">&quot;eval_duration&quot;</span>])
-overall = rate(sample[<span class="hljs-string">&quot;eval_count&quot;</span>], sample[<span class="hljs-string">&quot;total_duration&quot;</span>])
-<span class="hljs-keyword">assert</span> decode == <span class="hljs-number">30</span> <span class="hljs-keyword">and</span> overall == <span class="hljs-number">10</span>
-<span class="hljs-keyword">assert</span> rate(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>) <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>
-<span class="hljs-built_in">print</span>(decode, overall)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">rate</span>(<span class="hljs-params">count,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">duration_ns</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">duration_ns</span> <span class="code-token">&lt;=</span> <span class="code-token"><span class="hljs-number">0</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">count</span> <span class="code-token">*</span> <span class="code-token"><span class="hljs-number">1_000_000_000</span></span> <span class="code-token">/</span> <span class="code-token">duration_ns</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">sample</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">dict</span>(eval_count=<span class="hljs-number">24</span>,</span> <span class="code-token">eval_duration=<span class="hljs-number">800_000_000</span>,</span></span>
+<span class="code-line">              <span class="code-token">total_duration=<span class="hljs-number">2_400_000_000</span>)</span></span>
+<span class="code-line"><span class="code-token">decode</span> <span class="code-token">=</span> <span class="code-token">rate(sample[<span class="hljs-string">&quot;eval_count&quot;</span>],</span> <span class="code-token">sample[<span class="hljs-string">&quot;eval_duration&quot;</span>])</span></span>
+<span class="code-line"><span class="code-token">overall</span> <span class="code-token">=</span> <span class="code-token">rate(sample[<span class="hljs-string">&quot;eval_count&quot;</span>],</span> <span class="code-token">sample[<span class="hljs-string">&quot;total_duration&quot;</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">decode</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">30</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">overall</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">10</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">rate(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">0</span>)</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(decode,</span> <span class="code-token">overall)</span></span>
 </code></pre></div>
 <p>同一次请求按两种方式计算，分别得到每秒 30 和 10 个词元。前者只用生成词元的耗时作分母，后者还计入加载权重、处理提示等时间。若问题很长而答案极短，用户可能更在意等多久才看到第一个字。测首个有效输出的等待时间要用流式客户端计时，不能从一份非流式最终响应精确还原。</p>
 <p>Ollama 耗时以纳秒记录，因此解码速率的计算为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>800000000</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>9</mn></msup><mo stretchy="false">)</mo><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">24/(800000000/10^9)=30</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">24/</span><span class="mopen">(</span><span class="mord">800000000/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">9</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span></span></span></span> token/s，整体速率改用总耗时作为分母。</p>

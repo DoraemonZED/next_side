@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>梯度下降与优化器（Gradient Descent &amp; Optimizers） · 大模型学习</title>
   <meta name="description" content="神经网络基础第06课：梯度下降与优化器（Gradient Descent &amp; Optimizers）">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">神经网络基础　/　第 06 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-d45058d3a0"><span class="num">01</span><span>一、梯度下降如何更新参数？</span></a><a class="sub" href="#s-49e47434e9"><span>1. 把 Loss 看成一座山</span></a><a class="sub" href="#s-3801e90bbb"><span>2. 梯度告诉我们往哪个方向走</span></a><a class="sub" href="#s-490cc88921"><span>3. 梯度下降公式</span></a><a class="" href="#s-7f3a522c09"><span class="num">02</span><span>二、学习率 Learning Rate</span></a><a class="sub" href="#s-dcc757c126"><span>1. 学习率太小</span></a><a class="sub" href="#s-d94a51a016"><span>2. 学习率合适</span></a><a class="sub" href="#s-d21c309717"><span>3. 学习率太大</span></a><a class="" href="#s-c0d8663e5c"><span class="num">03</span><span>三、Batch、Mini-Batch、Epoch、Step 是什么？</span></a><a class="sub" href="#s-9afc34731f"><span>1. Batch：批次</span></a><a class="sub" href="#s-5f349acd2f"><span>2. Epoch：训练轮次</span></a><a class="sub" href="#s-ad65fadc99"><span>3. Step：训练步骤</span></a><a class="sub" href="#s-b4ae953a1e"><span>4. Batch Size 越大越好吗？</span></a><a class="" href="#s-b8acb0b371"><span class="num">04</span><span>四、SGD：随机梯度下降</span></a><a class="sub" href="#s-75318e24c1"><span>1. Batch Gradient Descent：批量梯度下降</span></a><a class="sub" href="#s-e7df6f218e"><span>2. Stochastic Gradient Descent：随机梯度下降</span></a><a class="sub" href="#s-648d131570"><span>3. Mini-Batch Gradient Descent：小批量梯度下降</span></a><a class="sub" href="#s-9631bcc65d"><span>4. 为什么 Mini-Batch 通常更实用？</span></a><a class="" href="#s-d6cf2557e1"><span class="num">05</span><span>五、Momentum：动量优化</span></a><a class="sub" href="#s-4f57abd374"><span>1. Momentum 的核心思想</span></a><a class="sub" href="#s-605e3f251f"><span>2. 用数字感受一下</span></a><a class="sub" href="#s-553672fe2e"><span>3. PyTorch 使用</span></a><a class="" href="#s-4dc4477385"><span class="num">06</span><span>六、Adam：现在非常常见的优化器</span></a><a class="sub" href="#s-372cda00f0"><span>1. 为什么需要 Adam？</span></a><a class="sub" href="#s-4dc97fa23c"><span>2. Adam 的计算过程</span></a><a class="sub" href="#s-8e90fec67a"><span>3. Adam 和 SGD 有什么区别？</span></a><a class="sub" href="#s-c80de6f5b8"><span>4. PyTorch 使用 Adam</span></a><a class="sub" href="#s-429fb9753e"><span>5. AdamW 又是什么？</span></a><a class="" href="#s-591780eb80"><span class="num">07</span><span>七、学习率为什么还需要动态调整？</span></a><a class="sub" href="#s-a6082aa324"><span>1. Learning Rate Scheduler</span></a><a class="sub" href="#s-a78e9d1b68"><span>2. Warmup 是什么？</span></a><a class="sub" href="#s-cfa691411f"><span>3. Cosine Learning Rate</span></a><a class="" href="#s-9a51c132b9"><span class="num">08</span><span>八、动手实践：用 PyTorch 训练一个简单模型</span></a><a class="sub" href="#s-ace29bdac5"><span>1. 完整训练代码</span></a><a class="sub" href="#s-09d8daf1a4"><span>2. 把训练代码和原理对应起来</span></a><a class="" href="#s-799bf696e8"><span class="num">09</span><span>九、补充：为什么训练不一定能找到全局最低点？</span></a><a class="" href="#s-2f4a2500c8"><span class="num">10</span><span>十、本节知识总结</span></a><a class="" href="#s-0b20400417"><span class="num">11</span><span>十一、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -129,7 +129,8 @@
 <p>损失由 2 升至 18：虽然更新方向原本正确，但步长过大越过低损失区域。</p>
 <figure><img src="../assets/images/concept-06-loss-steps.svg" alt="当前单参数损失曲线及三种学习率的一步更新：过大时越过最低点" /><figcaption><span class="figure-no">图 06-01</span>当前单参数损失曲线及三种学习率的一步更新：过大时越过最低点</figcaption></figure>
 <p>较小学习率可能收敛缓慢，过大的学习率可能震荡或发散；合适的步长取决于当前位置附近损失曲面的形状。</p>
-<p>这里最低点满足预测 2w=3，即 w=1.5。三次更新从同一个起点 w=0.5 出发，而不是依次执行。学习率乘的是本次梯度，减去负数就会增大 w；但如果步长把 w 推到离 1.5 更远的位置（如 4.5），即便方向起初正确，损失仍会上升。</p>
+<p>这里最低点满足预测 2w=3，即 w=1.5。三次更新从同一个起点 w=0.5 出发，而不是依次执行。</p>
+<p>学习率乘的是本次梯度，减去负数就会增大 w；但如果步长把 w 推到离 1.5 更远的位置（如 4.5），即便方向起初正确，<strong>步长过大仍会使损失上升</strong>。</p>
 <p>学习率属于超参数，常见试验起点包括：</p>
 <ul>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>e</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1e-3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>：0.001</li>
@@ -335,7 +336,12 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>：动量系数，常见值是 0.9。</li>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span></span></span></span>：学习率。</li>
 </ul>
-<p>动量将当前梯度与之前的累积趋势结合，得到更新方向。t 是更新步的序号，t−1 是上一步，β（beta）表示保留旧动量的比例。例如 β=0.9 表示旧速度保留九成，再加上这一步的梯度。v 本身不是参数 w，只有在乘学习率并用于更新公式后才会改变 w。</p>
+<p>动量将当前梯度与之前的累积趋势结合，得到更新方向。</p>
+<ul>
+<li>t 是更新步的序号，t−1 是上一步。</li>
+<li>β（beta）表示保留旧动量的比例。例如 β=0.9 表示旧速度保留九成，再加上这一步的梯度。</li>
+<li>v 本身不是参数 w，只有在乘学习率并用于更新公式后才会改变 w。</li>
+</ul>
 <h3 id="s-605e3f251f"><strong>2. 用数字感受一下</strong><a class="anchor" href="#s-605e3f251f" aria-label="本节链接">#</a></h3>
 <p>假设：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\beta=0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9</span></span></span></span></span>
@@ -351,18 +357,18 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>v</mi><mi mathvariant="normal">_</mi><mn>3</mn><mo>=</mo><mn>0.9</mn><mo>×</mo><mn>3.8</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5.42</mn></mrow><annotation encoding="application/x-tex">v\_3=0.9\times3.8+2=5.42</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord">_3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5.42</span></span></span></span></span>
 <p>连续几步的梯度都是 2，之前积攒的动量就会使该方向的更新加快。若梯度突然反向，原有动量不会立即消失，因而能缓和更新方向的突然变化。</p>
 <h3 id="s-553672fe2e"><strong>3. PyTorch 使用</strong><a class="anchor" href="#s-553672fe2e" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">import torch
-
-model = torch.nn.Linear(10, 2)
-
-optimizer = torch.optim.SGD(
-    model.parameters(),
-    lr=0.01,
-    momentum=0.9
-)
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">import</span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">torch.nn.Linear(10,</span> <span class="code-token">2)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">torch.optim.SGD(</span></span>
+<span class="code-line">    <span class="code-token">model.parameters(),</span></span>
+<span class="code-line">    <span class="code-token">lr=0.01,</span></span>
+<span class="code-line">    <span class="code-token">momentum=0.9</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>只需要设置：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">momentum=0.9
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">momentum=0.9</span></span>
 </code></pre></div>
 <p>PyTorch 优化器会维护每个参数的动量缓冲区。</p>
 <h2 id="s-4dc4477385"><strong>六、Adam：现在非常常见的优化器</strong><a class="anchor" href="#s-4dc4477385" aria-label="本节链接">#</a></h2>
@@ -491,19 +497,19 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tbody>
 </table></div>
 <h3 id="s-c80de6f5b8"><strong>4. PyTorch 使用 Adam</strong><a class="anchor" href="#s-c80de6f5b8" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer = torch.optim.Adam(
-    model.parameters(),
-    lr=0.001
-)
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">torch.optim.Adam(</span></span>
+<span class="code-line">    <span class="code-token">model.parameters(),</span></span>
+<span class="code-line">    <span class="code-token">lr=0.001</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>实际使用时，Adam 不需要自己手写上面的公式，PyTorch 会自动维护一阶矩、二阶矩和偏差修正。</p>
 <h3 id="s-429fb9753e"><strong>5. AdamW 又是什么？</strong><a class="anchor" href="#s-429fb9753e" aria-label="本节链接">#</a></h3>
 <p>在 Transformer 和大语言模型训练中，你还会经常看到：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer = torch.optim.AdamW(
-    model.parameters(),
-    lr=0.0001,
-    weight_decay=0.01
-)
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">torch.optim.AdamW(</span></span>
+<span class="code-line">    <span class="code-token">model.parameters(),</span></span>
+<span class="code-line">    <span class="code-token">lr=0.0001,</span></span>
+<span class="code-line">    <span class="code-token">weight_decay=0.01</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>AdamW 是 Adam 的改进版本，采用解耦的权重衰减（Weight Decay）。</p>
 <p>它可以帮助控制参数规模，起到正则化作用。</p>
@@ -561,11 +567,11 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>余弦学习率衰减也是大模型训练中常见的策略。</p>
 <p>它的特点是学习率逐渐下降，曲线形状类似余弦函数。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-    optimizer,
-    T_max=1000,
-    eta_min=1e-5
-)
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">scheduler</span> <span class="code-token">=</span> <span class="code-token">torch.optim.lr_scheduler.CosineAnnealingLR(</span></span>
+<span class="code-line">    <span class="code-token">optimizer,</span></span>
+<span class="code-line">    <span class="code-token">T_max=1000,</span></span>
+<span class="code-line">    <span class="code-token">eta_min=1e-5</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>这里：</p>
 <ul>
@@ -612,78 +618,78 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>我们希望它通过训练学到：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>≈</mo><mn>2</mn><mo separator="true">,</mo><mspace width="1em"/><mi>b</mi><mo>≈</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">w\approx2,\quad b\approx3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span>
 <h3 id="s-ace29bdac5"><strong>1. 完整训练代码</strong><a class="anchor" href="#s-ace29bdac5" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">import torch
-from torch import nn
-from torch.utils.data import TensorDataset, DataLoader
-
-# 1. 准备训练数据
-x = torch.tensor(
-    [[1.0], [2.0], [3.0], [4.0], [5.0]]
-)
-
-y = torch.tensor(
-    [[5.0], [7.0], [9.0], [11.0], [13.0]]
-)
-
-dataset = TensorDataset(x, y)
-
-# 每次使用 2 条数据
-loader = DataLoader(
-    dataset,
-    batch_size=2,
-    shuffle=True
-)
-
-# 2. 定义模型
-model = nn.Linear(1, 1)
-
-# 3. 定义损失函数
-criterion = nn.MSELoss()
-
-# 4. 定义优化器
-optimizer = torch.optim.Adam(
-    model.parameters(),
-    lr=0.01
-)
-
-# 5. 开始训练
-epochs = 500
-
-for epoch in range(epochs):
-
-    for batch_x, batch_y in loader:
-
-        # 前向传播
-        pred = model(batch_x)
-
-        # 计算 Loss
-        loss = criterion(pred, batch_y)
-
-        # 清空旧梯度
-        optimizer.zero_grad()
-
-        # 反向传播
-        loss.backward()
-
-        # 更新参数
-        optimizer.step()
-
-    if (epoch + 1) % 100 == 0:
-        print(
-            f&quot;Epoch: {epoch + 1}, &quot;
-            f&quot;Loss: {loss.item():.6f}&quot;
-        )
-
-# 6. 查看学到的参数
-w = model.weight.item()
-b = model.bias.item()
-
-print(&quot;学习到的 w:&quot;, w)
-print(&quot;学习到的 b:&quot;, b)
-
-# 7. 测试
-test_x = torch.tensor([[6.0]])
-print(&quot;预测 y:&quot;, model(test_x).item())
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">import</span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token">from</span> <span class="code-token">torch</span> <span class="code-token">import</span> <span class="code-token">nn</span></span>
+<span class="code-line"><span class="code-token">from</span> <span class="code-token">torch.utils.data</span> <span class="code-token">import</span> <span class="code-token">TensorDataset,</span> <span class="code-token">DataLoader</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">1.</span> <span class="code-token">准备训练数据</span></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(</span></span>
+<span class="code-line">    <span class="code-token">[[1.0],</span> <span class="code-token">[2.0],</span> <span class="code-token">[3.0],</span> <span class="code-token">[4.0],</span> <span class="code-token">[5.0]]</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(</span></span>
+<span class="code-line">    <span class="code-token">[[5.0],</span> <span class="code-token">[7.0],</span> <span class="code-token">[9.0],</span> <span class="code-token">[11.0],</span> <span class="code-token">[13.0]]</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">dataset</span> <span class="code-token">=</span> <span class="code-token">TensorDataset(x,</span> <span class="code-token">y)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">每次使用</span> <span class="code-token">2</span> <span class="code-token">条数据</span></span>
+<span class="code-line"><span class="code-token">loader</span> <span class="code-token">=</span> <span class="code-token">DataLoader(</span></span>
+<span class="code-line">    <span class="code-token">dataset,</span></span>
+<span class="code-line">    <span class="code-token">batch_size=2,</span></span>
+<span class="code-line">    <span class="code-token">shuffle=True</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">2.</span> <span class="code-token">定义模型</span></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(1,</span> <span class="code-token">1)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">3.</span> <span class="code-token">定义损失函数</span></span>
+<span class="code-line"><span class="code-token">criterion</span> <span class="code-token">=</span> <span class="code-token">nn.MSELoss()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">4.</span> <span class="code-token">定义优化器</span></span>
+<span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">torch.optim.Adam(</span></span>
+<span class="code-line">    <span class="code-token">model.parameters(),</span></span>
+<span class="code-line">    <span class="code-token">lr=0.01</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">5.</span> <span class="code-token">开始训练</span></span>
+<span class="code-line"><span class="code-token">epochs</span> <span class="code-token">=</span> <span class="code-token">500</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">for</span> <span class="code-token">epoch</span> <span class="code-token">in</span> <span class="code-token">range(epochs):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">for</span> <span class="code-token">batch_x,</span> <span class="code-token">batch_y</span> <span class="code-token">in</span> <span class="code-token">loader:</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">#</span> <span class="code-token">前向传播</span></span>
+<span class="code-line">        <span class="code-token">pred</span> <span class="code-token">=</span> <span class="code-token">model(batch_x)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">#</span> <span class="code-token">计算</span> <span class="code-token">Loss</span></span>
+<span class="code-line">        <span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">criterion(pred,</span> <span class="code-token">batch_y)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">#</span> <span class="code-token">清空旧梯度</span></span>
+<span class="code-line">        <span class="code-token">optimizer.zero_grad()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">#</span> <span class="code-token">反向传播</span></span>
+<span class="code-line">        <span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">#</span> <span class="code-token">更新参数</span></span>
+<span class="code-line">        <span class="code-token">optimizer.step()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">if</span> <span class="code-token">(epoch</span> <span class="code-token">+</span> <span class="code-token">1)</span> <span class="code-token">%</span> <span class="code-token">100</span> <span class="code-token">==</span> <span class="code-token">0:</span></span>
+<span class="code-line">        <span class="code-token">print(</span></span>
+<span class="code-line">            <span class="code-token">f&quot;Epoch:</span> <span class="code-token">{epoch</span> <span class="code-token">+</span> <span class="code-token">1},</span> <span class="code-token">&quot;</span></span>
+<span class="code-line">            <span class="code-token">f&quot;Loss:</span> <span class="code-token">{loss.item():.6f}&quot;</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">6.</span> <span class="code-token">查看学到的参数</span></span>
+<span class="code-line"><span class="code-token">w</span> <span class="code-token">=</span> <span class="code-token">model.weight.item()</span></span>
+<span class="code-line"><span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token">model.bias.item()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">print(&quot;学习到的</span> <span class="code-token">w:&quot;,</span> <span class="code-token">w)</span></span>
+<span class="code-line"><span class="code-token">print(&quot;学习到的</span> <span class="code-token">b:&quot;,</span> <span class="code-token">b)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">7.</span> <span class="code-token">测试</span></span>
+<span class="code-line"><span class="code-token">test_x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([[6.0]])</span></span>
+<span class="code-line"><span class="code-token">print(&quot;预测</span> <span class="code-token">y:&quot;,</span> <span class="code-token">model(test_x).item())</span></span>
 </code></pre></div>
 <p>训练完成后，参数应该逐渐接近：</p>
 <p><code>w ≈ 2 b ≈ 3</code></p>
@@ -731,11 +737,11 @@ print(&quot;预测 y:&quot;, model(test_x).item())
 </tbody>
 </table></div>
 <p>这几行尤其重要：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer.zero_grad()
-
-loss.backward()
-
-optimizer.step()
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">optimizer.zero_grad()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">optimizer.step()</span></span>
 </code></pre></div>
 <p>它们就是一个标准的训练更新过程：</p>
 <p><strong>清空梯度 → 计算梯度 → 更新参数。</strong></p>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>Tokenizer：文字如何转换成 Token · 大模型学习</title>
   <meta name="description" content="Transformer 原理第09课：Tokenizer：文字如何转换成 Token">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">Transformer 原理　/　第 09 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-611888efe0"><span class="num">01</span><span>一、Tokenizer 到底做什么？</span></a><a class="" href="#s-5b80ec6fea"><span class="num">02</span><span>二、Token 到底是什么？</span></a><a class="sub" href="#s-f0a47727f0"><span>词表（Vocabulary）是什么？</span></a><a class="" href="#s-cb79fba4a9"><span class="num">03</span><span>三、为什么不直接按单词切分？</span></a><a class="" href="#s-8b41e66819"><span class="num">04</span><span>四、BPE 是怎么工作的？</span></a><a class="sub" href="#s-16ccd3b3a6"><span>BPE 有什么好处？</span></a><a class="" href="#s-61d2672fcc"><span class="num">05</span><span>五、Token 数量为什么重要？</span></a><a class="" href="#s-f7afcc12cf"><span class="num">06</span><span>六、特殊 Token 是什么？</span></a><a class="" href="#s-a8de1c6142"><span class="num">07</span><span>七、Tokenizer 和 Embedding 有什么区别？</span></a><a class="" href="#s-dbb332b5a2"><span class="num">08</span><span>八、Python 实战：自己训练一个 BPE Tokenizer</span></a><a class="sub" href="#s-0b234f8a69"><span>1. 安装依赖</span></a><a class="sub" href="#s-6a634d42d3"><span>2. 准备训练语料</span></a><a class="sub" href="#s-82086224f4"><span>3. 训练 Tokenizer</span></a><a class="sub" href="#s-b227ea211e"><span>4. 编码与解码</span></a><a class="sub" href="#s-eb9676436c"><span>5. 保存和加载</span></a><a class="" href="#s-619be28f82"><span class="num">09</span><span>九、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -89,14 +89,14 @@
 <p>例如：</p>
 <p><code>unbelievable</code></p>
 <p>可能被切成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[&quot;un&quot;, &quot;believ&quot;, &quot;able&quot;]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[&quot;un&quot;,</span> <span class="code-token">&quot;believ&quot;,</span> <span class="code-token">&quot;able&quot;]</span></span>
 </code></pre></div>
 <p>而不一定是一个完整单词。</p>
 <p>中文也是一样：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&quot;我喜欢机器学习&quot;
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">&quot;我喜欢机器学习&quot;</span></span>
 </code></pre></div>
 <p>可能被切成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[&quot;我&quot;, &quot;喜欢&quot;, &quot;机器&quot;, &quot;学习&quot;]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[&quot;我&quot;,</span> <span class="code-token">&quot;喜欢&quot;,</span> <span class="code-token">&quot;机器&quot;,</span> <span class="code-token">&quot;学习&quot;]</span></span>
 </code></pre></div>
 <p>也可能切成其他组合。</p>
 <p>这取决于模型使用的 Tokenizer 和它训练出来的词表。</p>
@@ -138,22 +138,22 @@
 </tbody>
 </table></div>
 <p>那么：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢机器学习
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我喜欢机器学习</span></span>
 </code></pre></div>
 <p>就可以转换为：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">[<span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">3</span>]</span></span>
 </code></pre></div>
 <p>表里有 6 个条目，所以词表大小（Vocab Size）为 6。ID 只是编号：编号较大的 Token 并不比编号较小的更重要，相邻编号的词也不一定含义相近。</p>
 <h2 id="s-cb79fba4a9">三、为什么不直接按单词切分？<a class="anchor" href="#s-cb79fba4a9" aria-label="本节链接">#</a></h2>
 <p>假设我们直接使用完整单词作为词表。</p>
 <p>训练语料中有：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢机器学习
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我喜欢机器学习</span></span>
 </code></pre></div>
 <p>词表里有：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我、喜欢、机器、学习
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我、喜欢、机器、学习</span></span>
 </code></pre></div>
 <p>但后来用户输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢深度学习
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我喜欢深度学习</span></span>
 </code></pre></div>
 <p>如果词表里没有「深度」，就可能出现未知词问题。</p>
 <p>这就是纯粹的词级分词面临的一个问题。</p>
@@ -167,34 +167,34 @@
 </ul>
 <h2 id="s-8b41e66819">四、BPE 是怎么工作的？<a class="anchor" href="#s-8b41e66819" aria-label="本节链接">#</a></h2>
 <p>BPE 先把训练文本拆成小片段，再反复寻找经常挨在一起出现的两个片段，把它们合成一个新的 Token。下面用简化训练语料演示合并过程：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">low
-lower
-newest
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">low</span></span>
+<span class="code-line"><span class="code-token">lower</span></span>
+<span class="code-line"><span class="code-token">newest</span></span>
 </code></pre></div>
 <p>第一步：拆成基础字符。</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l o w
-l o w e r
-n e w e s t
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">l</span> <span class="code-token">o</span> <span class="code-token">w</span></span>
+<span class="code-line"><span class="code-token">l</span> <span class="code-token">o</span> <span class="code-token">w</span> <span class="code-token">e</span> <span class="code-token">r</span></span>
+<span class="code-line"><span class="code-token">n</span> <span class="code-token">e</span> <span class="code-token">w</span> <span class="code-token">e</span> <span class="code-token">s</span> <span class="code-token">t</span></span>
 </code></pre></div>
 <p>第二步：统计相邻字符组合的出现频率。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l + o
-o + w
-w + e
-e + r
-e + s
-s + t
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">l</span> <span class="code-token">+</span> <span class="code-token">o</span></span>
+<span class="code-line"><span class="code-token">o</span> <span class="code-token">+</span> <span class="code-token">w</span></span>
+<span class="code-line"><span class="code-token">w</span> <span class="code-token">+</span> <span class="code-token">e</span></span>
+<span class="code-line"><span class="code-token">e</span> <span class="code-token">+</span> <span class="code-token">r</span></span>
+<span class="code-line"><span class="code-token">e</span> <span class="code-token">+</span> <span class="code-token">s</span></span>
+<span class="code-line"><span class="code-token">s</span> <span class="code-token">+</span> <span class="code-token">t</span></span>
 </code></pre></div>
 <p><code>l + o</code> 和 <code>o + w</code> 都在 <code>low</code>、<code>lower</code> 各出现一次，频数并列为 2，本例先选前者。合并后重新统计，<code>lo + w</code> 又出现两次。</p>
 <p>第三步：找到频率较高的组合，进行合并。</p>
 <p>假设先合并：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l + o → lo
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">l</span> <span class="code-token">+</span> <span class="code-token">o</span> <span class="code-token">→</span> <span class="code-token">lo</span></span>
 </code></pre></div>
 <p>再合并：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">lo + w → low
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">lo</span> <span class="code-token">+</span> <span class="code-token">w</span> <span class="code-token">→</span> <span class="code-token">low</span></span>
 </code></pre></div>
 <p>于是：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">low
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">low</span></span>
 </code></pre></div>
 <p>就可能变成一个完整 Token。</p>
 <p>继续合并，词表逐渐扩大。</p>
@@ -246,7 +246,7 @@ s + t
 </table></div>
 <p>语言模型每次预测的是下一个 Token，而不是固定预测一个汉字或整个单词。这种把已生成的 Token 作为后续输入、一步步预测的方式叫自回归。</p>
 <p>例如模型收到：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">今天天气</span></span>
 </code></pre></div>
 <p>它先给词表中的每个 Token 打分，再按分数选出或随机采样一个 Token。这个编号解码出来可能是一个字、几个字组成的子词，也可能是其他文本片段。</p>
 <h2 id="s-f7afcc12cf">六、特殊 Token 是什么？<a class="anchor" href="#s-f7afcc12cf" aria-label="本节链接">#</a></h2>
@@ -282,8 +282,8 @@ s + t
 </aside>
 <p>另外，聊天模型还可能有表示角色和消息边界的特殊标记。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&lt;user&gt;你好&lt;/user&gt;
-&lt;assistant&gt;你好！&lt;/assistant&gt;
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">&lt;user&gt;你好&lt;/user&gt;</span></span>
+<span class="code-line"><span class="code-token">&lt;assistant&gt;你好！&lt;/assistant&gt;</span></span>
 </code></pre></div>
 <p>这里只是示意。真实模型可能采用专门的消息边界 Token 和 Chat Template。</p>
 <h2 id="s-a8de1c6142">七、Tokenizer 和 Embedding 有什么区别？<a class="anchor" href="#s-a8de1c6142" aria-label="本节链接">#</a></h2>
@@ -312,14 +312,14 @@ s + t
 </tbody>
 </table></div>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&quot;机器学习&quot;
-    ↓ Tokenizer
-[1234, 5678]
-    ↓ Embedding
-[
-  [0.12, -0.35, 0.28, ...],
-  [0.45,  0.17, 0.62, ...]
-]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">&quot;机器学习&quot;</span></span>
+<span class="code-line">    <span class="code-token">↓</span> <span class="code-token">Tokenizer</span></span>
+<span class="code-line"><span class="code-token">[1234,</span> <span class="code-token">5678]</span></span>
+<span class="code-line">    <span class="code-token">↓</span> <span class="code-token">Embedding</span></span>
+<span class="code-line"><span class="code-token">[</span></span>
+<span class="code-line">  <span class="code-token">[0.12,</span> <span class="code-token">-0.35,</span> <span class="code-token">0.28,</span> <span class="code-token">...],</span></span>
+<span class="code-line">  <span class="code-token">[0.45,</span>  <span class="code-token">0.17,</span> <span class="code-token">0.62,</span> <span class="code-token">...]</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
 </code></pre></div>
 <p>Tokenizer 负责决定文本如何切分、每个片段用哪个编号。Embedding 才负责把编号换成由小数组成的向量，这些向量中的参数会随着模型训练改变。</p>
 <h2 id="s-dbb332b5a2">八、Python 实战：自己训练一个 BPE Tokenizer<a class="anchor" href="#s-dbb332b5a2" aria-label="本节链接">#</a></h2>
@@ -327,55 +327,55 @@ s + t
 <p>这样能真正看到 Tokenizer 是怎么建立词表、切分文本的。</p>
 <h3 id="s-0b234f8a69">1. 安装依赖<a class="anchor" href="#s-0b234f8a69" aria-label="本节链接">#</a></h3>
 <p>在上一课的 Python 虚拟环境中执行：</p>
-<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">pip install tokenizers
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token">tokenizers</span></span>
 </code></pre></div>
 <p>这里使用 Hugging Face 的 <code>tokenizers</code> 库，但我们训练的是自己的小型 BPE，不是 MiniMind 的 Tokenizer。</p>
 <h3 id="s-6a634d42d3">2. 准备训练语料<a class="anchor" href="#s-6a634d42d3" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">corpus = [
-    <span class="hljs-string">&quot;我喜欢机器学习&quot;</span>,
-    <span class="hljs-string">&quot;我喜欢人工智能&quot;</span>,
-    <span class="hljs-string">&quot;人工智能正在改变世界&quot;</span>,
-    <span class="hljs-string">&quot;机器学习是人工智能的重要基础&quot;</span>,
-    <span class="hljs-string">&quot;I like machine learning&quot;</span>,
-    <span class="hljs-string">&quot;I like deep learning&quot;</span>,
-    <span class="hljs-string">&quot;machine learning is interesting&quot;</span>,
-    <span class="hljs-string">&quot;deep learning is powerful&quot;</span>,
-]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">corpus</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;我喜欢机器学习&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;我喜欢人工智能&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;人工智能正在改变世界&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;机器学习是人工智能的重要基础&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;I</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">like</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">machine</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">learning&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;I</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">like</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">deep</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">learning&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;machine</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">learning</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">is</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">interesting&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;deep</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">learning</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">is</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">powerful&quot;</span>,</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
 </code></pre></div>
 <p>这些文本就是 Tokenizer 学习词表的材料。</p>
 <h3 id="s-82086224f4">3. 训练 Tokenizer<a class="anchor" href="#s-82086224f4" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> tokenizers <span class="hljs-keyword">import</span> Tokenizer, models, trainers
-<span class="hljs-keyword">from</span> tokenizers <span class="hljs-keyword">import</span> pre_tokenizers, decoders
-
-<span class="hljs-comment"># 创建 BPE 模型</span>
-tokenizer = Tokenizer(
-    models.BPE(unk_token=<span class="hljs-string">&quot;[UNK]&quot;</span>)
-)
-
-<span class="hljs-comment"># 使用 ByteLevel 预分词</span>
-tokenizer.pre_tokenizer = (
-    pre_tokenizers.ByteLevel(add_prefix_space=<span class="hljs-literal">False</span>)
-)
-
-tokenizer.decoder = decoders.ByteLevel()
-
-<span class="hljs-comment"># 定义训练器</span>
-trainer = trainers.BpeTrainer(
-    vocab_size=<span class="hljs-number">300</span>,
-    min_frequency=<span class="hljs-number">2</span>,
-    special_tokens=[
-        <span class="hljs-string">&quot;[UNK]&quot;</span>,
-        <span class="hljs-string">&quot;[BOS]&quot;</span>,
-        <span class="hljs-string">&quot;[EOS]&quot;</span>,
-        <span class="hljs-string">&quot;[PAD]&quot;</span>
-    ],
-    initial_alphabet=pre_tokenizers.ByteLevel.alphabet()
-)
-
-<span class="hljs-comment"># 训练</span>
-tokenizer.train_from_iterator(corpus, trainer)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;词表大小：&quot;</span>, tokenizer.get_vocab_size())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tokenizers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Tokenizer,</span> <span class="code-token">models,</span> <span class="code-token">trainers</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tokenizers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">pre_tokenizers,</span> <span class="code-token">decoders</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">创建</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">BPE</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模型</span></span></span>
+<span class="code-line"><span class="code-token">tokenizer</span> <span class="code-token">=</span> <span class="code-token">Tokenizer(</span></span>
+<span class="code-line">    <span class="code-token">models.BPE(unk_token=<span class="hljs-string">&quot;[UNK]&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">使用</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">ByteLevel</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">预分词</span></span></span>
+<span class="code-line"><span class="code-token">tokenizer.pre_tokenizer</span> <span class="code-token">=</span> <span class="code-token">(</span></span>
+<span class="code-line">    <span class="code-token">pre_tokenizers.ByteLevel(add_prefix_space=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">tokenizer.decoder</span> <span class="code-token">=</span> <span class="code-token">decoders.ByteLevel()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">定义训练器</span></span></span>
+<span class="code-line"><span class="code-token">trainer</span> <span class="code-token">=</span> <span class="code-token">trainers.BpeTrainer(</span></span>
+<span class="code-line">    <span class="code-token">vocab_size=<span class="hljs-number">300</span>,</span></span>
+<span class="code-line">    <span class="code-token">min_frequency=<span class="hljs-number">2</span>,</span></span>
+<span class="code-line">    <span class="code-token">special_tokens=[</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;[UNK]&quot;</span>,</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;[BOS]&quot;</span>,</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;[EOS]&quot;</span>,</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;[PAD]&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">],</span></span>
+<span class="code-line">    <span class="code-token">initial_alphabet=pre_tokenizers.ByteLevel.alphabet()</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">训练</span></span></span>
+<span class="code-line"><span class="code-token">tokenizer.train_from_iterator(corpus,</span> <span class="code-token">trainer)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;词表大小：&quot;</span>,</span> <span class="code-token">tokenizer.get_vocab_size())</span></span>
 </code></pre></div>
 <p>这里有几个关键点：</p>
 <ul>
@@ -387,19 +387,19 @@ tokenizer.train_from_iterator(corpus, trainer)
 <li><code>ByteLevel</code>：以字节级别的方式处理文本，能避免普通字符词表遇到很多未知字符的问题。</li>
 </ul>
 <h3 id="s-b227ea211e">4. 编码与解码<a class="anchor" href="#s-b227ea211e" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">text = <span class="hljs-string">&quot;我喜欢学习人工智能&quot;</span>
-
-<span class="hljs-comment"># 文本 → Token</span>
-encoding = tokenizer.encode(text)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;原文：&quot;</span>, text)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Tokens：&quot;</span>, encoding.tokens)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Token IDs：&quot;</span>, encoding.ids)
-
-<span class="hljs-comment"># Token ID → 文本</span>
-decoded = tokenizer.decode(encoding.ids)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;解码结果：&quot;</span>, decoded)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">text</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;我喜欢学习人工智能&quot;</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">文本</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">→</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token</span></span></span>
+<span class="code-line"><span class="code-token">encoding</span> <span class="code-token">=</span> <span class="code-token">tokenizer.encode(text)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;原文：&quot;</span>,</span> <span class="code-token">text)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Tokens：&quot;</span>,</span> <span class="code-token">encoding.tokens)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Token</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">IDs：&quot;</span>,</span> <span class="code-token">encoding.ids)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">ID</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">→</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">文本</span></span></span>
+<span class="code-line"><span class="code-token">decoded</span> <span class="code-token">=</span> <span class="code-token">tokenizer.decode(encoding.ids)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;解码结果：&quot;</span>,</span> <span class="code-token">decoded)</span></span>
 </code></pre></div>
 <p>运行后，你会看到：</p>
 <ul>
@@ -409,20 +409,25 @@ decoded = tokenizer.decode(encoding.ids)
 </ul>
 <p>具体输出会根据训练语料和库版本有所不同，不要把某一次输出当成固定规则。</p>
 <h3 id="s-eb9676436c">5. 保存和加载<a class="anchor" href="#s-eb9676436c" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-comment"># 保存</span>
-tokenizer.save(<span class="hljs-string">&quot;my_tokenizer.json&quot;</span>)
-
-<span class="hljs-comment"># 加载</span>
-loaded_tokenizer = Tokenizer.from_file(
-    <span class="hljs-string">&quot;my_tokenizer.json&quot;</span>
-)
-
-result = loaded_tokenizer.encode(<span class="hljs-string">&quot;机器学习&quot;</span>)
-
-<span class="hljs-built_in">print</span>(result.tokens)
-<span class="hljs-built_in">print</span>(result.ids)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">保存</span></span></span>
+<span class="code-line"><span class="code-token">tokenizer.save(<span class="hljs-string">&quot;my_tokenizer.json&quot;</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">加载</span></span></span>
+<span class="code-line"><span class="code-token">loaded_tokenizer</span> <span class="code-token">=</span> <span class="code-token">Tokenizer.from_file(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;my_tokenizer.json&quot;</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">result</span> <span class="code-token">=</span> <span class="code-token">loaded_tokenizer.encode(<span class="hljs-string">&quot;机器学习&quot;</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(result.tokens)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(result.ids)</span></span>
 </code></pre></div>
-<p>模型训练时已经按原 Tokenizer 的编号安排了 Embedding 的每一行，输出分类头也按同一套编号给 Token 打分。即使换来的 Tokenizer 词表大小一样，只要词与编号的对应关系改变，模型就可能读到别的词的向量，输出的编号也会被解释成别的文本。所以 Tokenizer 必须与模型权重配套使用。</p>
+<p>模型训练时，Embedding 的每一行和输出分类头的每一类都按原 Tokenizer 的编号排列。即使新 Tokenizer 的词表大小相同，只要词与编号的对应关系改变：</p>
+<ul>
+<li><strong>输入</strong>：模型可能读到别的词的向量。</li>
+<li><strong>输出</strong>：模型给出的编号可能被解码成别的文本。</li>
+</ul>
+<p>所以 <strong>Tokenizer 必须与模型权重配套使用</strong>。</p>
 <h2 id="s-619be28f82">九、知识小测<a class="anchor" href="#s-619be28f82" aria-label="本节链接">#</a></h2>
 <ol>
 <li>Token ID 是模型预测概率吗？</li>

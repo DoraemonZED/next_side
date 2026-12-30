@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>训练故障定位：Loss、NaN、OOM 与性能 · 大模型学习</title>
   <meta name="description" content="从零预训练第40课：训练故障定位：Loss、NaN、OOM 与性能">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">从零预训练　/　第 40 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-b802b68e0a"><span class="num">02</span><span>一、第一原则：从最小可重复问题开始</span></a><a class="" href="#s-0ca8543b82"><span class="num">03</span><span>二、Loss 一直不下降</span></a><a class="" href="#s-efe05425b2"><span class="num">04</span><span>三、Loss/梯度出现 NaN</span></a><a class="" href="#s-91a8d9b05d"><span class="num">05</span><span>四、CUDA Out Of Memory</span></a><a class="" href="#s-1f9b1c3b22"><span class="num">06</span><span>五、为什么 GPU 利用率低？</span></a><a class="" href="#s-e0f650df92"><span class="num">07</span><span>六、记录实验而不是只保留最后一次运行</span></a><a class="" href="#s-860456870b"><span class="num">08</span><span>七、故障自测</span></a></nav>
@@ -34,11 +34,11 @@
 <h2 id="s-b802b68e0a">一、第一原则：从最小可重复问题开始<a class="anchor" href="#s-b802b68e0a" aria-label="本节链接">#</a></h2>
 <p>固定 4～16 个样本、单进程、短序列，使用 CPU 或单 GPU 复现故障。逐一排查输入、前向、Loss、梯度、优化器及硬件资源，避免同时改多个超参数。</p>
 <figure><img src="../assets/images/p40-debug.svg" alt="训练故障按数据流逐层隔离" /><figcaption><span class="figure-no">图 40-01</span>训练故障按数据流逐层隔离</figcaption></figure>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">数据 → Tokenizer → Dataset/labels → Forward/logits
-                                  ↓
-                           Loss → Backward → Step
-                                  ↓
-                           Checkpoint → Evaluate
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">数据</span> <span class="code-token">→</span> <span class="code-token">Tokenizer</span> <span class="code-token">→</span> <span class="code-token">Dataset/labels</span> <span class="code-token">→</span> <span class="code-token">Forward/logits</span></span>
+<span class="code-line">                                  <span class="code-token">↓</span></span>
+<span class="code-line">                           <span class="code-token">Loss</span> <span class="code-token">→</span> <span class="code-token">Backward</span> <span class="code-token">→</span> <span class="code-token">Step</span></span>
+<span class="code-line">                                  <span class="code-token">↓</span></span>
+<span class="code-line">                           <span class="code-token">Checkpoint</span> <span class="code-token">→</span> <span class="code-token">Evaluate</span></span>
 </code></pre></div>
 <h2 id="s-0ca8543b82">二、Loss 一直不下降<a class="anchor" href="#s-0ca8543b82" aria-label="本节链接">#</a></h2>
 <p>先确认：</p>
@@ -50,44 +50,50 @@
 <li>LR 太小、每步刚清零就没更新、冻结错了层、训练数据乱码等。</li>
 </ol>
 <p>下面是单个教学分类网络的最小过拟合实验。它不是语言模型性能测试，而用于验证训练机制。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
-torch.manual_seed(<span class="hljs-number">42</span>)
-x=torch.tensor([[<span class="hljs-number">0.</span>,<span class="hljs-number">0.</span>],[<span class="hljs-number">0.</span>,<span class="hljs-number">1.</span>],[<span class="hljs-number">1.</span>,<span class="hljs-number">0.</span>],[<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>]])
-y=torch.tensor([<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0</span>])  <span class="hljs-comment"># XOR</span>
-net=nn.Sequential(nn.Linear(<span class="hljs-number">2</span>,<span class="hljs-number">16</span>),nn.Tanh(),nn.Linear(<span class="hljs-number">16</span>,<span class="hljs-number">2</span>))
-opt=torch.optim.AdamW(net.parameters(),lr=<span class="hljs-number">0.03</span>)
-<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">200</span>):
-    opt.zero_grad()
-    z=net(x)
-    loss=nn.functional.cross_entropy(z,y)
-    loss.backward()
-    opt.step()
-    <span class="hljs-keyword">if</span> step % <span class="hljs-number">50</span> == <span class="hljs-number">0</span>:
-        <span class="hljs-built_in">print</span>(step,<span class="hljs-built_in">float</span>(loss))
-<span class="hljs-built_in">print</span>(net(x).argmax(-<span class="hljs-number">1</span>).tolist())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torch</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"><span class="code-token">torch.manual_seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">x=torch.tensor([[<span class="hljs-number">0.</span>,<span class="hljs-number">0.</span>],[<span class="hljs-number">0.</span>,<span class="hljs-number">1.</span>],[<span class="hljs-number">1.</span>,<span class="hljs-number">0.</span>],[<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>]])</span></span>
+<span class="code-line"><span class="code-token">y=torch.tensor([<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0</span>])</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">XOR</span></span></span>
+<span class="code-line"><span class="code-token">net=nn.Sequential(nn.Linear(<span class="hljs-number">2</span>,<span class="hljs-number">16</span>),nn.Tanh(),nn.Linear(<span class="hljs-number">16</span>,<span class="hljs-number">2</span>))</span></span>
+<span class="code-line"><span class="code-token">opt=torch.optim.AdamW(net.parameters(),lr=<span class="hljs-number">0.03</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">step</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">200</span>):</span></span>
+<span class="code-line">    <span class="code-token">opt.zero_grad()</span></span>
+<span class="code-line">    <span class="code-token">z=net(x)</span></span>
+<span class="code-line">    <span class="code-token">loss=nn.functional.cross_entropy(z,y)</span></span>
+<span class="code-line">    <span class="code-token">loss.backward()</span></span>
+<span class="code-line">    <span class="code-token">opt.step()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">step</span> <span class="code-token">%</span> <span class="code-token"><span class="hljs-number">50</span></span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(step,<span class="hljs-built_in">float</span>(loss))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(net(x).argmax(-<span class="hljs-number">1</span>).tolist())</span></span>
 </code></pre></div>
 <p>固定四条数据都无法学习，应先查训练代码；对于大语言模型，则构造小而干净的短文本，观察是否能把该批 loss 明显下降。此时过拟合是为了验证管线，并非最终目标。</p>
 <h2 id="s-efe05425b2">三、Loss/梯度出现 NaN<a class="anchor" href="#s-efe05425b2" aria-label="本节链接">#</a></h2>
-<p>原因可能包括过大的 lr、FP16 上溢、数据标签越界、所有监督位置被忽略，以及掩码导致全为负无穷后 softmax。先在异常批保存其样本 ID 与模型配置（避免保存在日志里的敏感原始文本），不要继续训练破坏 checkpoint。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_finite</span>(<span class="hljs-params">model, loss</span>):
-    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> torch.isfinite(loss):
-        <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">&quot;Loss 非有限&quot;</span>)
-    <span class="hljs-keyword">for</span> name,p <span class="hljs-keyword">in</span> model.named_parameters():
-        <span class="hljs-keyword">if</span> p.grad <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> torch.isfinite(p.grad).<span class="hljs-built_in">all</span>():
-            <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">f&quot;nonfinite grad: <span class="hljs-subst">{name}</span>&quot;</span>)
+<p>常见原因：</p>
+<ul>
+<li><strong>数值不稳定</strong>：lr 过大、FP16 上溢。</li>
+<li><strong>监督数据异常</strong>：标签越界、所有监督位置被忽略。</li>
+<li><strong>注意力掩码异常</strong>：对全部为负无穷的分数执行 softmax。</li>
+</ul>
+<p>先在异常批保存其样本 ID 与模型配置（避免保存在日志里的敏感原始文本），不要继续训练破坏 checkpoint。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">check_finite</span>(<span class="hljs-params">model,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">loss</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">torch.isfinite(loss):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(<span class="hljs-string">&quot;Loss</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">非有限&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">name,p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">model.named_parameters():</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">torch.isfinite(p.grad).<span class="hljs-built_in">all</span>():</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(<span class="hljs-string">f&quot;nonfinite</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">grad:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{name}</span></span><span class="hljs-string">&quot;</span>)</span></span>
 </code></pre></div>
 <p>在 FP16 下先进行 scaler.unscale_ 后再检查实际梯度，注意 GradScaler 自身可跳过含 inf 的更新。可短暂关闭 AMP 使用 FP32 回放异常批，判断是数据逻辑还是精度问题。必要时对小实验使用 <code>torch.autograd.detect_anomaly()</code> 帮助追踪反向路径，不建议长期打开（开销较大）。</p>
 <p>稳妥处理 softmax：对不允许访问的位置加负无穷，确保至少一个合法 key，或使用能够正确处理全 mask 行的接口；不要把 NaN 全替换成0掩盖问题。</p>
 <h2 id="s-91a8d9b05d">四、CUDA Out Of Memory<a class="anchor" href="#s-91a8d9b05d" aria-label="本节链接">#</a></h2>
 <p>模型权重占用只是显存一部分。先确认没有其他程序持有显存，用 nvidia-smi 看模型运行时显卡状态，使用：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">if</span> torch.cuda.is_available():
-    <span class="hljs-built_in">print</span>(torch.cuda.get_device_name(<span class="hljs-number">0</span>))
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;allocated&quot;</span>,torch.cuda.memory_allocated()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;reserved&quot;</span>,torch.cuda.memory_reserved()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;peak&quot;</span>,torch.cuda.max_memory_allocated()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available():</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(torch.cuda.get_device_name(<span class="hljs-number">0</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;allocated&quot;</span>,torch.cuda.memory_allocated()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;reserved&quot;</span>,torch.cuda.memory_reserved()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;peak&quot;</span>,torch.cuda.max_memory_allocated()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)</span></span>
 </code></pre></div>
 <p>建议优先次序：</p>
 <ul>
@@ -102,16 +108,16 @@ opt=torch.optim.AdamW(net.parameters(),lr=<span class="hljs-number">0.03</span>)
 </aside>
 <h2 id="s-1f9b1c3b22">五、为什么 GPU 利用率低？<a class="anchor" href="#s-1f9b1c3b22" aria-label="本节链接">#</a></h2>
 <p>观察每一步的数据加载与 GPU 运算耗时：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> time, torch
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">measure</span>(<span class="hljs-params">fn</span>):
-    <span class="hljs-keyword">if</span> torch.cuda.is_available():
-        torch.cuda.synchronize()
-    t=time.perf_counter()
-    fn()
-    <span class="hljs-keyword">if</span> torch.cuda.is_available():
-        torch.cuda.synchronize()
-    <span class="hljs-keyword">return</span> time.perf_counter()-t
-<span class="hljs-comment"># 在真实训练循环中分别包装一次数据读取、前向、反向与优化器</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">time,</span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">measure</span>(<span class="hljs-params">fn</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available():</span></span>
+<span class="code-line">        <span class="code-token">torch.cuda.synchronize()</span></span>
+<span class="code-line">    <span class="code-token">t=time.perf_counter()</span></span>
+<span class="code-line">    <span class="code-token">fn()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available():</span></span>
+<span class="code-line">        <span class="code-token">torch.cuda.synchronize()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">time.perf_counter()-t</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">在真实训练循环中分别包装一次数据读取、前向、反向与优化器</span></span></span>
 </code></pre></div>
 <p>GPU 操作通常是异步的；CPU 发出任务后可能马上继续执行。如果计时时没有 synchronize，就可能只测到发出任务的时间，低估 GPU 的实际耗时。先预热数轮，再记录稳定的有效 tokens/s 与显存。Windows DataLoader 从 num_workers=0 验证开始，确认取数是瓶颈后才增加 worker。</p>
 <h2 id="s-e0f650df92">六、记录实验而不是只保留最后一次运行<a class="anchor" href="#s-e0f650df92" aria-label="本节链接">#</a></h2>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>反向传播（Backpropagation） · 大模型学习</title>
   <meta name="description" content="神经网络基础第05课：反向传播（Backpropagation）">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">神经网络基础　/　第 05 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-9bbe864f31"><span class="num">01</span><span>一、先理解前向传播和反向传播</span></a><a class="" href="#s-ed1a0303e2"><span class="num">02</span><span>二、什么是计算图？</span></a><a class="" href="#s-be9727bc93"><span class="num">03</span><span>三、反向传播的核心：链式法则</span></a><a class="" href="#s-f7beb52df7"><span class="num">04</span><span>四、重点：两个串联神经元，完整计算所有参数的梯度</span></a><a class="sub" href="#s-c6ca4e8f9a"><span>1. 建立网络结构</span></a><a class="sub" href="#s-8e6e2e1de6"><span>2. 第一步：前向传播</span></a><a class="sub" href="#s-9c193c370d"><span>3. 第二步：从 Loss 开始反向传播</span></a><a class="sub" href="#s-e181de9aad"><span>4. 计算第二层参数 w₂、b₂</span></a><a class="sub" href="#s-34c9e72464"><span>5. 把梯度传回第一层</span></a><a class="sub" href="#s-7fb6ad249b"><span>6. 计算第一层参数 w₁、b₁</span></a><a class="sub" href="#s-883c1988cc"><span>7. 最终计算结果</span></a><a class="" href="#s-9ba810b364"><span class="num">05</span><span>五、如果神经网络有激活函数呢？</span></a><a class="sub" href="#s-67d430a795"><span>进阶例题：带两个 ReLU 的串联网络，w₁、b₁、w₂、b₂ 全部怎么算？</span></a><a class="" href="#s-d4046629ca"><span class="num">06</span><span>六、并联神经元是怎么反向传播的？</span></a><a class="" href="#s-36a7fd2478"><span class="num">07</span><span>七、用 PyTorch 验证手算结果</span></a><a class="sub" href="#s-107f0f6f0b"><span>PyTorch 背后做了什么？</span></a><a class="" href="#s-7437a8c922"><span class="num">08</span><span>八、反向传播和梯度下降有什么区别？</span></a><a class="" href="#s-2a381f419d"><span class="num">09</span><span>九、知识检查</span></a></nav>
@@ -153,7 +153,13 @@
 <p>这个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">-0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.6</span></span></span></span> 就是从 Loss 传回来的第一个梯度。</p>
 <p>由于输出层没有激活函数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>z</mi><mi mathvariant="normal">_</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\hat y=z\_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">_2</span></span></span></span>，所以：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>δ</mi><mi mathvariant="normal">_</mi><mn>2</mn><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>z</mi><mi mathvariant="normal">_</mi><mn>2</mn></mrow></mfrac><mo>=</mo><mo>−</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">\delta\_2=\frac{\partial L}{\partial z\_2}=-0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span><span class="mord">_2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3674em;vertical-align:-0.996em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">_2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.996em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.6</span></span></span></span></span>
-<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mi mathvariant="normal">_</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\delta\_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span><span class="mord">_2</span></span></span></span> 表示损失对第二层线性计算结果的偏导数。δ（delta，小写希腊字母）在这里是为了简化记号，不是新的参数，也不是权重的更新量。反向传播把这一局部变化率传给产生 z₂ 的各变量：对 w₂ 乘 h，对 b₂ 乘 1，对 h 乘 w₂。每个乘数来自对应的前向计算公式。</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mi mathvariant="normal">_</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\delta\_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span><span class="mord">_2</span></span></span></span> 表示损失对第二层线性计算结果的偏导数。δ（delta，小写希腊字母）在这里是为了简化记号，不是新的参数，也不是权重的更新量。反向传播把这一局部变化率传给产生 z₂ 的各变量：</p>
+<ul>
+<li>对 w₂：乘 h。</li>
+<li>对 b₂：乘 1。</li>
+<li>对 h：乘 w₂。</li>
+</ul>
+<p>每个乘数来自对应的前向计算公式。</p>
 <h3 id="s-e181de9aad"><strong>4. 计算第二层参数 w₂、b₂</strong><a class="anchor" href="#s-e181de9aad" aria-label="本节链接">#</a></h3>
 <p>第二层公式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mi mathvariant="normal">_</mi><mn>2</mn><mo>=</mo><mi>h</mi><mi>w</mi><mi mathvariant="normal">_</mi><mn>2</mn><mo>+</mo><mi>b</mi><mi mathvariant="normal">_</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">z\_2=hw\_2+b\_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">_2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal">h</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord">_2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal">b</span><span class="mord">_2</span></span></span></span></span>
@@ -196,7 +202,14 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>=</mo><mo>−</mo><mn>0.6</mn><mo>×</mo><mn>2</mn><mo>=</mo><mo>−</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">=-0.6\times2=-1.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.2</span></span></span></span></span>
 <p>由于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>z</mi><mi mathvariant="normal">_</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">h=z\_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">_1</span></span></span></span>，因此：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>δ</mi><mi mathvariant="normal">_</mi><mn>1</mn><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>z</mi><mi mathvariant="normal">_</mi><mn>1</mn></mrow></mfrac><mo>=</mo><mo>−</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">\delta\_1=\frac{\partial L}{\partial z\_1}=-1.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span><span class="mord">_1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3674em;vertical-align:-0.996em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">_1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.996em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.2</span></span></span></span></span>
-<p>第一层通过第二层间接影响损失，因此先计算隐藏输出接收到的梯度，就能继续求第一层参数的偏导。换个角度看，h 如果增加 0.001，w₂=2 会使 z₂ 增加 0.002；而 z₂ 当前的损失导数为 −0.6，所以损失变化约为 −0.6×0.002=−0.0012。除以 h 的改变量 0.001，正好得到 −1.2。这里的梯度传回的是局部变化率，不是把输出数值倒着传一遍。</p>
+<p>第一层通过第二层间接影响损失，因此先计算隐藏输出接收到的梯度，就能继续求第一层参数的偏导。</p>
+<p>换个角度看：</p>
+<ol>
+<li>h 增加 0.001，w₂=2 会使 z₂ 增加 0.002。</li>
+<li>z₂ 当前的损失导数为 −0.6，损失变化约为 −0.6×0.002=−0.0012。</li>
+<li>除以 h 的改变量 0.001，得到约 −1.2。</li>
+</ol>
+<p><strong>梯度传回的是局部变化率，不是把输出数值倒着传一遍。</strong></p>
 <h3 id="s-7fb6ad249b"><strong>6. 计算第一层参数 w₁、b₁</strong><a class="anchor" href="#s-7fb6ad249b" aria-label="本节链接">#</a></h3>
 <p>第一层公式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mi mathvariant="normal">_</mi><mn>1</mn><mo>=</mo><mi>x</mi><mi>w</mi><mi mathvariant="normal">_</mi><mn>1</mn><mo>+</mo><mi>b</mi><mi mathvariant="normal">_</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">z\_1=xw\_1+b\_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">_1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord">_1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal">b</span><span class="mord">_1</span></span></span></span></span>
@@ -470,26 +483,26 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tbody>
 </table></div>
 <p><strong>第三步：用 PyTorch 验证。</strong> 下列代码需安装 PyTorch，不依赖 GPU。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-x = torch.tensor(<span class="hljs-number">2.</span>)
-y = torch.tensor(<span class="hljs-number">10.</span>)
-w1 = torch.tensor(<span class="hljs-number">3.</span>, requires_grad=<span class="hljs-literal">True</span>)
-b1 = torch.tensor(-<span class="hljs-number">2.</span>, requires_grad=<span class="hljs-literal">True</span>)
-w2 = torch.tensor(<span class="hljs-number">2.</span>, requires_grad=<span class="hljs-literal">True</span>)
-b2 = torch.tensor(-<span class="hljs-number">3.</span>, requires_grad=<span class="hljs-literal">True</span>)
-
-z1 = w1 * x + b1
-a1 = torch.relu(z1)
-z2 = w2 * a1 + b2
-a2 = torch.relu(z2)
-loss = <span class="hljs-number">0.5</span> * (a2 - y)**<span class="hljs-number">2</span>
-loss.backward()
-
-<span class="hljs-built_in">print</span>(a1.item(), a2.item(), loss.item())  <span class="hljs-comment"># 4.0 5.0 12.5</span>
-grads = [p.grad.item() <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> (w1, b1, w2, b2)]
-<span class="hljs-built_in">print</span>(grads)  <span class="hljs-comment"># [-20.0, -10.0, -20.0, -5.0]</span>
-<span class="hljs-keyword">assert</span> grads == [-<span class="hljs-number">20.</span>, -<span class="hljs-number">10.</span>, -<span class="hljs-number">20.</span>, -<span class="hljs-number">5.</span>]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">2.</span>)</span></span>
+<span class="code-line"><span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">10.</span>)</span></span>
+<span class="code-line"><span class="code-token">w1</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">3.</span>,</span> <span class="code-token">requires_grad=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">b1</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(-<span class="hljs-number">2.</span>,</span> <span class="code-token">requires_grad=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">w2</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">2.</span>,</span> <span class="code-token">requires_grad=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">b2</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(-<span class="hljs-number">3.</span>,</span> <span class="code-token">requires_grad=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">z1</span> <span class="code-token">=</span> <span class="code-token">w1</span> <span class="code-token">*</span> <span class="code-token">x</span> <span class="code-token">+</span> <span class="code-token">b1</span></span>
+<span class="code-line"><span class="code-token">a1</span> <span class="code-token">=</span> <span class="code-token">torch.relu(z1)</span></span>
+<span class="code-line"><span class="code-token">z2</span> <span class="code-token">=</span> <span class="code-token">w2</span> <span class="code-token">*</span> <span class="code-token">a1</span> <span class="code-token">+</span> <span class="code-token">b2</span></span>
+<span class="code-line"><span class="code-token">a2</span> <span class="code-token">=</span> <span class="code-token">torch.relu(z2)</span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0.5</span></span> <span class="code-token">*</span> <span class="code-token">(a2</span> <span class="code-token">-</span> <span class="code-token">y)**<span class="hljs-number">2</span></span></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(a1.item(),</span> <span class="code-token">a2.item(),</span> <span class="code-token">loss.item())</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">4.0</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">5.0</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">12.5</span></span></span>
+<span class="code-line"><span class="code-token">grads</span> <span class="code-token">=</span> <span class="code-token">[p.grad.item()</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(w1,</span> <span class="code-token">b1,</span> <span class="code-token">w2,</span> <span class="code-token">b2)]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(grads)</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">[-20.0,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">-10.0,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">-20.0,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">-5.0]</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">grads</span> <span class="code-token">==</span> <span class="code-token">[-<span class="hljs-number">20.</span>,</span> <span class="code-token">-<span class="hljs-number">10.</span>,</span> <span class="code-token">-<span class="hljs-number">20.</span>,</span> <span class="code-token">-<span class="hljs-number">5.</span>]</span></span>
 </code></pre></div>
 <p>如果把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 改成 -9，则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_2=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_2=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>。此时损失 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">L=50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">50</span></span></span></span>，模型预测相当差；但第二层 ReLU 在负数区域恒为 0，局部导数也是 0，因而向前层传去的梯度变成 0，四个参数的梯度最终全为 0。可见损失大并不意味着梯度也大，激活函数可能截断梯度。</p>
 <p><strong>单个神经元的求导规则：</strong> 某层权重的梯度等于该层的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span></span></span></span> 乘以该层输入，偏置梯度等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03785em;">δ</span></span></span></span>。继续向前一层求导时，再乘连接权重和前一层激活函数的局部导数。若多条路径影响同一变量，须把各条路径的梯度相加；多个样本的梯度也要根据损失的求和或取平均方式合并。</p>
@@ -527,47 +540,47 @@ grads = [p.grad.item() <span class="hljs-keyword">for</span> p <span class="hljs
 <p>反向传播时，来自两个分支的梯度会在 x 处相加。这也是残差连接有助于梯度传播的原因之一。</p>
 <h2 id="s-36a7fd2478"><strong>七、用 PyTorch 验证手算结果</strong><a class="anchor" href="#s-36a7fd2478" aria-label="本节链接">#</a></h2>
 <p>使用 Autograd 验证四项参数梯度。</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">import torch
-
-# 初始化参数
-x = torch.tensor(2.0)
-
-w1 = torch.tensor(0.5, requires_grad=True)
-b1 = torch.tensor(0.1, requires_grad=True)
-
-w2 = torch.tensor(2.0, requires_grad=True)
-b2 = torch.tensor(0.2, requires_grad=True)
-
-y = torch.tensor(3.0)
-
-# 前向传播
-z1 = x * w1 + b1
-h = z1
-
-z2 = h * w2 + b2
-y_hat = z2
-
-# 计算 Loss
-loss = 0.5 * (y_hat - y) ** 2
-
-print(&quot;预测值:&quot;, y_hat.item())
-print(&quot;Loss:&quot;, loss.item())
-
-# 反向传播
-loss.backward()
-
-# 查看梯度
-print(&quot;w1.grad:&quot;, w1.grad.item())
-print(&quot;b1.grad:&quot;, b1.grad.item())
-print(&quot;w2.grad:&quot;, w2.grad.item())
-print(&quot;b2.grad:&quot;, b2.grad.item())
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">import</span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">初始化参数</span></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(2.0)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">w1</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(0.5,</span> <span class="code-token">requires_grad=True)</span></span>
+<span class="code-line"><span class="code-token">b1</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(0.1,</span> <span class="code-token">requires_grad=True)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">w2</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(2.0,</span> <span class="code-token">requires_grad=True)</span></span>
+<span class="code-line"><span class="code-token">b2</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(0.2,</span> <span class="code-token">requires_grad=True)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(3.0)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">前向传播</span></span>
+<span class="code-line"><span class="code-token">z1</span> <span class="code-token">=</span> <span class="code-token">x</span> <span class="code-token">*</span> <span class="code-token">w1</span> <span class="code-token">+</span> <span class="code-token">b1</span></span>
+<span class="code-line"><span class="code-token">h</span> <span class="code-token">=</span> <span class="code-token">z1</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">z2</span> <span class="code-token">=</span> <span class="code-token">h</span> <span class="code-token">*</span> <span class="code-token">w2</span> <span class="code-token">+</span> <span class="code-token">b2</span></span>
+<span class="code-line"><span class="code-token">y_hat</span> <span class="code-token">=</span> <span class="code-token">z2</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">计算</span> <span class="code-token">Loss</span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">0.5</span> <span class="code-token">*</span> <span class="code-token">(y_hat</span> <span class="code-token">-</span> <span class="code-token">y)</span> <span class="code-token">**</span> <span class="code-token">2</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">print(&quot;预测值:&quot;,</span> <span class="code-token">y_hat.item())</span></span>
+<span class="code-line"><span class="code-token">print(&quot;Loss:&quot;,</span> <span class="code-token">loss.item())</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">反向传播</span></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">#</span> <span class="code-token">查看梯度</span></span>
+<span class="code-line"><span class="code-token">print(&quot;w1.grad:&quot;,</span> <span class="code-token">w1.grad.item())</span></span>
+<span class="code-line"><span class="code-token">print(&quot;b1.grad:&quot;,</span> <span class="code-token">b1.grad.item())</span></span>
+<span class="code-line"><span class="code-token">print(&quot;w2.grad:&quot;,</span> <span class="code-token">w2.grad.item())</span></span>
+<span class="code-line"><span class="code-token">print(&quot;b2.grad:&quot;,</span> <span class="code-token">b2.grad.item())</span></span>
 </code></pre></div>
 <p>预期输出：</p>
 <p><code>预测值: 2.4 Loss: 0.18 w1.grad: -2.4 b1.grad: -1.2 w2.grad: -0.66 b2.grad: -0.6</code></p>
 <p>输出应与手算四项梯度一致。</p>
 <h3 id="s-107f0f6f0b"><strong>PyTorch 背后做了什么？</strong><a class="anchor" href="#s-107f0f6f0b" aria-label="本节链接">#</a></h3>
 <p>触发反向传播的调用是：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">loss.backward()
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">loss.backward()</span></span>
 </code></pre></div>
 <p>Autograd 的执行过程：</p>
 <ol>
@@ -579,16 +592,16 @@ print(&quot;b2.grad:&quot;, b2.grad.item())
 </ol>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">w1.grad
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">w1.grad</span></span>
 </code></pre></div>
 <p>就是 Loss 对 w₁ 的偏导数。</p>
 </aside>
 <p>注意：<code>.backward()</code> 只计算梯度，不会自动更新参数。</p>
 <p>参数更新通常由优化器完成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer.step()
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">optimizer.step()</span></span>
 </code></pre></div>
 <p>而且 PyTorch 的梯度默认会累积，所以每轮训练通常还要：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer.zero_grad()
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">optimizer.zero_grad()</span></span>
 </code></pre></div>
 <p>这几个操作要分清楚：</p>
 <div class="table-wrap"><table>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>DPO：直接偏好优化 · 大模型学习</title>
   <meta name="description" content="进阶训练技术第52课：DPO：直接偏好优化">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">进阶训练技术　/　第 52 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-be5ea4bd77"><span class="num">02</span><span>DPO 数据：偏好和非偏好回答</span></a><a class="" href="#s-1ce56f3223"><span class="num">03</span><span>如何计算完整回答的对数概率？</span></a><a class="" href="#s-9920c82075"><span class="num">04</span><span>为什么要减掉参考模型的差值</span></a><a class="" href="#s-2b4b2dc2a1"><span class="num">05</span><span>用四个分数计算 DPO 损失</span></a><a class="" href="#s-eddcaa097e"><span class="num">06</span><span>在训练源码中定位四个分数</span></a><a class="" href="#s-8c14442472"><span class="num">07</span><span>偏好数据的判断题</span></a><a class="sub" href="#s-87ed090726"><span>若参考模型已经极度偏爱甲，当前模型也偏爱甲，损失一定低于 \ln2 吗？</span></a><a class="sub" href="#s-d0c24116f3"><span>为什么不能只按两份回复的平均词元概率排序？</span></a><a class="sub" href="#s-0124596753"><span>若把两份回复共同的前两轮对话也纳入求和，会重复奖励历史吗？</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
@@ -37,16 +37,16 @@
 <h2 id="s-be5ea4bd77">DPO 数据：偏好和非偏好回答<a class="anchor" href="#s-be5ea4bd77" aria-label="本节链接">#</a></h2>
 <p>直接偏好优化（Direct Preference Optimization，DPO）使用成对的示例。把问题记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>，偏好的回复记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">y_w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，另一份记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>l</mi></msub></mrow><annotation encoding="application/x-tex">y_l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。先固定用户提供的材料、问题和约束，再评判回答。题目如果变了，两个答案之间的高低就可能与回答质量无关。</p>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py"><code>dataset/lm_dataset.py</code></a> 的 <code>DPODataset</code> 中，<code>chosen</code> 和 <code>rejected</code> 各是一串完整消息。下面展开一条记录以便阅读，写成 JSONL 时应序列化成一行。</p>
-<div class="code-box"><div class="code-label"><span>json</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-json">{
-  &quot;chosen&quot;: [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;北馆下午五点闭馆。公告给了开门时间吗？&quot;},
-    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;没有，公告只说明了闭馆时间。&quot;}
-  ],
-  &quot;rejected&quot;: [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;北馆下午五点闭馆。公告给了开门时间吗？&quot;},
-    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;给了，早上九点开门。&quot;}
-  ]
-}
+<div class="code-box"><div class="code-label"><span>json</span></div><pre><code class="language-json"><span class="code-line"><span class="code-token">{</span></span>
+<span class="code-line">  <span class="code-token">&quot;chosen&quot;:</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">{&quot;role&quot;:</span> <span class="code-token">&quot;user&quot;,</span> <span class="code-token">&quot;content&quot;:</span> <span class="code-token">&quot;北馆下午五点闭馆。公告给了开门时间吗？&quot;},</span></span>
+<span class="code-line">    <span class="code-token">{&quot;role&quot;:</span> <span class="code-token">&quot;assistant&quot;,</span> <span class="code-token">&quot;content&quot;:</span> <span class="code-token">&quot;没有，公告只说明了闭馆时间。&quot;}</span></span>
+<span class="code-line">  <span class="code-token">],</span></span>
+<span class="code-line">  <span class="code-token">&quot;rejected&quot;:</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">{&quot;role&quot;:</span> <span class="code-token">&quot;user&quot;,</span> <span class="code-token">&quot;content&quot;:</span> <span class="code-token">&quot;北馆下午五点闭馆。公告给了开门时间吗？&quot;},</span></span>
+<span class="code-line">    <span class="code-token">{&quot;role&quot;:</span> <span class="code-token">&quot;assistant&quot;,</span> <span class="code-token">&quot;content&quot;:</span> <span class="code-token">&quot;给了，早上九点开门。&quot;}</span></span>
+<span class="code-line">  <span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token">}</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这里判断回答优劣的依据是它是否忠于材料。训练数据应包含短答胜出、长答胜出、答案长度相近三种情况，否则模型可能学成只要字数多就给高分。可以把理由写进独立的标注记录，审查时再抽查两位编辑是否使用了同一标准。</p>
@@ -78,27 +78,33 @@
 | 冻结参考 | −5 | −4 | −1 |
 | 当前策略 | −4 | −5 | 1 |</p>
 <p>当前差值减参考差值是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1-(-1)=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>。取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">\beta=0.15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.15</span></span></span></span>，偏好概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false">(</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>0.574</mn></mrow><annotation encoding="application/x-tex">\sigma(0.3)\approx0.574</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mopen">(</span><span class="mord">0.3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.574</span></span></span></span>，损失约为 0.554。下面把两份答案交换，接着再制造一个两份回复概率都下降的例子。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> exp, log1p
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">compare</span>(<span class="hljs-params">policy, reference, beta=<span class="hljs-number">0.15</span></span>):
-    gap = (policy[<span class="hljs-number">0</span>] - policy[<span class="hljs-number">1</span>]) - (reference[<span class="hljs-number">0</span>] - reference[<span class="hljs-number">1</span>])
-    z = beta * gap
-    loss = <span class="hljs-built_in">max</span>(<span class="hljs-number">0.0</span>, -z) + log1p(exp(-<span class="hljs-built_in">abs</span>(z)))
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;相对差值&quot;</span>, gap, <span class="hljs-string">&quot;偏好概率&quot;</span>, <span class="hljs-built_in">round</span>(exp(-loss), <span class="hljs-number">4</span>),
-          <span class="hljs-string">&quot;损失&quot;</span>, <span class="hljs-built_in">round</span>(loss, <span class="hljs-number">4</span>))
-    <span class="hljs-keyword">return</span> loss
-
-ref = (-<span class="hljs-number">5</span>, -<span class="hljs-number">4</span>)
-base = compare(ref, ref)
-good = compare((-<span class="hljs-number">4</span>, -<span class="hljs-number">5</span>), ref)
-reverse = compare((-<span class="hljs-number">5</span>, -<span class="hljs-number">4</span>), ref[::-<span class="hljs-number">1</span>])
-both_lower = compare((-<span class="hljs-number">6</span>, -<span class="hljs-number">7</span>), ref)
-<span class="hljs-keyword">assert</span> good &lt; base &lt; reverse
-<span class="hljs-keyword">assert</span> good == both_lower
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">math</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">exp,</span> <span class="code-token">log1p</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">compare</span>(<span class="hljs-params">policy,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">reference,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">beta=</span><span class="hljs-params"><span class="hljs-number">0.15</span></span>):</span></span>
+<span class="code-line">    <span class="code-token">gap</span> <span class="code-token">=</span> <span class="code-token">(policy[<span class="hljs-number">0</span>]</span> <span class="code-token">-</span> <span class="code-token">policy[<span class="hljs-number">1</span>])</span> <span class="code-token">-</span> <span class="code-token">(reference[<span class="hljs-number">0</span>]</span> <span class="code-token">-</span> <span class="code-token">reference[<span class="hljs-number">1</span>])</span></span>
+<span class="code-line">    <span class="code-token">z</span> <span class="code-token">=</span> <span class="code-token">beta</span> <span class="code-token">*</span> <span class="code-token">gap</span></span>
+<span class="code-line">    <span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">max</span>(<span class="hljs-number">0.0</span>,</span> <span class="code-token">-z)</span> <span class="code-token">+</span> <span class="code-token">log1p(exp(-<span class="hljs-built_in">abs</span>(z)))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;相对差值&quot;</span>,</span> <span class="code-token">gap,</span> <span class="code-token"><span class="hljs-string">&quot;偏好概率&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(exp(-loss),</span> <span class="code-token"><span class="hljs-number">4</span>),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-string">&quot;损失&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(loss,</span> <span class="code-token"><span class="hljs-number">4</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">loss</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">ref</span> <span class="code-token">=</span> <span class="code-token">(-<span class="hljs-number">5</span>,</span> <span class="code-token">-<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"><span class="code-token">base</span> <span class="code-token">=</span> <span class="code-token">compare(ref,</span> <span class="code-token">ref)</span></span>
+<span class="code-line"><span class="code-token">good</span> <span class="code-token">=</span> <span class="code-token">compare((-<span class="hljs-number">4</span>,</span> <span class="code-token">-<span class="hljs-number">5</span>),</span> <span class="code-token">ref)</span></span>
+<span class="code-line"><span class="code-token">reverse</span> <span class="code-token">=</span> <span class="code-token">compare((-<span class="hljs-number">5</span>,</span> <span class="code-token">-<span class="hljs-number">4</span>),</span> <span class="code-token">ref[::-<span class="hljs-number">1</span>])</span></span>
+<span class="code-line"><span class="code-token">both_lower</span> <span class="code-token">=</span> <span class="code-token">compare((-<span class="hljs-number">6</span>,</span> <span class="code-token">-<span class="hljs-number">7</span>),</span> <span class="code-token">ref)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">good</span> <span class="code-token">&lt;</span> <span class="code-token">base</span> <span class="code-token">&lt;</span> <span class="code-token">reverse</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">good</span> <span class="code-token">==</span> <span class="code-token">both_lower</span></span>
 </code></pre></div>
 <p>最后一组中偏好回复从 -5 降至 -6，另一份从 -4 降至 -7，相对差值仍为 2。仅看到 DPO 损失下降，无法保证偏好回复自身变得更常见。评估时还应记录两条分数曲线，再用独立提示检查实际生成的事实正确性和长度。</p>
 <h2 id="s-eddcaa097e">在训练源码中定位四个分数<a class="anchor" href="#s-eddcaa097e" aria-label="本节链接">#</a></h2>
-<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_dpo.py"><code>trainer/train_dpo.py</code></a> 先把整批偏好回答放在前半部分，其余放在后半部分。<code>logits_to_log_probs</code> 取每个实际目标编号对应的对数概率，<code>dpo_loss</code> 乘上掩码，沿序列求和，再把两半一一配对。本版本的命令行默认 <code>beta</code> 是 0.15。数据集已将输入、目标与掩码的位置对齐到下一词元预测。不同于 SFT 中模型内部执行的错位，这里不能再移动一次。</p>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_dpo.py"><code>trainer/train_dpo.py</code></a> 的处理步骤为：</p>
+<ol>
+<li>将整批偏好回答放在前半部分，其余放在后半部分。</li>
+<li><code>logits_to_log_probs</code> 取每个实际目标编号对应的对数概率。</li>
+<li><code>dpo_loss</code> 乘上掩码，沿序列求和，再把两半一一配对。</li>
+</ol>
+<p>本版本的命令行默认 <code>beta</code> 是 0.15。数据集已将输入、目标与掩码的位置对齐到下一词元预测。不同于 SFT 中模型内部执行的错位，这里不能再移动一次。</p>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>还应检查截断之后两份回复是否仍保有差异。如果两份长回答只有最后一句不同，却都被长度上限截掉，模型读到的两个序列就相同。对确定性计算而言，两份分数相减为零，这条数据无法告诉模型应该偏向哪份回复。</p>
 </aside>

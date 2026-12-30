@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>指令数据集：Instruction、Input、Output · 大模型学习</title>
   <meta name="description" content="SFT 监督微调第42课：指令数据集：Instruction、Input、Output">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">SFT 监督微调　/　第 42 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-c3757e8afc"><span class="num">02</span><span>怎样写清指令、输入和参考答案？</span></a><a class="" href="#s-d1f2dcb92d"><span class="num">03</span><span>MiniMind 的 SFT 数据格式</span></a><a class="" href="#s-2768d4a5e5"><span class="num">04</span><span>从四条原始记录生成并检查三条对话</span></a><a class="" href="#s-250ebcf87d"><span class="num">05</span><span>怎样划分训练集和验证集？</span></a><a class="" href="#s-186fb34e55"><span class="num">06</span><span>指令数据检查题</span></a><a class="sub" href="#s-5dc74eda02"><span>指令要求只返回整数，两个标注员分别写了“9”和“09”。应当简单删除一条吗？</span></a><a class="sub" href="#s-40938fd695"><span>同一公告有四种改写，已经有两种进入训练集，其余两种能拿来估计新公告上的表现吗？</span></a><a class="sub" href="#s-d1e80f6d48"><span>用户原话中出现了模板的助手起始标记，会有什么影响？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
@@ -35,7 +35,13 @@
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
 <h2 id="s-c3757e8afc">怎样写清指令、输入和参考答案？<a class="anchor" href="#s-c3757e8afc" aria-label="本节链接">#</a></h2>
-<p>先不看参考答案，只根据指令与输入检查：要做什么、依据什么材料、日期是什么、答案要用什么格式。如果缺少这些信息就必须追问，应补全输入后再制作训练数据。</p>
+<p>先不看参考答案，只根据指令与输入检查：</p>
+<ul>
+<li><strong>任务</strong>：要做什么？</li>
+<li><strong>依据</strong>：使用哪份材料、什么日期？</li>
+<li><strong>输出</strong>：答案采用什么格式？</li>
+</ul>
+<p>如果缺少这些信息就必须追问，应补全输入后再制作训练数据。</p>
 <p>将 Instruction、Input、Output 分开编辑，再转换为 MiniMind 消息结构。同任务可替换公告，或对同一公告设计不同指令与答案。</p>
 <p>| 字段 | 这条记录的内容 | 删掉之后会怎样 |
 | --- | --- | --- |
@@ -47,7 +53,7 @@
 <p><em>图：同一条公告可以派生好几道题。先把它们归到同一组，才能在评测时留下真正陌生的材料。</em></p>
 <h2 id="s-d1f2dcb92d">MiniMind 的 SFT 数据格式<a class="anchor" href="#s-d1f2dcb92d" aria-label="本节链接">#</a></h2>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py"><code>dataset/lm_dataset.py</code></a> 里，<code>SFTDataset</code> 从每条记录读取 <code>conversations</code>。它是按时间顺序排列的消息列表。每条基本消息包含 <code>role</code> 和 <code>content</code>，需要补充总体规则时还可以先放一条 <code>system</code> 消息。对本课的单轮问答，<code>user</code> 和 <code>assistant</code> 两条已经足够。</p>
-<div class="code-box"><div class="code-label"><span>json</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-json">{&quot;conversations&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;提取周六开门整点，只写数字。\n公告：北馆周六 9 点开门。&quot;},{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;9&quot;}]}
+<div class="code-box"><div class="code-label"><span>json</span></div><pre><code class="language-json"><span class="code-line"><span class="code-token">{&quot;conversations&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;提取周六开门整点，只写数字。\n公告：北馆周六</span> <span class="code-token">9</span> <span class="code-token">点开门。&quot;},{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;9&quot;}]}</span></span>
 </code></pre></div>
 <p>JSONL 文件每个物理行放一个完整 JSON 对象。上面的 <code>\n</code> 在磁盘上是反斜线和字母 n，读取后才成为消息内部的换行。若把漂亮打印的多行 JSON 直接逐行送给检查程序，第一行可能只剩一个左花括号，解析当然会失败。使用 JSON 序列化器还能正确处理引号和反斜线。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
@@ -55,36 +61,36 @@
 </aside>
 <h2 id="s-2768d4a5e5">从四条原始记录生成并检查三条对话<a class="anchor" href="#s-2768d4a5e5" aria-label="本节链接">#</a></h2>
 <p>下面的程序只处理一种受控的公告格式。它先用规则独立提取时间，核对编辑给的答案，再用完整用户消息寻找重复和冲突。这样，故意放错的一行会被挡下来，重复行也不会悄悄占用额外训练次数。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> json
-<span class="hljs-keyword">import</span> re
-
-task = <span class="hljs-string">&quot;依据公告提取周六开门整点，只写数字，缺失写未知。&quot;</span>
-rows = [
-    (<span class="hljs-string">&quot;北馆周六 9 点开门，17 点闭馆。&quot;</span>, <span class="hljs-string">&quot;9&quot;</span>),
-    (<span class="hljs-string">&quot;南馆周六 8 点开门。&quot;</span>, <span class="hljs-string">&quot;8&quot;</span>),
-    (<span class="hljs-string">&quot;东馆周六 17 点闭馆。&quot;</span>, <span class="hljs-string">&quot;未知&quot;</span>),
-    (<span class="hljs-string">&quot;南馆周六 8 点开门。&quot;</span>, <span class="hljs-string">&quot;9&quot;</span>),
-]
-seen = {}
-<span class="hljs-keyword">for</span> material, answer <span class="hljs-keyword">in</span> rows:
-    user = task + <span class="hljs-string">&quot;\n公告：&quot;</span> + material
-    <span class="hljs-keyword">match</span> = re.search(<span class="hljs-string">r&quot;周六 (\d+) 点开门&quot;</span>, material)
-    expected = <span class="hljs-keyword">match</span>.group(<span class="hljs-number">1</span>) <span class="hljs-keyword">if</span> <span class="hljs-keyword">match</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;未知&quot;</span>
-    <span class="hljs-keyword">if</span> answer != expected:
-        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;退回核验&quot;</span>, material, answer, expected)
-        <span class="hljs-keyword">continue</span>
-    <span class="hljs-keyword">if</span> user <span class="hljs-keyword">in</span> seen:
-        <span class="hljs-keyword">assert</span> seen[user] == answer
-        <span class="hljs-keyword">continue</span>
-    seen[user] = answer
-    item = {<span class="hljs-string">&quot;conversations&quot;</span>: [
-        {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: user},
-        {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: answer}
-    ]}
-    line = json.dumps(item, ensure_ascii=<span class="hljs-literal">False</span>)
-    <span class="hljs-keyword">assert</span> json.loads(line) == item
-    <span class="hljs-built_in">print</span>(line)
-<span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(seen) == <span class="hljs-number">3</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">re</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">task</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;依据公告提取周六开门整点，只写数字，缺失写未知。&quot;</span></span></span>
+<span class="code-line"><span class="code-token">rows</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;北馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">9</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门，17</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;9&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;南馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">8</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门。&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;8&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;东馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">17</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未知&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;南馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">8</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门。&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;9&quot;</span>),</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token">seen</span> <span class="code-token">=</span> <span class="code-token">{}</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">material,</span> <span class="code-token">answer</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">rows:</span></span>
+<span class="code-line">    <span class="code-token">user</span> <span class="code-token">=</span> <span class="code-token">task</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n公告：&quot;</span></span> <span class="code-token">+</span> <span class="code-token">material</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">match</span></span> <span class="code-token">=</span> <span class="code-token">re.search(<span class="hljs-string">r&quot;周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">(\d+)</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门&quot;</span>,</span> <span class="code-token">material)</span></span>
+<span class="code-line">    <span class="code-token">expected</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-keyword">match</span>.group(<span class="hljs-number">1</span>)</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">match</span></span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-string">&quot;未知&quot;</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">answer</span> <span class="code-token">!=</span> <span class="code-token">expected:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;退回核验&quot;</span>,</span> <span class="code-token">material,</span> <span class="code-token">answer,</span> <span class="code-token">expected)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">continue</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">user</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">seen:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">seen[user]</span> <span class="code-token">==</span> <span class="code-token">answer</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">continue</span></span></span>
+<span class="code-line">    <span class="code-token">seen[user]</span> <span class="code-token">=</span> <span class="code-token">answer</span></span>
+<span class="code-line">    <span class="code-token">item</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;conversations&quot;</span>:</span> <span class="code-token">[</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token">user},</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;assistant&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token">answer}</span></span>
+<span class="code-line">    <span class="code-token">]}</span></span>
+<span class="code-line">    <span class="code-token">line</span> <span class="code-token">=</span> <span class="code-token">json.dumps(item,</span> <span class="code-token">ensure_ascii=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">json.loads(line)</span> <span class="code-token">==</span> <span class="code-token">item</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(line)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(seen)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">3</span></span></span>
 </code></pre></div>
 <p>前三行各输出一条合法记录，最后一行提示退回核验。若要写成训练文件，只能保存 <code>line</code>，不要把诊断消息混进去。把第一条里的“9 点”换成“九点”再运行。正则表达式读不懂这个新写法，会把它判为缺失。这个实验说明了规则核验的范围，遇到自由文本时应把不认识的格式单独送审。</p>
 <h2 id="s-250ebcf87d">怎样划分训练集和验证集？<a class="anchor" href="#s-250ebcf87d" aria-label="本节链接">#</a></h2>

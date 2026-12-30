@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>残差连接与 LayerNorm _ RMSNorm · 大模型学习</title>
   <meta name="description" content="Transformer 原理第16课：残差连接与 LayerNorm _ RMSNorm">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">Transformer 原理　/　第 16 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-50c499a728"><span class="num">01</span><span>一、为什么需要残差连接？</span></a><a class="" href="#s-c4617597ae"><span class="num">02</span><span>二、残差连接是什么？</span></a><a class="sub" href="#s-860a574605"><span>为什么这样有用？</span></a><a class="sub" href="#s-5f2066c999"><span>残差连接还有一个重要作用：改善梯度传播</span></a><a class="" href="#s-d789de6ee0"><span class="num">03</span><span>三、Transformer 中的残差连接</span></a><a class="" href="#s-796f3b9e34"><span class="num">04</span><span>四、LayerNorm 是什么？</span></a><a class="sub" href="#s-1cbf471013"><span>1. 先计算均值</span></a><a class="sub" href="#s-ea4d4ce994"><span>2. 计算方差</span></a><a class="sub" href="#s-4e4cf8343b"><span>3. 标准化</span></a><a class="sub" href="#s-195181fa4f"><span>4. 为什么还要乘 γ、加 β？</span></a><a class="" href="#s-f7c97d868f"><span class="num">05</span><span>五、LayerNorm 是对谁进行归一化？</span></a><a class="" href="#s-bd234174c1"><span class="num">06</span><span>六、RMSNorm 是什么？为什么大模型喜欢用它？</span></a><a class="sub" href="#s-86cf749303"><span>我们手算一次 RMSNorm</span></a><a class="sub" href="#s-1f828a7a12"><span>两者有什么区别？</span></a><a class="" href="#s-1e2b298ad5"><span class="num">07</span><span>七、用 PyTorch 实现两种归一化</span></a><a class="sub" href="#s-7f9989b48c"><span>1. LayerNorm</span></a><a class="sub" href="#s-456f6afe9f"><span>2. RMSNorm</span></a><a class="" href="#s-e9eabaabe8"><span class="num">08</span><span>八、Pre-Norm 和 Post-Norm</span></a><a class="sub" href="#s-bdc72e63e9"><span>1. Post-Norm</span></a><a class="sub" href="#s-89439be090"><span>2. Pre-Norm</span></a><a class="" href="#s-c01eb99b7e"><span class="num">09</span><span>九、把 Attention、FFN、残差和 RMSNorm 组合起来</span></a><a class="" href="#s-9ada2b9cb0"><span class="num">10</span><span>十、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -27,15 +27,19 @@
       <h1>残差连接与 LayerNorm _ RMSNorm</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 16 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="16"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
-<p>大语言模型将 Attention、FFN 重复堆叠多层。一次次计算会改变原输入，梯度也要通过多层传回，容易变得过小或过大。模型设置一条让原输入绕过子层的路径（残差连接），并在子层前后调整特征的数值尺度（归一化），以缓解训练困难。</p>
+<p>大语言模型将 Attention、FFN 重复堆叠多层。一次次计算会改变原输入，梯度也要通过多层传回，容易变得过小或过大。为缓解训练困难，模型引入两种机制：</p>
+<ul>
+<li><strong>残差连接</strong>：设置一条让原输入绕过子层的路径。</li>
+<li><strong>归一化</strong>：在子层前后调整特征的数值尺度。</li>
+</ul>
 </section>
 <h2 id="s-50c499a728">一、为什么需要残差连接？<a class="anchor" href="#s-50c499a728" aria-label="本节链接">#</a></h2>
 <p>先看一个普通神经网络：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入 x
-  ↓
-神经网络 F(x)
-  ↓
-输出
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入</span> <span class="code-token">x</span></span>
+<span class="code-line">  <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">神经网络</span> <span class="code-token">F(x)</span></span>
+<span class="code-line">  <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">输出</span></span>
 </code></pre></div>
 <p>假设输入是：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span>
@@ -46,12 +50,12 @@
 <p>这个例子输出为 7。下一层接收到的只剩 7，不是原来的输入；网络继续变深时，一部分输入信息可能随连续变换丢失。</p>
 <p><strong>每一层都在改变上一层的输出，原始信息可能逐渐丢失。</strong></p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">第 1 层：输入 → 处理
-第 2 层：处理 → 再处理
-第 3 层：再处理 → 继续处理
-第 4 层：继续处理 → 继续处理
-...
-第 50 层
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">第</span> <span class="code-token">1</span> <span class="code-token">层：输入</span> <span class="code-token">→</span> <span class="code-token">处理</span></span>
+<span class="code-line"><span class="code-token">第</span> <span class="code-token">2</span> <span class="code-token">层：处理</span> <span class="code-token">→</span> <span class="code-token">再处理</span></span>
+<span class="code-line"><span class="code-token">第</span> <span class="code-token">3</span> <span class="code-token">层：再处理</span> <span class="code-token">→</span> <span class="code-token">继续处理</span></span>
+<span class="code-line"><span class="code-token">第</span> <span class="code-token">4</span> <span class="code-token">层：继续处理</span> <span class="code-token">→</span> <span class="code-token">继续处理</span></span>
+<span class="code-line"><span class="code-token">...</span></span>
+<span class="code-line"><span class="code-token">第</span> <span class="code-token">50</span> <span class="code-token">层</span></span>
 </code></pre></div>
 <p>层数越多，信息就需要经过越多次变换。</p>
 <p>反向传播也必须依次经过这些层。各层梯度连乘可能使最终结果越来越接近 0（梯度消失），也可能变得非常大（梯度爆炸）。</p>
@@ -100,7 +104,12 @@
 <p>两边对 x 求导：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>d</mi><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{dy}{dx}=1+\frac{dF(x)}{dx}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.113em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
 <p>导数中的 1 由原输入直接相加得到。即使 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> 的梯度很小，反向传播也有一条绕过这一分支的直接路径。</p>
-<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{dy}{dx}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2772em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">x</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.4461em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 表示 y 对输入 x 的导数，此处固定分支内的权重。利用求导的线性性质，原输入项的导数为 1，F 项按其自身的函数求导。以前面的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F(x)=3x+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 为例：</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{dy}{dx}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2772em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">x</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.4461em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 表示 y 对输入 x 的导数，此处固定分支内的权重。利用求导的线性性质：</p>
+<ul>
+<li>原输入项的导数为 1。</li>
+<li>F 项按其自身的函数求导。</li>
+</ul>
+<p>以前面的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F(x)=3x+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 为例：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mspace width="1em"/><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>4</mn><mo>=</mo><mn>1</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">y=x+(3x+1)=4x+1,\quad \frac{dy}{dx}=4=1+3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span>
 <p>实际 F 是向量变换，直通项对应单位矩阵；存在直通路径不代表梯度一定不消失或爆炸。</p>
 <p>这有助于缓解深层网络的梯度消失问题。</p>
@@ -114,31 +123,31 @@
 <p>第二次残差：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>F</mi><mi>F</mi><mi>N</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_2=x_1+FFN(x_1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">FFN</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
 <p>这意味着：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入 x
-  │
-  ├────────────────────┐
-  ↓                    │
-Attention              │
-  ↓                    │
-  └────────── + ←──────┘
-               │
-               ↓
-              x1
-               │
-  ├────────────────────┐
-  ↓                    │
-    FFN                │
-  ↓                    │
-  └────────── + ←──────┘
-               │
-               ↓
-              x2
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入</span> <span class="code-token">x</span></span>
+<span class="code-line">  <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">├────────────────────┐</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                    <span class="code-token">│</span></span>
+<span class="code-line"><span class="code-token">Attention</span>              <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                    <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">└──────────</span> <span class="code-token">+</span> <span class="code-token">←──────┘</span></span>
+<span class="code-line">               <span class="code-token">│</span></span>
+<span class="code-line">               <span class="code-token">↓</span></span>
+<span class="code-line">              <span class="code-token">x1</span></span>
+<span class="code-line">               <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">├────────────────────┐</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                    <span class="code-token">│</span></span>
+<span class="code-line">    <span class="code-token">FFN</span>                <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                    <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">└──────────</span> <span class="code-token">+</span> <span class="code-token">←──────┘</span></span>
+<span class="code-line">               <span class="code-token">│</span></span>
+<span class="code-line">               <span class="code-token">↓</span></span>
+<span class="code-line">              <span class="code-token">x2</span></span>
 </code></pre></div>
 <p>Transformer 的残差连接要逐元素相加，因此子层输出和被保留的输入应具有相同形状。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：     [2, 4, 512]
-Attention：[2, 4, 512]
-相加结果： [2, 4, 512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：</span>     <span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
+<span class="code-line"><span class="code-token">Attention：[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
+<span class="code-line"><span class="code-token">相加结果：</span> <span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
 </code></pre></div>
 <p>这也是为什么 Attention 和 FFN 最终都要映射回 hidden_size。</p>
 <h2 id="s-796f3b9e34">四、LayerNorm 是什么？<a class="anchor" href="#s-796f3b9e34" aria-label="本节链接">#</a></h2>
@@ -182,7 +191,11 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>：非常小的数，避免除以零。</li>
 </ul>
 <p>先暂时忽略 ε：</p>
-<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是当前 Token 的第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 个特征。方差采用平方偏差，正负偏差不会抵消；这里归一化整个特征向量，分母为特征数而非样本方差中的自由度 n−1。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 加在根号内，以免方差为 0 时出现除零。</p>
+<p>计算时注意两个细节：</p>
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是当前 Token 的第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 个特征。方差采用平方偏差，正负偏差不会抵消；归一化整个特征向量，分母为特征数，而非样本方差中的自由度 n−1。</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 加在根号内，以免方差为 0 时出现除零。</li>
+</ul>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msqrt><mn>5</mn></msqrt><mo>≈</mo><mn>2.236</mn></mrow><annotation encoding="application/x-tex">\sqrt{5}\approx2.236</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.0839em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9561em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">5</span></span></span><span style="top:-2.9161em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
@@ -225,7 +238,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>标准化把均值调整到约 0、方差调整到约 1，但计算下一层时并不一定需要这个范围。γ、β 是可训练参数，允许模型通过训练调整每个特征的缩放和平移。</p>
 <h2 id="s-f7c97d868f">五、LayerNorm 是对谁进行归一化？<a class="anchor" href="#s-f7c97d868f" aria-label="本节链接">#</a></h2>
 <p>假设：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x.shape = [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x.shape</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">3</span>,</span> <span class="code-token"><span class="hljs-number">4</span>]</span></span>
 </code></pre></div>
 <p>含义：</p>
 <ul>
@@ -234,24 +247,24 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>每个 Token 4 个特征。</li>
 </ul>
 <p>LayerNorm 通常对最后一个维度进行归一化：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">norm = nn.LayerNorm(<span class="hljs-number">4</span>)
-output = norm(x)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">norm</span> <span class="code-token">=</span> <span class="code-token">nn.LayerNorm(<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">norm(x)</span></span>
 </code></pre></div>
 <p>也就是：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">第 1 个 Batch
-  Token 1：[4 个特征] → 单独归一化
-  Token 2：[4 个特征] → 单独归一化
-  Token 3：[4 个特征] → 单独归一化
-
-第 2 个 Batch
-  Token 1：[4 个特征] → 单独归一化
-  Token 2：[4 个特征] → 单独归一化
-  Token 3：[4 个特征] → 单独归一化
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">第</span> <span class="code-token">1</span> <span class="code-token">个</span> <span class="code-token">Batch</span></span>
+<span class="code-line">  <span class="code-token">Token</span> <span class="code-token">1：[4</span> <span class="code-token">个特征]</span> <span class="code-token">→</span> <span class="code-token">单独归一化</span></span>
+<span class="code-line">  <span class="code-token">Token</span> <span class="code-token">2：[4</span> <span class="code-token">个特征]</span> <span class="code-token">→</span> <span class="code-token">单独归一化</span></span>
+<span class="code-line">  <span class="code-token">Token</span> <span class="code-token">3：[4</span> <span class="code-token">个特征]</span> <span class="code-token">→</span> <span class="code-token">单独归一化</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">第</span> <span class="code-token">2</span> <span class="code-token">个</span> <span class="code-token">Batch</span></span>
+<span class="code-line">  <span class="code-token">Token</span> <span class="code-token">1：[4</span> <span class="code-token">个特征]</span> <span class="code-token">→</span> <span class="code-token">单独归一化</span></span>
+<span class="code-line">  <span class="code-token">Token</span> <span class="code-token">2：[4</span> <span class="code-token">个特征]</span> <span class="code-token">→</span> <span class="code-token">单独归一化</span></span>
+<span class="code-line">  <span class="code-token">Token</span> <span class="code-token">3：[4</span> <span class="code-token">个特征]</span> <span class="code-token">→</span> <span class="code-token">单独归一化</span></span>
 </code></pre></div>
 <p>每个 Token 各自用其 hidden_size 个特征计算均值与方差。即使一个 batch 中有多个 Token 或不同句子，也不会将它们混在一起归一化。</p>
 <h2 id="s-bd234174c1">六、RMSNorm 是什么？为什么大模型喜欢用它？<a class="anchor" href="#s-bd234174c1" aria-label="本节链接">#</a></h2>
 <p>MiniMind、LLaMA 等架构采用的归一化类型是：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">RMSNorm
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">RMSNorm</span></span>
 </code></pre></div>
 <p>与 LayerNorm 相比，RMSNorm 不需要先计算并减掉均值，仍然能调整向量的尺度。</p>
 <p>先回忆 LayerNorm：</p>
@@ -318,7 +331,9 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>假设暂时：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>γ</mi><mo>=</mo><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\gamma=[1,1,1,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span></span>
 <p>那么输出不变。</p>
-<p>γ 全为 1 时，输出仍是归一化后的向量，而非原始输入。RMSNorm 公式中 n 为特征数，Σ 沿该向量的特征轴求和；所有特征共用同一均方根；例如首项为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><msqrt><mn>30</mn></msqrt><mo>≈</mo><mn>0.365</mn></mrow><annotation encoding="application/x-tex">2/\sqrt{30}\approx0.365</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">2/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">30</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+<p>γ 全为 1 时，输出仍是归一化后的向量，而非原始输入。</p>
+<ul>
+<li><strong>归一化范围</strong>：RMSNorm 公式中 n 为特征数，Σ 沿该向量的特征轴求和；所有特征共用同一均方根。例如首项为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><msqrt><mn>30</mn></msqrt><mo>≈</mo><mn>0.365</mn></mrow><annotation encoding="application/x-tex">2/\sqrt{30}\approx0.365</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">2/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">30</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
@@ -329,7 +344,9 @@ c5.3,-9.3,12,-14,20,-14
 H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.365</span></span></span></span>。忽略 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 时，输出向量（γ 全为 1）的均方根为 1，但均值未必为 0，本例约为 0.913。</p>
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.365</span></span></span></span>。</li>
+<li><strong>归一化结果</strong>：忽略 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 时，输出向量（γ 全为 1）的均方根为 1，但均值未必为 0，本例约为 0.913。</li>
+</ul>
 <p>RMSNorm 只用均方根调整尺度，不先减去均值使其接近零，这称为不进行中心化。</p>
 <p><strong>LayerNorm</strong></p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>γ</mi><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">y=\gamma\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1903em;vertical-align:-0.93em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.1966em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9134em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ϵ</span></span></span><span style="top:-2.8734em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
@@ -404,96 +421,96 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </aside>
 <h2 id="s-1e2b298ad5">七、用 PyTorch 实现两种归一化<a class="anchor" href="#s-1e2b298ad5" aria-label="本节链接">#</a></h2>
 <h3 id="s-7f9989b48c">1. LayerNorm<a class="anchor" href="#s-7f9989b48c" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
-
-x = torch.tensor([
-    [<span class="hljs-number">2.0</span>, <span class="hljs-number">4.0</span>, <span class="hljs-number">6.0</span>, <span class="hljs-number">8.0</span>]
-])
-
-norm = nn.LayerNorm(<span class="hljs-number">4</span>)
-
-output = norm(x)
-
-<span class="hljs-built_in">print</span>(output)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">2.0</span>,</span> <span class="code-token"><span class="hljs-number">4.0</span>,</span> <span class="code-token"><span class="hljs-number">6.0</span>,</span> <span class="code-token"><span class="hljs-number">8.0</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">norm</span> <span class="code-token">=</span> <span class="code-token">nn.LayerNorm(<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">norm(x)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(output)</span></span>
 </code></pre></div>
 <h3 id="s-456f6afe9f">2. RMSNorm<a class="anchor" href="#s-456f6afe9f" aria-label="本节链接">#</a></h3>
 <p>PyTorch 的新版本提供了：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">rms_norm = nn.RMSNorm(<span class="hljs-number">4</span>)
-
-output = rms_norm(x)
-
-<span class="hljs-built_in">print</span>(output)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">rms_norm</span> <span class="code-token">=</span> <span class="code-token">nn.RMSNorm(<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">rms_norm(x)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(output)</span></span>
 </code></pre></div>
 <p>为了理解原理，我们也可以自己实现：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RMSNorm</span>(nn.Module):
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, hidden_size, eps=<span class="hljs-number">1e-6</span></span>):
-        <span class="hljs-built_in">super</span>().__init__()
-
-        <span class="hljs-variable language_">self</span>.eps = eps
-
-        <span class="hljs-variable language_">self</span>.weight = nn.Parameter(
-            torch.ones(hidden_size)
-        )
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x</span>):
-
-        rms = torch.sqrt(
-            x.<span class="hljs-built_in">pow</span>(<span class="hljs-number">2</span>).mean(
-                dim=-<span class="hljs-number">1</span>,
-                keepdim=<span class="hljs-literal">True</span>
-            ) + <span class="hljs-variable language_">self</span>.eps
-        )
-
-        <span class="hljs-keyword">return</span> x / rms * <span class="hljs-variable language_">self</span>.weight
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">RMSNorm</span>(nn.Module):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__init__</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">hidden_size,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">eps=</span><span class="hljs-params"><span class="hljs-number">1e-6</span></span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">super</span>().__init__()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.eps</span> <span class="code-token">=</span> <span class="code-token">eps</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.weight</span> <span class="code-token">=</span> <span class="code-token">nn.Parameter(</span></span>
+<span class="code-line">            <span class="code-token">torch.ones(hidden_size)</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">forward</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">x</span>):</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">rms</span> <span class="code-token">=</span> <span class="code-token">torch.sqrt(</span></span>
+<span class="code-line">            <span class="code-token">x.<span class="hljs-built_in">pow</span>(<span class="hljs-number">2</span>).mean(</span></span>
+<span class="code-line">                <span class="code-token">dim=-<span class="hljs-number">1</span>,</span></span>
+<span class="code-line">                <span class="code-token">keepdim=<span class="hljs-literal">True</span></span></span>
+<span class="code-line">            <span class="code-token">)</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-variable language_">self</span>.eps</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">x</span> <span class="code-token">/</span> <span class="code-token">rms</span> <span class="code-token">*</span> <span class="code-token"><span class="hljs-variable language_">self</span>.weight</span></span>
 </code></pre></div>
 <p>重点看：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x.<span class="hljs-built_in">pow</span>(<span class="hljs-number">2</span>).mean(dim=-<span class="hljs-number">1</span>, keepdim=<span class="hljs-literal">True</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x.<span class="hljs-built_in">pow</span>(<span class="hljs-number">2</span>).mean(dim=-<span class="hljs-number">1</span>,</span> <span class="code-token">keepdim=<span class="hljs-literal">True</span>)</span></span>
 </code></pre></div>
 <p>它就是：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>∑</mo><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\frac{1}{n}\sum x_i^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-symbol large-op" style="position:relative;top:0em;">∑</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span>
 <p>然后：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x / rms * <span class="hljs-variable language_">self</span>.weight
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x</span> <span class="code-token">/</span> <span class="code-token">rms</span> <span class="code-token">*</span> <span class="code-token"><span class="hljs-variable language_">self</span>.weight</span></span>
 </code></pre></div>
 <p>对应：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mi>x</mi><mrow><mi>R</mi><mi>M</mi><mi>S</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>⋅</mo><mi>γ</mi></mrow><annotation encoding="application/x-tex">\frac{x}{RMS(x)}\cdot\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0436em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">RMS</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span></span></span></span></span>
 <p>这里的 <code>weight</code> 就是可学习参数 γ。</p>
 <h2 id="s-e9eabaabe8">八、Pre-Norm 和 Post-Norm<a class="anchor" href="#s-e9eabaabe8" aria-label="本节链接">#</a></h2>
 <p>Transformer 的归一化位置主要有两种选择：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x = x + attention(norm(x))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">x</span> <span class="code-token">+</span> <span class="code-token">attention(norm(x))</span></span>
 </code></pre></div>
 <p>也可能看到：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x = norm(x + attention(x))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">norm(x</span> <span class="code-token">+</span> <span class="code-token">attention(x))</span></span>
 </code></pre></div>
 <h3 id="s-bdc72e63e9">1. Post-Norm<a class="anchor" href="#s-bdc72e63e9" aria-label="本节链接">#</a></h3>
 <p>先计算 Attention，再残差相加，最后归一化：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>A</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=Norm(x+Attention(x))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal">tt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span></span></span></span></span>
 <p>结构：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入 x
-  ↓
-Attention
-  ↓
-与原始 x 相加
-  ↓
-Norm
-  ↓
-输出
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入</span> <span class="code-token">x</span></span>
+<span class="code-line">  <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Attention</span></span>
+<span class="code-line">  <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">与原始</span> <span class="code-token">x</span> <span class="code-token">相加</span></span>
+<span class="code-line">  <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">Norm</span></span>
+<span class="code-line">  <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">输出</span></span>
 </code></pre></div>
 <h3 id="s-89439be090">2. Pre-Norm<a class="anchor" href="#s-89439be090" aria-label="本节链接">#</a></h3>
 <p>先对输入归一化，再进入 Attention，最后残差相加：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>A</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo stretchy="false">(</mo><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=x+Attention(Norm(x))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal">tt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span></span></span></span></span>
 <p>结构：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入 x
-  ├─────────────────────┐
-  ↓                     │
- Norm                   │
-  ↓                     │
-Attention               │
-  ↓                     │
-  └────────── + ←───────┘
-              ↓
-             输出
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入</span> <span class="code-token">x</span></span>
+<span class="code-line">  <span class="code-token">├─────────────────────┐</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                     <span class="code-token">│</span></span>
+<span class="code-line"> <span class="code-token">Norm</span>                   <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                     <span class="code-token">│</span></span>
+<span class="code-line"><span class="code-token">Attention</span>               <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">↓</span>                     <span class="code-token">│</span></span>
+<span class="code-line">  <span class="code-token">└──────────</span> <span class="code-token">+</span> <span class="code-token">←───────┘</span></span>
+<span class="code-line">              <span class="code-token">↓</span></span>
+<span class="code-line">             <span class="code-token">输出</span></span>
 </code></pre></div>
 <p>两者最大区别：</p>
 <div class="table-wrap"><table>
@@ -525,37 +542,37 @@ Attention               │
 <p>第二部分：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>F</mi><mi>F</mi><mi>N</mi><mo stretchy="false">(</mo><mi>R</mi><mi>M</mi><mi>S</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_2=x_1+FFN(RMSNorm(x_1))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">FFN</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">RMSN</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">))</span></span></span></span></span>
 <p>对应代码：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">TransformerBlock</span>(nn.Module):
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, hidden_size</span>):
-        <span class="hljs-built_in">super</span>().__init__()
-
-        <span class="hljs-variable language_">self</span>.attention_norm = nn.RMSNorm(hidden_size)
-        <span class="hljs-variable language_">self</span>.ffn_norm = nn.RMSNorm(hidden_size)
-
-        <span class="hljs-variable language_">self</span>.attention = MultiHeadAttention(
-            hidden_size,
-            num_heads=<span class="hljs-number">8</span>
-        )
-
-        <span class="hljs-variable language_">self</span>.ffn = SwiGLUFFN(
-            hidden_size,
-            intermediate_size=<span class="hljs-number">1365</span>
-        )
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x</span>):
-
-        <span class="hljs-comment"># Attention + Residual</span>
-        x = x + <span class="hljs-variable language_">self</span>.attention(
-            <span class="hljs-variable language_">self</span>.attention_norm(x)
-        )
-
-        <span class="hljs-comment"># FFN + Residual</span>
-        x = x + <span class="hljs-variable language_">self</span>.ffn(
-            <span class="hljs-variable language_">self</span>.ffn_norm(x)
-        )
-
-        <span class="hljs-keyword">return</span> x
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">TransformerBlock</span>(nn.Module):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__init__</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">hidden_size</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">super</span>().__init__()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.attention_norm</span> <span class="code-token">=</span> <span class="code-token">nn.RMSNorm(hidden_size)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.ffn_norm</span> <span class="code-token">=</span> <span class="code-token">nn.RMSNorm(hidden_size)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.attention</span> <span class="code-token">=</span> <span class="code-token">MultiHeadAttention(</span></span>
+<span class="code-line">            <span class="code-token">hidden_size,</span></span>
+<span class="code-line">            <span class="code-token">num_heads=<span class="hljs-number">8</span></span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.ffn</span> <span class="code-token">=</span> <span class="code-token">SwiGLUFFN(</span></span>
+<span class="code-line">            <span class="code-token">hidden_size,</span></span>
+<span class="code-line">            <span class="code-token">intermediate_size=<span class="hljs-number">1365</span></span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">forward</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">x</span>):</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Attention</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">+</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Residual</span></span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">x</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-variable language_">self</span>.attention(</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-variable language_">self</span>.attention_norm(x)</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">FFN</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">+</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Residual</span></span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">x</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-variable language_">self</span>.ffn(</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-variable language_">self</span>.ffn_norm(x)</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">x</span></span>
 </code></pre></div>
 <p>这里使用的是我们前面课程自己实现的 <code>MultiHeadAttention</code> 和 <code>SwiGLUFFN</code>。</p>
 <p>真实 MiniMind 代码可能在 Attention、RoPE、缓存和归一化细节上有所不同，后面会逐个阅读。</p>

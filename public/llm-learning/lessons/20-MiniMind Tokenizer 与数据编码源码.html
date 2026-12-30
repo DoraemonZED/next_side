@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>MiniMind Tokenizer 与数据编码源码 · 大模型学习</title>
   <meta name="description" content="MiniMind 源码阅读第20课：MiniMind Tokenizer 与数据编码源码">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">MiniMind 源码阅读　/　第 20 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-69e4ce72ea"><span class="num">01</span><span>编号与词表映射</span></a><a class="" href="#s-f06ee2b596"><span class="num">02</span><span>项目启动时加载了哪些信息</span></a><a class="" href="#s-50ed50ada5"><span class="num">03</span><span>检查两个分词器是否兼容</span></a><a class="" href="#s-81ea6336af"><span class="num">04</span><span>用 MiniMind 分词器编码一条真实样本</span></a><a class="sub" href="#s-f7f4d6fa34"><span>设计一份可以随权重一起保存的检查记录</span></a><a class="" href="#s-20357d9bf5"><span class="num">05</span><span>判断错误属于哪一层</span></a><a class="sub" href="#s-1446ba22be"><span>两个分词器各自都能完美往返，能否证明它们兼容同一套权重？</span></a><a class="sub" href="#s-2e12841bb8"><span>给教学序列加开头、结束，再补到七个位置，掩码是什么？</span></a><a class="sub" href="#s-bb1425166d"><span>模型有 6400 行，新增符号的 ID 为 6400，会发生什么？</span></a><a class="" href="#s-49faec3e36"><span class="num">06</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
@@ -44,49 +44,61 @@
 <p><em>图：本例的数字只服务于手算。真实编号应由课程指定的本地分词器打印，不能凭汉字顺序猜测。</em></p>
 <h2 id="s-f06ee2b596">项目启动时加载了哪些信息<a class="anchor" href="#s-f06ee2b596" aria-label="本节链接">#</a></h2>
 <p>跟进 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L141-L156"><code>trainer/trainer_utils.py</code></a> 的 <code>init_model</code>。默认分词器路径是 <code>../model</code>，因为训练脚本以 <code>trainer</code> 目录为工作目录。在仓库根目录单独做实验，路径应写成 <code>./model</code>。路径指错时，优先打印工作目录，确认实际打开的是哪份文件。</p>
-<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer.json"><code>model/tokenizer.json</code></a> 保存编码器运行所需的分词模型和处理规则。检查其中的 <code>model</code>、<code>pre_tokenizer</code> 与 <code>decoder</code>，分别回答「怎样组合已有片段」「进入组合前怎样分段」「怎样恢复文字」。真实的 BPE 根据训练时学到的片段合并优先级切分文本，而非上述最长匹配规则。一个汉字可能对应多个编号，因此单独解码某个编号可能得到替代字符。</p>
-<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer_config.json"><code>model/tokenizer_config.json</code></a> 补充 Transformers 包装器需要的设置，包括要使用的类、特殊标记和对话模板。当前版本把编号 0 的 <code>&lt;|endoftext|&gt;</code> 用于补位，编号 1 的 <code>&lt;|im_start|&gt;</code> 作开头，编号 2 的 <code>&lt;|im_end|&gt;</code> 作结束。不要凭符号名称判断用途；数据处理代码读取的是实际配置的 ID。</p>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer.json"><code>model/tokenizer.json</code></a> 保存编码器运行所需的分词模型和处理规则。主要字段：</p>
+<ul>
+<li><code>model</code>：怎样组合已有片段。</li>
+<li><code>pre_tokenizer</code>：进入组合前怎样分段。</li>
+<li><code>decoder</code>：怎样恢复文字。</li>
+</ul>
+<p>真实的 BPE 根据训练时学到的片段合并优先级切分文本，而非上述最长匹配规则。一个汉字可能对应多个编号，因此单独解码某个编号可能得到替代字符。</p>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer_config.json"><code>model/tokenizer_config.json</code></a> 补充 Transformers 包装器需要的设置，包括要使用的类、特殊标记和对话模板。当前版本的特殊标记为：</p>
+<ul>
+<li>编号 0：<code>&lt;|endoftext|&gt;</code>，用于补位。</li>
+<li>编号 1：<code>&lt;|im_start|&gt;</code>，用于开头。</li>
+<li>编号 2：<code>&lt;|im_end|&gt;</code>，用于结束。</li>
+</ul>
+<p><strong>不要凭符号名称判断用途</strong>；数据处理代码读取的是实际配置的 ID。</p>
 <h2 id="s-50ed50ada5">检查两个分词器是否兼容<a class="anchor" href="#s-50ed50ada5" aria-label="本节链接">#</a></h2>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">pieces = [<span class="hljs-string">&quot;[PAD]&quot;</span>, <span class="hljs-string">&quot;[BOS]&quot;</span>, <span class="hljs-string">&quot;[EOS]&quot;</span>, <span class="hljs-string">&quot;河&quot;</span>, <span class="hljs-string">&quot;面&quot;</span>, <span class="hljs-string">&quot;结冰&quot;</span>, <span class="hljs-string">&quot;河面&quot;</span>, <span class="hljs-string">&quot;了&quot;</span>]
-text = <span class="hljs-string">&quot;河面结冰了&quot;</span>
-ids = []
-i = <span class="hljs-number">0</span>
-<span class="hljs-keyword">while</span> i &lt; <span class="hljs-built_in">len</span>(text):
-    choices = [j <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>, <span class="hljs-built_in">len</span>(pieces))
-               <span class="hljs-keyword">if</span> text.startswith(pieces[j], i)]
-    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> choices:
-        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">f&quot;未覆盖字符，位置 <span class="hljs-subst">{i}</span>&quot;</span>)
-    j = <span class="hljs-built_in">max</span>(choices, key=<span class="hljs-keyword">lambda</span> k: <span class="hljs-built_in">len</span>(pieces[k]))
-    ids.append(j)
-    i += <span class="hljs-built_in">len</span>(pieces[j])
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">decode</span>(<span class="hljs-params">table, seq</span>):
-    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>.join(table[j] <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> seq)
-
-<span class="hljs-keyword">assert</span> decode(pieces, ids) == text
-swapped = pieces.copy()
-swapped[<span class="hljs-number">5</span>], swapped[<span class="hljs-number">6</span>] = swapped[<span class="hljs-number">6</span>], swapped[<span class="hljs-number">5</span>]
-<span class="hljs-built_in">print</span>(ids, decode(swapped, ids))
-<span class="hljs-built_in">print</span>([<span class="hljs-number">1</span>, *ids, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>])
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">pieces</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;[PAD]&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;[BOS]&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;[EOS]&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;河&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;面&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;结冰&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;河面&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;了&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">text</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;河面结冰了&quot;</span></span></span>
+<span class="code-line"><span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token">i</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">while</span></span> <span class="code-token">i</span> <span class="code-token">&lt;</span> <span class="code-token"><span class="hljs-built_in">len</span>(text):</span></span>
+<span class="code-line">    <span class="code-token">choices</span> <span class="code-token">=</span> <span class="code-token">[j</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">j</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>,</span> <span class="code-token"><span class="hljs-built_in">len</span>(pieces))</span></span>
+<span class="code-line">               <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">text.startswith(pieces[j],</span> <span class="code-token">i)]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">choices:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">f&quot;未覆盖字符，位置</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{i}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">j</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">max</span>(choices,</span> <span class="code-token">key=<span class="hljs-keyword">lambda</span></span> <span class="code-token">k:</span> <span class="code-token"><span class="hljs-built_in">len</span>(pieces[k]))</span></span>
+<span class="code-line">    <span class="code-token">ids.append(j)</span></span>
+<span class="code-line">    <span class="code-token">i</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-built_in">len</span>(pieces[j])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">decode</span>(<span class="hljs-params">table,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">seq</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;&quot;</span>.join(table[j]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">j</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">seq)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">decode(pieces,</span> <span class="code-token">ids)</span> <span class="code-token">==</span> <span class="code-token">text</span></span>
+<span class="code-line"><span class="code-token">swapped</span> <span class="code-token">=</span> <span class="code-token">pieces.copy()</span></span>
+<span class="code-line"><span class="code-token">swapped[<span class="hljs-number">5</span>],</span> <span class="code-token">swapped[<span class="hljs-number">6</span>]</span> <span class="code-token">=</span> <span class="code-token">swapped[<span class="hljs-number">6</span>],</span> <span class="code-token">swapped[<span class="hljs-number">5</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(ids,</span> <span class="code-token">decode(swapped,</span> <span class="code-token">ids))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>([<span class="hljs-number">1</span>,</span> <span class="code-token">*ids,</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span>])</span></span>
 </code></pre></div>
 <p>把输入临时换成「河面结冰了！」。此时失败发生在感叹号处，说明这张手制词表覆盖不足。若为了让程序不报错而默默丢弃感叹号，解码结果就无法复原原始文本。保留空格、换行、标点和中英文混排的测试句，能让这类问题在训练之前暴露出来。</p>
 <h2 id="s-81ea6336af">用 MiniMind 分词器编码一条真实样本<a class="anchor" href="#s-81ea6336af" aria-label="本节链接">#</a></h2>
 <p>下列代码从仓库根目录运行。先只编码正文，再看短句如何补位，最后观察相同文字作为用户消息时增加了哪些角色和边界符号。请同时观察打印的原始编号与解码字符串。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> transformers <span class="hljs-keyword">import</span> AutoTokenizer
-
-tok = AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>, local_files_only=<span class="hljs-literal">True</span>)
-s = <span class="hljs-string">&quot;河面结冰了。&quot;</span>
-ids = tok.encode(s, add_special_tokens=<span class="hljs-literal">False</span>)
-<span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>(tok), tok.vocab_size, <span class="hljs-built_in">max</span>(tok.get_vocab().values()))
-<span class="hljs-built_in">print</span>(tok.pad_token_id, tok.bos_token_id, tok.eos_token_id)
-<span class="hljs-built_in">print</span>(ids, tok.convert_ids_to_tokens(ids))
-<span class="hljs-built_in">print</span>(tok.decode(ids, clean_up_tokenization_spaces=<span class="hljs-literal">False</span>))
-batch = tok([s, <span class="hljs-string">&quot;河&quot;</span>], padding=<span class="hljs-literal">True</span>, add_special_tokens=<span class="hljs-literal">False</span>,
-            return_tensors=<span class="hljs-string">&quot;pt&quot;</span>)
-<span class="hljs-built_in">print</span>(batch.input_ids, batch.attention_mask)
-msg = [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: s}]
-<span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(tok.apply_chat_template(msg, tokenize=<span class="hljs-literal">False</span>,
-                                   add_generation_prompt=<span class="hljs-literal">True</span>)))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">s</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;河面结冰了。&quot;</span></span></span>
+<span class="code-line"><span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token">tok.encode(s,</span> <span class="code-token">add_special_tokens=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>(tok),</span> <span class="code-token">tok.vocab_size,</span> <span class="code-token"><span class="hljs-built_in">max</span>(tok.get_vocab().values()))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(tok.pad_token_id,</span> <span class="code-token">tok.bos_token_id,</span> <span class="code-token">tok.eos_token_id)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(ids,</span> <span class="code-token">tok.convert_ids_to_tokens(ids))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(tok.decode(ids,</span> <span class="code-token">clean_up_tokenization_spaces=<span class="hljs-literal">False</span>))</span></span>
+<span class="code-line"><span class="code-token">batch</span> <span class="code-token">=</span> <span class="code-token">tok([s,</span> <span class="code-token"><span class="hljs-string">&quot;河&quot;</span>],</span> <span class="code-token">padding=<span class="hljs-literal">True</span>,</span> <span class="code-token">add_special_tokens=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">            <span class="code-token">return_tensors=<span class="hljs-string">&quot;pt&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(batch.input_ids,</span> <span class="code-token">batch.attention_mask)</span></span>
+<span class="code-line"><span class="code-token">msg</span> <span class="code-token">=</span> <span class="code-token">[{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token">s}]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(tok.apply_chat_template(msg,</span> <span class="code-token">tokenize=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">                                   <span class="code-token">add_generation_prompt=<span class="hljs-literal">True</span>)))</span></span>
 </code></pre></div>
 <p>将长短不同的句子放进同一个批次时，短句需要补齐到相同长度。<code>input_ids</code> 里放实际编号，<code>attention_mask</code> 里通常用 1 标记正文、0 标记补位。核对编号和掩码是否一一对应，再比较 <code>len(tok)</code> 与基础词表大小。新增符号可能使两者不同，必须保证实际会送进模型的所有编号都落在嵌入表的行号范围内。</p>
 <p>对话模板还会插入角色、换行和回复起点。调试时保留 <code>repr</code> 的结果，空白符也属于输入。若先渲染成字符串再另行编码，应核查边界标记是否已经由模板生成，防止重复添加。预训练数据集会显式补上首尾标记，普通文本不需要套用用户提问的模板。</p>
@@ -106,7 +118,11 @@ msg = [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-str
 <h3 id="s-bb1425166d">模型有 6400 行，新增符号的 ID 为 6400，会发生什么？<a class="anchor" href="#s-bb1425166d" aria-label="本节链接">#</a></h3>
 <p>从零编号的最大合法行号是 6399。访问第 6400 号行会越界。需要同步调整嵌入和输出投影，并训练新增行。仅修改配置文件中的词表数字不能替现有权重增加一行。</p>
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
-<p>请先实际运行 <code>ids = tok.encode(&quot;我喜欢苹果&quot;, add_special_tokens=False)</code>，用 <code>zip(ids, tok.convert_ids_to_tokens(ids))</code> 打印每项。不要预设编号。再 <code>tok([&quot;你好&quot;, &quot;我喜欢苹果和香蕉&quot;], padding=True, return_attention_mask=True)</code>，对比两行的 mask。注意 padding mask 与因果 mask 是两回事。</p>
+<ol>
+<li>实际运行 <code>ids = tok.encode(&quot;我喜欢苹果&quot;, add_special_tokens=False)</code>，用 <code>zip(ids, tok.convert_ids_to_tokens(ids))</code> 打印每项，不要预设编号。</li>
+<li>运行 <code>tok([&quot;你好&quot;, &quot;我喜欢苹果和香蕉&quot;], padding=True, return_attention_mask=True)</code>，对比两行的 mask。</li>
+</ol>
+<p>注意 <strong>padding mask 与因果 mask 是两回事</strong>。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
 <p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>

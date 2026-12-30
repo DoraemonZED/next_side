@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>Chat Template 与对话格式源码 · 大模型学习</title>
   <meta name="description" content="SFT 监督微调第43课：Chat Template 与对话格式源码">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">SFT 监督微调　/　第 43 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-ed19fb91aa"><span class="num">02</span><span>模型收到的是一条有顺序的序列</span></a><a class="" href="#s-05cea288ea"><span class="num">03</span><span>训练序列与推理前缀从哪里开始不同？</span></a><a class="" href="#s-aef2c83fc4"><span class="num">04</span><span>用简化模板演示角色与前缀错位</span></a><a class="" href="#s-bd56191561"><span class="num">05</span><span>用真实分词器检查对话模板输出</span></a><a class="" href="#s-607333d943"><span class="num">06</span><span>边界检查</span></a><a class="sub" href="#s-b349d9918c"><span>用户的上一轮提问已结束，当前问题也已结束，为什么仍需要助手起始部分？</span></a><a class="sub" href="#s-372eab625c"><span>完整序列有 27 个词元，助手正文从下标 21 开始。只想让模型自己写正文，应该保留多少个输入词元？</span></a><a class="sub" href="#s-4bc50dd16b"><span>完整对话在屏幕上看起来相同，分词后的长度却多了一个，应先检查哪里？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
@@ -38,64 +38,69 @@
 <p>对话通常由规则、用户材料和助手回答构成消息列表；模型输入没有独立 <code>role</code> 列，聊天模板将角色与正文渲染成可编码的有序文本。</p>
 <p>打开 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer_config.json"><code>model/tokenizer_config.json</code></a>，先看 <code>bos_token</code> 和 <code>eos_token</code>。本版本把 <code>&lt;|im_start|&gt;</code> 用作消息开始，把 <code>&lt;|im_end|&gt;</code> 用作消息结束。角色名紧接着开始标记，随后有换行，接着才是正文。一条对话里可以出现多组起止标记。不要因为字段名里有“开始”，就误以为整段只能出现一次。</p>
 <p>对不带工具和额外内容的简单消息，完整模板的渲染结果可以长成下面这样。为了看清空行，这里把换行显示成 <code>\n</code>，每个物理行代表一条消息。</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&lt;|im_start|&gt;system\n只依据公告回答。&lt;|im_end|&gt;\n
-&lt;|im_start|&gt;user\n北馆周六 9 点开门。几点开门？&lt;|im_end|&gt;\n
-&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n9&lt;|im_end|&gt;\n
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">&lt;|im_start|&gt;system\n只依据公告回答。&lt;|im_end|&gt;\n</span></span>
+<span class="code-line"><span class="code-token">&lt;|im_start|&gt;user\n北馆周六</span> <span class="code-token">9</span> <span class="code-token">点开门。几点开门？&lt;|im_end|&gt;\n</span></span>
+<span class="code-line"><span class="code-token">&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n9&lt;|im_end|&gt;\n</span></span>
 </code></pre></div>
 <p>最后一条里有一对空标签，来自这份模板的默认渲染规则。即使编辑只填了一个数字，编码之前也可能出现这些额外字符。<strong>原始消息、模板文本、实际输入编号</strong>是三个可以分别打印和核对的对象。</p>
 <figure><img src="../assets/images/expanded-31.svg" alt="训练与推理共享同一段回答前缀　·　简化示意。消息列表，模板安排边界，分词器编码，最后位置预测" /><figcaption><span class="figure-no">图 43-01</span>训练与推理共享同一段回答前缀　·　简化示意。消息列表，模板安排边界，分词器编码，最后位置预测</figcaption></figure>
 <p><em>图：训练时完整答案已经在序列里。推理时只送到回答之前，再让模型产生第一个新词元。</em></p>
 <h2 id="s-05cea288ea">训练序列与推理前缀从哪里开始不同？<a class="anchor" href="#s-05cea288ea" aria-label="本节链接">#</a></h2>
-<p>把上述三条消息一起交给 <code>apply_chat_template</code>，<code>add_generation_prompt=False</code>，适合生成带答案的训练文本。推理时应当拿走最后一条完整回答，只提供前两条，再令 <code>add_generation_prompt=True</code>。模板会补上助手的起始部分，让序列停在可以开始写内容的位置。若把答案也交进去，你测到的可能是让模型接着别人已经给出的解答再写一轮。</p>
+<p>调用 <code>apply_chat_template</code> 时按阶段选择：</p>
+<ul>
+<li><strong>训练</strong>：传入上述三条消息，包含参考回答，设置 <code>add_generation_prompt=False</code>。</li>
+<li><strong>推理</strong>：移除最后一条完整回答，只传前两条，设置 <code>add_generation_prompt=True</code>。模板补上助手的起始部分，让序列停在开始作答之前。</li>
+</ul>
+<p>若把答案也交进去，你测到的可能是让模型接着别人已经给出的解答再写一轮。</p>
 <p>暂时用单字母代替若干完整编号，令 U、A 为用户和助手的头部，E 为结束，N 为换行，Q 为问题，X 为答案。省略系统消息与空标签后，训练序列是 <code>U Q E N A X E N</code>。推理前缀是 <code>U Q E N A</code>，长度为 5，最后一格下标是 4。训练时第 4 格的输出学习预测第 5 格的 X。推理时读取的也是第 4 格的输出。这个对齐关系要落实到分词后的编号。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>假如助手头部后本来带一个换行，却在推理端被 <code>strip()</code> 顺手删掉，最后一格可能就从换行移到了角色名。模型此时很可能先预测换行。如果你只允许生成一个词元，屏幕上就会像什么也没输出。这个例子也解释了为什么排查格式问题时要用 <code>repr</code> 看原始字符串。</p>
 </aside>
 <h2 id="s-aef2c83fc4">用简化模板演示角色与前缀错位<a class="anchor" href="#s-aef2c83fc4" aria-label="本节链接">#</a></h2>
 <p>以下程序仅覆盖本课的普通文本消息。它保留默认的空标签，刻意不实现工具调用等额外分支。观察两个字符串第一次不同的位置，比只比较字符串总长度更有帮助。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">start, end = <span class="hljs-string">&quot;&lt;|im_start|&gt;&quot;</span>, <span class="hljs-string">&quot;&lt;|im_end|&gt;&quot;</span>
-empty = <span class="hljs-string">&quot;&lt;think&gt;\n\n&lt;/think&gt;\n\n&quot;</span>
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">render</span>(<span class="hljs-params">messages, generate=<span class="hljs-literal">False</span></span>):
-    out = []
-    <span class="hljs-keyword">for</span> role, body <span class="hljs-keyword">in</span> messages:
-        head = start + role + <span class="hljs-string">&quot;\n&quot;</span>
-        <span class="hljs-keyword">if</span> role == <span class="hljs-string">&quot;assistant&quot;</span>:
-            head += empty
-        out.append(head + body + end + <span class="hljs-string">&quot;\n&quot;</span>)
-    <span class="hljs-keyword">if</span> generate:
-        out.append(start + <span class="hljs-string">&quot;assistant\n&quot;</span> + empty)
-    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>.join(out)
-
-dialog = [(<span class="hljs-string">&quot;system&quot;</span>, <span class="hljs-string">&quot;只依据公告回答。&quot;</span>),
-          (<span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;北馆周六 9 点开门。几点开门？&quot;</span>)]
-train = render(dialog + [(<span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;9&quot;</span>)])
-prompt = render(dialog, generate=<span class="hljs-literal">True</span>)
-<span class="hljs-keyword">assert</span> train == prompt + <span class="hljs-string">&quot;9&quot;</span> + end + <span class="hljs-string">&quot;\n&quot;</span>
-bad = prompt.rstrip(<span class="hljs-string">&quot;\n&quot;</span>)
-<span class="hljs-keyword">for</span> text <span class="hljs-keyword">in</span> (prompt, bad):
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;末尾&quot;</span>, <span class="hljs-built_in">repr</span>(text[-<span class="hljs-number">20</span>:]))
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;下一个字符&quot;</span>, <span class="hljs-built_in">repr</span>(train[<span class="hljs-built_in">len</span>(text)]))
-<span class="hljs-keyword">assert</span> train[<span class="hljs-built_in">len</span>(bad)] == <span class="hljs-string">&quot;\n&quot;</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">start,</span> <span class="code-token">end</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;&lt;|im_start|&gt;&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;&lt;|im_end|&gt;&quot;</span></span></span>
+<span class="code-line"><span class="code-token">empty</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;&lt;think&gt;\n\n&lt;/think&gt;\n\n&quot;</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">render</span>(<span class="hljs-params">messages,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">generate=</span><span class="hljs-params"><span class="hljs-literal">False</span></span>):</span></span>
+<span class="code-line">    <span class="code-token">out</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">role,</span> <span class="code-token">body</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">messages:</span></span>
+<span class="code-line">        <span class="code-token">head</span> <span class="code-token">=</span> <span class="code-token">start</span> <span class="code-token">+</span> <span class="code-token">role</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">role</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;assistant&quot;</span>:</span></span>
+<span class="code-line">            <span class="code-token">head</span> <span class="code-token">+=</span> <span class="code-token">empty</span></span>
+<span class="code-line">        <span class="code-token">out.append(head</span> <span class="code-token">+</span> <span class="code-token">body</span> <span class="code-token">+</span> <span class="code-token">end</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">generate:</span></span>
+<span class="code-line">        <span class="code-token">out.append(start</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;assistant\n&quot;</span></span> <span class="code-token">+</span> <span class="code-token">empty)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;&quot;</span>.join(out)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">dialog</span> <span class="code-token">=</span> <span class="code-token">[(<span class="hljs-string">&quot;system&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;只依据公告回答。&quot;</span>),</span></span>
+<span class="code-line">          <span class="code-token">(<span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;北馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">9</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门。几点开门？&quot;</span>)]</span></span>
+<span class="code-line"><span class="code-token">train</span> <span class="code-token">=</span> <span class="code-token">render(dialog</span> <span class="code-token">+</span> <span class="code-token">[(<span class="hljs-string">&quot;assistant&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;9&quot;</span>)])</span></span>
+<span class="code-line"><span class="code-token">prompt</span> <span class="code-token">=</span> <span class="code-token">render(dialog,</span> <span class="code-token">generate=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">train</span> <span class="code-token">==</span> <span class="code-token">prompt</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;9&quot;</span></span> <span class="code-token">+</span> <span class="code-token">end</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span></span></span>
+<span class="code-line"><span class="code-token">bad</span> <span class="code-token">=</span> <span class="code-token">prompt.rstrip(<span class="hljs-string">&quot;\n&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">text</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(prompt,</span> <span class="code-token">bad):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;末尾&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">repr</span>(text[-<span class="hljs-number">20</span>:]))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;下一个字符&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">repr</span>(train[<span class="hljs-built_in">len</span>(text)]))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">train[<span class="hljs-built_in">len</span>(bad)]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span></span></span>
 </code></pre></div>
 <p>两段前缀都满足 <code>train.startswith(text)</code>，但第一段之后是 9，第二段之后还有换行。所以不能只检查提示是不是完整文本的开头，还要确认<strong>下一个要预测的目标</strong>。本例按字符切片；真实词元可能包含多个字符，分别编码两个字符串再拼接，结果也可能与整段编码不同。</p>
 <h2 id="s-bd56191561">用真实分词器检查对话模板输出<a class="anchor" href="#s-bd56191561" aria-label="本节链接">#</a></h2>
 <p>在已安装项目依赖的仓库根目录运行下例。它选择模板保留空标签的分支，对完整序列和提示分别编码。若断言失败，先输出分歧附近的编号和解码结果，检查版本、空白字符及是否重复添加了特殊词元。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> transformers <span class="hljs-keyword">import</span> AutoTokenizer
-tok = AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>, local_files_only=<span class="hljs-literal">True</span>)
-user = {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;北馆周六 9 点开门。几点开门？&quot;</span>}
-answer = {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;9&quot;</span>}
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">encode</span>(<span class="hljs-params">messages, generate</span>):
-    text = tok.apply_chat_template(messages, tokenize=<span class="hljs-literal">False</span>,
-                                   add_generation_prompt=generate,
-                                   open_thinking=<span class="hljs-literal">False</span>)
-    <span class="hljs-keyword">return</span> tok(text, add_special_tokens=<span class="hljs-literal">False</span>).input_ids
-
-p = encode([user], <span class="hljs-literal">True</span>)
-t = encode([user, answer], <span class="hljs-literal">False</span>)
-<span class="hljs-built_in">print</span>(p[-<span class="hljs-number">8</span>:], t[<span class="hljs-built_in">len</span>(p)-<span class="hljs-number">8</span>:<span class="hljs-built_in">len</span>(p)+<span class="hljs-number">4</span>])
-<span class="hljs-keyword">assert</span> t[:<span class="hljs-built_in">len</span>(p)] == p
-<span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(tok.decode(t[<span class="hljs-built_in">len</span>(p):], skip_special_tokens=<span class="hljs-literal">False</span>)))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">user</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;北馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">9</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门。几点开门？&quot;</span>}</span></span>
+<span class="code-line"><span class="code-token">answer</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;assistant&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;9&quot;</span>}</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">encode</span>(<span class="hljs-params">messages,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">generate</span>):</span></span>
+<span class="code-line">    <span class="code-token">text</span> <span class="code-token">=</span> <span class="code-token">tok.apply_chat_template(messages,</span> <span class="code-token">tokenize=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">                                   <span class="code-token">add_generation_prompt=generate,</span></span>
+<span class="code-line">                                   <span class="code-token">open_thinking=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">tok(text,</span> <span class="code-token">add_special_tokens=<span class="hljs-literal">False</span>).input_ids</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">p</span> <span class="code-token">=</span> <span class="code-token">encode([user],</span> <span class="code-token"><span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">t</span> <span class="code-token">=</span> <span class="code-token">encode([user,</span> <span class="code-token">answer],</span> <span class="code-token"><span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(p[-<span class="hljs-number">8</span>:],</span> <span class="code-token">t[<span class="hljs-built_in">len</span>(p)-<span class="hljs-number">8</span>:<span class="hljs-built_in">len</span>(p)+<span class="hljs-number">4</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">t[:<span class="hljs-built_in">len</span>(p)]</span> <span class="code-token">==</span> <span class="code-token">p</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(tok.decode(t[<span class="hljs-built_in">len</span>(p):],</span> <span class="code-token">skip_special_tokens=<span class="hljs-literal">False</span>)))</span></span>
 </code></pre></div>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py"><code>dataset/lm_dataset.py</code></a> 里还要往下追一步。<code>SFTDataset</code> 对普通消息可能随机补入系统提示，模板后处理又会以约八成概率移除固定的空标签片段。于是同一份原始材料经过两次取样，序列长度可能不同。比较训练和推理时，应固定样本、控制随机分支，并在模板后处理结束后再比较。<code>eval_llm.py</code> 的 <code>open_thinking</code> 开关也会改变助手头部的结尾。</p>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>

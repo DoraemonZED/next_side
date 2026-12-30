@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>学习率调度、Checkpoint 与断点续训 · 大模型学习</title>
   <meta name="description" content="从零预训练第36课：学习率调度、Checkpoint 与断点续训">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">从零预训练　/　第 36 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-bc9b5a166a"><span class="num">02</span><span>学习率如何随训练进度变化？</span></a><a class="" href="#s-244e96b90c"><span class="num">03</span><span>模拟训练中断与恢复</span></a><a class="" href="#s-73ef054b55"><span class="num">04</span><span>区分模型权重和训练检查点</span></a><a class="sub" href="#s-4392c15d2d"><span>断点里未必有正在累积的梯度</span></a><a class="" href="#s-532b9d0031"><span class="num">05</span><span>恢复训练时检查哪些日志？</span></a><a class="sub" href="#s-b725cfcede"><span>累积四批，保存间隔为十批，第一次保存是否恰好对齐更新？</span></a><a class="sub" href="#s-98bd6560e3"><span>一个实验是八层，一个是四层，宽度都是 512，能否共用默认保存前缀？</span></a><a class="sub" href="#s-401dde3077"><span>为什么第一条日志不一定恰好显示第 11 批？</span></a><a class="" href="#s-49faec3e36"><span class="num">06</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
@@ -53,30 +53,35 @@
 <p><em>图：曲线上的位置由总计划和实际进度共同决定。只恢复参数不能还原下一次更新的条件。</em></p>
 <h2 id="s-244e96b90c">模拟训练中断与恢复<a class="anchor" href="#s-244e96b90c" aria-label="本节链接">#</a></h2>
 <p>下面把第二轮已经读了十批这一事实写成一个小型进度记录，在内存里重建中断点前后的学习率。最后多算一遍「把总计划改成两倍」会有什么影响。把原计划的恢复值与直接连续运行的结果相比较，比只观察曲线是否平滑更可靠。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> cos, pi, isclose
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">rate</span>(<span class="hljs-params">t, total, peak=<span class="hljs-number">0.001</span>, ratio=<span class="hljs-number">0.2</span></span>):
-    warm = <span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">int</span>(total * ratio)) <span class="hljs-keyword">if</span> ratio &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>
-    <span class="hljs-keyword">if</span> t &lt;= warm <span class="hljs-keyword">and</span> warm:
-        <span class="hljs-keyword">return</span> peak * t / warm
-    u = (t - warm) / <span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>, total - warm)
-    <span class="hljs-keyword">return</span> peak * (<span class="hljs-number">0.55</span> + <span class="hljs-number">0.45</span> * cos(pi * u))
-
-state = <span class="hljs-built_in">dict</span>(epoch=<span class="hljs-number">1</span>, step=<span class="hljs-number">10</span>, batches=<span class="hljs-number">50</span>, epochs=<span class="hljs-number">2</span>)
-done = state[<span class="hljs-string">&quot;epoch&quot;</span>] * state[<span class="hljs-string">&quot;batches&quot;</span>] + state[<span class="hljs-string">&quot;step&quot;</span>]
-total = state[<span class="hljs-string">&quot;epochs&quot;</span>] * state[<span class="hljs-string">&quot;batches&quot;</span>]
-all_rates = [rate(i, total) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, total + <span class="hljs-number">1</span>)]
-remaining = [rate(i, total) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(done + <span class="hljs-number">1</span>, total + <span class="hljs-number">1</span>)]
-<span class="hljs-keyword">assert</span> all_rates[done:] == remaining
-<span class="hljs-keyword">assert</span> isclose(all_rates[<span class="hljs-number">59</span>], <span class="hljs-number">0.00055</span>)
-<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">20</span>, <span class="hljs-number">60</span>, <span class="hljs-number">100</span>):
-    <span class="hljs-built_in">print</span>(step, <span class="hljs-built_in">round</span>(rate(step, total), <span class="hljs-number">8</span>))
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;续训&quot;</span>, remaining[<span class="hljs-number">0</span>], <span class="hljs-string">&quot;延长计划&quot;</span>, rate(done + <span class="hljs-number">1</span>, <span class="hljs-number">2</span> * total))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">math</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">cos,</span> <span class="code-token">pi,</span> <span class="code-token">isclose</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">rate</span>(<span class="hljs-params">t,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">total,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">peak=</span><span class="hljs-params"><span class="hljs-number">0.001</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">ratio=</span><span class="hljs-params"><span class="hljs-number">0.2</span></span>):</span></span>
+<span class="code-line">    <span class="code-token">warm</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-built_in">int</span>(total</span> <span class="code-token">*</span> <span class="code-token">ratio))</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">ratio</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">t</span> <span class="code-token">&lt;=</span> <span class="code-token">warm</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">warm:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">peak</span> <span class="code-token">*</span> <span class="code-token">t</span> <span class="code-token">/</span> <span class="code-token">warm</span></span>
+<span class="code-line">    <span class="code-token">u</span> <span class="code-token">=</span> <span class="code-token">(t</span> <span class="code-token">-</span> <span class="code-token">warm)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">max</span>(<span class="hljs-number">1</span>,</span> <span class="code-token">total</span> <span class="code-token">-</span> <span class="code-token">warm)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">peak</span> <span class="code-token">*</span> <span class="code-token">(<span class="hljs-number">0.55</span></span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">0.45</span></span> <span class="code-token">*</span> <span class="code-token">cos(pi</span> <span class="code-token">*</span> <span class="code-token">u))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">state</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">dict</span>(epoch=<span class="hljs-number">1</span>,</span> <span class="code-token">step=<span class="hljs-number">10</span>,</span> <span class="code-token">batches=<span class="hljs-number">50</span>,</span> <span class="code-token">epochs=<span class="hljs-number">2</span>)</span></span>
+<span class="code-line"><span class="code-token">done</span> <span class="code-token">=</span> <span class="code-token">state[<span class="hljs-string">&quot;epoch&quot;</span>]</span> <span class="code-token">*</span> <span class="code-token">state[<span class="hljs-string">&quot;batches&quot;</span>]</span> <span class="code-token">+</span> <span class="code-token">state[<span class="hljs-string">&quot;step&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">total</span> <span class="code-token">=</span> <span class="code-token">state[<span class="hljs-string">&quot;epochs&quot;</span>]</span> <span class="code-token">*</span> <span class="code-token">state[<span class="hljs-string">&quot;batches&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">all_rates</span> <span class="code-token">=</span> <span class="code-token">[rate(i,</span> <span class="code-token">total)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>,</span> <span class="code-token">total</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>)]</span></span>
+<span class="code-line"><span class="code-token">remaining</span> <span class="code-token">=</span> <span class="code-token">[rate(i,</span> <span class="code-token">total)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(done</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token">total</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>)]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">all_rates[done:]</span> <span class="code-token">==</span> <span class="code-token">remaining</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">isclose(all_rates[<span class="hljs-number">59</span>],</span> <span class="code-token"><span class="hljs-number">0.00055</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">step</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">20</span>,</span> <span class="code-token"><span class="hljs-number">60</span>,</span> <span class="code-token"><span class="hljs-number">100</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(step,</span> <span class="code-token"><span class="hljs-built_in">round</span>(rate(step,</span> <span class="code-token">total),</span> <span class="code-token"><span class="hljs-number">8</span>))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;续训&quot;</span>,</span> <span class="code-token">remaining[<span class="hljs-number">0</span>],</span> <span class="code-token"><span class="hljs-string">&quot;延长计划&quot;</span>,</span> <span class="code-token">rate(done</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">2</span></span> <span class="code-token">*</span> <span class="code-token">total))</span></span>
 </code></pre></div>
 <p>总计划翻倍，预热步数也跟着翻倍。第 61 步虽然仍叫第 61 步，却处于另一条曲线的不同位置。若训练结束后决定继续多跑几轮，最好把它当作新的训练阶段，明确说明学习率如何衔接。</p>
 <h2 id="s-73ef054b55">区分模型权重和训练检查点<a class="anchor" href="#s-73ef054b55" aria-label="本节链接">#</a></h2>
 <p>检查 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L59-L69"><code>trainer/train_pretrain.py</code></a> 的保存分支。每到保存间隔或本轮结束，主进程会先输出一份半精度权重，接着调用 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L89-L139"><code>trainer/trainer_utils.py</code></a> 的 <code>lm_checkpoint</code>。后者额外保存优化器、混合精度缩放状态和进度，还会记下进程数量。两处文件承担的任务不同。</p>
-<p>用稠密的 512 维预训练配置和默认前缀举例，从 <code>trainer</code> 目录启动时，<code>../out/pretrain_512.pth</code> 适合载入模型做推理或启动下一阶段。<code>../checkpoints/pretrain_512_resume.pth</code> 用来恢复中断的训练。恢复文件先写到临时路径，再替换正式文件，以降低中途中断留下半份新文件的风险。</p>
+<p>用稠密的 512 维预训练配置和默认前缀举例，从 <code>trainer</code> 目录启动时：</p>
+<ul>
+<li><code>../out/pretrain_512.pth</code>：<strong>普通权重</strong>，用于模型推理或启动下一阶段。</li>
+<li><code>../checkpoints/pretrain_512_resume.pth</code>：<strong>续训检查点</strong>，用于恢复中断的训练。</li>
+</ul>
+<p>恢复文件先写到临时路径，再替换正式文件，以降低中途中断留下半份新文件的风险。</p>
 <p>从另一份权重开始优化时使用 <code>--from_weight</code>。想延续上一次中断的计划，则检查 <code>--from_resume 1</code>，并保留相同的 <code>--save_weight</code> 前缀、宽度和专家配置。若找不到对应恢复文件，当前脚本可以继续进入初始化路径。不能只看到进程启动就认定恢复成功，要核对跳过的批次和第一条新日志。</p>
 <h3 id="s-4392c15d2d">断点里未必有正在累积的梯度<a class="anchor" href="#s-4392c15d2d" aria-label="本节链接">#</a></h3>
 <p>设每四批更新一次，却在第六批保存。第五和第六批的梯度已经累积到参数的梯度缓冲中，尚未提交给优化器。当前保存逻辑没有单独写入这些梯度。恢复后若直接从第七批开始，就只剩第七和第八批的贡献。</p>

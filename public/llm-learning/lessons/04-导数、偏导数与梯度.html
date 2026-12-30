@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>导数、偏导数与梯度 · 大模型学习</title>
   <meta name="description" content="神经网络基础第04课：导数、偏导数与梯度">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">神经网络基础　/　第 04 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-f10bb156a4"><span class="num">01</span><span>1. 什么是函数？</span></a><a class="" href="#s-08c57c9ee4"><span class="num">02</span><span>2. 什么是变化率？</span></a><a class="" href="#s-6b44c39c08"><span class="num">03</span><span>3. 什么是导数？</span></a><a class="sub" href="#s-ac098f188c"><span>3.1 导数的几何意义：切线斜率</span></a><a class="sub" href="#s-5424c03dd3"><span>3.2 导数的数学定义</span></a><a class="sub" href="#s-68e8eb094b"><span>3.3 常见求导规则</span></a><a class="" href="#s-3a5e4d5369"><span class="num">04</span><span>4. 什么是偏导数？</span></a><a class="sub" href="#s-7b419478e0"><span>4.1 偏导数是什么？</span></a><a class="sub" href="#s-fb179c64b7"><span>4.2 实际计算</span></a><a class="sub" href="#s-3dfc2069c0"><span>4.3 为什么神经网络需要偏导数？</span></a><a class="" href="#s-dff2c30b12"><span class="num">05</span><span>5. 什么是梯度（Gradient）？</span></a><a class="sub" href="#s-67046fb73c"><span>5.1 梯度有什么意义？</span></a><a class="sub" href="#s-592930690c"><span>5.2 导数、偏导数、梯度有什么区别？</span></a><a class="sub" href="#s-1632d4a046"><span>5.3 激活值 a、局部导数 f′(z)、损失梯度是什么关系？</span></a><a class="" href="#s-ba205fe174"><span class="num">06</span><span>6. 链式法则（Chain Rule）</span></a><a class="sub" href="#s-f8bd89310d"><span>6.1 一步一步计算</span></a><a class="sub" href="#s-cc43ca93b7"><span>6.2 为什么要相乘？</span></a><a class="sub" href="#s-00c765b7da"><span>6.3 链式法则为什么是反向传播的核心？</span></a><a class="" href="#s-beba9fed94"><span class="num">07</span><span>神经元的计算链</span></a><a class="" href="#s-38274f6f71"><span class="num">08</span><span>7. 实际手动计算一个神经元的完整梯度</span></a><a class="sub" href="#s-c337968412"><span>第一步：前向传播</span></a><a class="sub" href="#s-2e9173e40d"><span>第二步：计算 Loss</span></a><a class="sub" href="#s-d0b0e3d78c"><span>第三步：反向传播</span></a><a class="" href="#s-cc008618dc"><span class="num">09</span><span>反向传播计算结果</span></a><a class="" href="#s-e803f1d661"><span class="num">10</span><span>8. 用 PyTorch 验证手算梯度</span></a><a class="" href="#s-9d3e7e36fd"><span class="num">11</span><span>9. 本节知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -33,7 +33,12 @@
 <p>模型低估了房价，不代表增大每个权重都能改善预测。输入可能为负，后面的计算也可能改变影响方向。损失只有一个数值，要知道应向哪个方向调整参数，需要观察参数略微变化时损失怎样变化。这就用到了偏导数，常用记号为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\partial L}{\partial w}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
 <p>它表示损失函数对权重 w 的偏导数。本课进一步说明其计算依据。</p>
-<p>第一课的图像横轴是房屋面积 x，纵轴是预测价格，目的是观察输入改变时预测如何变化。求参数梯度时，样本保持不变，横轴改成 w 或 b，纵轴是损失 L。这两张图对应不同的函数，求导前必须明确正在改变的是哪个量。</p>
+<p>两类图像的含义不同：</p>
+<ul>
+<li><strong>预测函数：</strong> 第一课的图像横轴是房屋面积 x，纵轴是预测价格，观察输入改变时预测如何变化。</li>
+<li><strong>损失函数：</strong> 求参数梯度时样本保持不变，横轴改成 w 或 b，纵轴是损失 L。</li>
+</ul>
+<p>求导前必须明确正在改变的是哪个量。</p>
 <h2 id="s-f10bb156a4">1. 什么是函数？<a class="anchor" href="#s-f10bb156a4" aria-label="本节链接">#</a></h2>
 <p>函数为每个允许的输入确定唯一的输出。例如：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y=2x+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>
@@ -153,7 +158,13 @@
 \lim_{\Delta x\to0}
 \frac{f(x+\Delta x)-f(x)}{\Delta x}
 }</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.8513em;vertical-align:-1.0843em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.767em;"><span style="top:-4.8513em;"><span class="pstrut" style="height:4.8513em;"></span><span class="boxpad"><span class="mord"><span class="mord"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-2.3557em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">Δ</span><span class="mord mathnormal mtight">x</span><span class="mrel mtight">→</span><span class="mord mtight">0</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">lim</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7443em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Δ</span><span class="mord mathnormal">x</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><span style="top:-3.767em;"><span class="pstrut" style="height:4.8513em;"></span><span class="stretchy fbox" style="height:2.8513em;border-style:solid;border-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.0843em;"><span></span></span></span></span></span></span></span></span></span>
-<p>lim 表示极限：将输入增量趋近于零，得到平均变化率在该点的极限（若存在）。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta x\to0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 读作“Δx 趋近于零”，不是让 x 本身趋近于零。例如在 x=2 处求导，固定 x=2，只让 x 的增量趋近 0。分母仍不能为 0。导数存在时，正、负两侧的增量给出的比值必须趋向同一个数。</p>
+<p>lim 表示极限：将输入增量趋近于零，得到平均变化率在该点的极限（若存在）。</p>
+<p>理解定义时，注意三个条件：</p>
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta x\to0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 读作“Δx 趋近于零”，不是让 x 本身趋近于零。例如在 x=2 处求导，固定 x=2，只让 x 的增量趋近 0。</li>
+<li>分母不能为 0。</li>
+<li>导数存在时，正、负两侧的增量给出的比值必须趋向同一个数。</li>
+</ul>
 <p>现在从定义推导平方函数在任意位置的导数：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow></mfrac></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mi>x</mi><mi mathvariant="normal">Δ</mi><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
 \frac{f(x+\Delta x)-f(x)}{\Delta x}
@@ -299,7 +310,7 @@
 </ul>
 <h3 id="s-3dfc2069c0">4.3 为什么神经网络需要偏导数？<a class="anchor" href="#s-3dfc2069c0" aria-label="本节链接">#</a></h3>
 <p>多输入神经元的计算同时依赖多个参数，例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">z = x * w1 + x * w2 + b
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">z</span> <span class="code-token">=</span> <span class="code-token">x</span> <span class="code-token">*</span> <span class="code-token">w1</span> <span class="code-token">+</span> <span class="code-token">x</span> <span class="code-token">*</span> <span class="code-token">w2</span> <span class="code-token">+</span> <span class="code-token">b</span></span>
 </code></pre></div>
 <p>模型需要分别调整：</p>
 <ul>
@@ -602,52 +613,52 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <hr />
 <h2 id="s-e803f1d661">8. 用 PyTorch 验证手算梯度<a class="anchor" href="#s-e803f1d661" aria-label="本节链接">#</a></h2>
 <p>PyTorch 的 Autograd 自动记录可微运算及依赖关系，并利用链式法则计算梯度，无需手写每个参数的偏导公式。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-<span class="hljs-comment"># 创建需要学习的参数</span>
-w = torch.tensor(<span class="hljs-number">0.5</span>, requires_grad=<span class="hljs-literal">True</span>)
-b = torch.tensor(<span class="hljs-number">0.1</span>, requires_grad=<span class="hljs-literal">True</span>)
-
-<span class="hljs-comment"># 输入和真实答案</span>
-x = torch.tensor(<span class="hljs-number">2.0</span>)
-y = torch.tensor(<span class="hljs-number">3.0</span>)
-
-<span class="hljs-comment"># 前向传播</span>
-z = x * w + b
-pred = z
-
-<span class="hljs-comment"># 计算损失</span>
-loss = <span class="hljs-number">0.5</span> * (pred - y) ** <span class="hljs-number">2</span>
-
-<span class="hljs-comment"># 自动反向传播</span>
-loss.backward()
-
-<span class="hljs-comment"># 查看梯度</span>
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Loss:&quot;</span>, loss.item())
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;w.grad:&quot;</span>, w.grad.item())
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;b.grad:&quot;</span>, b.grad.item())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">创建需要学习的参数</span></span></span>
+<span class="code-line"><span class="code-token">w</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">0.5</span>,</span> <span class="code-token">requires_grad=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">0.1</span>,</span> <span class="code-token">requires_grad=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">输入和真实答案</span></span></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">2.0</span>)</span></span>
+<span class="code-line"><span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(<span class="hljs-number">3.0</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">前向传播</span></span></span>
+<span class="code-line"><span class="code-token">z</span> <span class="code-token">=</span> <span class="code-token">x</span> <span class="code-token">*</span> <span class="code-token">w</span> <span class="code-token">+</span> <span class="code-token">b</span></span>
+<span class="code-line"><span class="code-token">pred</span> <span class="code-token">=</span> <span class="code-token">z</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">计算损失</span></span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0.5</span></span> <span class="code-token">*</span> <span class="code-token">(pred</span> <span class="code-token">-</span> <span class="code-token">y)</span> <span class="code-token">**</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">自动反向传播</span></span></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">查看梯度</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Loss:&quot;</span>,</span> <span class="code-token">loss.item())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;w.grad:&quot;</span>,</span> <span class="code-token">w.grad.item())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;b.grad:&quot;</span>,</span> <span class="code-token">b.grad.item())</span></span>
 </code></pre></div>
 <p>预期输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Loss: 1.805
-w.grad: -3.8
-b.grad: -1.9
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Loss:</span> <span class="code-token">1.805</span></span>
+<span class="code-line"><span class="code-token">w.grad:</span> <span class="code-token">-3.8</span></span>
+<span class="code-line"><span class="code-token">b.grad:</span> <span class="code-token">-1.9</span></span>
 </code></pre></div>
 <p>注意这里：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">requires_grad=<span class="hljs-literal">True</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">requires_grad=<span class="hljs-literal">True</span></span></span>
 </code></pre></div>
 <p>表示告诉 PyTorch：</p>
 <p>这个变量需要参与梯度计算。</p>
 <p>而：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">loss.backward()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">loss.backward()</span></span>
 </code></pre></div>
 <p>就是从 Loss 开始反向传播，自动计算各个参数的梯度。</p>
 <p>反向传播尚未更新参数；参数更新由优化器执行：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">optimizer = torch.optim.SGD([w, b], lr=<span class="hljs-number">0.1</span>)
-
-optimizer.step()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">torch.optim.SGD([w,</span> <span class="code-token">b],</span> <span class="code-token">lr=<span class="hljs-number">0.1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">optimizer.step()</span></span>
 </code></pre></div>
 <p>真实训练中还需要在下一次计算梯度前调用：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">optimizer.zero_grad()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">optimizer.zero_grad()</span></span>
 </code></pre></div>
 <p>因为 PyTorch 默认会累积梯度。</p>
 <hr />

@@ -6,5 +6,10 @@
   --mono:Menlo,Consolas,"Liberation Mono",monospace;
   --roman:Georgia,serif;
   --guide-wash:#edf4ef; --example-wash:#f4f4ee; --note-wash:#f7f1e7;
-  --reading-size:18px; --reading-line:1.88;
+  /* 纸质书与连续阅读稿共享的物理尺寸和正文规格。 */
+  --book-width:210mm; --book-height:297mm;
+  --book-inner:24mm; --book-outer:18mm;
+  --book-top:12.5mm; --book-bottom:12.5mm;
+  --reading-size:11.4pt; --reading-line:1.72;
+  --book-title-size:21pt; --book-code-size:9.5pt; --book-code-leading:1.55;
 }

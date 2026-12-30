@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>MNIST 手写数字识别实战 · 大模型学习</title>
   <meta name="description" content="神经网络基础第08课：MNIST 手写数字识别实战">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">神经网络基础　/　第 08 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-2984e014ca"><span class="num">01</span><span>一、MNIST 是什么？</span></a><a class="" href="#s-c2a3551a3c"><span class="num">02</span><span>二、准备 Python 环境</span></a><a class="" href="#s-ed607281f7"><span class="num">03</span><span>三、加载 MNIST 数据集</span></a><a class="sub" href="#s-b47185dd7d"><span>1. ToTensor() 做了什么？</span></a><a class="sub" href="#s-c60071e003"><span>2. Normalize() 做了什么？</span></a><a class="sub" href="#s-2e18eff9c4"><span>3. DataLoader 做了什么？</span></a><a class="" href="#s-fd5dd7ca5e"><span class="num">04</span><span>四、观察真实数据</span></a><a class="" href="#s-86b72f1972"><span class="num">05</span><span>五、构建 MLP 分类器</span></a><a class="sub" href="#s-dba0b2a32f"><span>1. 为什么需要展平图片？</span></a><a class="sub" href="#s-06506a4c3e"><span>2. 为什么输出层是 10？</span></a><a class="sub" href="#s-4eb2ff1791"><span>3. 为什么最后一层没有 ReLU？</span></a><a class="" href="#s-4d5ad0c5ca"><span class="num">06</span><span>六、计算模型参数量</span></a><a class="" href="#s-fa3aa630d1"><span class="num">07</span><span>七、正式开始训练</span></a><a class="sub" href="#s-53b8e2510b"><span>1. model.train() 是什么？</span></a><a class="sub" href="#s-36405829cc"><span>2. loss.item() 是什么？</span></a><a class="sub" href="#s-b8b644e2d6"><span>3. 训练完成后应该看到什么？</span></a><a class="" href="#s-a06e0187c8"><span class="num">08</span><span>八、测试模型准确率</span></a><a class="sub" href="#s-ae8f2d59e6"><span>评估模式、梯度与预测类别</span></a><a class="" href="#s-b6f786e553"><span class="num">09</span><span>九、保存和加载模型</span></a><a class="sub" href="#s-2a77eecaac"><span>1. 保存参数</span></a><a class="sub" href="#s-e076e41158"><span>2. 加载参数</span></a><a class="" href="#s-d060a3e313"><span class="num">10</span><span>十、让模型识别一张图片</span></a><a class="sub" href="#s-16a6e7ab34"><span>进一步：使用自己写的图片</span></a><a class="" href="#s-7af5d35976"><span class="num">11</span><span>十一、这次实战和 MiniMind 有什么关系？</span></a><a class="" href="#s-dee491684e"><span class="num">12</span><span>十二、本节动手任务</span></a><a class="" href="#s-73311b9758"><span class="num">13</span><span>十三、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -65,101 +65,106 @@ M347 1759 V0 H263 V1759 v1800 v1759 h84z"/></svg></span></span></span><span clas
 </ul>
 <p>模型读入的是这些像素亮度，而不是人眼看到的数字。图片真实写的是 7 还是别的数字，由训练数据中的标签告诉模型。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
-<p>房价回归输入一个面积数值，输出一个可以连续变化的价格。MNIST 输入 784 个像素，输出十个类别分数，再根据概率分布选择类别。两种任务都让模型从数据中学习输入和输出的关系，但输入的内容、预测的结果以及计算误差的损失函数不同。</p>
+<p>两种任务都让模型从数据中学习输入和输出的关系：</p>
+<ul>
+<li><strong>房价回归</strong>：输入一个面积数值，输出一个可以连续变化的价格。</li>
+<li><strong>MNIST 分类</strong>：输入 784 个像素，输出十个类别分数，再根据概率分布选择类别。</li>
+</ul>
+<p>它们的输入内容、预测结果及损失函数不同。</p>
 </aside>
 <h2 id="s-c2a3551a3c">二、准备 Python 环境<a class="anchor" href="#s-c2a3551a3c" aria-label="本节链接">#</a></h2>
 <p>实验需要 Python 和 PyTorch，可在 CPU 上运行。环境配置命令以 Windows PowerShell 为示例；如使用 NVIDIA GPU，还需安装相应驱动及支持 CUDA 的 PyTorch。</p>
 <p>建议新建一个目录：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">minimind-learning/
-└── lesson08-mnist/
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">minimind-learning/</span></span>
+<span class="code-line"><span class="code-token">└──</span> <span class="code-token">lesson08-mnist/</span></span>
 </code></pre></div>
 <p>进入目录，创建虚拟环境：</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">python <span class="hljs-literal">-m</span> venv .venv
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">python</span> <span class="code-token"><span class="hljs-literal">-m</span></span> <span class="code-token">venv</span> <span class="code-token">.venv</span></span>
 </code></pre></div>
 <p>激活：</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">.venv\Scripts\activate
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">.venv\Scripts\activate</span></span>
 </code></pre></div>
 <p>安装 PyTorch。</p>
 <p>如果需要使用 NVIDIA GPU，建议根据当前系统和 NVIDIA 驱动版本，从 PyTorch 官方安装页面选择对应命令：</p>
 <p><a href="https://pytorch.org/get-started/locally/">PyTorch 官方安装页面</a></p>
 <p>然后安装 torchvision 和 Pillow：</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">pip install torchvision pillow matplotlib
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token">torchvision</span> <span class="code-token">pillow</span> <span class="code-token">matplotlib</span></span>
 </code></pre></div>
 <p>验证环境：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;PyTorch:&quot;</span>, torch.__version__)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CUDA 是否可用:&quot;</span>, torch.cuda.is_available())
-
-<span class="hljs-keyword">if</span> torch.cuda.is_available():
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;GPU:&quot;</span>, torch.cuda.get_device_name(<span class="hljs-number">0</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;PyTorch:&quot;</span>,</span> <span class="code-token">torch.__version__)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CUDA</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">是否可用:&quot;</span>,</span> <span class="code-token">torch.cuda.is_available())</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available():</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;GPU:&quot;</span>,</span> <span class="code-token">torch.cuda.get_device_name(<span class="hljs-number">0</span>))</span></span>
 </code></pre></div>
 <p>可能输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">PyTorch: 2.x.x
-CUDA 是否可用: True
-GPU: NVIDIA ...
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">PyTorch:</span> <span class="code-token">2.x.x</span></span>
+<span class="code-line"><span class="code-token">CUDA</span> <span class="code-token">是否可用:</span> <span class="code-token">True</span></span>
+<span class="code-line"><span class="code-token">GPU:</span> <span class="code-token">NVIDIA</span> <span class="code-token">...</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>如果 CUDA 显示 False，也可以先使用 CPU 完成课程，只是训练速度可能慢一些。</p>
 </aside>
 <p>PyTorch 不会自动将计算转移到 GPU，设备需显式指定。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">device = torch.device(
-    <span class="hljs-string">&quot;cuda&quot;</span> <span class="hljs-keyword">if</span> torch.cuda.is_available() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;cpu&quot;</span>
-)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">device</span> <span class="code-token">=</span> <span class="code-token">torch.device(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;cuda&quot;</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available()</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-string">&quot;cpu&quot;</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>模型参数和数据必须位于同一设备，例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model.to(device)
-images.to(device)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model.to(device)</span></span>
+<span class="code-line"><span class="code-token">images.to(device)</span></span>
 </code></pre></div>
 <p>这样模型参数和输入数据才能在同一个设备上计算。</p>
 <h2 id="s-ed607281f7">三、加载 MNIST 数据集<a class="anchor" href="#s-ed607281f7" aria-label="本节链接">#</a></h2>
 <p>通过 <code>datasets.MNIST</code> 读取数据集，并用 DataLoader 按批次提供图像和标签。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> torchvision <span class="hljs-keyword">import</span> datasets, transforms
-<span class="hljs-keyword">from</span> torch.utils.data <span class="hljs-keyword">import</span> DataLoader
-
-<span class="hljs-comment"># 图片预处理</span>
-transform = transforms.Compose([
-    transforms.ToTensor(),
-    transforms.Normalize((<span class="hljs-number">0.1307</span>,), (<span class="hljs-number">0.3081</span>,))
-])
-
-<span class="hljs-comment"># 下载训练集</span>
-train_dataset = datasets.MNIST(
-    root=<span class="hljs-string">&quot;./data&quot;</span>,
-    train=<span class="hljs-literal">True</span>,
-    download=<span class="hljs-literal">True</span>,
-    transform=transform
-)
-
-<span class="hljs-comment"># 下载测试集</span>
-test_dataset = datasets.MNIST(
-    root=<span class="hljs-string">&quot;./data&quot;</span>,
-    train=<span class="hljs-literal">False</span>,
-    download=<span class="hljs-literal">True</span>,
-    transform=transform
-)
-
-<span class="hljs-comment"># 创建 DataLoader</span>
-train_loader = DataLoader(
-    train_dataset,
-    batch_size=<span class="hljs-number">64</span>,
-    shuffle=<span class="hljs-literal">True</span>
-)
-
-test_loader = DataLoader(
-    test_dataset,
-    batch_size=<span class="hljs-number">64</span>,
-    shuffle=<span class="hljs-literal">False</span>
-)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torchvision</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">datasets,</span> <span class="code-token">transforms</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torch.utils.data</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">DataLoader</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">图片预处理</span></span></span>
+<span class="code-line"><span class="code-token">transform</span> <span class="code-token">=</span> <span class="code-token">transforms.Compose([</span></span>
+<span class="code-line">    <span class="code-token">transforms.ToTensor(),</span></span>
+<span class="code-line">    <span class="code-token">transforms.Normalize((<span class="hljs-number">0.1307</span>,),</span> <span class="code-token">(<span class="hljs-number">0.3081</span>,))</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">下载训练集</span></span></span>
+<span class="code-line"><span class="code-token">train_dataset</span> <span class="code-token">=</span> <span class="code-token">datasets.MNIST(</span></span>
+<span class="code-line">    <span class="code-token">root=<span class="hljs-string">&quot;./data&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">train=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">    <span class="code-token">download=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">    <span class="code-token">transform=transform</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">下载测试集</span></span></span>
+<span class="code-line"><span class="code-token">test_dataset</span> <span class="code-token">=</span> <span class="code-token">datasets.MNIST(</span></span>
+<span class="code-line">    <span class="code-token">root=<span class="hljs-string">&quot;./data&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">train=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">    <span class="code-token">download=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">    <span class="code-token">transform=transform</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">创建</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">DataLoader</span></span></span>
+<span class="code-line"><span class="code-token">train_loader</span> <span class="code-token">=</span> <span class="code-token">DataLoader(</span></span>
+<span class="code-line">    <span class="code-token">train_dataset,</span></span>
+<span class="code-line">    <span class="code-token">batch_size=<span class="hljs-number">64</span>,</span></span>
+<span class="code-line">    <span class="code-token">shuffle=<span class="hljs-literal">True</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">test_loader</span> <span class="code-token">=</span> <span class="code-token">DataLoader(</span></span>
+<span class="code-line">    <span class="code-token">test_dataset,</span></span>
+<span class="code-line">    <span class="code-token">batch_size=<span class="hljs-number">64</span>,</span></span>
+<span class="code-line">    <span class="code-token">shuffle=<span class="hljs-literal">False</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>第一次运行会自动下载数据集。</p>
 <h3 id="s-b47185dd7d">1. ToTensor() 做了什么？<a class="anchor" href="#s-b47185dd7d" aria-label="本节链接">#</a></h3>
 <p>原始图片可以理解为：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">28 × 28 的像素矩阵
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">28</span> <span class="code-token">×</span> <span class="code-token">28</span> <span class="code-token">的像素矩阵</span></span>
 </code></pre></div>
 <p>执行：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">transforms.ToTensor()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">transforms.ToTensor()</span></span>
 </code></pre></div>
 <p>会把图片转换成 PyTorch Tensor。</p>
 <p>它主要做两件事：</p>
@@ -169,15 +174,15 @@ test_loader = DataLoader(
 </ol>
 <p>同时增加一个通道维度。</p>
 <p>所以一张图片的形状从：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>变成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>这里的 1 表示灰度图只有一个通道。</p>
 <h3 id="s-c60071e003">2. Normalize() 做了什么？<a class="anchor" href="#s-c60071e003" aria-label="本节链接">#</a></h3>
 <p>代码：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">transforms.Normalize((<span class="hljs-number">0.1307</span>,), (<span class="hljs-number">0.3081</span>,))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">transforms.Normalize((<span class="hljs-number">0.1307</span>,),</span> <span class="code-token">(<span class="hljs-number">0.3081</span>,))</span></span>
 </code></pre></div>
 <p>它执行的计算是：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>x</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow><annotation encoding="application/x-tex">x&#x27;=\frac{x-\mu}{\sigma}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.9463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">μ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
@@ -188,37 +193,42 @@ test_loader = DataLoader(
 </ul>
 <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 是 <code>ToTensor()</code> 后的像素亮度，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">x&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> 是标准化后的亮度。标准差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> 表示数据的离散程度，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span> 是从训练集估计的固定统计量，不是模型权重。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
-<p>标准化后，平均亮度对应 0，比均值高一个标准差的亮度对应 1。例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.4388</mn></mrow><annotation encoding="application/x-tex">x=0.4388</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4388</span></span></span></span> 时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.4388</mn><mo>−</mo><mn>0.1307</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>0.3081</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(0.4388-0.1307)/0.3081=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.4388</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.1307</span><span class="mclose">)</span><span class="mord">/0.3081</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>；纯黑像素标准化后约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.424</mn></mrow><annotation encoding="application/x-tex">-0.424</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.424</span></span></span></span>，表示它比平均亮度低，而非原始亮度为负。</p>
+<p>标准化后的数值含义：</p>
+<ul>
+<li><strong>0</strong>：等于平均亮度。</li>
+<li><strong>1</strong>：比均值高一个标准差，例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.4388</mn></mrow><annotation encoding="application/x-tex">x=0.4388</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4388</span></span></span></span> 时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.4388</mn><mo>−</mo><mn>0.1307</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>0.3081</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(0.4388-0.1307)/0.3081=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.4388</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.1307</span><span class="mclose">)</span><span class="mord">/0.3081</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。</li>
+<li><strong>负数</strong>：低于平均亮度，例如纯黑像素标准化后约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.424</mn></mrow><annotation encoding="application/x-tex">-0.424</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.424</span></span></span></span>，并非原始亮度为负。</li>
+</ul>
 </aside>
 <p>先减去平均值，再除以标准差，整个训练集的像素数值就会接近均值为 0、方差为 1。这样能避免输入数值尺度不合适，通常让模型训练更稳定。</p>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意：标准化之后，像素值不再是 0～1，而是可能出现负数。</p>
 </aside>
 <h3 id="s-2e18eff9c4">3. DataLoader 做了什么？<a class="anchor" href="#s-2e18eff9c4" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">batch_size=<span class="hljs-number">64</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">batch_size=<span class="hljs-number">64</span></span></span>
 </code></pre></div>
 <p>表示每次取 64 张图片。</p>
 <p>一张图片是：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>64 张图片组合起来：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[64, 1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[64,</span> <span class="code-token">1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>这就是 Batch。</p>
 <p><code>shuffle=True</code> 表示每个 Epoch 开始时打乱训练数据顺序，避免模型总是按照固定顺序接触样本。</p>
 <p>测试集通常不需要打乱，所以设置为 False。</p>
 <h2 id="s-fd5dd7ca5e">四、观察真实数据<a class="anchor" href="#s-fd5dd7ca5e" aria-label="本节链接">#</a></h2>
 <p>取一个批次检查张量形状和真实标签。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">images, labels = <span class="hljs-built_in">next</span>(<span class="hljs-built_in">iter</span>(train_loader))
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;图片形状:&quot;</span>, images.shape)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;标签形状:&quot;</span>, labels.shape)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;第一张图片标签:&quot;</span>, labels[<span class="hljs-number">0</span>].item())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">images,</span> <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">next</span>(<span class="hljs-built_in">iter</span>(train_loader))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;图片形状:&quot;</span>,</span> <span class="code-token">images.shape)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;标签形状:&quot;</span>,</span> <span class="code-token">labels.shape)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;第一张图片标签:&quot;</span>,</span> <span class="code-token">labels[<span class="hljs-number">0</span>].item())</span></span>
 </code></pre></div>
 <p>预期：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">图片形状: torch.Size([64, 1, 28, 28])
-标签形状: torch.Size([64])
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">图片形状:</span> <span class="code-token">torch.Size([64,</span> <span class="code-token">1,</span> <span class="code-token">28,</span> <span class="code-token">28])</span></span>
+<span class="code-line"><span class="code-token">标签形状:</span> <span class="code-token">torch.Size([64])</span></span>
 </code></pre></div>
 <p>这里：</p>
 <ul>
@@ -226,32 +236,32 @@ test_loader = DataLoader(
 <li>labels：64 个真实数字标签。</li>
 </ul>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">labels = [7, 2, 1, 0, 4, ...]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">[7,</span> <span class="code-token">2,</span> <span class="code-token">1,</span> <span class="code-token">0,</span> <span class="code-token">4,</span> <span class="code-token">...]</span></span>
 </code></pre></div>
 <p>标签就是图片对应的真实数字。</p>
 <p>我们还可以把图片画出来：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt
-
-image = images[<span class="hljs-number">0</span>]
-
-plt.imshow(
-    image.squeeze(),
-    cmap=<span class="hljs-string">&quot;gray&quot;</span>
-)
-
-plt.title(<span class="hljs-string">f&quot;Label: <span class="hljs-subst">{labels[<span class="hljs-number">0</span>].item()}</span>&quot;</span>)
-plt.axis(<span class="hljs-string">&quot;off&quot;</span>)
-plt.show()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">matplotlib.pyplot</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">plt</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">image</span> <span class="code-token">=</span> <span class="code-token">images[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">plt.imshow(</span></span>
+<span class="code-line">    <span class="code-token">image.squeeze(),</span></span>
+<span class="code-line">    <span class="code-token">cmap=<span class="hljs-string">&quot;gray&quot;</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">plt.title(<span class="hljs-string">f&quot;Label:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{labels[</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">0</span></span></span><span class="hljs-string"><span class="hljs-subst">].item()}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">plt.axis(<span class="hljs-string">&quot;off&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">plt.show()</span></span>
 </code></pre></div>
 <p>这里：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">image.squeeze()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">image.squeeze()</span></span>
 </code></pre></div>
 <p>会去掉尺寸为 1 的通道维度。</p>
 <p>原来：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>变成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>这样 Matplotlib 就能直接显示。</p>
 <h2 id="s-86b72f1972">五、构建 MLP 分类器<a class="anchor" href="#s-86b72f1972" aria-label="本节链接">#</a></h2>
@@ -289,77 +299,77 @@ plt.show()
 </tbody>
 </table></div>
 <p>代码：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
-
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">MNISTModel</span>(nn.Module):
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self</span>):
-        <span class="hljs-built_in">super</span>().__init__()
-
-        <span class="hljs-variable language_">self</span>.network = nn.Sequential(
-            nn.Linear(<span class="hljs-number">784</span>, <span class="hljs-number">256</span>),
-            nn.ReLU(),
-
-            nn.Linear(<span class="hljs-number">256</span>, <span class="hljs-number">128</span>),
-            nn.ReLU(),
-
-            nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">10</span>)
-        )
-
-    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x</span>):
-
-        <span class="hljs-comment"># 展平图片</span>
-        x = x.reshape(x.size(<span class="hljs-number">0</span>), <span class="hljs-number">784</span>)
-
-        <span class="hljs-comment"># 经过神经网络</span>
-        x = <span class="hljs-variable language_">self</span>.network(x)
-
-        <span class="hljs-keyword">return</span> x
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torch</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">MNISTModel</span>(nn.Module):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__init__</span>(<span class="hljs-params">self</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">super</span>().__init__()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.network</span> <span class="code-token">=</span> <span class="code-token">nn.Sequential(</span></span>
+<span class="code-line">            <span class="code-token">nn.Linear(<span class="hljs-number">784</span>,</span> <span class="code-token"><span class="hljs-number">256</span>),</span></span>
+<span class="code-line">            <span class="code-token">nn.ReLU(),</span></span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-token">nn.Linear(<span class="hljs-number">256</span>,</span> <span class="code-token"><span class="hljs-number">128</span>),</span></span>
+<span class="code-line">            <span class="code-token">nn.ReLU(),</span></span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-token">nn.Linear(<span class="hljs-number">128</span>,</span> <span class="code-token"><span class="hljs-number">10</span>)</span></span>
+<span class="code-line">        <span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">forward</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">x</span>):</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">展平图片</span></span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">x.reshape(x.size(<span class="hljs-number">0</span>),</span> <span class="code-token"><span class="hljs-number">784</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">经过神经网络</span></span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-variable language_">self</span>.network(x)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">x</span></span>
 </code></pre></div>
 <h3 id="s-dba0b2a32f">1. 为什么需要展平图片？<a class="anchor" href="#s-dba0b2a32f" aria-label="本节链接">#</a></h3>
 <p>原始输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[64, 1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[64,</span> <span class="code-token">1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>但是我们定义的第一层是：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">784</span>, <span class="hljs-number">256</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">nn.Linear(<span class="hljs-number">784</span>,</span> <span class="code-token"><span class="hljs-number">256</span>)</span></span>
 </code></pre></div>
 <p>它希望每条样本有 784 个特征。</p>
 <p>所以需要：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x = x.reshape(x.size(<span class="hljs-number">0</span>), <span class="hljs-number">784</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">x.reshape(x.size(<span class="hljs-number">0</span>),</span> <span class="code-token"><span class="hljs-number">784</span>)</span></span>
 </code></pre></div>
 <p>变成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[64, 784]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[64,</span> <span class="code-token">784]</span></span>
 </code></pre></div>
 <p>这里：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x.size(<span class="hljs-number">0</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">x.size(<span class="hljs-number">0</span>)</span></span>
 </code></pre></div>
 <p>表示保留 Batch Size。</p>
 <p>如果有 64 张图片，就变成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[64, 784]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[64,</span> <span class="code-token">784]</span></span>
 </code></pre></div>
 <p>如果只有 1 张图片，就变成：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 784]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">784]</span></span>
 </code></pre></div>
 <h3 id="s-06506a4c3e">2. 为什么输出层是 10？<a class="anchor" href="#s-06506a4c3e" aria-label="本节链接">#</a></h3>
 <p>因为我们要识别 10 种数字。</p>
 <p>每个神经元负责输出一个类别对应的分数：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">output[0] → 数字 0 的分数
-output[1] → 数字 1 的分数
-...
-output[9] → 数字 9 的分数
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">output[0]</span> <span class="code-token">→</span> <span class="code-token">数字</span> <span class="code-token">0</span> <span class="code-token">的分数</span></span>
+<span class="code-line"><span class="code-token">output[1]</span> <span class="code-token">→</span> <span class="code-token">数字</span> <span class="code-token">1</span> <span class="code-token">的分数</span></span>
+<span class="code-line"><span class="code-token">...</span></span>
+<span class="code-line"><span class="code-token">output[9]</span> <span class="code-token">→</span> <span class="code-token">数字</span> <span class="code-token">9</span> <span class="code-token">的分数</span></span>
 </code></pre></div>
 <p>上一组索引针对单张图片。如果一次送入多张图片，输出就是一个二维矩阵，使用 output[i, j] 取第 i 张图片的第 j 个类别分数。Logits 只是原始分数，可以为负数，并不是概率。</p>
 <p>我们可以通过：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">probabilities = torch.softmax(output, dim=<span class="hljs-number">1</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">probabilities</span> <span class="code-token">=</span> <span class="code-token">torch.softmax(output,</span> <span class="code-token">dim=<span class="hljs-number">1</span>)</span></span>
 </code></pre></div>
 <p>把它们转换成概率。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">数字 0：0.01
-数字 1：0.02
-数字 2：0.03
-数字 3：0.90
-...
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">数字</span> <span class="code-token">0：0.01</span></span>
+<span class="code-line"><span class="code-token">数字</span> <span class="code-token">1：0.02</span></span>
+<span class="code-line"><span class="code-token">数字</span> <span class="code-token">2：0.03</span></span>
+<span class="code-line"><span class="code-token">数字</span> <span class="code-token">3：0.90</span></span>
+<span class="code-line"><span class="code-token">...</span></span>
 </code></pre></div>
 <p>模型最终预测数字 3。</p>
 <h3 id="s-4eb2ff1791">3. 为什么最后一层没有 ReLU？<a class="anchor" href="#s-4eb2ff1791" aria-label="本节链接">#</a></h3>
@@ -368,7 +378,7 @@ output[9] → 数字 9 的分数
 <h2 id="s-4d5ad0c5ca">六、计算模型参数量<a class="anchor" href="#s-4d5ad0c5ca" aria-label="本节链接">#</a></h2>
 <p>全连接层中的每个神经元都连接所有输入，所以权重数量是输入维度乘输出维度。另外，每个输出神经元有一个偏置，也要计入参数量。</p>
 <p>模型结构：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">784 → 256 → 128 → 10
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">784</span> <span class="code-token">→</span> <span class="code-token">256</span> <span class="code-token">→</span> <span class="code-token">128</span> <span class="code-token">→</span> <span class="code-token">10</span></span>
 </code></pre></div>
 <p>第一层：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>784</mn><mo>×</mo><mn>256</mn><mo>+</mo><mn>256</mn><mo>=</mo><mn>200960</mn></mrow><annotation encoding="application/x-tex">784\times256+256=200960</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">784</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200960</span></span></span></span></span>
@@ -386,110 +396,110 @@ output[9] → 数字 9 的分数
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mn>235146</mn></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">\boxed{235146}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.3244em;vertical-align:-0.34em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9844em;"><span style="top:-3.3244em;"><span class="pstrut" style="height:3.3244em;"></span><span class="boxpad"><span class="mord"><span class="mord"><span class="mord">235146</span></span></span></span></span><span style="top:-2.9844em;"><span class="pstrut" style="height:3.3244em;"></span><span class="stretchy fbox" style="height:1.3244em;border-style:solid;border-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.34em;"><span></span></span></span></span></span></span></span></span></span>
 <p>这些是模型权重和偏置的数量，不随 Batch Size 变化；批量里的图片共享同一套参数。</p>
 <p>可以用代码验证：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MNISTModel()
-
-total_params = <span class="hljs-built_in">sum</span>(
-    p.numel()
-    <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> model.parameters()
-    <span class="hljs-keyword">if</span> p.requires_grad
-)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;参数量:&quot;</span>, total_params)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MNISTModel()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">total_params</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(</span></span>
+<span class="code-line">    <span class="code-token">p.numel()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">model.parameters()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">p.requires_grad</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;参数量:&quot;</span>,</span> <span class="code-token">total_params)</span></span>
 </code></pre></div>
 <p>输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">参数量: 235146
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">参数量:</span> <span class="code-token">235146</span></span>
 </code></pre></div>
 <h2 id="s-fa3aa630d1">七、正式开始训练<a class="anchor" href="#s-fa3aa630d1" aria-label="本节链接">#</a></h2>
 <p>本次训练共进行 5 个 Epoch，即把训练集完整遍历 5 次。每个批次用交叉熵衡量预测与标签的误差，再使用 AdamW 更新模型参数。</p>
 <p>训练代码：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
-<span class="hljs-keyword">from</span> torch.optim <span class="hljs-keyword">import</span> AdamW
-
-device = torch.device(
-    <span class="hljs-string">&quot;cuda&quot;</span> <span class="hljs-keyword">if</span> torch.cuda.is_available() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;cpu&quot;</span>
-)
-
-model = MNISTModel().to(device)
-
-criterion = nn.CrossEntropyLoss()
-
-optimizer = AdamW(
-    model.parameters(),
-    lr=<span class="hljs-number">0.001</span>
-)
-
-epochs = <span class="hljs-number">5</span>
-
-<span class="hljs-keyword">for</span> epoch <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(epochs):
-
-    model.train()
-
-    total_loss = <span class="hljs-number">0</span>
-
-    <span class="hljs-keyword">for</span> images, labels <span class="hljs-keyword">in</span> train_loader:
-
-        <span class="hljs-comment"># 数据放到 GPU 或 CPU</span>
-        images = images.to(device)
-        labels = labels.to(device)
-
-        <span class="hljs-comment"># 1. 清空历史梯度</span>
-        optimizer.zero_grad()
-
-        <span class="hljs-comment"># 2. 前向传播</span>
-        outputs = model(images)
-
-        <span class="hljs-comment"># 3. 计算 Loss</span>
-        loss = criterion(outputs, labels)
-
-        <span class="hljs-comment"># 4. 反向传播</span>
-        loss.backward()
-
-        <span class="hljs-comment"># 5. 更新参数</span>
-        optimizer.step()
-
-        total_loss += loss.item()
-
-    avg_loss = total_loss / <span class="hljs-built_in">len</span>(train_loader)
-
-    <span class="hljs-built_in">print</span>(
-        <span class="hljs-string">f&quot;Epoch [<span class="hljs-subst">{epoch + <span class="hljs-number">1</span>}</span>/<span class="hljs-subst">{epochs}</span>], &quot;</span>
-        <span class="hljs-string">f&quot;Loss: <span class="hljs-subst">{avg_loss:<span class="hljs-number">.4</span>f}</span>&quot;</span>
-    )
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torch</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torch.optim</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AdamW</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">device</span> <span class="code-token">=</span> <span class="code-token">torch.device(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;cuda&quot;</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available()</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-string">&quot;cpu&quot;</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MNISTModel().to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">criterion</span> <span class="code-token">=</span> <span class="code-token">nn.CrossEntropyLoss()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">AdamW(</span></span>
+<span class="code-line">    <span class="code-token">model.parameters(),</span></span>
+<span class="code-line">    <span class="code-token">lr=<span class="hljs-number">0.001</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">epochs</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">5</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">epoch</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(epochs):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">model.train()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">total_loss</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">images,</span> <span class="code-token">labels</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">train_loader:</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">数据放到</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">GPU</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">或</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">CPU</span></span></span>
+<span class="code-line">        <span class="code-token">images</span> <span class="code-token">=</span> <span class="code-token">images.to(device)</span></span>
+<span class="code-line">        <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">labels.to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">1.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">清空历史梯度</span></span></span>
+<span class="code-line">        <span class="code-token">optimizer.zero_grad()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">2.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">前向传播</span></span></span>
+<span class="code-line">        <span class="code-token">outputs</span> <span class="code-token">=</span> <span class="code-token">model(images)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">3.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">计算</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Loss</span></span></span>
+<span class="code-line">        <span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">criterion(outputs,</span> <span class="code-token">labels)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">4.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">反向传播</span></span></span>
+<span class="code-line">        <span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">5.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">更新参数</span></span></span>
+<span class="code-line">        <span class="code-token">optimizer.step()</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token">total_loss</span> <span class="code-token">+=</span> <span class="code-token">loss.item()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">avg_loss</span> <span class="code-token">=</span> <span class="code-token">total_loss</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(train_loader)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">f&quot;Epoch</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">[</span><span class="hljs-string"><span class="hljs-subst">{epoch</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">+</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">1</span></span></span><span class="hljs-string"><span class="hljs-subst">}</span></span><span class="hljs-string">/</span><span class="hljs-string"><span class="hljs-subst">{epochs}</span></span><span class="hljs-string">],</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">&quot;</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">f&quot;Loss:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{avg_loss:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">)</span></span>
 </code></pre></div>
 <p>每个 Batch 的参数更新遵循如下顺序：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">optimizer.zero_grad()
-
-outputs = model(images)
-
-loss = criterion(outputs, labels)
-
-loss.backward()
-
-optimizer.step()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">optimizer.zero_grad()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">outputs</span> <span class="code-token">=</span> <span class="code-token">model(images)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">criterion(outputs,</span> <span class="code-token">labels)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">optimizer.step()</span></span>
 </code></pre></div>
 <h3 id="s-53b8e2510b">1. <code>model.train()</code> 是什么？<a class="anchor" href="#s-53b8e2510b" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model.train()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model.train()</span></span>
 </code></pre></div>
 <p>告诉 PyTorch 当前处于训练模式。</p>
 <p>有些层，例如 Dropout 和 BatchNorm，在训练模式和推理模式下行为不同。</p>
 <p>当前的 MLP 没有使用它们，但仍然建议养成这个习惯。</p>
 <h3 id="s-36405829cc">2. <code>loss.item()</code> 是什么？<a class="anchor" href="#s-36405829cc" aria-label="本节链接">#</a></h3>
 <p>Loss 是标量 Tensor；读取它：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">loss
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">loss</span></span>
 </code></pre></div>
 <p>而：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">loss.item()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">loss.item()</span></span>
 </code></pre></div>
 <p>会把只有一个元素的 Tensor 转换成普通 Python 数字。</p>
 <p>方便统计和打印。</p>
 <h3 id="s-b8b644e2d6">3. 训练完成后应该看到什么？<a class="anchor" href="#s-b8b644e2d6" aria-label="本节链接">#</a></h3>
 <p>训练 Loss 通常会逐渐下降，例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Epoch [1/5], Loss: 0.25
-Epoch [2/5], Loss: 0.10
-Epoch [3/5], Loss: 0.07
-Epoch [4/5], Loss: 0.05
-Epoch [5/5], Loss: 0.04
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Epoch</span> <span class="code-token">[1/5],</span> <span class="code-token">Loss:</span> <span class="code-token">0.25</span></span>
+<span class="code-line"><span class="code-token">Epoch</span> <span class="code-token">[2/5],</span> <span class="code-token">Loss:</span> <span class="code-token">0.10</span></span>
+<span class="code-line"><span class="code-token">Epoch</span> <span class="code-token">[3/5],</span> <span class="code-token">Loss:</span> <span class="code-token">0.07</span></span>
+<span class="code-line"><span class="code-token">Epoch</span> <span class="code-token">[4/5],</span> <span class="code-token">Loss:</span> <span class="code-token">0.05</span></span>
+<span class="code-line"><span class="code-token">Epoch</span> <span class="code-token">[5/5],</span> <span class="code-token">Loss:</span> <span class="code-token">0.04</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这些数值是示意，不是实测记录。随机初始化、运行环境和数据顺序都可能影响结果。代码将各批次的平均损失再求平均；假如最后一批比前几批少，这种方式与按所有样本严格求平均会略有不同。</p>
@@ -498,40 +508,40 @@ Epoch [5/5], Loss: 0.04
 <h2 id="s-a06e0187c8">八、测试模型准确率<a class="anchor" href="#s-a06e0187c8" aria-label="本节链接">#</a></h2>
 <p>Loss 下降并不代表模型一定识别准确。</p>
 <p>所以我们需要使用测试集，检查模型面对没参与训练的数据时表现如何。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">model, test_loader, device</span>):
-
-    model.<span class="hljs-built_in">eval</span>()
-
-    correct = <span class="hljs-number">0</span>
-    total = <span class="hljs-number">0</span>
-
-    <span class="hljs-keyword">with</span> torch.no_grad():
-
-        <span class="hljs-keyword">for</span> images, labels <span class="hljs-keyword">in</span> test_loader:
-
-            images = images.to(device)
-            labels = labels.to(device)
-
-            outputs = model(images)
-
-            <span class="hljs-comment"># 选择分数最大的类别</span>
-            predictions = outputs.argmax(dim=<span class="hljs-number">1</span>)
-
-            correct += (predictions == labels).<span class="hljs-built_in">sum</span>().item()
-            total += labels.size(<span class="hljs-number">0</span>)
-
-    accuracy = correct / total
-
-    <span class="hljs-keyword">return</span> accuracy
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">evaluate</span>(<span class="hljs-params">model,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">test_loader,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">device</span>):</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">model.<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">correct</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token">total</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">images,</span> <span class="code-token">labels</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">test_loader:</span></span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-token">images</span> <span class="code-token">=</span> <span class="code-token">images.to(device)</span></span>
+<span class="code-line">            <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">labels.to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-token">outputs</span> <span class="code-token">=</span> <span class="code-token">model(images)</span></span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">选择分数最大的类别</span></span></span>
+<span class="code-line">            <span class="code-token">predictions</span> <span class="code-token">=</span> <span class="code-token">outputs.argmax(dim=<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-token">correct</span> <span class="code-token">+=</span> <span class="code-token">(predictions</span> <span class="code-token">==</span> <span class="code-token">labels).<span class="hljs-built_in">sum</span>().item()</span></span>
+<span class="code-line">            <span class="code-token">total</span> <span class="code-token">+=</span> <span class="code-token">labels.size(<span class="hljs-number">0</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">accuracy</span> <span class="code-token">=</span> <span class="code-token">correct</span> <span class="code-token">/</span> <span class="code-token">total</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">accuracy</span></span>
 </code></pre></div>
 <p>运行：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">accuracy = evaluate(
-    model,
-    test_loader,
-    device
-)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;测试准确率: <span class="hljs-subst">{accuracy * <span class="hljs-number">100</span>:<span class="hljs-number">.2</span>f}</span>%&quot;</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">accuracy</span> <span class="code-token">=</span> <span class="code-token">evaluate(</span></span>
+<span class="code-line">    <span class="code-token">model,</span></span>
+<span class="code-line">    <span class="code-token">test_loader,</span></span>
+<span class="code-line">    <span class="code-token">device</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;测试准确率:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{accuracy</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">*</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">100</span></span></span><span class="hljs-string"><span class="hljs-subst">:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.2</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">%&quot;</span>)</span></span>
 </code></pre></div>
 <p>对于这个简单的 MLP，训练正常时，测试准确率通常可以达到约 97% 左右，具体结果会有所不同。</p>
 <h3 id="s-ae8f2d59e6">评估模式、梯度与预测类别<a class="anchor" href="#s-ae8f2d59e6" aria-label="本节链接">#</a></h3>
@@ -544,17 +554,17 @@ Epoch [5/5], Loss: 0.04
 <p><strong><code>argmax(dim=1)</code></strong></p>
 <p>找出每张图片十个类别分数中最大的那个类别。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">outputs = torch.tensor([
-    [<span class="hljs-number">0.1</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">0.3</span>],
-    [<span class="hljs-number">0.9</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.3</span>]
-])
-
-predictions = outputs.argmax(dim=<span class="hljs-number">1</span>)
-
-<span class="hljs-built_in">print</span>(predictions)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">outputs</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.8</span>,</span> <span class="code-token"><span class="hljs-number">0.3</span>],</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">0.9</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.3</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">predictions</span> <span class="code-token">=</span> <span class="code-token">outputs.argmax(dim=<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(predictions)</span></span>
 </code></pre></div>
 <p>输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">tensor([2, 0])
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">tensor([2,</span> <span class="code-token">0])</span></span>
 </code></pre></div>
 <p>表示：</p>
 <ul>
@@ -564,32 +574,32 @@ predictions = outputs.argmax(dim=<span class="hljs-number">1</span>)
 <h2 id="s-b6f786e553">九、保存和加载模型<a class="anchor" href="#s-b6f786e553" aria-label="本节链接">#</a></h2>
 <p>保存训练后的权重，可以在新进程中恢复模型并直接推理，无需重新训练。</p>
 <h3 id="s-2a77eecaac">1. 保存参数<a class="anchor" href="#s-2a77eecaac" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">torch.save(
-    model.state_dict(),
-    <span class="hljs-string">&quot;mnist_model.pth&quot;</span>
-)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">torch.save(</span></span>
+<span class="code-line">    <span class="code-token">model.state_dict(),</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;mnist_model.pth&quot;</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>这里保存的是模型参数，而不是整个 Python 模型类。</p>
 <h3 id="s-e076e41158">2. 加载参数<a class="anchor" href="#s-e076e41158" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MNISTModel().to(device)
-
-state_dict = torch.load(
-    <span class="hljs-string">&quot;mnist_model.pth&quot;</span>,
-    map_location=device,
-    weights_only=<span class="hljs-literal">True</span>
-)
-
-model.load_state_dict(state_dict)
-
-model.<span class="hljs-built_in">eval</span>()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MNISTModel().to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">state_dict</span> <span class="code-token">=</span> <span class="code-token">torch.load(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;mnist_model.pth&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">map_location=device,</span></span>
+<span class="code-line">    <span class="code-token">weights_only=<span class="hljs-literal">True</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.load_state_dict(state_dict)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.<span class="hljs-built_in">eval</span>()</span></span>
 </code></pre></div>
 <p>注意一个重要区别：</p>
 <p>保存参数时：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model.state_dict()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model.state_dict()</span></span>
 </code></pre></div>
 <p>保存的是模型参数和需要随模型一起保存的缓冲值（持久化缓冲区）。本例只有权重和偏置。</p>
 <p>加载时必须先创建相同结构的模型：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MNISTModel()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MNISTModel()</span></span>
 </code></pre></div>
 <p>再把参数加载进去。</p>
 <p><strong>模型结构和模型参数是两回事。</strong></p>
@@ -599,73 +609,73 @@ model.<span class="hljs-built_in">eval</span>()
 </ul>
 <h2 id="s-d060a3e313">十、让模型识别一张图片<a class="anchor" href="#s-d060a3e313" aria-label="本节链接">#</a></h2>
 <p>先从测试集取一张图片，比较它的真实标签、预测类别与置信度。这里的置信度是模型给预测类别的 Softmax 概率，表示模型自己有多确信，并不代表它实际预测正确的比例。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">images, labels = <span class="hljs-built_in">next</span>(<span class="hljs-built_in">iter</span>(test_loader))
-
-image = images[<span class="hljs-number">0</span>]
-true_label = labels[<span class="hljs-number">0</span>].item()
-
-model.<span class="hljs-built_in">eval</span>()
-
-<span class="hljs-keyword">with</span> torch.no_grad():
-
-    image = image.unsqueeze(<span class="hljs-number">0</span>).to(device)
-
-    output = model(image)
-
-    probabilities = torch.softmax(output, dim=<span class="hljs-number">1</span>)
-
-    prediction = output.argmax(dim=<span class="hljs-number">1</span>).item()
-
-    confidence = probabilities[<span class="hljs-number">0</span>, prediction].item()
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;真实数字:&quot;</span>, true_label)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;预测数字:&quot;</span>, prediction)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;预测置信度:&quot;</span>, confidence)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">images,</span> <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">next</span>(<span class="hljs-built_in">iter</span>(test_loader))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">image</span> <span class="code-token">=</span> <span class="code-token">images[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line"><span class="code-token">true_label</span> <span class="code-token">=</span> <span class="code-token">labels[<span class="hljs-number">0</span>].item()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">image</span> <span class="code-token">=</span> <span class="code-token">image.unsqueeze(<span class="hljs-number">0</span>).to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">model(image)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">probabilities</span> <span class="code-token">=</span> <span class="code-token">torch.softmax(output,</span> <span class="code-token">dim=<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">prediction</span> <span class="code-token">=</span> <span class="code-token">output.argmax(dim=<span class="hljs-number">1</span>).item()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">confidence</span> <span class="code-token">=</span> <span class="code-token">probabilities[<span class="hljs-number">0</span>,</span> <span class="code-token">prediction].item()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;真实数字:&quot;</span>,</span> <span class="code-token">true_label)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;预测数字:&quot;</span>,</span> <span class="code-token">prediction)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;预测置信度:&quot;</span>,</span> <span class="code-token">confidence)</span></span>
 </code></pre></div>
 <p>这里出现了：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">image.unsqueeze(<span class="hljs-number">0</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">image.unsqueeze(<span class="hljs-number">0</span>)</span></span>
 </code></pre></div>
 <p>原来的图片：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>增加 Batch 维度后：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 1, 28, 28]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[1,</span> <span class="code-token">1,</span> <span class="code-token">28,</span> <span class="code-token">28]</span></span>
 </code></pre></div>
 <p>因为我们的模型输入始终需要一个 Batch 维度。</p>
 <h3 id="s-16a6e7ab34">进一步：使用自己写的图片<a class="anchor" href="#s-16a6e7ab34" aria-label="本节链接">#</a></h3>
 <p>用画图工具写一个数字，保存为 <code>my_digit.png</code>。MNIST 是黑底白字，若图像是常见的白底黑字，必须反色，使推理时的预处理与训练数据保持一致。</p>
 <p>因此需要进行预处理：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> PIL <span class="hljs-keyword">import</span> Image, ImageOps
-<span class="hljs-keyword">from</span> torchvision <span class="hljs-keyword">import</span> transforms
-
-<span class="hljs-comment"># 读取图片</span>
-image = Image.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;my_digit.png&quot;</span>).convert(<span class="hljs-string">&quot;L&quot;</span>)
-
-<span class="hljs-comment"># 如果是白底黑字，需要反色</span>
-image = ImageOps.invert(image)
-
-<span class="hljs-comment"># 缩放到 28 × 28</span>
-image = image.resize((<span class="hljs-number">28</span>, <span class="hljs-number">28</span>))
-
-<span class="hljs-comment"># 预处理必须与训练时保持一致</span>
-transform = transforms.Compose([
-    transforms.ToTensor(),
-    transforms.Normalize((<span class="hljs-number">0.1307</span>,), (<span class="hljs-number">0.3081</span>,))
-])
-
-image_tensor = transform(image)
-
-<span class="hljs-comment"># 增加 Batch 维度</span>
-image_tensor = image_tensor.unsqueeze(<span class="hljs-number">0</span>).to(device)
-
-<span class="hljs-comment"># 模型预测</span>
-model.<span class="hljs-built_in">eval</span>()
-
-<span class="hljs-keyword">with</span> torch.no_grad():
-    output = model(image_tensor)
-    prediction = output.argmax(dim=<span class="hljs-number">1</span>).item()
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;识别结果:&quot;</span>, prediction)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">PIL</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Image,</span> <span class="code-token">ImageOps</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torchvision</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">transforms</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">读取图片</span></span></span>
+<span class="code-line"><span class="code-token">image</span> <span class="code-token">=</span> <span class="code-token">Image.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;my_digit.png&quot;</span>).convert(<span class="hljs-string">&quot;L&quot;</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">如果是白底黑字，需要反色</span></span></span>
+<span class="code-line"><span class="code-token">image</span> <span class="code-token">=</span> <span class="code-token">ImageOps.invert(image)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">缩放到</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">28</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">×</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">28</span></span></span>
+<span class="code-line"><span class="code-token">image</span> <span class="code-token">=</span> <span class="code-token">image.resize((<span class="hljs-number">28</span>,</span> <span class="code-token"><span class="hljs-number">28</span>))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">预处理必须与训练时保持一致</span></span></span>
+<span class="code-line"><span class="code-token">transform</span> <span class="code-token">=</span> <span class="code-token">transforms.Compose([</span></span>
+<span class="code-line">    <span class="code-token">transforms.ToTensor(),</span></span>
+<span class="code-line">    <span class="code-token">transforms.Normalize((<span class="hljs-number">0.1307</span>,),</span> <span class="code-token">(<span class="hljs-number">0.3081</span>,))</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">image_tensor</span> <span class="code-token">=</span> <span class="code-token">transform(image)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">增加</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Batch</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">维度</span></span></span>
+<span class="code-line"><span class="code-token">image_tensor</span> <span class="code-token">=</span> <span class="code-token">image_tensor.unsqueeze(<span class="hljs-number">0</span>).to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模型预测</span></span></span>
+<span class="code-line"><span class="code-token">model.<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">    <span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">model(image_tensor)</span></span>
+<span class="code-line">    <span class="code-token">prediction</span> <span class="code-token">=</span> <span class="code-token">output.argmax(dim=<span class="hljs-number">1</span>).item()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;识别结果:&quot;</span>,</span> <span class="code-token">prediction)</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意：真实手写图片还可能需要居中、裁剪和调整笔画大小。这里只做了基础预处理，不能保证所有图片都能得到很好的识别结果。</p>

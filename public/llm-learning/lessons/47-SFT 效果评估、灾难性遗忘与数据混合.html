@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>SFT 效果评估、灾难性遗忘与数据混合 · 大模型学习</title>
   <meta name="description" content="SFT 监督微调第47课：SFT 效果评估、灾难性遗忘与数据混合">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">SFT 监督微调　/　第 47 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-4af7633d98"><span class="num">02</span><span>一、训练跑通与效果合格是两个验收条件</span></a><a class="" href="#s-677d116e09"><span class="num">03</span><span>二、一个小型测试方案</span></a><a class="" href="#s-232cd96f1d"><span class="num">04</span><span>三、计算指标，而不是只看演示</span></a><a class="" href="#s-4fb00818b0"><span class="num">05</span><span>四、什么是灾难性遗忘？</span></a><a class="" href="#s-356e379a3b"><span class="num">06</span><span>五、数据混合比例的计算</span></a><a class="" href="#s-21d346308d"><span class="num">07</span><span>六、对照实验设计</span></a><a class="" href="#s-300e05fc8f"><span class="num">08</span><span>七、复习</span></a></nav>
@@ -33,7 +33,7 @@
 <p>保留独立测试数据，检查微调后模型是否学会特定任务，以及原有通用能力是否下降。</p>
 <h2 id="s-4af7633d98">一、训练跑通与效果合格是两个验收条件<a class="anchor" href="#s-4af7633d98" aria-label="本节链接">#</a></h2>
 <p>SFT 成功结束并保存权重，不代表模型能正确回答新问题。挑选少量成功对话不能区分泛化、记忆与随机采样；训练前应确定独立评估题，并统一推理模板和生成配置，比较基础模型与微调模型。</p>
-<p>从任务正确性、格式与指令遵循、泛化与稳定性三个维度评估。仅要求数字时，输出正确数字并附解释可能语义正确，但格式不合格。</p>
+<p>评估时分清 <strong>任务正确性</strong>、<strong>格式与指令遵循</strong>、<strong>泛化与稳定性</strong> 三个维度。仅要求数字时，输出正确数字并附解释可能语义正确，但格式不合格。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>第 38 课的房价例子中，模型穿过全部训练点仍可能在新输入上犯错。监督微调也是同样的道理：把训练问答记得很准确只证明拟合能力，换馆名、时间、句式后仍能依照材料作答，才提供泛化证据。</p>
 </aside>
@@ -79,20 +79,20 @@
 <p>只改动第1、第2题中的开门时间，其他条件保持不变，这就是最小对照。如果模型两个都回答8，可能是在背答案或取最常见值。最后一条通用任务用于发现 SFT 对基础能力的负面影响，但严谨测试需要更多任务与独立样本。</p>
 <h2 id="s-232cd96f1d">三、计算指标，而不是只看演示<a class="anchor" href="#s-232cd96f1d" aria-label="本节链接">#</a></h2>
 <p>test_rows 中的 expected 是期望答案，只允许数字或“未知”。保存模型输出的原始文本，评分时只去掉前后空白。如果模型多写了解释，不能把解释删掉后再算它格式合格。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">rows</span>):
-    total=<span class="hljs-built_in">len</span>(rows)
-    exact=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==r[<span class="hljs-string">&quot;expected&quot;</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows)
-    abstain=[r <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows <span class="hljs-keyword">if</span> r[<span class="hljs-string">&quot;expected&quot;</span>]==<span class="hljs-string">&quot;未知&quot;</span>]
-    unknown_ok=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==<span class="hljs-string">&quot;未知&quot;</span> <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> abstain)
-    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;total&quot;</span>:total,<span class="hljs-string">&quot;exact&quot;</span>:exact/total <span class="hljs-keyword">if</span> total <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>,
-            <span class="hljs-string">&quot;unknown&quot;</span>:unknown_ok/<span class="hljs-built_in">len</span>(abstain) <span class="hljs-keyword">if</span> abstain <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>}
-
-<span class="hljs-comment"># 人工示例，并非真实模型评估</span>
-rows=[{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>},
-      {<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;9&quot;</span>},
-      {<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;未知&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;未知&quot;</span>},
-      {<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;16点&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;16&quot;</span>}]
-<span class="hljs-built_in">print</span>(score(rows))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">score</span>(<span class="hljs-params">rows</span>):</span></span>
+<span class="code-line">    <span class="code-token">total=<span class="hljs-built_in">len</span>(rows)</span></span>
+<span class="code-line">    <span class="code-token">exact=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==r[<span class="hljs-string">&quot;expected&quot;</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">rows)</span></span>
+<span class="code-line">    <span class="code-token">abstain=[r</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">rows</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">r[<span class="hljs-string">&quot;expected&quot;</span>]==<span class="hljs-string">&quot;未知&quot;</span>]</span></span>
+<span class="code-line">    <span class="code-token">unknown_ok=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==<span class="hljs-string">&quot;未知&quot;</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">abstain)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">{<span class="hljs-string">&quot;total&quot;</span>:total,<span class="hljs-string">&quot;exact&quot;</span>:exact/total</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">total</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-literal">None</span>,</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-string">&quot;unknown&quot;</span>:unknown_ok/<span class="hljs-built_in">len</span>(abstain)</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">abstain</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-literal">None</span>}</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">人工示例，并非真实模型评估</span></span></span>
+<span class="code-line"><span class="code-token">rows=[{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>},</span></span>
+<span class="code-line">      <span class="code-token">{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;9&quot;</span>},</span></span>
+<span class="code-line">      <span class="code-token">{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;未知&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;未知&quot;</span>},</span></span>
+<span class="code-line">      <span class="code-token">{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;16点&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;16&quot;</span>}]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(score(rows))</span></span>
 </code></pre></div>
 <p>四个样本只有两个完全命中，exact=0.5；拒答的 subset 只有一个样本，unknown=1，并不能推广成所有未知问题必定能正确拒答。通用问答可设置人工评分 rubric，记录错误类型、严重性与证据；避免让一个不可靠的单一“裁判模型”成为所有评估事实的唯一来源。</p>
 <h2 id="s-4fb00818b0">四、什么是灾难性遗忘？<a class="anchor" href="#s-4fb00818b0" aria-label="本节链接">#</a></h2>
@@ -108,13 +108,13 @@ rows=[{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs
 <li>指标采用领域与通用多维评分，不只优化一项。</li>
 </ul>
 <h2 id="s-356e379a3b">五、数据混合比例的计算<a class="anchor" href="#s-356e379a3b" aria-label="本节链接">#</a></h2>
-<p>假设本轮抽取1000条数据：领域700、通用300。若领域样本平均有效回答10 tokens，通用平均80 tokens，那么有效监督量分别约7000和24000，领域在样本数上占70%，在监督 token 数上却仅约22.6%。</p>
+<p>假设本轮抽取1000条数据：领域700、通用300。若领域样本平均有效回答10 tokens，通用平均80 tokens，那么有效监督量分别约7000和24000，领域在<strong>样本数</strong>上占70%，在<strong>监督 token 数</strong>上却仅约22.6%。</p>
 <p>这里的有效目标 token 只包含参与损失的目标位置，不包括被掩码的 prompt 和 padding。样本长度不同，就会造成样本占比和有效监督占比不同。</p>
 <p>按条数看，领域样本占大多数；按参与计算损失的 token 数看，领域监督却不到四分之一。特别是 loss 按 token 求平均时，要按有效 token 数检查各类数据的占比。也可以给不同类型的数据设置权重，不过要记录具体权重，并用独立验证集比较结果。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">groups=[(<span class="hljs-string">&quot;domain&quot;</span>,<span class="hljs-number">700</span>,<span class="hljs-number">10</span>),(<span class="hljs-string">&quot;general&quot;</span>,<span class="hljs-number">300</span>,<span class="hljs-number">80</span>)]
-tokens=<span class="hljs-built_in">sum</span>(n*t <span class="hljs-keyword">for</span> _,n,t <span class="hljs-keyword">in</span> groups)
-<span class="hljs-keyword">for</span> name,n,t <span class="hljs-keyword">in</span> groups:
-    <span class="hljs-built_in">print</span>(name,n,<span class="hljs-string">&quot;samples&quot;</span>, n*t,<span class="hljs-string">&quot;tokens&quot;</span>, <span class="hljs-built_in">round</span>(n*t/tokens,<span class="hljs-number">4</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">groups=[(<span class="hljs-string">&quot;domain&quot;</span>,<span class="hljs-number">700</span>,<span class="hljs-number">10</span>),(<span class="hljs-string">&quot;general&quot;</span>,<span class="hljs-number">300</span>,<span class="hljs-number">80</span>)]</span></span>
+<span class="code-line"><span class="code-token">tokens=<span class="hljs-built_in">sum</span>(n*t</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_,n,t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">groups)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">name,n,t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">groups:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(name,n,<span class="hljs-string">&quot;samples&quot;</span>,</span> <span class="code-token">n*t,<span class="hljs-string">&quot;tokens&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(n*t/tokens,<span class="hljs-number">4</span>))</span></span>
 </code></pre></div>
 <h2 id="s-21d346308d">六、对照实验设计<a class="anchor" href="#s-21d346308d" aria-label="本节链接">#</a></h2>
 <p>在同一基础权重上设置：</p>

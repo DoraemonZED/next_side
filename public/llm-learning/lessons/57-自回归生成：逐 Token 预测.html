@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>自回归生成：逐 Token 预测 · 大模型学习</title>
   <meta name="description" content="推理与部署第57课：自回归生成：逐 Token 预测">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">推理与部署　/　第 57 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-9fe898749d"><span class="num">02</span><span>自回归生成的条件概率</span></a><a class="" href="#s-7affc95ab7"><span class="num">03</span><span>为什么只读最后一行</span></a><a class="" href="#s-b851cb1bf0"><span class="num">04</span><span>MiniMind 的生成循环</span></a><a class="" href="#s-cbeec9405d"><span class="num">05</span><span>用一张转移表实现最小生成器</span></a><a class="" href="#s-85fab4e164"><span class="num">06</span><span>练习与解答</span></a><a class="sub" href="#s-3e3ab4c758"><span>第一个词概率最高，整句也一定最可能吗？</span></a><a class="sub" href="#s-fb43de26ce"><span>同一批提示长度为 3 和 5。右侧补齐后，两行都取最后位置会怎样？</span></a><a class="sub" href="#s-5a6a173504"><span>输入 12 个编号，生成第 4 步命中 EOS，最后一次送进网络的是哪个新词元？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
@@ -51,32 +51,37 @@
 | 3 | [7, 9, 4, 5] | [5] | 2（结束） |</p>
 <p>表中编号为教学示例。首次处理完整提示词称为预填充（prefill），之后逐步生成称为解码（decode）。第二轮只送入新编号，仍可利用缓存中的历史信息。</p>
 <h2 id="s-b851cb1bf0">MiniMind 的生成循环<a class="anchor" href="#s-b851cb1bf0" aria-label="本节链接">#</a></h2>
-<p>打开 <code>model/model_minimind.py</code> 的 <code>MiniMindForCausalLM.generate</code>。循环按已有缓存长度切出新输入，调用 <code>forward</code>，从最后一行取得候选分数。关闭采样时用 <code>argmax</code> 取最大项，开启时按处理后的分布抽样。随后 <code>torch.cat</code> 将编号接到右端，<code>finished</code> 逐条记录结束状态。</p>
+<p>打开 <code>model/model_minimind.py</code> 的 <code>MiniMindForCausalLM.generate</code>。每轮生成经过以下步骤：</p>
+<ol>
+<li>按已有缓存长度切出新输入，调用 <code>forward</code>。</li>
+<li>从最后一行取得候选分数；关闭采样时用 <code>argmax</code> 取最大项，开启时按处理后的分布抽样。</li>
+<li><code>torch.cat</code> 将编号接到右端，<code>finished</code> 逐条记录结束状态。</li>
+</ol>
 <p>前缀长度为 4，<code>max_new_tokens=6</code> 时，最终宽度至多为 10。若第二个新词元就是结束符 EOS，单条请求在长度 6 时结束。批量请求里有些行先完成，代码让它们继续写入结束符，直到全部完成或用完步数。统计每行有效长度时应找到第一个新 EOS。</p>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p><strong>回答为什么把问题复述了一遍</strong><code>eval_llm.py</code> 按原输入张量的宽度切掉前缀，再把剩余编号交给分词器。直接解码完整返回值就会把问题也显示出来。检查编号时暂时保留特殊词元，方便识别停止位置。</p>
 </aside>
 <h2 id="s-cbeec9405d">用一张转移表实现最小生成器<a class="anchor" href="#s-cbeec9405d" aria-label="本节链接">#</a></h2>
 <p>只用 Python 标准库。把网络换成能返回下一步概率的字典，生成器的停止和拼接逻辑仍可独立验证。先按上表预测两种预算会返回什么。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">generate</span>(<span class="hljs-params">prompt, budget, eos=<span class="hljs-number">2</span></span>):
-    rules = {
-        (<span class="hljs-number">7</span>, <span class="hljs-number">9</span>): {<span class="hljs-number">4</span>: <span class="hljs-number">.6</span>, <span class="hljs-number">6</span>: <span class="hljs-number">.4</span>},
-        (<span class="hljs-number">7</span>, <span class="hljs-number">9</span>, <span class="hljs-number">4</span>): {<span class="hljs-number">5</span>: <span class="hljs-number">.7</span>, <span class="hljs-number">3</span>: <span class="hljs-number">.3</span>},
-        (<span class="hljs-number">7</span>, <span class="hljs-number">9</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>): {<span class="hljs-number">2</span>: <span class="hljs-number">.9</span>, <span class="hljs-number">8</span>: <span class="hljs-number">.1</span>},
-    }
-    ids = <span class="hljs-built_in">list</span>(prompt)
-    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(budget):
-        probs = rules[<span class="hljs-built_in">tuple</span>(ids)]
-        token = <span class="hljs-built_in">max</span>(probs, key=probs.get)
-        ids.append(token)
-        <span class="hljs-keyword">if</span> token == eos:
-            <span class="hljs-keyword">break</span>
-    <span class="hljs-keyword">return</span> ids[<span class="hljs-built_in">len</span>(prompt):]
-
-<span class="hljs-keyword">assert</span> generate([<span class="hljs-number">7</span>, <span class="hljs-number">9</span>], <span class="hljs-number">0</span>) == []
-<span class="hljs-keyword">assert</span> generate([<span class="hljs-number">7</span>, <span class="hljs-number">9</span>], <span class="hljs-number">2</span>) == [<span class="hljs-number">4</span>, <span class="hljs-number">5</span>]
-<span class="hljs-keyword">assert</span> generate([<span class="hljs-number">7</span>, <span class="hljs-number">9</span>], <span class="hljs-number">8</span>) == [<span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">2</span>]
-<span class="hljs-built_in">print</span>(generate([<span class="hljs-number">7</span>, <span class="hljs-number">9</span>], <span class="hljs-number">8</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">generate</span>(<span class="hljs-params">prompt,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">budget,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">eos=</span><span class="hljs-params"><span class="hljs-number">2</span></span>):</span></span>
+<span class="code-line">    <span class="code-token">rules</span> <span class="code-token">=</span> <span class="code-token">{</span></span>
+<span class="code-line">        <span class="code-token">(<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>):</span> <span class="code-token">{<span class="hljs-number">4</span>:</span> <span class="code-token"><span class="hljs-number">.6</span>,</span> <span class="code-token"><span class="hljs-number">6</span>:</span> <span class="code-token"><span class="hljs-number">.4</span>},</span></span>
+<span class="code-line">        <span class="code-token">(<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>,</span> <span class="code-token"><span class="hljs-number">4</span>):</span> <span class="code-token">{<span class="hljs-number">5</span>:</span> <span class="code-token"><span class="hljs-number">.7</span>,</span> <span class="code-token"><span class="hljs-number">3</span>:</span> <span class="code-token"><span class="hljs-number">.3</span>},</span></span>
+<span class="code-line">        <span class="code-token">(<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>,</span> <span class="code-token"><span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-number">5</span>):</span> <span class="code-token">{<span class="hljs-number">2</span>:</span> <span class="code-token"><span class="hljs-number">.9</span>,</span> <span class="code-token"><span class="hljs-number">8</span>:</span> <span class="code-token"><span class="hljs-number">.1</span>},</span></span>
+<span class="code-line">    <span class="code-token">}</span></span>
+<span class="code-line">    <span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">list</span>(prompt)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(budget):</span></span>
+<span class="code-line">        <span class="code-token">probs</span> <span class="code-token">=</span> <span class="code-token">rules[<span class="hljs-built_in">tuple</span>(ids)]</span></span>
+<span class="code-line">        <span class="code-token">token</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">max</span>(probs,</span> <span class="code-token">key=probs.get)</span></span>
+<span class="code-line">        <span class="code-token">ids.append(token)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">token</span> <span class="code-token">==</span> <span class="code-token">eos:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">break</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">ids[<span class="hljs-built_in">len</span>(prompt):]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">generate([<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>],</span> <span class="code-token"><span class="hljs-number">0</span>)</span> <span class="code-token">==</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">generate([<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>],</span> <span class="code-token"><span class="hljs-number">2</span>)</span> <span class="code-token">==</span> <span class="code-token">[<span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-number">5</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">generate([<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>],</span> <span class="code-token"><span class="hljs-number">8</span>)</span> <span class="code-token">==</span> <span class="code-token">[<span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-number">2</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(generate([<span class="hljs-number">7</span>,</span> <span class="code-token"><span class="hljs-number">9</span>],</span> <span class="code-token"><span class="hljs-number">8</span>))</span></span>
 </code></pre></div>
 <p>最后一条断言同时检查两个行为。若在写入结束符以前就退出，结果会少一个编号。如果 EOS 已经选出却没有退出，程序就会试图查找不存在的下一条字典规则。这个字典只为贪心解码中经过的前缀定义了概率；切换随机采样之前，还需填写其他可能生成的前缀。</p>
 <h2 id="s-85fab4e164">练习与解答<a class="anchor" href="#s-85fab4e164" aria-label="本节链接">#</a></h2>

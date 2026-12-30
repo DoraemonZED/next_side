@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>损失函数：MSE 与交叉熵 · 大模型学习</title>
   <meta name="description" content="神经网络基础第03课：损失函数：MSE 与交叉熵">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">神经网络基础　/　第 03 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-245227d915"><span class="num">01</span><span>1. 什么是损失函数？</span></a><a class="" href="#s-47216f1716"><span class="num">02</span><span>2. 第一种损失函数：MSE 均方误差</span></a><a class="" href="#s-a25bb995bb"><span class="num">03</span><span>3. 第二种损失函数：Cross Entropy 交叉熵</span></a><a class="sub" href="#s-a8884b1bc7"><span>3.1 先认识概率分布</span></a><a class="sub" href="#s-77e0a4d525"><span>3.2 交叉熵公式</span></a><a class="sub" href="#s-997b65a000"><span>3.3 为什么它能衡量预测好坏？</span></a><a class="sub" href="#s-8c93dd826a"><span>3.4 为什么不直接使用 MSE？</span></a><a class="" href="#s-e51c482cba"><span class="num">04</span><span>4. 一个重要知识：Logits 和 Softmax</span></a><a class="sub" href="#s-9e6ecf3efc"><span>4.1 Softmax 是什么？</span></a><a class="sub" href="#s-0c115843c8"><span>4.2 PyTorch 实际运行</span></a><a class="sub" href="#s-69f569d619"><span>4.3 为什么 Cross Entropy 可以直接接收 Logits？</span></a><a class="" href="#s-d8550bc3ff"><span class="num">05</span><span>5. 交叉熵如何应用于大模型？</span></a><a class="" href="#s-e456fe4602"><span class="num">06</span><span>6. 大模型不是只预测一次，而是预测整个序列</span></a><a class="" href="#s-a9be81d1df"><span class="num">07</span><span>7. 动手实践：自己计算三种损失</span></a><a class="sub" href="#s-b5c1472cdf"><span>进一步：观察预测概率对损失的影响</span></a><a class="" href="#s-adae12d9ab"><span class="num">08</span><span>8. 本节知识总结</span></a><a class="" href="#s-ea10f23289"><span class="num">09</span><span>分类模型的计算流程</span></a><a class="" href="#s-9be7ad5c1e"><span class="num">10</span><span>9. 课后知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -99,7 +99,12 @@
 <li>y：真实值。</li>
 </ul>
 <p>Σ（Sigma）表示求和，i 从 1 遍历到 n，相当于对所有样本的平方误差循环累加。误差 +2、−2 直接取平均会相互抵消，MSE 则为 4。</p>
-<p>第一课使用的是半平方损失：对于单个样本，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac12(\hat y-y)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>；对于多个样本取平均，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>M</mi><mi>S</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">L=\frac12 MSE</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal" style="margin-right:0.05764em;">MSE</span></span></span></span>。乘以 1/2 只是为了求导时消掉系数 2。例如预测 1.1、目标 3.0 时，MSE 为 3.61，而第一课的 L 为 1.805。两者最优参数相同，梯度相差两倍。</p>
+<p>第一课使用的是半平方损失：</p>
+<ul>
+<li>单个样本：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac12(\hat y-y)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。</li>
+<li>多个样本取平均：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>M</mi><mi>S</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">L=\frac12 MSE</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal" style="margin-right:0.05764em;">MSE</span></span></span></span>。</li>
+</ul>
+<p>乘以 1/2 只是为了求导时消掉系数 2。例如预测 1.1、目标 3.0 时，MSE 为 3.61，而第一课的 L 为 1.805。两者最优参数相同，梯度相差两倍。</p>
 <p>第一、二课用同一组六个房价样本比较不同模型。直线预测的 MSE 约为 0.261，人为构造的 ReLU 分段模型约为 0.0133。使用相同的数据、单位和损失定义，才能直接比较这两个数。这里只能得出第二个模型更贴近这六个样本，不能据此认定它对新房屋的价格预测也更准确。</p>
 <p>房价回归示例：</p>
 <div class="table-wrap"><table>
@@ -153,16 +158,16 @@
 <h3 id="s-a8884b1bc7">3.1 先认识概率分布<a class="anchor" href="#s-a8884b1bc7" aria-label="本节链接">#</a></h3>
 <p>假设正确答案是 7。</p>
 <p>真实答案可以表示为一个长度为 10 的数组：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">target = [
-    <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>,
-    <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>
-]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">target</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token">]</span></span>
 </code></pre></div>
 <p>模型预测结果：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">pred = [
-    <span class="hljs-number">0.01</span>, <span class="hljs-number">0.02</span>, <span class="hljs-number">0.01</span>, <span class="hljs-number">0.02</span>, <span class="hljs-number">0.03</span>,
-    <span class="hljs-number">0.04</span>, <span class="hljs-number">0.02</span>, <span class="hljs-number">0.80</span>, <span class="hljs-number">0.03</span>, <span class="hljs-number">0.02</span>
-]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">pred</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0.01</span>,</span> <span class="code-token"><span class="hljs-number">0.02</span>,</span> <span class="code-token"><span class="hljs-number">0.01</span>,</span> <span class="code-token"><span class="hljs-number">0.02</span>,</span> <span class="code-token"><span class="hljs-number">0.03</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0.04</span>,</span> <span class="code-token"><span class="hljs-number">0.02</span>,</span> <span class="code-token"><span class="hljs-number">0.80</span>,</span> <span class="code-token"><span class="hljs-number">0.03</span>,</span> <span class="code-token"><span class="hljs-number">0.02</span></span></span>
+<span class="code-line"><span class="code-token">]</span></span>
 </code></pre></div>
 <p>两个分布的含义：</p>
 <ul>
@@ -266,15 +271,15 @@
 <hr />
 <h2 id="s-e51c482cba">4. 一个重要知识：Logits 和 Softmax<a class="anchor" href="#s-e51c482cba" aria-label="本节链接">#</a></h2>
 <p>前面我们直接使用了预测概率：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[<span class="hljs-number">0.01</span>, <span class="hljs-number">0.02</span>, <span class="hljs-number">0.01</span>, ..., <span class="hljs-number">0.80</span>, ...]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">[<span class="hljs-number">0.01</span>,</span> <span class="code-token"><span class="hljs-number">0.02</span>,</span> <span class="code-token"><span class="hljs-number">0.01</span>,</span> <span class="code-token">...,</span> <span class="code-token"><span class="hljs-number">0.80</span>,</span> <span class="code-token">...]</span></span>
 </code></pre></div>
 <p>分类网络最后一层通常输出未归一化的原始分数（logits），而非概率。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">logits = [
-    <span class="hljs-number">0.2</span>, <span class="hljs-number">0.5</span>, -<span class="hljs-number">0.3</span>, <span class="hljs-number">1.2</span>,
-    <span class="hljs-number">0.1</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">0.4</span>, <span class="hljs-number">3.0</span>,
-    <span class="hljs-number">0.2</span>, <span class="hljs-number">0.6</span>
-]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.5</span>,</span> <span class="code-token">-<span class="hljs-number">0.3</span>,</span> <span class="code-token"><span class="hljs-number">1.2</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.8</span>,</span> <span class="code-token"><span class="hljs-number">0.4</span>,</span> <span class="code-token"><span class="hljs-number">3.0</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.6</span></span></span>
+<span class="code-line"><span class="code-token">]</span></span>
 </code></pre></div>
 <p>logits 可以为正也可以为负，总和也不必等于 1。Softmax 将这组分数转换成概率，使每项为正且总和等于 1。</p>
 <h3 id="s-9e6ecf3efc">4.1 Softmax 是什么？<a class="anchor" href="#s-9e6ecf3efc" aria-label="本节链接">#</a></h3>
@@ -287,7 +292,14 @@
 <li>C：类别数量。</li>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>：转换后的概率。</li>
 </ul>
-<p>分母中的 j 是另一个类别序号，表示将所有类别的指数值求和，而分子的 i 是当前要求概率的那个类别。例如有三个 logits [0, 1, 2]：先取指数得到约 [1, 2.7183, 7.3891]，总和约为 11.1074，再让每一项除以这个总和，得到 [0.0900, 0.2447, 0.6652]，三项之和因四舍五入约为 1。这个过程把任意实数分数变成概率，同时保持分数原有的大小顺序。</p>
+<p>分母中的 j 是求和用的类别序号，分子的 i 是当前要求概率的类别。</p>
+<p>例如有三个 logits [0, 1, 2]：</p>
+<ol>
+<li>取指数，得到约 [1, 2.7183, 7.3891]。</li>
+<li>将指数值求和，得到约 11.1074。</li>
+<li>每项除以总和，得到 [0.0900, 0.2447, 0.6652]，三项之和因四舍五入约为 1。</li>
+</ol>
+<p>这个过程把任意实数分数变成概率，同时<strong>保持分数原有的大小顺序</strong>。</p>
 <p>Softmax 会将一组任意实数转换成一组概率。</p>
 <p>转换后满足：</p>
 <ol>
@@ -303,23 +315,23 @@
 <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0.052</mn><mo separator="true">,</mo><mtext> </mtext><mn>0.070</mn><mo separator="true">,</mo><mtext> </mtext><mn>0.031</mn><mo separator="true">,</mo><mtext> </mtext><mn>0.847</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0.052,\ 0.070,\ 0.031,\ 0.847]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.052</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.070</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.031</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.847</span><span class="mclose">]</span></span></span></span></p>
 <p>示意数值，四个概率相加约为 1。</p>
 <h3 id="s-0c115843c8">4.2 PyTorch 实际运行<a class="anchor" href="#s-0c115843c8" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn.functional <span class="hljs-keyword">as</span> F
-
-logits = torch.tensor([
-    [<span class="hljs-number">0.2</span>, <span class="hljs-number">0.5</span>, -<span class="hljs-number">0.3</span>, <span class="hljs-number">3.0</span>]
-])
-
-<span class="hljs-comment"># Logits 转换成概率</span>
-probs = F.softmax(logits, dim=<span class="hljs-number">1</span>)
-
-<span class="hljs-built_in">print</span>(probs)
-<span class="hljs-built_in">print</span>(probs.<span class="hljs-built_in">sum</span>(dim=<span class="hljs-number">1</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn.functional</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">F</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.5</span>,</span> <span class="code-token">-<span class="hljs-number">0.3</span>,</span> <span class="code-token"><span class="hljs-number">3.0</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Logits</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">转换成概率</span></span></span>
+<span class="code-line"><span class="code-token">probs</span> <span class="code-token">=</span> <span class="code-token">F.softmax(logits,</span> <span class="code-token">dim=<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(probs)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(probs.<span class="hljs-built_in">sum</span>(dim=<span class="hljs-number">1</span>))</span></span>
 </code></pre></div>
 <p>验证输出概率之和约为 1（有限精度可能产生舍入误差）。</p>
 <h3 id="s-69f569d619">4.3 为什么 Cross Entropy 可以直接接收 Logits？<a class="anchor" href="#s-69f569d619" aria-label="本节链接">#</a></h3>
 <p>PyTorch 有一个函数：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.CrossEntropyLoss()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">nn.CrossEntropyLoss()</span></span>
 </code></pre></div>
 <p>它内部已经包含了：</p>
 <ul>
@@ -328,42 +340,42 @@ probs = F.softmax(logits, dim=<span class="hljs-number">1</span>)
 </ul>
 <p>因此，训练时直接传入 Logits 即可，不需要自己提前 Softmax。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
-
-<span class="hljs-comment"># 假设有 4 个类别</span>
-logits = torch.tensor([
-    [<span class="hljs-number">0.2</span>, <span class="hljs-number">0.5</span>, -<span class="hljs-number">0.3</span>, <span class="hljs-number">3.0</span>]
-])
-
-<span class="hljs-comment"># 正确答案是第 3 类（索引从 0 开始）</span>
-target = torch.tensor([<span class="hljs-number">3</span>])
-
-criterion = nn.CrossEntropyLoss()
-
-loss = criterion(logits, target)
-
-<span class="hljs-built_in">print</span>(loss)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">假设有</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">4</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">个类别</span></span></span>
+<span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.5</span>,</span> <span class="code-token">-<span class="hljs-number">0.3</span>,</span> <span class="code-token"><span class="hljs-number">3.0</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">正确答案是第</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">3</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">类（索引从</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">0</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">开始）</span></span></span>
+<span class="code-line"><span class="code-token">target</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([<span class="hljs-number">3</span>])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">criterion</span> <span class="code-token">=</span> <span class="code-token">nn.CrossEntropyLoss()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">criterion(logits,</span> <span class="code-token">target)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(loss)</span></span>
 </code></pre></div>
 <p>特别注意：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-comment"># 正确</span>
-loss = criterion(logits, target)
-
-<span class="hljs-comment"># 不推荐：不要先 Softmax 再传入 CrossEntropyLoss</span>
-loss = criterion(torch.softmax(logits, dim=<span class="hljs-number">1</span>), target)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">正确</span></span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">criterion(logits,</span> <span class="code-token">target)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">不推荐：不要先</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Softmax</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">再传入</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">CrossEntropyLoss</span></span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">criterion(torch.softmax(logits,</span> <span class="code-token">dim=<span class="hljs-number">1</span>),</span> <span class="code-token">target)</span></span>
 </code></pre></div>
 <hr />
 <h2 id="s-d8550bc3ff">5. 交叉熵如何应用于大模型？<a class="anchor" href="#s-d8550bc3ff" aria-label="本节链接">#</a></h2>
 <p>手写数字分类在十个数字中选出正确类别；语言模型预测下一个 Token 时，则在整个词表的候选 Token 中选出正确类别。</p>
 <p>假设用户输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气非常
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">今天天气非常</span></span>
 </code></pre></div>
 <p>Tokenizer 将文字转换成 Token ID：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[今天, 天气, 非常]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">[今天,</span> <span class="code-token">天气,</span> <span class="code-token">非常]</span></span>
 </code></pre></div>
 <p>假设模型需要预测下一个 Token。</p>
 <p>训练数据告诉模型，正确答案是：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">好
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">好</span></span>
 </code></pre></div>
 <p>模型最后输出的 Logits 可能对应整个词表。</p>
 <p>例如：</p>
@@ -399,11 +411,11 @@ loss = criterion(torch.softmax(logits, dim=<span class="hljs-number">1</span>), 
 </table></div>
 <p>经过 Softmax，模型得到概率分布。</p>
 <p>假设：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">好：50%
-不错：25%
-很：15%
-糟糕：5%
-炎热：5%
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">好：50%</span></span>
+<span class="code-line"><span class="code-token">不错：25%</span></span>
+<span class="code-line"><span class="code-token">很：15%</span></span>
+<span class="code-line"><span class="code-token">糟糕：5%</span></span>
+<span class="code-line"><span class="code-token">炎热：5%</span></span>
 </code></pre></div>
 <p>正确答案是「好」。</p>
 <p>那么交叉熵：</p>
@@ -421,7 +433,7 @@ loss = criterion(torch.softmax(logits, dim=<span class="hljs-number">1</span>), 
 <h2 id="s-e456fe4602">6. 大模型不是只预测一次，而是预测整个序列<a class="anchor" href="#s-e456fe4602" aria-label="本节链接">#</a></h2>
 <p>自回归训练通常对序列中多个有效位置同时计算下一 Token 的预测损失，而非只训练末尾位置。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今 天 天 气 很 好
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">今</span> <span class="code-token">天</span> <span class="code-token">天</span> <span class="code-token">气</span> <span class="code-token">很</span> <span class="code-token">好</span></span>
 </code></pre></div>
 <p>训练时可以构造：</p>
 <div class="table-wrap"><table>
@@ -467,44 +479,44 @@ loss = criterion(torch.softmax(logits, dim=<span class="hljs-number">1</span>), 
 <hr />
 <h2 id="s-a9be81d1df">7. 动手实践：自己计算三种损失<a class="anchor" href="#s-a9be81d1df" aria-label="本节链接">#</a></h2>
 <p>使用 PyTorch 比较 MSE 和交叉熵。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
-
-<span class="hljs-comment"># 模型输出的原始分数</span>
-logits = torch.tensor([
-    [<span class="hljs-number">0.2</span>, <span class="hljs-number">0.5</span>, -<span class="hljs-number">0.3</span>, <span class="hljs-number">3.0</span>]
-])
-
-<span class="hljs-comment"># 正确答案是第 4 类</span>
-target = torch.tensor([<span class="hljs-number">3</span>])
-
-<span class="hljs-comment"># 交叉熵</span>
-ce = nn.CrossEntropyLoss()
-ce_loss = ce(logits, target)
-
-<span class="hljs-comment"># Softmax 转换为概率</span>
-probs = torch.softmax(logits, dim=<span class="hljs-number">1</span>)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Logits:&quot;</span>, logits)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Probabilities:&quot;</span>, probs)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Cross Entropy:&quot;</span>, ce_loss.item())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模型输出的原始分数</span></span></span>
+<span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.5</span>,</span> <span class="code-token">-<span class="hljs-number">0.3</span>,</span> <span class="code-token"><span class="hljs-number">3.0</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">正确答案是第</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">4</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">类</span></span></span>
+<span class="code-line"><span class="code-token">target</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([<span class="hljs-number">3</span>])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">交叉熵</span></span></span>
+<span class="code-line"><span class="code-token">ce</span> <span class="code-token">=</span> <span class="code-token">nn.CrossEntropyLoss()</span></span>
+<span class="code-line"><span class="code-token">ce_loss</span> <span class="code-token">=</span> <span class="code-token">ce(logits,</span> <span class="code-token">target)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Softmax</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">转换为概率</span></span></span>
+<span class="code-line"><span class="code-token">probs</span> <span class="code-token">=</span> <span class="code-token">torch.softmax(logits,</span> <span class="code-token">dim=<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Logits:&quot;</span>,</span> <span class="code-token">logits)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Probabilities:&quot;</span>,</span> <span class="code-token">probs)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Cross</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">Entropy:&quot;</span>,</span> <span class="code-token">ce_loss.item())</span></span>
 </code></pre></div>
 <p>接着自己实现交叉熵：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-p = <span class="hljs-number">0.8</span>
-
-loss = -torch.log(torch.tensor(p))
-
-<span class="hljs-built_in">print</span>(loss)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">p</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0.8</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">-torch.log(torch.tensor(p))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(loss)</span></span>
 </code></pre></div>
 <p>运行结果可与手算公式核对。</p>
 <h3 id="s-b5c1472cdf">进一步：观察预测概率对损失的影响<a class="anchor" href="#s-b5c1472cdf" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-<span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> [<span class="hljs-number">0.99</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0.01</span>]:
-    loss = -torch.log(torch.tensor(p))
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;概率: <span class="hljs-subst">{p}</span>, Loss: <span class="hljs-subst">{loss.item():<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">[<span class="hljs-number">0.99</span>,</span> <span class="code-token"><span class="hljs-number">0.9</span>,</span> <span class="code-token"><span class="hljs-number">0.8</span>,</span> <span class="code-token"><span class="hljs-number">0.5</span>,</span> <span class="code-token"><span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">0.01</span>]:</span></span>
+<span class="code-line">    <span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">-torch.log(torch.tensor(p))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;概率:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{p}</span></span><span class="hljs-string">,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">Loss:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{loss.item():</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
 </code></pre></div>
 <p>运行代码，比较正确类别概率升高或下降时的损失。</p>
 <hr />

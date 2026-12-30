@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>Temperature、Top-K、Top-P 与生成控制 · 大模型学习</title>
   <meta name="description" content="推理与部署第59课：Temperature、Top-K、Top-P 与生成控制">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">推理与部署　/　第 59 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-f3fe5435df"><span class="num">02</span><span>温度如何改变候选词元的概率？</span></a><a class="" href="#s-86d5c13889"><span class="num">03</span><span>Top-K 与 Top-P 的区别</span></a><a class="" href="#s-888cf23467"><span class="num">04</span><span>MiniMind 中采样规则的执行顺序</span></a><a class="" href="#s-85fab4e164"><span class="num">05</span><span>练习与解答</span></a><a class="sub" href="#s-3c2fb20708"><span>把上例温度降到 0.5，关闭 Top-K，Top-P 仍为 0.82，保留谁？</span></a><a class="sub" href="#s-3089abfc04"><span>为什么对严格最高分的候选设置 Top-K 为 1，改温度看不出区别？</span></a><a class="sub" href="#s-648cf74ccd"><span>为什么相同随机种子仍可能生成不同文本？</span></a><a class="" href="#s-e4578660c4"><span class="num">06</span><span>源码与延伸阅读</span></a></nav>
@@ -62,33 +62,39 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p><em>图：当阈值为 0.85，C 使累计值首次超过阈值。把跨过阈值的项一起保留，才能覆盖目标概率质量。</em></p>
 <p>若换成概率为 [0.92, 0.04, 0.03, 0.01] 的下一步，同样的 Top-P 只保留第一项，而 Top-K 仍留下两项。候选个数随上下文改变，就是核采样的要点。</p>
 <h2 id="s-888cf23467">MiniMind 中采样规则的执行顺序<a class="anchor" href="#s-888cf23467" aria-label="本节链接">#</a></h2>
-<p>在 <code>MiniMindForCausalLM.generate</code> 中，先缩放分数，再根据已出现的编号应用重复惩罚，随后执行 Top-K，最后才用过滤后的概率执行 Top-P。被过滤的候选分数改为负无穷。softmax 取指数时它们变成零，因此不再可能被抽到。最后的 <code>torch.multinomial</code> 从重新归一化的分布抽一个编号。</p>
+<p>在 <code>MiniMindForCausalLM.generate</code> 中，处理顺序为：</p>
+<ol>
+<li>缩放分数，再根据已出现的编号应用重复惩罚。</li>
+<li>执行 Top-K，再用过滤后的概率执行 Top-P。</li>
+<li>被过滤的候选分数改为负无穷。softmax 取指数时它们变成零，因此不再可能被抽到。</li>
+<li>最后 <code>torch.multinomial</code> 从重新归一化的分布抽一个编号。</li>
+</ol>
 <p>设重复惩罚为 1，温度为 1，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0.82</mn></mrow><annotation encoding="application/x-tex">P=0.82</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.82</span></span></span></span>。Top-K 去掉 D 后 A、B 合计为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mi mathvariant="normal">/</mi><mn>0.95</mn><mo>≈</mo><mn>0.8421</mn></mrow><annotation encoding="application/x-tex">0.8/0.95\approx0.8421</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8/0.95</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.8421</span></span></span></span>，已经跨过阈值。若跳过 Top-K，A、B 的合计只有 0.8，C 会被留下。两个开关有先后关系。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> exp, log, isfinite, isclose
-<span class="hljs-keyword">from</span> random <span class="hljs-keyword">import</span> Random
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">distribution</span>(<span class="hljs-params">logits, temp, k, p</span>):
-    <span class="hljs-keyword">assert</span> isfinite(temp) <span class="hljs-keyword">and</span> temp &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> <span class="hljs-number">0</span> &lt; p &lt;= <span class="hljs-number">1</span>
-    order = <span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(logits)), key=logits.__getitem__,
-                   reverse=<span class="hljs-literal">True</span>)
-    <span class="hljs-keyword">if</span> k &gt; <span class="hljs-number">0</span>:
-        cutoff = logits[order[<span class="hljs-built_in">min</span>(k, <span class="hljs-built_in">len</span>(order))-<span class="hljs-number">1</span>]]
-        order = [i <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> order <span class="hljs-keyword">if</span> logits[i] &gt;= cutoff]
-    m = logits[order[<span class="hljs-number">0</span>]]
-    w = [exp((logits[i]-m)/temp) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> order]
-    keep, total = [], <span class="hljs-number">0.0</span>
-    <span class="hljs-keyword">for</span> idx, a <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(order, w):
-        keep.append((idx, a))
-        total += a
-        <span class="hljs-keyword">if</span> total &gt; p*<span class="hljs-built_in">sum</span>(w):
-            <span class="hljs-keyword">break</span>
-    <span class="hljs-keyword">return</span> {i: a/total <span class="hljs-keyword">for</span> i, a <span class="hljs-keyword">in</span> keep}
-
-z = [log(v) <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> (<span class="hljs-number">.5</span>, <span class="hljs-number">.3</span>, <span class="hljs-number">.15</span>, <span class="hljs-number">.05</span>)]
-d = distribution(z, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">.82</span>)
-<span class="hljs-keyword">assert</span> <span class="hljs-built_in">set</span>(d) == {<span class="hljs-number">0</span>, <span class="hljs-number">1</span>} <span class="hljs-keyword">and</span> isclose(d[<span class="hljs-number">0</span>], <span class="hljs-number">.625</span>)
-rng = Random(<span class="hljs-number">7</span>)
-<span class="hljs-built_in">print</span>(d, rng.choices(<span class="hljs-built_in">list</span>(d), <span class="hljs-built_in">list</span>(d.values()), k=<span class="hljs-number">8</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">math</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">exp,</span> <span class="code-token">log,</span> <span class="code-token">isfinite,</span> <span class="code-token">isclose</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">random</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Random</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">distribution</span>(<span class="hljs-params">logits,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">temp,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">k,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">p</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">isfinite(temp)</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">temp</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token">&lt;</span> <span class="code-token">p</span> <span class="code-token">&lt;=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">    <span class="code-token">order</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sorted</span>(<span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(logits)),</span> <span class="code-token">key=logits.__getitem__,</span></span>
+<span class="code-line">                   <span class="code-token">reverse=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">k</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span>:</span></span>
+<span class="code-line">        <span class="code-token">cutoff</span> <span class="code-token">=</span> <span class="code-token">logits[order[<span class="hljs-built_in">min</span>(k,</span> <span class="code-token"><span class="hljs-built_in">len</span>(order))-<span class="hljs-number">1</span>]]</span></span>
+<span class="code-line">        <span class="code-token">order</span> <span class="code-token">=</span> <span class="code-token">[i</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">order</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">logits[i]</span> <span class="code-token">&gt;=</span> <span class="code-token">cutoff]</span></span>
+<span class="code-line">    <span class="code-token">m</span> <span class="code-token">=</span> <span class="code-token">logits[order[<span class="hljs-number">0</span>]]</span></span>
+<span class="code-line">    <span class="code-token">w</span> <span class="code-token">=</span> <span class="code-token">[exp((logits[i]-m)/temp)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">order]</span></span>
+<span class="code-line">    <span class="code-token">keep,</span> <span class="code-token">total</span> <span class="code-token">=</span> <span class="code-token">[],</span> <span class="code-token"><span class="hljs-number">0.0</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">idx,</span> <span class="code-token">a</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(order,</span> <span class="code-token">w):</span></span>
+<span class="code-line">        <span class="code-token">keep.append((idx,</span> <span class="code-token">a))</span></span>
+<span class="code-line">        <span class="code-token">total</span> <span class="code-token">+=</span> <span class="code-token">a</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">total</span> <span class="code-token">&gt;</span> <span class="code-token">p*<span class="hljs-built_in">sum</span>(w):</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">break</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">{i:</span> <span class="code-token">a/total</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">a</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">keep}</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">z</span> <span class="code-token">=</span> <span class="code-token">[log(v)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">v</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">.5</span>,</span> <span class="code-token"><span class="hljs-number">.3</span>,</span> <span class="code-token"><span class="hljs-number">.15</span>,</span> <span class="code-token"><span class="hljs-number">.05</span>)]</span></span>
+<span class="code-line"><span class="code-token">d</span> <span class="code-token">=</span> <span class="code-token">distribution(z,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">3</span>,</span> <span class="code-token"><span class="hljs-number">.82</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">set</span>(d)</span> <span class="code-token">==</span> <span class="code-token">{<span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">1</span>}</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">isclose(d[<span class="hljs-number">0</span>],</span> <span class="code-token"><span class="hljs-number">.625</span>)</span></span>
+<span class="code-line"><span class="code-token">rng</span> <span class="code-token">=</span> <span class="code-token">Random(<span class="hljs-number">7</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(d,</span> <span class="code-token">rng.choices(<span class="hljs-built_in">list</span>(d),</span> <span class="code-token"><span class="hljs-built_in">list</span>(d.values()),</span> <span class="code-token">k=<span class="hljs-number">8</span>))</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>本例采用严格大于的判定。该版本先标记累计概率超过阈值的候选，再将掩码向后移动一位，把刚刚让累计概率超过阈值的候选也留下。若前两项的累计值恰好等于阈值，第三项也可能被保留。浮点舍入也会影响边界。Top-K 用第 K 大的值作门槛，分数并列时保留数可能超过 K。</p>

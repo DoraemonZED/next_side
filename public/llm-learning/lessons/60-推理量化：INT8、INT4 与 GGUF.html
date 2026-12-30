@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>推理量化：INT8、INT4 与 GGUF · 大模型学习</title>
   <meta name="description" content="推理与部署第60课：推理量化：INT8、INT4 与 GGUF">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">推理与部署　/　第 60 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-874e52d701"><span class="num">02</span><span>一、为什么需要量化</span></a><a class="" href="#s-b190be62d9"><span class="num">03</span><span>二、对称线性量化：手算一次</span></a><a class="" href="#s-9338405640"><span class="num">04</span><span>三、为什么分组量化通常更有效？</span></a><a class="" href="#s-e90953e6ac"><span class="num">05</span><span>四、权重量化、激活量化与 KV Cache 量化</span></a><a class="" href="#s-44e174cf57"><span class="num">06</span><span>五、.pth、safetensors、GGUF 是文件而不是模型架构</span></a><a class="" href="#s-3af753628a"><span class="num">07</span><span>六、部署之前的量化评估方案</span></a><a class="" href="#s-300e05fc8f"><span class="num">08</span><span>七、复习</span></a></nav>
@@ -44,33 +44,33 @@ q=\operatorname{clip}(\operatorname{round}(w/s),-127,127)</annotation></semantic
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>实际方案可能使用非对称量化（带 zero point）、不同整数范围、非均匀码本例如 NF4、分组或混合精度。不能把本课教学函数当成任何真实 GGUF 格式的精确编码器。</p>
 </aside>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">quant_sym</span>(<span class="hljs-params">x,bits</span>):
-    qmax=<span class="hljs-number">2</span>**(bits-<span class="hljs-number">1</span>)-<span class="hljs-number">1</span>
-    scale=x.<span class="hljs-built_in">abs</span>().<span class="hljs-built_in">max</span>().clamp_min(<span class="hljs-number">1e-12</span>)/qmax
-    q=(x/scale).<span class="hljs-built_in">round</span>().clamp(-qmax,qmax)
-    recon=q*scale
-    <span class="hljs-keyword">return</span> q.to(torch.int8),scale,recon
-
-w=torch.tensor([-<span class="hljs-number">1.0</span>,-<span class="hljs-number">0.3</span>,<span class="hljs-number">0.25</span>,<span class="hljs-number">0.8</span>])
-<span class="hljs-keyword">for</span> bits <span class="hljs-keyword">in</span> (<span class="hljs-number">8</span>,<span class="hljs-number">4</span>):
-    q,s,recon=quant_sym(w,bits)
-    <span class="hljs-built_in">print</span>(bits,<span class="hljs-string">&quot;q&quot;</span>,q.tolist(),<span class="hljs-string">&quot;scale&quot;</span>,<span class="hljs-built_in">float</span>(s))
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;recon&quot;</span>,recon.tolist(),<span class="hljs-string">&quot;max_error&quot;</span>,<span class="hljs-built_in">float</span>((recon-w).<span class="hljs-built_in">abs</span>().<span class="hljs-built_in">max</span>()))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">quant_sym</span>(<span class="hljs-params">x,bits</span>):</span></span>
+<span class="code-line">    <span class="code-token">qmax=<span class="hljs-number">2</span>**(bits-<span class="hljs-number">1</span>)-<span class="hljs-number">1</span></span></span>
+<span class="code-line">    <span class="code-token">scale=x.<span class="hljs-built_in">abs</span>().<span class="hljs-built_in">max</span>().clamp_min(<span class="hljs-number">1e-12</span>)/qmax</span></span>
+<span class="code-line">    <span class="code-token">q=(x/scale).<span class="hljs-built_in">round</span>().clamp(-qmax,qmax)</span></span>
+<span class="code-line">    <span class="code-token">recon=q*scale</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">q.to(torch.int8),scale,recon</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">w=torch.tensor([-<span class="hljs-number">1.0</span>,-<span class="hljs-number">0.3</span>,<span class="hljs-number">0.25</span>,<span class="hljs-number">0.8</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">bits</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">8</span>,<span class="hljs-number">4</span>):</span></span>
+<span class="code-line">    <span class="code-token">q,s,recon=quant_sym(w,bits)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(bits,<span class="hljs-string">&quot;q&quot;</span>,q.tolist(),<span class="hljs-string">&quot;scale&quot;</span>,<span class="hljs-built_in">float</span>(s))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;recon&quot;</span>,recon.tolist(),<span class="hljs-string">&quot;max_error&quot;</span>,<span class="hljs-built_in">float</span>((recon-w).<span class="hljs-built_in">abs</span>().<span class="hljs-built_in">max</span>()))</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>4bit 示例用 int8 Tensor 保存整数，仅模拟4bit精度。实际要把两个4bit值打包到一个字节，正确处理元数据并使用配套 kernels，才能达到预期存储节省。</p>
 </aside>
 <h2 id="s-9338405640">三、为什么分组量化通常更有效？<a class="anchor" href="#s-9338405640" aria-label="本节链接">#</a></h2>
 <p>假设一张矩阵的一行含有非常大的值10，而其他值均小于0.1。如果共用一份 scale，大值会控制刻度，小值大多四舍五入成0。将权重按行/列或每组固定大小分别量化，局部 scale 能更好匹配各组范围，但增加元数据和反量化操作。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-a=torch.tensor([[<span class="hljs-number">10.</span>,-<span class="hljs-number">5.</span>,<span class="hljs-number">2.</span>,<span class="hljs-number">1.</span>],[<span class="hljs-number">0.01</span>,<span class="hljs-number">0.02</span>,-<span class="hljs-number">0.05</span>,<span class="hljs-number">0.08</span>]])
-q,s,whole=quant_sym(a,<span class="hljs-number">4</span>)
-grouped=torch.stack([quant_sym(row,<span class="hljs-number">4</span>)[<span class="hljs-number">2</span>] <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> a])
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;whole&quot;</span>,whole)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;row-wise&quot;</span>,grouped)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;errors&quot;</span>, (whole-a).<span class="hljs-built_in">abs</span>().mean(),(grouped-a).<span class="hljs-built_in">abs</span>().mean())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token">a=torch.tensor([[<span class="hljs-number">10.</span>,-<span class="hljs-number">5.</span>,<span class="hljs-number">2.</span>,<span class="hljs-number">1.</span>],[<span class="hljs-number">0.01</span>,<span class="hljs-number">0.02</span>,-<span class="hljs-number">0.05</span>,<span class="hljs-number">0.08</span>]])</span></span>
+<span class="code-line"><span class="code-token">q,s,whole=quant_sym(a,<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"><span class="code-token">grouped=torch.stack([quant_sym(row,<span class="hljs-number">4</span>)[<span class="hljs-number">2</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">a])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;whole&quot;</span>,whole)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;row-wise&quot;</span>,grouped)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;errors&quot;</span>,</span> <span class="code-token">(whole-a).<span class="hljs-built_in">abs</span>().mean(),(grouped-a).<span class="hljs-built_in">abs</span>().mean())</span></span>
 </code></pre></div>
 <p>真实模型还要考虑激活 outlier、校准语料、层敏感性。不同算法使用不同方法选择保留哪些层的高精度或估计量化误差。</p>
 <h2 id="s-e90953e6ac">四、权重量化、激活量化与 KV Cache 量化<a class="anchor" href="#s-e90953e6ac" aria-label="本节链接">#</a></h2>
@@ -81,7 +81,13 @@ grouped=torch.stack([quant_sym(row,<span class="hljs-number">4</span>)[<span cla
 </ul>
 <p>位数降低不一定让生成更快。如果硬件没有高效的量化内核，读出低位权重后又要反量化，节省的内存带宽可能被额外计算抵消。模型大小、并发量、prefill 与 decode 阶段的带宽都影响速度，因此需要实际测量，不能只比较文件大小。</p>
 <h2 id="s-44e174cf57">五、.pth、safetensors、GGUF 是文件而不是模型架构<a class="anchor" href="#s-44e174cf57" aria-label="本节链接">#</a></h2>
-<p>PyTorch .pth 通常是参数字典或检查点；safetensors 是张量序列化格式；GGUF 是常用于 llama.cpp 等推理生态的权重和元数据容器。格式转换必须让目标引擎理解该模型结构、权重命名、tokenizer、RoPE 配置与模板。GGUF 本身没有固定某一种量化类型，不是每个 GGUF 都是4bit。</p>
+<p>区分这三种文件格式：</p>
+<ul>
+<li>**PyTorch .pth：**通常保存参数字典或检查点。</li>
+<li>**safetensors：**张量序列化格式。</li>
+<li>**GGUF：**常用于 llama.cpp 等推理生态的权重和元数据容器。</li>
+</ul>
+<p>格式转换必须让目标引擎理解该模型结构、权重命名、tokenizer、RoPE 配置与模板。GGUF 本身没有固定某一种量化类型，不是每个 GGUF 都是4bit。</p>
 <p>MiniMind 的已有转换与兼容脚本以 <a href="https://github.com/jingyaogong/minimind/tree/6c774d858ac7069e89c45c9968420438df8d0bb8">固定提交仓库</a> 为准；先查 <code>git ls-files | grep -Ei 'convert|gguf|quant'</code>。不能简单地把后缀从 .pth 改成 .gguf 就交给推理引擎。</p>
 <p>如果使用其他工具，检查其实际支持架构和量化格式，参考 <a href="https://github.com/ggml-org/llama.cpp">llama.cpp 项目文档</a>。不同版本命令参数可能更新，不要随意照搬旧教程的命令。</p>
 <h2 id="s-3af753628a">六、部署之前的量化评估方案<a class="anchor" href="#s-3af753628a" aria-label="本节链接">#</a></h2>

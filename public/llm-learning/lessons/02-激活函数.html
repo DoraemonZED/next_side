@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>激活函数 · 大模型学习</title>
   <meta name="description" content="神经网络基础第02课：激活函数">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">神经网络基础　/　第 02 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-7c4de75703"><span class="num">01</span><span>1. 为什么神经网络需要非线性激活？</span></a><a class="" href="#s-d8eed9dde8"><span class="num">02</span><span>2. 激活函数到底是什么？</span></a><a class="" href="#s-b55cdd4089"><span class="num">03</span><span>3. 常见激活函数</span></a><a class="sub" href="#s-5866d18641"><span>① Sigmoid</span></a><a class="sub" href="#s-9508281673"><span>② Tanh</span></a><a class="sub" href="#s-d7a1ba26e7"><span>③ ReLU</span></a><a class="sub" href="#s-dead281476"><span>用 ReLU 给直线增加一个转折</span></a><a class="sub" href="#s-c9ca37a2bc"><span>④ GELU</span></a><a class="sub" href="#s-2fc99b7433"><span>模型是如何选激活函数的？为什么不随便用平方、立方？</span></a><a class="" href="#s-0da28e32f4"><span class="num">04</span><span>4. 实际对比：四种激活函数</span></a><a class="sub" href="#s-86f7adce6b"><span>实际代入：两个 ReLU 神经元到底是串联还是并联？</span></a><a class="" href="#s-3582e0d4a6"><span class="num">05</span><span>5. 为什么 Transformer 使用 GELU / SwiGLU？</span></a><a class="" href="#s-0bfb43a850"><span class="num">06</span><span>6. 动手实验：使用 PyTorch</span></a><a class="sub" href="#s-241335b85c"><span>训练含转折点的模型</span></a><a class="" href="#s-76fc3864c0"><span class="num">07</span><span>7. 本节知识检查</span></a></nav>
@@ -167,7 +167,8 @@ x,&amp;x&gt;0.
 </tbody>
 </table></div>
 <figure><img src="../assets/images/concept-02-hinge-fit.svg" alt="相同六个房价样本下，最佳单直线和含 ReLU 转折的模型" /><figcaption><span class="figure-no">图 02-01</span>相同六个房价样本下，最佳单直线和含 ReLU 转折的模型</figcaption></figure>
-<p>一条直线从头到尾只有一个斜率。现在把两个 ReLU 的输出相加，转折前斜率为 1，转折后变为 2。它在六个样本上的 MSE 为 0.0133，低于第一课直线的约 0.261。这些参数是人为选出的，受控示例只说明模型能表示这种折线，并不是训练结果，也不是验证集上的成绩。</p>
+<p>一条直线从头到尾只有一个斜率。现在把两个 ReLU 的输出相加，<strong>转折前斜率为 1，转折后变为 2。</strong> 它在六个样本上的 MSE 为 0.0133，低于第一课直线的约 0.261。</p>
+<p>这些参数是人为选出的，受控示例只说明模型能表示这种折线，并不是训练结果，也不是验证集上的成绩。</p>
 <p>再看模拟规律 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">y=x^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。在 x=-2、-1、0、1、2 五个点上，最佳单直线是水平线 y=2。用线段依次连接各个点，却能画出具有三个内部转折的折线。每增加一个合适的 ReLU 项，就可以在一个转折位置改变斜率，使折线贴近曲线。</p>
 <figure><img src="../assets/images/concept-02-curve-approx.svg" alt="最佳单直线、分段直线与真实平方曲线的对比" /><figcaption><span class="figure-no">图 02-02</span>最佳单直线、分段直线与真实平方曲线的对比</figcaption></figure>
 <p>短线段足够多时，折线可以贴近连续曲线。这就是通用逼近思想：对于有界闭区间上的连续函数，使用合适的非线性和足够多的隐藏单元，可以把逼近误差降到任意给定精度。这里说的是网络存在这样的参数，并不保证有限样本足以揭示真实规律，也不保证优化器一定能找到这些参数。</p>
@@ -180,7 +181,11 @@ x,&amp;x&gt;0.
 <hr />
 <h3 id="s-2fc99b7433">模型是如何选激活函数的？为什么不随便用平方、立方？<a class="anchor" href="#s-2fc99b7433" aria-label="本节链接">#</a></h3>
 <p>通常由<strong>模型设计者</strong>选定激活函数（例如 <code>nn.ReLU()</code> 或 SwiGLU 中的 SiLU），训练时再调整权重和偏置，而不是让每个神经元自行选择函数。</p>
-<p>隐藏层负责表示非线性关系，还要考虑梯度能否顺利传回。输出层则根据任务决定。例如二分类可以先输出一个 logit，训练时交给 <code>BCEWithLogitsLoss</code>，推理时才用 Sigmoid 得到 0 到 1 的分数。多类分类通常直接将 logits 交给交叉熵损失。</p>
+<p>不同层的选择依据：</p>
+<ul>
+<li><strong>隐藏层：</strong> 表示非线性关系，同时考虑梯度能否顺利传回。</li>
+<li><strong>输出层：</strong> 根据任务决定。二分类可以先输出一个 logit，训练时交给 <code>BCEWithLogitsLoss</code>，推理时才用 Sigmoid 得到 0 到 1 的分数。多类分类通常直接将 logits 交给交叉熵损失。</li>
+</ul>
 <p>平方、立方也属于非线性函数，数学上可以用作激活函数。但选函数不能只看曲线是否弯曲，还要看输出会不会太大、梯度是否容易消失或爆炸、计算是否昂贵，以及实际训练效果。</p>
 <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f&#x27;(z)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mclose">)</span></span></span></span> 读作“f 在 z 处的导数”，与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi mathvariant="normal">/</mi><mi>d</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">df/dz</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mord">/</span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span> 表达同样的局部变化率。以 z=2 的平方激活为例：输出是 4，局部导数也是 4；但 z=3 时，输出为 9、局部导数为 6，它们的数值不一定相同。反向传播使用的是局部导数。</p>
 <div class="table-wrap"><table>
@@ -311,31 +316,31 @@ a_2&amp;=\operatorname{ReLU}(z_2)=5
 <hr />
 <h2 id="s-0bfb43a850">6. 动手实验：使用 PyTorch<a class="anchor" href="#s-0bfb43a850" aria-label="本节链接">#</a></h2>
 <p>先实现四种激活函数。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn.functional <span class="hljs-keyword">as</span> F
-
-x = torch.tensor([-<span class="hljs-number">3.</span>, -<span class="hljs-number">1.</span>, <span class="hljs-number">0.</span>, <span class="hljs-number">1.</span>, <span class="hljs-number">3.</span>])
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Sigmoid:&quot;</span>, torch.sigmoid(x))
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Tanh:&quot;</span>, torch.tanh(x))
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;ReLU:&quot;</span>, F.relu(x))
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;GELU:&quot;</span>, F.gelu(x))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn.functional</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">F</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([-<span class="hljs-number">3.</span>,</span> <span class="code-token">-<span class="hljs-number">1.</span>,</span> <span class="code-token"><span class="hljs-number">0.</span>,</span> <span class="code-token"><span class="hljs-number">1.</span>,</span> <span class="code-token"><span class="hljs-number">3.</span>])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Sigmoid:&quot;</span>,</span> <span class="code-token">torch.sigmoid(x))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Tanh:&quot;</span>,</span> <span class="code-token">torch.tanh(x))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;ReLU:&quot;</span>,</span> <span class="code-token">F.relu(x))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;GELU:&quot;</span>,</span> <span class="code-token">F.gelu(x))</span></span>
 </code></pre></div>
 <p>比较四组输出，验证同一输入经不同激活后产生的数值差异。</p>
 <p>将激活函数与线性层组合：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
-
-model = nn.Sequential(
-    nn.Linear(<span class="hljs-number">784</span>, <span class="hljs-number">256</span>),
-    nn.ReLU(),
-
-    nn.Linear(<span class="hljs-number">256</span>, <span class="hljs-number">128</span>),
-    nn.GELU(),
-
-    nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">10</span>)
-)
-
-<span class="hljs-built_in">print</span>(model)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">nn</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">nn.Sequential(</span></span>
+<span class="code-line">    <span class="code-token">nn.Linear(<span class="hljs-number">784</span>,</span> <span class="code-token"><span class="hljs-number">256</span>),</span></span>
+<span class="code-line">    <span class="code-token">nn.ReLU(),</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">nn.Linear(<span class="hljs-number">256</span>,</span> <span class="code-token"><span class="hljs-number">128</span>),</span></span>
+<span class="code-line">    <span class="code-token">nn.GELU(),</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">nn.Linear(<span class="hljs-number">128</span>,</span> <span class="code-token"><span class="hljs-number">10</span>)</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(model)</span></span>
 </code></pre></div>
 <ul>
 <li>784：MNIST 图片的输入维度（28×28）。</li>
@@ -345,22 +350,22 @@ model = nn.Sequential(
 <hr />
 <h3 id="s-241335b85c">训练含转折点的模型<a class="anchor" href="#s-241335b85c" aria-label="本节链接">#</a></h3>
 <p>仍使用第一课的六个样本。为单独观察非线性带来的变化，本次固定两个 ReLU 特征，只训练输出层的两个系数和偏置。完整的神经网络还会通过反向传播调整隐藏层的权重和偏置。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">xs = [<span class="hljs-number">1.</span>, <span class="hljs-number">2.</span>, <span class="hljs-number">3.</span>, <span class="hljs-number">4.</span>, <span class="hljs-number">5.</span>, <span class="hljs-number">6.</span>]
-ys = [<span class="hljs-number">2.1</span>, <span class="hljs-number">3.</span>, <span class="hljs-number">3.8</span>, <span class="hljs-number">6.1</span>, <span class="hljs-number">7.9</span>, <span class="hljs-number">10.1</span>]
-features = [(<span class="hljs-built_in">max</span>(<span class="hljs-number">0.</span>, x), <span class="hljs-built_in">max</span>(<span class="hljs-number">0.</span>, x-<span class="hljs-number">3</span>)) <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> xs]
-a, c, b, lr = <span class="hljs-number">0.5</span>, <span class="hljs-number">0.</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.04</span>
-
-<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3000</span>):
-    errors = [a*h1+c*h2+b-y
-              <span class="hljs-keyword">for</span> (h1, h2), y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(features, ys)]
-    da = <span class="hljs-built_in">sum</span>(e*h1 <span class="hljs-keyword">for</span> e, (h1, h2) <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(errors, features)) / <span class="hljs-built_in">len</span>(xs)
-    dc = <span class="hljs-built_in">sum</span>(e*h2 <span class="hljs-keyword">for</span> e, (h1, h2) <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(errors, features)) / <span class="hljs-built_in">len</span>(xs)
-    db = <span class="hljs-built_in">sum</span>(errors) / <span class="hljs-built_in">len</span>(xs)
-    a, c, b = a-lr*da, c-lr*dc, b-lr*db
-
-mse = <span class="hljs-built_in">sum</span>((a*h1+c*h2+b-y)**<span class="hljs-number">2</span>
-          <span class="hljs-keyword">for</span> (h1, h2), y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(features, ys)) / <span class="hljs-built_in">len</span>(xs)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;a=<span class="hljs-subst">{a:<span class="hljs-number">.3</span>f}</span>, c=<span class="hljs-subst">{c:<span class="hljs-number">.3</span>f}</span>, b=<span class="hljs-subst">{b:<span class="hljs-number">.3</span>f}</span>, MSE=<span class="hljs-subst">{mse:<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">xs</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">1.</span>,</span> <span class="code-token"><span class="hljs-number">2.</span>,</span> <span class="code-token"><span class="hljs-number">3.</span>,</span> <span class="code-token"><span class="hljs-number">4.</span>,</span> <span class="code-token"><span class="hljs-number">5.</span>,</span> <span class="code-token"><span class="hljs-number">6.</span>]</span></span>
+<span class="code-line"><span class="code-token">ys</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">2.1</span>,</span> <span class="code-token"><span class="hljs-number">3.</span>,</span> <span class="code-token"><span class="hljs-number">3.8</span>,</span> <span class="code-token"><span class="hljs-number">6.1</span>,</span> <span class="code-token"><span class="hljs-number">7.9</span>,</span> <span class="code-token"><span class="hljs-number">10.1</span>]</span></span>
+<span class="code-line"><span class="code-token">features</span> <span class="code-token">=</span> <span class="code-token">[(<span class="hljs-built_in">max</span>(<span class="hljs-number">0.</span>,</span> <span class="code-token">x),</span> <span class="code-token"><span class="hljs-built_in">max</span>(<span class="hljs-number">0.</span>,</span> <span class="code-token">x-<span class="hljs-number">3</span>))</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">x</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">xs]</span></span>
+<span class="code-line"><span class="code-token">a,</span> <span class="code-token">c,</span> <span class="code-token">b,</span> <span class="code-token">lr</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0.5</span>,</span> <span class="code-token"><span class="hljs-number">0.</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.04</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">step</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">3000</span>):</span></span>
+<span class="code-line">    <span class="code-token">errors</span> <span class="code-token">=</span> <span class="code-token">[a*h1+c*h2+b-y</span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">(h1,</span> <span class="code-token">h2),</span> <span class="code-token">y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(features,</span> <span class="code-token">ys)]</span></span>
+<span class="code-line">    <span class="code-token">da</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(e*h1</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">e,</span> <span class="code-token">(h1,</span> <span class="code-token">h2)</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(errors,</span> <span class="code-token">features))</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(xs)</span></span>
+<span class="code-line">    <span class="code-token">dc</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(e*h2</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">e,</span> <span class="code-token">(h1,</span> <span class="code-token">h2)</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(errors,</span> <span class="code-token">features))</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(xs)</span></span>
+<span class="code-line">    <span class="code-token">db</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(errors)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(xs)</span></span>
+<span class="code-line">    <span class="code-token">a,</span> <span class="code-token">c,</span> <span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token">a-lr*da,</span> <span class="code-token">c-lr*dc,</span> <span class="code-token">b-lr*db</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">mse</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>((a*h1+c*h2+b-y)**<span class="hljs-number">2</span></span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">(h1,</span> <span class="code-token">h2),</span> <span class="code-token">y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(features,</span> <span class="code-token">ys))</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(xs)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;a=</span><span class="hljs-string"><span class="hljs-subst">{a:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.3</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">c=</span><span class="hljs-string"><span class="hljs-subst">{c:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.3</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">b=</span><span class="hljs-string"><span class="hljs-subst">{b:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.3</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">MSE=</span><span class="hljs-string"><span class="hljs-subst">{mse:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
 </code></pre></div>
 <p>实际运行得到 <code>a=0.885, c=1.183, b=1.219, MSE=0.0072</code>。与第一课用相同数据拟合的直线相比，这个模型能够表示原先无法表示的转折。训练损失低并不等于模型更善于预测没见过的数据，第 38 课将介绍如何检验这一点。</p>
 <h2 id="s-76fc3864c0">7. 本节知识检查<a class="anchor" href="#s-76fc3864c0" aria-label="本节链接">#</a></h2>

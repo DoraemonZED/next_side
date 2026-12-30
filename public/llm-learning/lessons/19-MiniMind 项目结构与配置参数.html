@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>MiniMind 项目结构与配置参数 · 大模型学习</title>
   <meta name="description" content="MiniMind 源码阅读第19课：MiniMind 项目结构与配置参数">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">MiniMind 源码阅读　/　第 19 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-cc3752bf4b"><span class="num">01</span><span>一、MiniMind 是什么？</span></a><a class="" href="#s-fcb0a8879b"><span class="num">02</span><span>二、下载 MiniMind 源码</span></a><a class="sub" href="#s-48306cd190"><span>1. 克隆项目</span></a><a class="sub" href="#s-06e350f44e"><span>2. 创建 Python 虚拟环境</span></a><a class="sub" href="#s-ed22586670"><span>3. 检查 CUDA</span></a><a class="" href="#s-e14948e4c1"><span class="num">03</span><span>三、MiniMind 项目目录结构</span></a><a class="sub" href="#s-585e32e0fb"><span>各目录的职责</span></a><a class="" href="#s-1846b3f60c"><span class="num">04</span><span>四、整个项目是如何协作的？</span></a><a class="" href="#s-96df4b2533"><span class="num">05</span><span>五、最重要的文件：model_minimind.py</span></a><a class="sub" href="#s-6208e73a4d"><span>类之间的关系</span></a><a class="" href="#s-d8e4289a15"><span class="num">06</span><span>六、MiniMindConfig：模型的配置中心</span></a><a class="sub" href="#s-22bdd0e1a6"><span>1. 认识主要配置参数</span></a><a class="" href="#s-9d600834f0"><span class="num">07</span><span>七、hidden_size：模型的隐藏维度</span></a><a class="" href="#s-34d4d9c040"><span class="num">08</span><span>八、num_hidden_layers：模型深度</span></a><a class="sub" href="#s-17c6a42587"><span>ModuleList 是什么？</span></a><a class="" href="#s-48ff24d511"><span class="num">09</span><span>九、num_attention_heads 和 num_key_value_heads</span></a><a class="sub" href="#s-00a116d91b"><span>为什么要这么做？</span></a><a class="" href="#s-b250e8ccdc"><span class="num">10</span><span>十、intermediate_size：FFN 中间维度</span></a><a class="" href="#s-1807a8403c"><span class="num">11</span><span>十一、其他配置参数</span></a><a class="sub" href="#s-3f52f986c1"><span>1. vocab_size</span></a><a class="sub" href="#s-1b10af514e"><span>2. tie_word_embeddings</span></a><a class="sub" href="#s-b1332c6c94"><span>3. rope_theta</span></a><a class="sub" href="#s-482a2ac421"><span>4. max_position_embeddings</span></a><a class="sub" href="#s-a03b1ffa8b"><span>5. rms_norm_eps</span></a><a class="sub" href="#s-961165aa29"><span>6. use_moe</span></a><a class="" href="#s-5941f819e3"><span class="num">12</span><span>十二、计算 MiniMind 模型参数量</span></a><a class="sub" href="#s-d90a7229f0"><span>第一步：Embedding</span></a><a class="sub" href="#s-2fb8a3e040"><span>第二步：单个 Block 的 Attention</span></a><a class="sub" href="#s-1b86bda8b4"><span>第三步：单个 Block 的 FFN</span></a><a class="sub" href="#s-875493ef73"><span>第四步：归一化参数</span></a><a class="sub" href="#s-44f64881b0"><span>第五步：单个 Block 总参数</span></a><a class="sub" href="#s-be7eddfdcb"><span>第六步：8 个 Block</span></a><a class="sub" href="#s-b642ca783c"><span>第七步：整个模型</span></a><a class="" href="#s-4c9a77844c"><span class="num">13</span><span>十三、动手调整模型配置</span></a><a class="" href="#s-3849642f8f"><span class="num">14</span><span>十四、实践：真正创建一个 MiniMind 模型</span></a><a class="sub" href="#s-a7f8a90230"><span>为什么预测出来的 Token 没有意义？</span></a><a class="" href="#s-3b5cefd49f"><span class="num">15</span><span>十五、查看真实的模型权重</span></a><a class="sub" href="#s-f4e51e97e6"><span>验证 Embedding 权重共享</span></a><a class="" href="#s-b2ef51aaf9"><span class="num">16</span><span>十六、Config、Parameter、Hyperparameter 的区别</span></a><a class="" href="#s-17a0f9e25e"><span class="num">17</span><span>十七、配置、源码类与参数接口速查</span></a><a class="" href="#s-ea31a69b02"><span class="num">18</span><span>十八、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -35,23 +35,23 @@
 <p>官方项目地址：</p>
 <p><a href="https://github.com/jingyaogong/minimind">GitHub：jingyaogong/minimind</a></p>
 <p>模型训练流程：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">定义神经网络结构
-       ↓
-准备训练数据
-       ↓
-随机初始化模型参数
-       ↓
-前向传播
-       ↓
-计算 Loss
-       ↓
-反向传播
-       ↓
-更新模型参数
-       ↓
-保存模型权重
-       ↓
-微调与推理
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">定义神经网络结构</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">准备训练数据</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">随机初始化模型参数</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">前向传播</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">计算</span> <span class="code-token">Loss</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">反向传播</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">更新模型参数</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">保存模型权重</span></span>
+<span class="code-line">       <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">微调与推理</span></span>
 </code></pre></div>
 <p>大型商业语言模型也遵循这样的基本训练流程，但模型规模、数据质量、分布式训练、架构细节和工程复杂度差别很大。</p>
 <h2 id="s-fcb0a8879b">二、下载 MiniMind 源码<a class="anchor" href="#s-fcb0a8879b" aria-label="本节链接">#</a></h2>
@@ -60,41 +60,41 @@
 </aside>
 <p>以下终端命令以 Windows PowerShell 为例。实验可使用 CPU；使用 NVIDIA GPU 时需安装兼容驱动与支持 CUDA 的 PyTorch。</p>
 <h3 id="s-48306cd190">1. 克隆项目<a class="anchor" href="#s-48306cd190" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">git clone https://github.com/jingyaogong/minimind.git
-
-<span class="hljs-built_in">cd</span> minimind
-
-code .
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">git</span> <span class="code-token">clone</span> <span class="code-token">https://github.com/jingyaogong/minimind.git</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">minimind</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">code</span> <span class="code-token">.</span></span>
 </code></pre></div>
 <p>建议记录一下当前 Git 提交版本，方便后续对照源码：</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">git rev<span class="hljs-literal">-parse</span> HEAD
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">git</span> <span class="code-token">rev<span class="hljs-literal">-parse</span></span> <span class="code-token">HEAD</span></span>
 </code></pre></div>
 <h3 id="s-06e350f44e">2. 创建 Python 虚拟环境<a class="anchor" href="#s-06e350f44e" aria-label="本节链接">#</a></h3>
 <p>建议使用 Python 3.10 或 3.11。</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">python <span class="hljs-literal">-m</span> venv .venv
-
-.\.venv\Scripts\Activate.ps1
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">python</span> <span class="code-token"><span class="hljs-literal">-m</span></span> <span class="code-token">venv</span> <span class="code-token">.venv</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">.\.venv\Scripts\Activate.ps1</span></span>
 </code></pre></div>
 <p>安装项目依赖：</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">python <span class="hljs-literal">-m</span> pip install <span class="hljs-literal">--upgrade</span> pip
-
-pip install <span class="hljs-literal">-r</span> requirements.txt
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">python</span> <span class="code-token"><span class="hljs-literal">-m</span></span> <span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token"><span class="hljs-literal">--upgrade</span></span> <span class="code-token">pip</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token"><span class="hljs-literal">-r</span></span> <span class="code-token">requirements.txt</span></span>
 </code></pre></div>
 <h3 id="s-ed22586670">3. 检查 CUDA<a class="anchor" href="#s-ed22586670" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;PyTorch:&quot;</span>, torch.__version__)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CUDA 可用:&quot;</span>, torch.cuda.is_available())
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CUDA 版本:&quot;</span>, torch.version.cuda)
-
-<span class="hljs-keyword">if</span> torch.cuda.is_available():
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;显卡:&quot;</span>, torch.cuda.get_device_name(<span class="hljs-number">0</span>))
-    <span class="hljs-built_in">print</span>(
-        <span class="hljs-string">&quot;显存:&quot;</span>,
-        torch.cuda.get_device_properties(<span class="hljs-number">0</span>).total_memory
-        / <span class="hljs-number">1024</span>**<span class="hljs-number">3</span>,
-        <span class="hljs-string">&quot;GB&quot;</span>
-    )
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;PyTorch:&quot;</span>,</span> <span class="code-token">torch.__version__)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CUDA</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">可用:&quot;</span>,</span> <span class="code-token">torch.cuda.is_available())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CUDA</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">版本:&quot;</span>,</span> <span class="code-token">torch.version.cuda)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available():</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;显卡:&quot;</span>,</span> <span class="code-token">torch.cuda.get_device_name(<span class="hljs-number">0</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;显存:&quot;</span>,</span></span>
+<span class="code-line">        <span class="code-token">torch.cuda.get_device_properties(<span class="hljs-number">0</span>).total_memory</span></span>
+<span class="code-line">        <span class="code-token">/</span> <span class="code-token"><span class="hljs-number">1024</span>**<span class="hljs-number">3</span>,</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;GB&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">)</span></span>
 </code></pre></div>
 <p>如果 CUDA 可用返回 <code>True</code>，说明 PyTorch 已经能够使用 NVIDIA 显卡。</p>
 <p>如果返回 <code>False</code>，需要检查显卡驱动和 PyTorch 安装版本，可以参考 <a href="https://pytorch.org/get-started/locally/">PyTorch 官方安装页面</a>。</p>
@@ -171,27 +171,33 @@ pip install <span class="hljs-literal">-r</span> requirements.txt
 <h2 id="s-1846b3f60c">四、整个项目是如何协作的？<a class="anchor" href="#s-1846b3f60c" aria-label="本节链接">#</a></h2>
 <p>以预训练为例：</p>
 <figure><img src="../assets/images/concept-19-project-training.svg" alt="预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重" /><figcaption><span class="figure-no">图 19-01</span>预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重</figcaption></figure>
-<p>训练程序先读取 Config（模型配置），创建 Model（神经网络），再从 Dataset（数据集）加载输入和标签。进入训练循环后，模型执行前向传播，Trainer 计算 Loss、反向传播、更新参数，最后保存 .pth 权重。这与第一课的简化训练循环对应。</p>
+<p>训练程序的执行顺序与第一课的简化训练循环对应：</p>
+<ol>
+<li>读取 <strong>Config（模型配置）</strong>，创建 Model（神经网络）。</li>
+<li>从 Dataset（数据集）加载输入和标签。</li>
+<li>进入训练循环：模型前向传播，Trainer 计算 Loss、反向传播、更新参数。</li>
+<li>保存 .pth 权重。</li>
+</ol>
 <p>下面是简化训练循环：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">config = MiniMindConfig()
-
-model = MiniMindForCausalLM(config)
-
-dataset = PretrainDataset(...)
-
-optimizer = torch.optim.AdamW(model.parameters())
-
-<span class="hljs-keyword">for</span> input_ids, labels <span class="hljs-keyword">in</span> dataloader:
-
-    optimizer.zero_grad()
-
-    output = model(input_ids, labels=labels)
-
-    loss = output.loss
-
-    loss.backward()
-
-    optimizer.step()
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">config</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(config)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">dataset</span> <span class="code-token">=</span> <span class="code-token">PretrainDataset(...)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">optimizer</span> <span class="code-token">=</span> <span class="code-token">torch.optim.AdamW(model.parameters())</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">input_ids,</span> <span class="code-token">labels</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">dataloader:</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">optimizer.zero_grad()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">model(input_ids,</span> <span class="code-token">labels=labels)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">output.loss</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">loss.backward()</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">optimizer.step()</span></span>
 </code></pre></div>
 <p>这段是教学伪代码，不是官方训练脚本的完整复制。</p>
 <p>真实训练入口还会处理混合精度、分布式训练、学习率、梯度累积和权重保存等工程细节。</p>
@@ -257,26 +263,26 @@ optimizer = torch.optim.AdamW(model.parameters())
 <figure><img src="../assets/images/c007ac928bf7e2f4e7ca.svg" alt="本课示意图 2" /><figcaption><span class="figure-no">图 19-02</span>本课示意图 2</figcaption></figure>
 <p>主要类的包含关系，省略了部分归一化、缓存及 MoE 组件。</p>
 <p>区分两个类：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">MiniMindModel
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">MiniMindModel</span></span>
 </code></pre></div>
 <p>和：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">MiniMindForCausalLM
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">MiniMindForCausalLM</span></span>
 </code></pre></div>
 <p><code>MiniMindModel</code> 负责生成最终隐藏状态。</p>
 <p><code>MiniMindForCausalLM</code> 在它的基础上增加 LM Head、语言模型 Loss 和生成能力。</p>
 <h2 id="s-d8e4289a15">六、MiniMindConfig：模型的配置中心<a class="anchor" href="#s-d8e4289a15" aria-label="本节链接">#</a></h2>
 <p>Config 定义模型结构规格：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> model.model_minimind <span class="hljs-keyword">import</span> MiniMindConfig
-
-config = MiniMindConfig(
-    hidden_size=<span class="hljs-number">512</span>,
-    num_hidden_layers=<span class="hljs-number">8</span>,
-    use_moe=<span class="hljs-literal">False</span>
-)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindConfig</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">config</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(</span></span>
+<span class="code-line">    <span class="code-token">hidden_size=<span class="hljs-number">512</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers=<span class="hljs-number">8</span>,</span></span>
+<span class="code-line">    <span class="code-token">use_moe=<span class="hljs-literal">False</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
 </code></pre></div>
 <p>执行上面的代码只得到配置对象，还没有分配网络权重。</p>
 <p>当你执行：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MiniMindForCausalLM(config)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(config)</span></span>
 </code></pre></div>
 <p>模型才会根据这些配置创建 Embedding、Attention、FFN 等网络层，并初始化参数。</p>
 <h3 id="s-22bdd0e1a6">1. 认识主要配置参数<a class="anchor" href="#s-22bdd0e1a6" aria-label="本节链接">#</a></h3>
@@ -364,24 +370,24 @@ config = MiniMindConfig(
 </table></div>
 <p>官方源码会持续变化，实际值以所使用版本打印的结果为准。</p>
 <h2 id="s-9d600834f0">七、hidden_size：模型的隐藏维度<a class="anchor" href="#s-9d600834f0" aria-label="本节链接">#</a></h2>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
 </code></pre></div>
 <p>代表每个 Token 在 Transformer 主干网络中使用一个 512 维向量表示。</p>
 <p>假设输入 5 个 Token：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding 输出：[1, 5, 512]
-
-Block 1 输出：  [1, 5, 512]
-
-Block 2 输出：  [1, 5, 512]
-
-Block 8 输出：  [1, 5, 512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span> <span class="code-token">输出：[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">1</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">2</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">8</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
 </code></pre></div>
 <p>如果将 hidden_size 改成 1024：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding 输出：[1, 5, 1024]
-
-Block 1 输出：  [1, 5, 1024]
-
-Block 8 输出：  [1, 5, 1024]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span> <span class="code-token">输出：[1,</span> <span class="code-token">5,</span> <span class="code-token">1024]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">1</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">1024]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">Block</span> <span class="code-token">8</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">1024]</span></span>
 </code></pre></div>
 <p><strong>hidden_size 增加一倍，模型参数量不一定只增加一倍。</strong></p>
 <p>例如一个普通的线性投影矩阵：</p>
@@ -391,26 +397,27 @@ Block 8 输出：  [1, 5, 1024]
 <p>如果变成 1024：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1024</mn><mo>×</mo><mn>1024</mn><mo>=</mo><mn>1048576</mn></mrow><annotation encoding="application/x-tex">1024\times1024=1048576</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1024</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1024</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1048576</span></span></span></span></span>
 <p>参数量变成原来的 4 倍。</p>
-<p>无偏置线性层的权重形状为 [输出宽度, 输入宽度]，每个输出对应一组输入权重。方形矩阵的输入、输出宽度同时翻倍，因此参数量从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">512\times512</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">512</span></span></span></span> 变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>×</mo><msup><mn>512</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(2\times512)(2\times512)=4\times512^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">51</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。</p>
+<p>无偏置线性层的<strong>权重形状为 [输出宽度, 输入宽度]</strong>，每个输出对应一组输入权重。</p>
+<p>方形矩阵的输入、输出宽度同时翻倍，因此参数量从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">512\times512</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">512</span></span></span></span> 变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>×</mo><msup><mn>512</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(2\times512)(2\times512)=4\times512^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">51</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。</p>
 <p><strong>单个方形投影矩阵的参数量</strong></p>
 <figure><img src="../assets/images/8290293580fc3cfc3edd.svg" alt="本课示意图 3" /><figcaption><span class="figure-no">图 19-03</span>本课示意图 3</figcaption></figure>
 <p>这也是为什么增大模型宽度会显著增加训练成本。</p>
 <h2 id="s-34d4d9c040">八、num_hidden_layers：模型深度<a class="anchor" href="#s-34d4d9c040" aria-label="本节链接">#</a></h2>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">num_hidden_layers = <span class="hljs-number">8</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">num_hidden_layers</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
 </code></pre></div>
 <p>代表创建 8 个 Transformer Block。</p>
 <p>教学等价代码：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-variable language_">self</span>.layers = nn.ModuleList([
-    MiniMindBlock(i, config)
-    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(config.num_hidden_layers)
-])
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-variable language_">self</span>.layers</span> <span class="code-token">=</span> <span class="code-token">nn.ModuleList([</span></span>
+<span class="code-line">    <span class="code-token">MiniMindBlock(i,</span> <span class="code-token">config)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(config.num_hidden_layers)</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
 </code></pre></div>
 <h3 id="s-17c6a42587">ModuleList 是什么？<a class="anchor" href="#s-17c6a42587" aria-label="本节链接">#</a></h3>
 <p>对照普通 Python List：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-variable language_">self</span>.layers = [
-    MiniMindBlock(i, config)
-    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)
-]
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-variable language_">self</span>.layers</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">MiniMindBlock(i,</span> <span class="code-token">config)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
 </code></pre></div>
 <p>普通 Python List 能保存 Block 对象，但 PyTorch 不会自动把其中的 Block 认作模型的一部分。</p>
 <p>因此下列操作可能遗漏这些 Block：</p>
@@ -422,26 +429,26 @@ Block 8 输出：  [1, 5, 1024]
 </ul>
 <p>而 <code>nn.ModuleList</code> 会正确注册其中的神经网络模块。</p>
 <p>前向传播时，再通过循环依次调用：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">for</span> layer <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.layers:
-    x = layer(x)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">layer</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.layers:</span></span>
+<span class="code-line">    <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">layer(x)</span></span>
 </code></pre></div>
 <p>这里是简化的数据流示例，真实 MiniMind Block 还需要位置编码、缓存等参数。</p>
 <p>调大 <code>num_hidden_layers</code> 后，模型会依次执行更多 Block，网络就更深。</p>
 <h2 id="s-48ff24d511">九、num_attention_heads 和 num_key_value_heads<a class="anchor" href="#s-48ff24d511" aria-label="本节链接">#</a></h2>
 <p>标准 Multi-Head Attention (MHA)：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">num_attention_heads = <span class="hljs-number">8</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">num_attention_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
 </code></pre></div>
 <p>Q、K、V 都有 8 个 Head。</p>
 <p>但 MiniMind 可以采用 GQA（Grouped Query Attention，分组查询注意力）。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">num_attention_heads = <span class="hljs-number">8</span>
-
-num_key_value_heads = <span class="hljs-number">4</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">num_attention_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">num_key_value_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">4</span></span></span>
 </code></pre></div>
 <p>意味着：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Q：8 个 Head
-K：4 个 Head
-V：4 个 Head
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q：8</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
+<span class="code-line"><span class="code-token">K：4</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
+<span class="code-line"><span class="code-token">V：4</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
 </code></pre></div>
 <p>每两个 Q Head 共享一组 K、V Head。</p>
 <figure><img src="../assets/images/7656775206ece0cdcf22.svg" alt="本课示意图 4" /><figcaption><span class="figure-no">图 19-04</span>本课示意图 4</figcaption></figure>
@@ -449,17 +456,17 @@ V：4 个 Head
 <h3 id="s-00a116d91b">为什么要这么做？<a class="anchor" href="#s-00a116d91b" aria-label="本节链接">#</a></h3>
 <p>K、V 头变少，投影矩阵就更小；推理时每个历史词元需要保存的 K、V 也更少。</p>
 <p>假设：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
-num_attention_heads = <span class="hljs-number">8</span>
-num_key_value_heads = <span class="hljs-number">4</span>
-head_dim = <span class="hljs-number">64</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line"><span class="code-token">num_attention_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"><span class="code-token">num_key_value_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">4</span></span></span>
+<span class="code-line"><span class="code-token">head_dim</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">64</span></span></span>
 </code></pre></div>
 <p>那么 Q、K、V 的线性层分别是：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">q_proj = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-number">512</span>, bias=<span class="hljs-literal">False</span>)
-
-k_proj = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-number">256</span>, bias=<span class="hljs-literal">False</span>)
-
-v_proj = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-number">256</span>, bias=<span class="hljs-literal">False</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">q_proj</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(<span class="hljs-number">512</span>,</span> <span class="code-token"><span class="hljs-number">512</span>,</span> <span class="code-token">bias=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">k_proj</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(<span class="hljs-number">512</span>,</span> <span class="code-token"><span class="hljs-number">256</span>,</span> <span class="code-token">bias=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">v_proj</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(<span class="hljs-number">512</span>,</span> <span class="code-token"><span class="hljs-number">256</span>,</span> <span class="code-token">bias=<span class="hljs-literal">False</span>)</span></span>
 </code></pre></div>
 <p>因为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>8</mn><mo>×</mo><mn>64</mn><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">8\times64=512</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">512</span></span></span></span></span>
@@ -505,33 +512,33 @@ v_proj = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-numbe
 <p>Attention 投影参数减少了 25%。</p>
 <h2 id="s-b250e8ccdc">十、intermediate_size：FFN 中间维度<a class="anchor" href="#s-b250e8ccdc" aria-label="本节链接">#</a></h2>
 <p>普通 FFN 示例：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">512 → 2048 → 512
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">512</span> <span class="code-token">→</span> <span class="code-token">2048</span> <span class="code-token">→</span> <span class="code-token">512</span></span>
 </code></pre></div>
 <p>而 SwiGLU 有三个投影矩阵：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">gate_proj
-up_proj
-down_proj
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">gate_proj</span></span>
+<span class="code-line"><span class="code-token">up_proj</span></span>
+<span class="code-line"><span class="code-token">down_proj</span></span>
 </code></pre></div>
 <p>因此 <code>intermediate_size</code> 不一定是 hidden_size 的 4 倍。</p>
 <p>本课选择：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
-intermediate_size = <span class="hljs-number">1664</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line"><span class="code-token">intermediate_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1664</span></span></span>
 </code></pre></div>
 <p>对应：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">                  输入 512 维
-                  /        \
-                 /          \
-          gate_proj        up_proj
-            1664             1664
-              ↓                │
-             SiLU              │
-              └────── × ───────┘
-                      ↓
-                    1664
-                      ↓
-                  down_proj
-                      ↓
-                     512
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line">                  <span class="code-token">输入</span> <span class="code-token">512</span> <span class="code-token">维</span></span>
+<span class="code-line">                  <span class="code-token">/</span>        <span class="code-token">\</span></span>
+<span class="code-line">                 <span class="code-token">/</span>          <span class="code-token">\</span></span>
+<span class="code-line">          <span class="code-token">gate_proj</span>        <span class="code-token">up_proj</span></span>
+<span class="code-line">            <span class="code-token">1664</span>             <span class="code-token">1664</span></span>
+<span class="code-line">              <span class="code-token">↓</span>                <span class="code-token">│</span></span>
+<span class="code-line">             <span class="code-token">SiLU</span>              <span class="code-token">│</span></span>
+<span class="code-line">              <span class="code-token">└──────</span> <span class="code-token">×</span> <span class="code-token">───────┘</span></span>
+<span class="code-line">                      <span class="code-token">↓</span></span>
+<span class="code-line">                    <span class="code-token">1664</span></span>
+<span class="code-line">                      <span class="code-token">↓</span></span>
+<span class="code-line">                  <span class="code-token">down_proj</span></span>
+<span class="code-line">                      <span class="code-token">↓</span></span>
+<span class="code-line">                     <span class="code-token">512</span></span>
 </code></pre></div>
 <p>FFN 参数量为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mrow><mi>F</mi><mi>F</mi><mi>N</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>×</mo><mi>C</mi><mo>×</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">P_{FFN}=3\times C\times I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">FFN</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span></span>
@@ -544,20 +551,20 @@ intermediate_size = <span class="hljs-number">1664</span>
 <p>许多 Dense Transformer 的 FFN 参数量大于 Attention。</p>
 <h2 id="s-1807a8403c">十一、其他配置参数<a class="anchor" href="#s-1807a8403c" aria-label="本节链接">#</a></h2>
 <h3 id="s-3f52f986c1">1. vocab_size<a class="anchor" href="#s-3f52f986c1" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">vocab_size = <span class="hljs-number">6400</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">vocab_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">6400</span></span></span>
 </code></pre></div>
 <p>决定两个重要矩阵的尺寸：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">embedding = nn.Embedding(<span class="hljs-number">6400</span>, <span class="hljs-number">512</span>)
-
-lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-number">6400</span>, bias=<span class="hljs-literal">False</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">embedding</span> <span class="code-token">=</span> <span class="code-token">nn.Embedding(<span class="hljs-number">6400</span>,</span> <span class="code-token"><span class="hljs-number">512</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">lm_head</span> <span class="code-token">=</span> <span class="code-token">nn.Linear(<span class="hljs-number">512</span>,</span> <span class="code-token"><span class="hljs-number">6400</span>,</span> <span class="code-token">bias=<span class="hljs-literal">False</span>)</span></span>
 </code></pre></div>
 <p>一个负责 Token ID 转向量，一个负责向量转词表分数。</p>
 <h3 id="s-1b10af514e">2. tie_word_embeddings<a class="anchor" href="#s-1b10af514e" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">tie_word_embeddings = <span class="hljs-literal">True</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">tie_word_embeddings</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">True</span></span></span>
 </code></pre></div>
 <p>Weight Tying（权重共享）：</p>
 <p>教学等价写法：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">lm_head.weight = embedding.weight
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">lm_head.weight</span> <span class="code-token">=</span> <span class="code-token">embedding.weight</span></span>
 </code></pre></div>
 <p>两个模块指向同一个参数对象，内存中不再各自保存一份独立权重。</p>
 <figure><img src="../assets/images/f161be13ec717e8f1ae6.svg" alt="本课示意图 5" /><figcaption><span class="figure-no">图 19-05</span>本课示意图 5</figcaption></figure>
@@ -567,20 +574,20 @@ lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-numb
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>3276800</mn></mrow><annotation encoding="application/x-tex">6400\times512=3276800</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3276800</span></span></span></span></span>
 <p>直接减少约 328 万个参数。</p>
 <h3 id="s-b1332c6c94">3. rope_theta<a class="anchor" href="#s-b1332c6c94" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">rope_theta = <span class="hljs-number">1000000</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">rope_theta</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1000000</span></span></span>
 </code></pre></div>
 <p>用于控制 RoPE 的不同旋转频率。</p>
 <p>频率计算的基本形式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>ω</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msup><mi>θ</mi><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mfrac></mrow><annotation encoding="application/x-tex">\omega_i=\frac{1}{\theta^{2i/d}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0254em;vertical-align:-0.704em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.296em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.814em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">i</span><span class="mord mtight">/</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.704em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
 <p>训练不会用反向传播更新这个值；它是计算位置编码时使用的配置。</p>
 <h3 id="s-482a2ac421">4. max_position_embeddings<a class="anchor" href="#s-482a2ac421" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">max_position_embeddings = <span class="hljs-number">32768</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">max_position_embeddings</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">32768</span></span></span>
 </code></pre></div>
 <p>用于位置编码等相关配置。</p>
 <p><strong>配置支持 32768 个位置，不代表模型经过训练后就一定能有效理解 32768 Token 的上下文。</strong></p>
 <p>实际长上下文能力还与训练序列长度、数据、RoPE 扩展方式等因素有关。</p>
 <h3 id="s-a03b1ffa8b">5. rms_norm_eps<a class="anchor" href="#s-a03b1ffa8b" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">rms_norm_eps = <span class="hljs-number">1e-6</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">rms_norm_eps</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1e-6</span></span></span>
 </code></pre></div>
 <p>对应 RMSNorm 公式中的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>γ</mi><mfrac><mi>x</mi><msqrt><mrow><mi>m</mi><mi>e</mi><mi>a</mi><mi>n</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">y=\gamma\frac{x}{\sqrt{mean(x^2)+\epsilon}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2376em;vertical-align:-1.13em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.175em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal">m</span><span class="mord mathnormal">e</span><span class="mord mathnormal">an</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ϵ</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
@@ -596,19 +603,19 @@ c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
 M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.13em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
 <p>避免分母为零，并提高数值稳定性。</p>
 <h3 id="s-961165aa29">6. use_moe<a class="anchor" href="#s-961165aa29" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">use_moe = <span class="hljs-literal">False</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">use_moe</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">False</span></span></span>
 </code></pre></div>
 <p>表示使用普通 Dense FFN。</p>
 <p>如果开启 MoE，就会引入多个专家网络和路由机制，让不同 Token 选择部分专家进行计算。</p>
 <h2 id="s-5941f819e3">十二、计算 MiniMind 模型参数量<a class="anchor" href="#s-5941f819e3" aria-label="本节链接">#</a></h2>
 <p>配置：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">vocab_size = <span class="hljs-number">6400</span>
-hidden_size = <span class="hljs-number">512</span>
-num_hidden_layers = <span class="hljs-number">8</span>
-num_attention_heads = <span class="hljs-number">8</span>
-num_key_value_heads = <span class="hljs-number">4</span>
-intermediate_size = <span class="hljs-number">1664</span>
-tie_word_embeddings = <span class="hljs-literal">True</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">vocab_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">6400</span></span></span>
+<span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line"><span class="code-token">num_hidden_layers</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"><span class="code-token">num_attention_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"><span class="code-token">num_key_value_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">4</span></span></span>
+<span class="code-line"><span class="code-token">intermediate_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1664</span></span></span>
+<span class="code-line"><span class="code-token">tie_word_embeddings</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">True</span></span></span>
 </code></pre></div>
 <h3 id="s-d90a7229f0">第一步：Embedding<a class="anchor" href="#s-d90a7229f0" aria-label="本节链接">#</a></h3>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>3276800</mn></mrow><annotation encoding="application/x-tex">6400\times512=3276800</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3276800</span></span></span></span></span>
@@ -748,19 +755,19 @@ tie_word_embeddings = <span class="hljs-literal">True</span>
 </table></div>
 <p>基准 FP32 权重约 114.5 MiB、FP16/BF16 约 57.3 MiB。</p>
 <p>下面的 Python 函数只计算本课的无偏置 Dense 模型：每层有两个主干 Norm 和 Q/K 的 head Norm，主干末尾还有一个 Norm。修改配置后重新运行即可估算参数量，再与实际源码核对。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">count</span>(<span class="hljs-params">v=<span class="hljs-number">6400</span>, c=<span class="hljs-number">512</span>, blocks=<span class="hljs-number">8</span>, hq=<span class="hljs-number">8</span>, hkv=<span class="hljs-number">4</span>, inner=<span class="hljs-number">1664</span>, tied=<span class="hljs-literal">True</span></span>):
-    <span class="hljs-keyword">assert</span> c % hq == <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> hq % hkv == <span class="hljs-number">0</span>
-    d = c // hq
-    embed = v * c * (<span class="hljs-number">1</span> <span class="hljs-keyword">if</span> tied <span class="hljs-keyword">else</span> <span class="hljs-number">2</span>)
-    attention = <span class="hljs-number">2</span> * c * c + <span class="hljs-number">2</span> * c * hkv * d
-    ffn = <span class="hljs-number">3</span> * c * inner
-    norms = <span class="hljs-number">2</span> * c + <span class="hljs-number">2</span> * d
-    <span class="hljs-keyword">return</span> embed + blocks * (attention + ffn + norms) + c
-
-<span class="hljs-keyword">assert</span> count() == <span class="hljs-number">30_025_216</span>
-<span class="hljs-keyword">for</span> cfg <span class="hljs-keyword">in</span> ({}, {<span class="hljs-string">&quot;blocks&quot;</span>:<span class="hljs-number">4</span>}, {<span class="hljs-string">&quot;tied&quot;</span>:<span class="hljs-literal">False</span>}, {<span class="hljs-string">&quot;hkv&quot;</span>:<span class="hljs-number">8</span>}):
-    n = count(**cfg)
-    <span class="hljs-built_in">print</span>(cfg, n, <span class="hljs-string">&quot;FP32 MiB:&quot;</span>, <span class="hljs-built_in">round</span>(n*<span class="hljs-number">4</span>/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>, <span class="hljs-number">2</span>))
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">count</span>(<span class="hljs-params">v=</span><span class="hljs-params"><span class="hljs-number">6400</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">c=</span><span class="hljs-params"><span class="hljs-number">512</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">blocks=</span><span class="hljs-params"><span class="hljs-number">8</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">hq=</span><span class="hljs-params"><span class="hljs-number">8</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">hkv=</span><span class="hljs-params"><span class="hljs-number">4</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">inner=</span><span class="hljs-params"><span class="hljs-number">1664</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">tied=</span><span class="hljs-params"><span class="hljs-literal">True</span></span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">c</span> <span class="code-token">%</span> <span class="code-token">hq</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">hq</span> <span class="code-token">%</span> <span class="code-token">hkv</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token">d</span> <span class="code-token">=</span> <span class="code-token">c</span> <span class="code-token">//</span> <span class="code-token">hq</span></span>
+<span class="code-line">    <span class="code-token">embed</span> <span class="code-token">=</span> <span class="code-token">v</span> <span class="code-token">*</span> <span class="code-token">c</span> <span class="code-token">*</span> <span class="code-token">(<span class="hljs-number">1</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">tied</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">attention</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">2</span></span> <span class="code-token">*</span> <span class="code-token">c</span> <span class="code-token">*</span> <span class="code-token">c</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">2</span></span> <span class="code-token">*</span> <span class="code-token">c</span> <span class="code-token">*</span> <span class="code-token">hkv</span> <span class="code-token">*</span> <span class="code-token">d</span></span>
+<span class="code-line">    <span class="code-token">ffn</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">3</span></span> <span class="code-token">*</span> <span class="code-token">c</span> <span class="code-token">*</span> <span class="code-token">inner</span></span>
+<span class="code-line">    <span class="code-token">norms</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">2</span></span> <span class="code-token">*</span> <span class="code-token">c</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">2</span></span> <span class="code-token">*</span> <span class="code-token">d</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">embed</span> <span class="code-token">+</span> <span class="code-token">blocks</span> <span class="code-token">*</span> <span class="code-token">(attention</span> <span class="code-token">+</span> <span class="code-token">ffn</span> <span class="code-token">+</span> <span class="code-token">norms)</span> <span class="code-token">+</span> <span class="code-token">c</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">count()</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">30_025_216</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">cfg</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">({},</span> <span class="code-token">{<span class="hljs-string">&quot;blocks&quot;</span>:<span class="hljs-number">4</span>},</span> <span class="code-token">{<span class="hljs-string">&quot;tied&quot;</span>:<span class="hljs-literal">False</span>},</span> <span class="code-token">{<span class="hljs-string">&quot;hkv&quot;</span>:<span class="hljs-number">8</span>}):</span></span>
+<span class="code-line">    <span class="code-token">n</span> <span class="code-token">=</span> <span class="code-token">count(**cfg)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(cfg,</span> <span class="code-token">n,</span> <span class="code-token"><span class="hljs-string">&quot;FP32</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">MiB:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(n*<span class="hljs-number">4</span>/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,</span> <span class="code-token"><span class="hljs-number">2</span>))</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>仅计算 Dense 模型权重，不包含训练梯度、优化器状态、中间激活和 KV Cache 的显存占用。</p>
@@ -768,166 +775,166 @@ tie_word_embeddings = <span class="hljs-literal">True</span>
 <p>分别将 hidden_size 从 512 改成 1024、层数从 8 改成 16，比较模型参数量的变化。</p>
 <h2 id="s-3849642f8f">十四、实践：真正创建一个 MiniMind 模型<a class="anchor" href="#s-3849642f8f" aria-label="本节链接">#</a></h2>
 <p>在 MiniMind 仓库根目录创建实验脚本：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">minimind/
-    model/
-    dataset/
-    trainer/
-    study_19.py    ← 新建这个文件
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">minimind/</span></span>
+<span class="code-line">    <span class="code-token">model/</span></span>
+<span class="code-line">    <span class="code-token">dataset/</span></span>
+<span class="code-line">    <span class="code-token">trainer/</span></span>
+<span class="code-line">    <span class="code-token">study_19.py</span>    <span class="code-token">←</span> <span class="code-token">新建这个文件</span></span>
 </code></pre></div>
 <p>写入以下代码。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-
-<span class="hljs-keyword">from</span> model.model_minimind <span class="hljs-keyword">import</span> (
-    MiniMindConfig,
-    MiniMindForCausalLM
-)
-
-<span class="hljs-comment"># 1. 选择设备</span>
-device = <span class="hljs-string">&quot;cuda&quot;</span> <span class="hljs-keyword">if</span> torch.cuda.is_available() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;cpu&quot;</span>
-
-<span class="hljs-comment"># 2. 定义模型配置</span>
-config = MiniMindConfig(
-    hidden_size=<span class="hljs-number">512</span>,
-    num_hidden_layers=<span class="hljs-number">8</span>,
-    vocab_size=<span class="hljs-number">6400</span>,
-    num_attention_heads=<span class="hljs-number">8</span>,
-    num_key_value_heads=<span class="hljs-number">4</span>,
-    intermediate_size=<span class="hljs-number">1664</span>,
-    tie_word_embeddings=<span class="hljs-literal">True</span>,
-    use_moe=<span class="hljs-literal">False</span>
-)
-
-<span class="hljs-comment"># 3. 创建模型</span>
-model = MiniMindForCausalLM(config).to(device)
-
-<span class="hljs-comment"># 4. 查看模型配置</span>
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;模型配置：&quot;</span>)
-<span class="hljs-built_in">print</span>(config)
-
-<span class="hljs-comment"># 5. 查看模型结构</span>
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;模型结构：&quot;</span>)
-<span class="hljs-built_in">print</span>(model)
-
-<span class="hljs-comment"># 6. 统计模型参数</span>
-total_params = <span class="hljs-built_in">sum</span>(
-    p.numel() <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> model.parameters()
-)
-
-trainable_params = <span class="hljs-built_in">sum</span>(
-    p.numel()
-    <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> model.parameters()
-    <span class="hljs-keyword">if</span> p.requires_grad
-)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;总参数量:&quot;</span>, total_params)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;可训练参数量:&quot;</span>, trainable_params)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;参数量(M):&quot;</span>, total_params / <span class="hljs-number">1e6</span>)
-
-<span class="hljs-comment"># 7. 构造模拟 Token IDs</span>
-input_ids = torch.tensor(
-    [[<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>, <span class="hljs-number">412</span>]],
-    dtype=torch.long,
-    device=device
-)
-
-<span class="hljs-comment"># 8. 执行前向传播</span>
-model.<span class="hljs-built_in">eval</span>()
-
-<span class="hljs-keyword">with</span> torch.no_grad():
-    output = model(input_ids)
-
-<span class="hljs-comment"># 9. 获取 Logits</span>
-logits = output.logits
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;输入形状:&quot;</span>, input_ids.shape)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;输出形状:&quot;</span>, logits.shape)
-
-<span class="hljs-comment"># 10. 获取下一个 Token</span>
-next_token = logits[:, -<span class="hljs-number">1</span>, :].argmax(dim=-<span class="hljs-number">1</span>)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;预测 Token ID:&quot;</span>, next_token.item())
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">(</span></span>
+<span class="code-line">    <span class="code-token">MiniMindConfig,</span></span>
+<span class="code-line">    <span class="code-token">MiniMindForCausalLM</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">1.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">选择设备</span></span></span>
+<span class="code-line"><span class="code-token">device</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;cuda&quot;</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">torch.cuda.is_available()</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-string">&quot;cpu&quot;</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">2.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">定义模型配置</span></span></span>
+<span class="code-line"><span class="code-token">config</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(</span></span>
+<span class="code-line">    <span class="code-token">hidden_size=<span class="hljs-number">512</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers=<span class="hljs-number">8</span>,</span></span>
+<span class="code-line">    <span class="code-token">vocab_size=<span class="hljs-number">6400</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_attention_heads=<span class="hljs-number">8</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_key_value_heads=<span class="hljs-number">4</span>,</span></span>
+<span class="code-line">    <span class="code-token">intermediate_size=<span class="hljs-number">1664</span>,</span></span>
+<span class="code-line">    <span class="code-token">tie_word_embeddings=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">    <span class="code-token">use_moe=<span class="hljs-literal">False</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">3.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">创建模型</span></span></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(config).to(device)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">4.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">查看模型配置</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;模型配置：&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(config)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">5.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">查看模型结构</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;模型结构：&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(model)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">6.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">统计模型参数</span></span></span>
+<span class="code-line"><span class="code-token">total_params</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(</span></span>
+<span class="code-line">    <span class="code-token">p.numel()</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">model.parameters()</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">trainable_params</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(</span></span>
+<span class="code-line">    <span class="code-token">p.numel()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">model.parameters()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">p.requires_grad</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;总参数量:&quot;</span>,</span> <span class="code-token">total_params)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;可训练参数量:&quot;</span>,</span> <span class="code-token">trainable_params)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;参数量(M):&quot;</span>,</span> <span class="code-token">total_params</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-number">1e6</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">7.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">构造模拟</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">IDs</span></span></span>
+<span class="code-line"><span class="code-token">input_ids</span> <span class="code-token">=</span> <span class="code-token">torch.tensor(</span></span>
+<span class="code-line">    <span class="code-token">[[<span class="hljs-number">101</span>,</span> <span class="code-token"><span class="hljs-number">205</span>,</span> <span class="code-token"><span class="hljs-number">309</span>,</span> <span class="code-token"><span class="hljs-number">412</span>]],</span></span>
+<span class="code-line">    <span class="code-token">dtype=torch.long,</span></span>
+<span class="code-line">    <span class="code-token">device=device</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">8.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">执行前向传播</span></span></span>
+<span class="code-line"><span class="code-token">model.<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">    <span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">model(input_ids)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">9.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">获取</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Logits</span></span></span>
+<span class="code-line"><span class="code-token">logits</span> <span class="code-token">=</span> <span class="code-token">output.logits</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;输入形状:&quot;</span>,</span> <span class="code-token">input_ids.shape)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;输出形状:&quot;</span>,</span> <span class="code-token">logits.shape)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">10.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">获取下一个</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token</span></span></span>
+<span class="code-line"><span class="code-token">next_token</span> <span class="code-token">=</span> <span class="code-token">logits[:,</span> <span class="code-token">-<span class="hljs-number">1</span>,</span> <span class="code-token">:].argmax(dim=-<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;预测</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">Token</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ID:&quot;</span>,</span> <span class="code-token">next_token.item())</span></span>
 </code></pre></div>
 <p>执行：</p>
-<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">python study_19.py
+<div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">python</span> <span class="code-token">study_19.py</span></span>
 </code></pre></div>
 <p>预期核心输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入形状: torch.Size([1, 4])
-输出形状: torch.Size([1, 4, 6400])
-预测 Token ID: 某个整数
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入形状:</span> <span class="code-token">torch.Size([1,</span> <span class="code-token">4])</span></span>
+<span class="code-line"><span class="code-token">输出形状:</span> <span class="code-token">torch.Size([1,</span> <span class="code-token">4,</span> <span class="code-token">6400])</span></span>
+<span class="code-line"><span class="code-token">预测</span> <span class="code-token">Token</span> <span class="code-token">ID:</span> <span class="code-token">某个整数</span></span>
 </code></pre></div>
 <p>如果源码结构和本课参数量假设一致，总参数量应该在 30M 左右。</p>
 <h3 id="s-a7f8a90230">为什么预测出来的 Token 没有意义？<a class="anchor" href="#s-a7f8a90230" aria-label="本节链接">#</a></h3>
 <p>本实验只执行了模型构造：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MiniMindForCausalLM(config)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(config)</span></span>
 </code></pre></div>
 <p>本实验既没有加载训练好的权重，也没有更新参数。因此权重仍是随机值，但网络结构已经完整，包含：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding
-Attention
-RoPE
-FFN
-RMSNorm
-LM Head
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span></span>
+<span class="code-line"><span class="code-token">Attention</span></span>
+<span class="code-line"><span class="code-token">RoPE</span></span>
+<span class="code-line"><span class="code-token">FFN</span></span>
+<span class="code-line"><span class="code-token">RMSNorm</span></span>
+<span class="code-line"><span class="code-token">LM</span> <span class="code-token">Head</span></span>
 </code></pre></div>
 <p><strong>架构决定计算方式，训练决定权重及学到的规律。</strong></p>
 <h2 id="s-3b5cefd49f">十五、查看真实的模型权重<a class="anchor" href="#s-3b5cefd49f" aria-label="本节链接">#</a></h2>
 <p>继续在刚才的代码后面添加：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">for</span> name, param <span class="hljs-keyword">in</span> model.named_parameters():
-    <span class="hljs-built_in">print</span>(
-        name,
-        param.shape,
-        param.numel()
-    )
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">name,</span> <span class="code-token">param</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">model.named_parameters():</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(</span></span>
+<span class="code-line">        <span class="code-token">name,</span></span>
+<span class="code-line">        <span class="code-token">param.shape,</span></span>
+<span class="code-line">        <span class="code-token">param.numel()</span></span>
+<span class="code-line">    <span class="code-token">)</span></span>
 </code></pre></div>
 <p>你将看到类似下面的内容：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">model.embed_tokens.weight
-torch.Size([6400, 512])
-
-model.layers.0.self_attn.q_proj.weight
-torch.Size([512, 512])
-
-model.layers.0.self_attn.k_proj.weight
-torch.Size([256, 512])
-
-model.layers.0.self_attn.v_proj.weight
-torch.Size([256, 512])
-
-model.layers.0.self_attn.o_proj.weight
-torch.Size([512, 512])
-
-model.layers.0.mlp.gate_proj.weight
-torch.Size([1664, 512])
-
-model.layers.0.mlp.up_proj.weight
-torch.Size([1664, 512])
-
-model.layers.0.mlp.down_proj.weight
-torch.Size([512, 1664])
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">model.embed_tokens.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([6400,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.self_attn.q_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([512,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.self_attn.k_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([256,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.self_attn.v_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([256,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.self_attn.o_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([512,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.mlp.gate_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([1664,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.mlp.up_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([1664,</span> <span class="code-token">512])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model.layers.0.mlp.down_proj.weight</span></span>
+<span class="code-line"><span class="code-token">torch.Size([512,</span> <span class="code-token">1664])</span></span>
 </code></pre></div>
 <p>查看第一个 Block 的 Q 投影矩阵：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">weight = model.model.layers[<span class="hljs-number">0</span>].self_attn.q_proj.weight
-
-<span class="hljs-built_in">print</span>(weight.shape)
-
-<span class="hljs-built_in">print</span>(weight[:<span class="hljs-number">3</span>, :<span class="hljs-number">5</span>])
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">weight</span> <span class="code-token">=</span> <span class="code-token">model.model.layers[<span class="hljs-number">0</span>].self_attn.q_proj.weight</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(weight.shape)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(weight[:<span class="hljs-number">3</span>,</span> <span class="code-token">:<span class="hljs-number">5</span>])</span></span>
 </code></pre></div>
 <p>输出可能类似：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">tensor([
-    [ 0.0123, -0.0251,  0.0182, ...],
-    [-0.0031,  0.0212, -0.0101, ...],
-    [ 0.0082,  0.0012,  0.0312, ...]
-])
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">tensor([</span></span>
+<span class="code-line">    <span class="code-token">[</span> <span class="code-token">0.0123,</span> <span class="code-token">-0.0251,</span>  <span class="code-token">0.0182,</span> <span class="code-token">...],</span></span>
+<span class="code-line">    <span class="code-token">[-0.0031,</span>  <span class="code-token">0.0212,</span> <span class="code-token">-0.0101,</span> <span class="code-token">...],</span></span>
+<span class="code-line">    <span class="code-token">[</span> <span class="code-token">0.0082,</span>  <span class="code-token">0.0012,</span>  <span class="code-token">0.0312,</span> <span class="code-token">...]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
 </code></pre></div>
 <p>矩阵里的每个浮点数对应第一课中的神经元权重 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>。区别在于这里有许多输入和输出，权重排成了矩阵。</p>
 <p>大模型训练，就是通过 Loss、反向传播和优化器，不断调整这些可训练参数。</p>
 <h3 id="s-f4e51e97e6">验证 Embedding 权重共享<a class="anchor" href="#s-f4e51e97e6" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">embedding_weight = model.model.embed_tokens.weight
-
-lm_head_weight = model.lm_head.weight
-
-<span class="hljs-built_in">print</span>(embedding_weight <span class="hljs-keyword">is</span> lm_head_weight)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">embedding_weight</span> <span class="code-token">=</span> <span class="code-token">model.model.embed_tokens.weight</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">lm_head_weight</span> <span class="code-token">=</span> <span class="code-token">model.lm_head.weight</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(embedding_weight</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token">lm_head_weight)</span></span>
 </code></pre></div>
 <p>如果权重共享成功：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">True
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">True</span></span>
 </code></pre></div>
 <p>注意这里使用的是 <code>is</code>，验证的是两个变量是否引用同一个参数对象，而不只是两个矩阵的数值是否相等。</p>
 <h2 id="s-b2ef51aaf9">十六、Config、Parameter、Hyperparameter 的区别<a class="anchor" href="#s-b2ef51aaf9" aria-label="本节链接">#</a></h2>
@@ -964,13 +971,13 @@ lm_head_weight = model.lm_head.weight
 </table></div>
 <p>模型配置和训练配置通常都属于广义上的超参数。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">config.hidden_size = <span class="hljs-number">512</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">config.hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
 </code></pre></div>
 <p>这是人为选择的结构配置。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">q_proj.weight
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">q_proj.weight</span></span>
 </code></pre></div>
 <p>这是模型训练过程中学习的参数。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">learning_rate = <span class="hljs-number">0.0005</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">learning_rate</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0.0005</span></span></span>
 </code></pre></div>
 <p>这是人为设置的训练超参数。</p>
 <p>训练过程中，优化器不会自动把 8 层 Transformer 变成 9 层，也不会自动把 512 维变成 1024 维。</p>
@@ -1035,11 +1042,11 @@ lm_head_weight = model.lm_head.weight
 </tbody>
 </table></div>
 <p>模型创建及执行：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">config = MiniMindConfig(...)
-
-model = MiniMindForCausalLM(config)
-
-output = model(input_ids)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">config</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(...)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(config)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">model(input_ids)</span></span>
 </code></pre></div>
 <p>第一行决定结构，第二行创建网络和参数，第三行执行前向计算。运行前面的完整示例，核对实际结构。</p>
 <h2 id="s-ea31a69b02">十八、知识小测<a class="anchor" href="#s-ea31a69b02" aria-label="本节链接">#</a></h2>

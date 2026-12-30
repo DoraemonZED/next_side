@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>预训练数据集：来源、清洗与准备 · 大模型学习</title>
   <meta name="description" content="从零预训练第30课：预训练数据集：来源、清洗与准备">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">从零预训练　/　第 30 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-540abbf009"><span class="num">02</span><span>训练程序需要什么格式的语料？</span></a><a class="" href="#s-9d6050f02c"><span class="num">03</span><span>用八条记录演示语料筛选</span></a><a class="sub" href="#s-4893a2eb78"><span>把规则限定在你理解的文本上</span></a><a class="" href="#s-0c6a070c8c"><span class="num">04</span><span>编写清洗程序并记录删除原因</span></a><a class="" href="#s-470ba19ea7"><span class="num">05</span><span>为什么数据泄漏会让验证损失偏低？</span></a><a class="sub" href="#s-0a490cbc41"><span>文件变干净后再数训练量</span></a><a class="" href="#s-5c9949bc94"><span class="num">06</span><span>数据清洗与划分练习</span></a><a class="sub" href="#s-ce0e8c42ba"><span>同一篇文章先分成十段，再随机分给训练和验证，会发生什么？</span></a><a class="sub" href="#s-42ade86a0e"><span>把「暂无数据」当作空记录一律删除，可能伤及什么内容？</span></a><a class="sub" href="#s-0968225cd8"><span>训练材料从三条变成三百条，内容却完全照抄原来的三条。训练会怎样变化？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
@@ -37,10 +37,15 @@
 <h2 id="s-540abbf009">训练程序需要什么格式的语料？<a class="anchor" href="#s-540abbf009" aria-label="本节链接">#</a></h2>
 <p>打开 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py#L40-L59"><code>dataset/lm_dataset.py</code></a> 的 <code>PretrainDataset</code>。它通过数据加载器读取文件，再从每条记录里取 <code>text</code> 字段。前面没有一个步骤替你判断段落是否值得学，也没有判断那是不是一条空白通知。因此准备数据时，要先决定你希望模型接触什么样的语言，再考虑如何把它装进文件。</p>
 <p>本课采用 UTF-8 编码的 JSONL 文件。每个物理行都要能够单独解析为一个 JSON 对象。正文中如果有引号、反斜杠或段内换行，让序列化函数处理转义。把多行文章原样拼到两侧的引号之间，很容易令下一行被解析成另一个破损对象。</p>
-<div class="code-box"><div class="code-label"><span>json</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-json">{&quot;text&quot;:&quot;河岸的芦苇结了一层薄霜。&quot;}
-{&quot;text&quot;:&quot;日出后，浅水洼里的冰先融了。&quot;}
+<div class="code-box"><div class="code-label"><span>json</span></div><pre><code class="language-json"><span class="code-line"><span class="code-token">{&quot;text&quot;:&quot;河岸的芦苇结了一层薄霜。&quot;}</span></span>
+<span class="code-line"><span class="code-token">{&quot;text&quot;:&quot;日出后，浅水洼里的冰先融了。&quot;}</span></span>
 </code></pre></div>
-<p>这两条记录都可以交给预训练数据集。如果它们来自同一篇笔记，就给它们分配相同的文档编号。训练文件只保存正文，另建来源清单，记录编号、出处、取得时间、许可用途、清洗版本和训练/验证划分。以后需要移出一篇文章时，就能按编号找到它的所有段落。</p>
+<p>这两条记录都可以交给预训练数据集。准备时分别维护：</p>
+<ul>
+<li><strong>训练文件</strong>：只保存正文。同一篇笔记的所有记录使用相同的文档编号。</li>
+<li><strong>来源清单</strong>：记录编号、出处、取得时间、许可用途、清洗版本和训练/验证划分。</li>
+</ul>
+<p>以后需要移出一篇文章时，就能按编号找到它的所有段落。</p>
 <figure><img src="../assets/images/expanded-21.svg" alt="同源样本先归组，再按组决定去向。登记原始文章，清理与归并，按文章划分，导出两份文件" /><figcaption><span class="figure-no">图 30-01</span>同源样本先归组，再按组决定去向。登记原始文章，清理与归并，按文章划分，导出两份文件</figcaption></figure>
 <p><em>图：先决定哪几段属于同一来源，再切出训练样本。这里的同一来源指同一篇文档或内容高度重叠的版本。</em></p>
 <h2 id="s-9d6050f02c">用八条记录演示语料筛选<a class="anchor" href="#s-9d6050f02c" aria-label="本节链接">#</a></h2>
@@ -59,41 +64,41 @@
 <p>本实验只对这批单行随笔使用温和的规范化，把全角空格换成普通空格，删去首尾空白。只靠文字很短就删除，也会误伤标题、诗句和有效的短对话。示例中的页脚有明确的来源标记，我们按标记移除它，避免猜测某个词出现就代表垃圾内容。</p>
 <h2 id="s-0c6a070c8c">编写清洗程序并记录删除原因<a class="anchor" href="#s-0c6a070c8c" aria-label="本节链接">#</a></h2>
 <p>以下实验在内存中构造 JSONL，逐条核对输入与 <code>print</code> 输出，并重新解析导出结果验证格式。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> json
-<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
-
-rows = [
-    (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;河岸的芦苇结了一层薄霜。&quot;</span>),
-    (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;　河岸的芦苇结了一层薄霜。 &quot;</span>),
-    (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;冰面下还有水在流。&quot;</span>),
-    (<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;日出后，浅水洼里的冰先融了。&quot;</span>),
-    (<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot; \n&quot;</span>),
-    (<span class="hljs-string">&quot;C&quot;</span>, <span class="hljs-string">&quot;晌午，桥上的积雪变成水滴。&quot;</span>),
-    (<span class="hljs-string">&quot;C&quot;</span>, <span class="hljs-string">&quot;傍晚，背阴处又开始结冰。&quot;</span>),
-    (<span class="hljs-string">&quot;nav&quot;</span>, <span class="hljs-string">&quot;下一页 返回顶部&quot;</span>),
-]
-seen, dropped = <span class="hljs-built_in">set</span>(), Counter()
-splits = {<span class="hljs-string">&quot;train&quot;</span>: [], <span class="hljs-string">&quot;valid&quot;</span>: []}
-<span class="hljs-keyword">for</span> source, text <span class="hljs-keyword">in</span> rows:
-    line = text.replace(<span class="hljs-string">&quot;\u3000&quot;</span>, <span class="hljs-string">&quot; &quot;</span>).strip()
-    <span class="hljs-keyword">if</span> source == <span class="hljs-string">&quot;nav&quot;</span>:
-        dropped[<span class="hljs-string">&quot;导航&quot;</span>] += <span class="hljs-number">1</span>
-    <span class="hljs-keyword">elif</span> <span class="hljs-keyword">not</span> line:
-        dropped[<span class="hljs-string">&quot;空白&quot;</span>] += <span class="hljs-number">1</span>
-    <span class="hljs-keyword">elif</span> line <span class="hljs-keyword">in</span> seen:
-        dropped[<span class="hljs-string">&quot;重复&quot;</span>] += <span class="hljs-number">1</span>
-    <span class="hljs-keyword">else</span>:
-        seen.add(line)
-        key = <span class="hljs-string">&quot;valid&quot;</span> <span class="hljs-keyword">if</span> source == <span class="hljs-string">&quot;C&quot;</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;train&quot;</span>
-        splits[key].append(line)
-
-<span class="hljs-built_in">print</span>(dropped)
-<span class="hljs-keyword">for</span> key, texts <span class="hljs-keyword">in</span> splits.items():
-    lines = [json.dumps({<span class="hljs-string">&quot;text&quot;</span>: t}, ensure_ascii=<span class="hljs-literal">False</span>) <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> texts]
-    data = <span class="hljs-string">&quot;\n&quot;</span>.join(lines) + <span class="hljs-string">&quot;\n&quot;</span>
-    <span class="hljs-keyword">assert</span> [json.loads(s)[<span class="hljs-string">&quot;text&quot;</span>] <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> data.splitlines()] == texts
-    <span class="hljs-built_in">print</span>(key, <span class="hljs-built_in">len</span>(lines), data)
-<span class="hljs-keyword">assert</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">set</span>(splits[<span class="hljs-string">&quot;train&quot;</span>]).intersection(splits[<span class="hljs-string">&quot;valid&quot;</span>])
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">collections</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Counter</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">rows</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;A&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;河岸的芦苇结了一层薄霜。&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;A&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;</span></span><span class="hljs-string">　</span><span class="code-token"><span class="hljs-string">河岸的芦苇结了一层薄霜。</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;A&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;冰面下还有水在流。&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;B&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;日出后，浅水洼里的冰先融了。&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;B&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">\n&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;C&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;晌午，桥上的积雪变成水滴。&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;C&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;傍晚，背阴处又开始结冰。&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;nav&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;下一页</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">返回顶部&quot;</span>),</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token">seen,</span> <span class="code-token">dropped</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">set</span>(),</span> <span class="code-token">Counter()</span></span>
+<span class="code-line"><span class="code-token">splits</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;train&quot;</span>:</span> <span class="code-token">[],</span> <span class="code-token"><span class="hljs-string">&quot;valid&quot;</span>:</span> <span class="code-token">[]}</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">source,</span> <span class="code-token">text</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">rows:</span></span>
+<span class="code-line">    <span class="code-token">line</span> <span class="code-token">=</span> <span class="code-token">text.replace(<span class="hljs-string">&quot;\u3000&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">&quot;</span>).strip()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">source</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;nav&quot;</span>:</span></span>
+<span class="code-line">        <span class="code-token">dropped[<span class="hljs-string">&quot;导航&quot;</span>]</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">elif</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">line:</span></span>
+<span class="code-line">        <span class="code-token">dropped[<span class="hljs-string">&quot;空白&quot;</span>]</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">elif</span></span> <span class="code-token">line</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">seen:</span></span>
+<span class="code-line">        <span class="code-token">dropped[<span class="hljs-string">&quot;重复&quot;</span>]</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">        <span class="code-token">seen.add(line)</span></span>
+<span class="code-line">        <span class="code-token">key</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;valid&quot;</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">source</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;C&quot;</span></span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-string">&quot;train&quot;</span></span></span>
+<span class="code-line">        <span class="code-token">splits[key].append(line)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(dropped)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">key,</span> <span class="code-token">texts</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">splits.items():</span></span>
+<span class="code-line">    <span class="code-token">lines</span> <span class="code-token">=</span> <span class="code-token">[json.dumps({<span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token">t},</span> <span class="code-token">ensure_ascii=<span class="hljs-literal">False</span>)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">texts]</span></span>
+<span class="code-line">    <span class="code-token">data</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span>.join(lines)</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">[json.loads(s)[<span class="hljs-string">&quot;text&quot;</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">s</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">data.splitlines()]</span> <span class="code-token">==</span> <span class="code-token">texts</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(key,</span> <span class="code-token"><span class="hljs-built_in">len</span>(lines),</span> <span class="code-token">data)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-built_in">set</span>(splits[<span class="hljs-string">&quot;train&quot;</span>]).intersection(splits[<span class="hljs-string">&quot;valid&quot;</span>])</span></span>
 </code></pre></div>
 <p>把日记丙的第一句话改成日记甲的原句，重新执行。完全相同的句子会从后出现的文档中移除。小实验按首次出现保留，但真实语料中先到者未必更完整、质量更高。跨文档重复度高时，先聚合同一文章的不同版本，再把整组放在同一侧，通常比逐句删去重合部分更容易解释。</p>
 <h2 id="s-470ba19ea7">为什么数据泄漏会让验证损失偏低？<a class="anchor" href="#s-470ba19ea7" aria-label="本节链接">#</a></h2>

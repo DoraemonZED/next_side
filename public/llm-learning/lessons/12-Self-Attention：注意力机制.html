@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=794">
   <title>Self-Attention：注意力机制 · 大模型学习</title>
   <meta name="description" content="Transformer 原理第12课：Self-Attention：注意力机制">
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
@@ -15,8 +15,8 @@
 <header class="mast"><div class="bar">
   <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
   <span class="context">Transformer 原理　/　第 12 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
-</div><div id="progress"></div></header>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-ef02ebd4ee"><span class="num">01</span><span>一、先理解 Attention 在做什么</span></a><a class="sub" href="#s-61c868dcbe"><span>Self-Attention 为什么叫自注意力？</span></a><a class="" href="#s-b1e0894b26"><span class="num">02</span><span>二、Attention 的整体流程</span></a><a class="" href="#s-cf4c4b4c09"><span class="num">03</span><span>三、手算三词元注意力</span></a><a class="sub" href="#s-2fb83f109b"><span>第一步：计算 Q、K、V</span></a><a class="sub" href="#s-a538356397"><span>第二步：计算 Q 和 K 的相似程度</span></a><a class="sub" href="#s-65f0faf118"><span>第三步：缩放分数</span></a><a class="sub" href="#s-5cd4b7107b"><span>第四步：Softmax 转换成注意力权重</span></a><a class="sub" href="#s-c2a6e69da3"><span>第五步：使用注意力权重组合 V</span></a><a class="" href="#s-4e77131bd1"><span class="num">04</span><span>四、为什么要用 V，而不是直接用 Q、K？</span></a><a class="" href="#s-0c3a96d281"><span class="num">05</span><span>五、真实 Transformer 还有一个重要机制：Causal Mask</span></a><a class="" href="#s-e9170429e5"><span class="num">06</span><span>六、Python 实现完整 Self-Attention</span></a><a class="sub" href="#s-4efc977002"><span>加入因果掩码</span></a><a class="" href="#s-05812fb892"><span class="num">07</span><span>七、真实 Attention 的输入输出形状</span></a><a class="" href="#s-cf084b6eef"><span class="num">08</span><span>八、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
@@ -32,24 +32,29 @@
 </section>
 <h2 id="s-ef02ebd4ee">一、先理解 Attention 在做什么<a class="anchor" href="#s-ef02ebd4ee" aria-label="本节链接">#</a></h2>
 <p>假设模型收到：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 学习 人工智能
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">学习</span> <span class="code-token">人工智能</span></span>
 </code></pre></div>
 <p>Tokenizer 将它转换成 Token ID，再经过 Embedding 得到向量：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我       → X1
-喜欢     → X2
-学习     → X3
-人工智能 → X4
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span>       <span class="code-token">→</span> <span class="code-token">X1</span></span>
+<span class="code-line"><span class="code-token">喜欢</span>     <span class="code-token">→</span> <span class="code-token">X2</span></span>
+<span class="code-line"><span class="code-token">学习</span>     <span class="code-token">→</span> <span class="code-token">X3</span></span>
+<span class="code-line"><span class="code-token">人工智能</span> <span class="code-token">→</span> <span class="code-token">X4</span></span>
 </code></pre></div>
-<p>现在看模型如何处理“学习”这个 Token，把它当作发出查询的 Query。若使用双向注意力，它既能关注前面的“我”“喜欢”，也能关注后面的“人工智能”。MiniMind 使用的是因果注意力，“学习”只能读取自己和前面的 Token，不能读取未来 Token。下图展示一般的注意力关系，并不是实际加入因果掩码后的分布。</p>
+<p>把“学习”这个 Token 当作发出查询的 Query：</p>
+<ul>
+<li><strong>双向注意力</strong>：既能关注前面的“我”“喜欢”，也能关注后面的“人工智能”。</li>
+<li><strong>因果注意力（MiniMind 使用）</strong>：“学习”只能读取自己和前面的 Token，不能读取未来 Token。</li>
+</ul>
+<p>下图展示一般注意力关系，并不是加入因果掩码后的实际分布。</p>
 <figure><img src="../assets/images/p12-attention-context.svg" alt="Self-Attention：当前词元从上下文聚合信息" /><figcaption><span class="figure-no">图 12-01</span>Self-Attention：当前词元从上下文聚合信息</figcaption></figure>
 <h3 id="s-61c868dcbe">Self-Attention 为什么叫自注意力？<a class="anchor" href="#s-61c868dcbe" aria-label="本节链接">#</a></h3>
 <p>因为参与计算的 Token 都来自同一段输入序列。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：我喜欢学习人工智能
-
-Q：来自这段输入
-K：来自这段输入
-V：来自这段输入
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入：我喜欢学习人工智能</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">Q：来自这段输入</span></span>
+<span class="code-line"><span class="code-token">K：来自这段输入</span></span>
+<span class="code-line"><span class="code-token">V：来自这段输入</span></span>
 </code></pre></div>
 <p>它们都是由同一组输入向量计算得到的。</p>
 <h2 id="s-b1e0894b26">二、Attention 的整体流程<a class="anchor" href="#s-b1e0894b26" aria-label="本节链接">#</a></h2>
@@ -94,7 +99,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>计算完成后，每个 Token 都得到一个新向量。这个向量由它能看到的各个 Token 所提供的 Value 乘以对应权重后相加，因此包含当前上下文的信息。</p>
 <h2 id="s-cf4c4b4c09">三、手算三词元注意力<a class="anchor" href="#s-cf4c4b4c09" aria-label="本节链接">#</a></h2>
 <p>为了方便计算，我们假设只有三个 Token：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 你
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">你</span></span>
 </code></pre></div>
 <p>每个 Token 先用一个二维向量表示：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">X=
@@ -198,7 +203,13 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 \end{bmatrix}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord mathnormal">cores</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.6em;vertical-align:-1.55em;"></span><span class="minner"><span class="mopen"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.05em;"><span class="pstrut" style="height:5.6em;"></span><span style="width:0.667em;height:3.600em;"><svg xmlns="http://www.w3.org/2000/svg" width="0.667em" height="3.600em" viewBox="0 0 667 3600"><path d="M403 1759 V84 H666 V0 H319 V1759 v0 v1759 h347 v-84
 H403z M403 1759 V0 H319 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span></span><span class="mclose"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.05em;"><span class="pstrut" style="height:5.6em;"></span><span style="width:0.667em;height:3.600em;"><svg xmlns="http://www.w3.org/2000/svg" width="0.667em" height="3.600em" viewBox="0 0 667 3600"><path d="M347 1759 V0 H0 V84 H263 V1759 v0 v1759 H0 v84 H347z
 M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span></span></span></span></span></span>
-<p>例如用 Q 的第一行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,0]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">]</span></span></span></span> 依次乘 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">K^T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span></span></span></span> 的三列，分别得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>×</mo><mn>0</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times1+0\times0=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\times0+0\times1=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times1+0\times1=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，所以分数矩阵第一行是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,0,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>。第三个 Query 与自己的 Key 都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>，点积为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1\times1+1\times1=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，所以右下角为 2。</p>
+<p>例如用 Q 的第一行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,0]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">]</span></span></span></span> 依次乘 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">K^T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span></span></span></span> 的三列：</p>
+<ol>
+<li>第 1 列：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>×</mo><mn>0</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times1+0\times0=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。</li>
+<li>第 2 列：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\times0+0\times1=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>。</li>
+<li>第 3 列：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times1+0\times1=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。</li>
+</ol>
+<p>所以分数矩阵第一行是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,0,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>。同理，第三个 Query 与自己的 Key 都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>，点积为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1\times1+1\times1=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，矩阵右下角为 2。</p>
 <p>分数矩阵里，一行代表一个发出查询的 Token，一列代表一个被查询的 Token。第 i 行、第 j 列就是第 i 个 Query 与第 j 个 Key 的匹配分数。</p>
 <p>例如：</p>
 <p>第一行：</p>
@@ -275,7 +286,9 @@ H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span></span>？</p>
-<p>点积是将对应分量相乘后求和。向量维度越高，参与相加的项越多，点积分数就可能变得很大。如果各分量独立、均值为零且方差为 1，d 维点积的方差约为 d，标准差约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>d</mi></msqrt></mrow><annotation encoding="application/x-tex">\sqrt d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1078em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">d</span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+<p>点积是将对应分量相乘后求和。缩放的原因是：</p>
+<ol>
+<li><strong>维度增大</strong>：参与相加的项越多，点积分数就可能变得很大。如果各分量独立、均值为零且方差为 1，d 维点积的方差约为 d，标准差约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>d</mi></msqrt></mrow><annotation encoding="application/x-tex">\sqrt d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1078em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">d</span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
@@ -286,7 +299,8 @@ c5.3,-9.3,12,-14,20,-14
 H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span></span></span></span>。除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{d_k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1828em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span></span></span></span>。</li>
+<li><strong>缩放分数</strong>：除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{d_k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1828em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
@@ -297,7 +311,9 @@ c5.3,-9.3,12,-14,20,-14
 H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span></span> 后，分数的尺度不容易随维度增长得过大。这样 Softmax 不容易过早地把某些权重推到接近 1、其他权重推到接近 0，梯度也更容易传播。</p>
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span></span>，减少分数尺度随维度增长的影响。</li>
+<li><strong>保持梯度</strong>：Softmax 不容易过早地把某些权重推到接近 1、其他权重推到接近 0，梯度也更容易传播。</li>
+</ol>
 <h3 id="s-5cd4b7107b">第四步：Softmax 转换成注意力权重<a class="anchor" href="#s-5cd4b7107b" aria-label="本节链接">#</a></h3>
 <p>对缩放矩阵的每一行分别做 Softmax。</p>
 <p>回忆一下 Softmax：</p>
@@ -377,15 +393,15 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <li>V：如果你关注我，我实际提供什么信息？</li>
 </ul>
 <p>计算过程：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Q 和 K
-   ↓
-计算匹配程度
-   ↓
-得到注意力权重
-   ↓
-用权重加权 V
-   ↓
-得到新的表示
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q</span> <span class="code-token">和</span> <span class="code-token">K</span></span>
+<span class="code-line">   <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">计算匹配程度</span></span>
+<span class="code-line">   <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">得到注意力权重</span></span>
+<span class="code-line">   <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">用权重加权</span> <span class="code-token">V</span></span>
+<span class="code-line">   <span class="code-token">↓</span></span>
+<span class="code-line"><span class="code-token">得到新的表示</span></span>
 </code></pre></div>
 <p>Q 和 K 负责决定关注程度。</p>
 <p>V 负责提供真正被聚合的信息。</p>
@@ -395,14 +411,14 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 <h2 id="s-0c3a96d281">五、真实 Transformer 还有一个重要机制：Causal Mask<a class="anchor" href="#s-0c3a96d281" aria-label="本节链接">#</a></h2>
 <p>上面的演算允许 Token 看到自己前后所有位置。GPT 类自回归模型要根据前面的 Token 预测下一个 Token。训练时虽然整段序列已经存在，但当前位置不能读取未来的答案，否则下一 Token 预测就失去训练意义。</p>
 <p>例如：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 学习 人工智能
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span> <span class="code-token">学习</span> <span class="code-token">人工智能</span></span>
 </code></pre></div>
 <p>当模型处理「喜欢」时：</p>
 <p>它可以看到：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">我</span> <span class="code-token">喜欢</span></span>
 </code></pre></div>
 <p>但不能看到：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">学习 人工智能
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">学习</span> <span class="code-token">人工智能</span></span>
 </code></pre></div>
 <p>否则训练时就可能直接偷看答案。</p>
 <p>所以 GPT 使用 Causal Mask（因果掩码）。</p>
@@ -437,77 +453,77 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 </aside>
 <h2 id="s-e9170429e5">六、Python 实现完整 Self-Attention<a class="anchor" href="#s-e9170429e5" aria-label="本节链接">#</a></h2>
 <p>以下 PyTorch 代码复现第 3 节的无掩码手算，并继续加入因果掩码。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
-<span class="hljs-keyword">import</span> torch.nn.functional <span class="hljs-keyword">as</span> F
-<span class="hljs-keyword">import</span> math
-
-<span class="hljs-comment"># 3 个 Token，每个 2 维</span>
-X = torch.tensor([
-    [<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>],
-    [<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>],
-    [<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>]
-])
-
-<span class="hljs-comment"># 为了方便理解，Q、K、V 直接等于 X</span>
-Q = X
-K = X
-V = X
-
-<span class="hljs-comment"># 1. 计算 QK^T</span>
-scores = Q @ K.T
-
-<span class="hljs-comment"># 2. 缩放</span>
-scores = scores / math.sqrt(<span class="hljs-number">2</span>)
-
-<span class="hljs-comment"># 3. Softmax</span>
-attention_weights = F.softmax(
-    scores,
-    dim=-<span class="hljs-number">1</span>
-)
-
-<span class="hljs-comment"># 4. 加权 V</span>
-output = attention_weights @ V
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Attention Weights:&quot;</span>)
-<span class="hljs-built_in">print</span>(attention_weights)
-
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Output:&quot;</span>)
-<span class="hljs-built_in">print</span>(output)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn.functional</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">F</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">3</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">个</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Token，每个</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">2</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">维</span></span></span>
+<span class="code-line"><span class="code-token">X</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">1.0</span>,</span> <span class="code-token"><span class="hljs-number">0.0</span>],</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">0.0</span>,</span> <span class="code-token"><span class="hljs-number">1.0</span>],</span></span>
+<span class="code-line">    <span class="code-token">[<span class="hljs-number">1.0</span>,</span> <span class="code-token"><span class="hljs-number">1.0</span>]</span></span>
+<span class="code-line"><span class="code-token">])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">为了方便理解，Q、K、V</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">直接等于</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">X</span></span></span>
+<span class="code-line"><span class="code-token">Q</span> <span class="code-token">=</span> <span class="code-token">X</span></span>
+<span class="code-line"><span class="code-token">K</span> <span class="code-token">=</span> <span class="code-token">X</span></span>
+<span class="code-line"><span class="code-token">V</span> <span class="code-token">=</span> <span class="code-token">X</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">1.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">计算</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">QK^T</span></span></span>
+<span class="code-line"><span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">Q</span> <span class="code-token">@</span> <span class="code-token">K.T</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">2.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">缩放</span></span></span>
+<span class="code-line"><span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">scores</span> <span class="code-token">/</span> <span class="code-token">math.sqrt(<span class="hljs-number">2</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">3.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Softmax</span></span></span>
+<span class="code-line"><span class="code-token">attention_weights</span> <span class="code-token">=</span> <span class="code-token">F.softmax(</span></span>
+<span class="code-line">    <span class="code-token">scores,</span></span>
+<span class="code-line">    <span class="code-token">dim=-<span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">4.</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">加权</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">V</span></span></span>
+<span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">attention_weights</span> <span class="code-token">@</span> <span class="code-token">V</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Attention</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">Weights:&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(attention_weights)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Output:&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(output)</span></span>
 </code></pre></div>
 <p>各项代码对应的数学运算如下：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">scores = Q @ K.T
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">Q</span> <span class="code-token">@</span> <span class="code-token">K.T</span></span>
 </code></pre></div>
 <p>矩阵乘法，得到每个 Token 对其他 Token 的匹配分数。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">attention_weights = F.softmax(scores, dim=-<span class="hljs-number">1</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">attention_weights</span> <span class="code-token">=</span> <span class="code-token">F.softmax(scores,</span> <span class="code-token">dim=-<span class="hljs-number">1</span>)</span></span>
 </code></pre></div>
 <p>把每一行的分数变成权重。</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">output = attention_weights @ V
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">attention_weights</span> <span class="code-token">@</span> <span class="code-token">V</span></span>
 </code></pre></div>
 <p>根据权重对 V 做加权求和。</p>
 <h3 id="s-4efc977002">加入因果掩码<a class="anchor" href="#s-4efc977002" aria-label="本节链接">#</a></h3>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">seq_len = X.size(<span class="hljs-number">0</span>)
-
-mask = torch.triu(
-    torch.ones(seq_len, seq_len),
-    diagonal=<span class="hljs-number">1</span>
-).<span class="hljs-built_in">bool</span>()
-
-scores = scores.masked_fill(
-    mask,
-    <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;-inf&quot;</span>)
-)
-
-attention_weights = F.softmax(
-    scores,
-    dim=-<span class="hljs-number">1</span>
-)
-
-output = attention_weights @ V
-
-<span class="hljs-built_in">print</span>(attention_weights)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">seq_len</span> <span class="code-token">=</span> <span class="code-token">X.size(<span class="hljs-number">0</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">mask</span> <span class="code-token">=</span> <span class="code-token">torch.triu(</span></span>
+<span class="code-line">    <span class="code-token">torch.ones(seq_len,</span> <span class="code-token">seq_len),</span></span>
+<span class="code-line">    <span class="code-token">diagonal=<span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token">).<span class="hljs-built_in">bool</span>()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">scores.masked_fill(</span></span>
+<span class="code-line">    <span class="code-token">mask,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;-inf&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">attention_weights</span> <span class="code-token">=</span> <span class="code-token">F.softmax(</span></span>
+<span class="code-line">    <span class="code-token">scores,</span></span>
+<span class="code-line">    <span class="code-token">dim=-<span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">attention_weights</span> <span class="code-token">@</span> <span class="code-token">V</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(attention_weights)</span></span>
 </code></pre></div>
 <p>这里：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">torch.triu(..., diagonal=<span class="hljs-number">1</span>)
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">torch.triu(...,</span> <span class="code-token">diagonal=<span class="hljs-number">1</span>)</span></span>
 </code></pre></div>
 <p>创建上三角矩阵。</p>
 <p>上三角部分就是未来 Token 的位置。</p>
@@ -515,36 +531,36 @@ output = attention_weights @ V
 <h2 id="s-05812fb892">七、真实 Attention 的输入输出形状<a class="anchor" href="#s-05812fb892" aria-label="本节链接">#</a></h2>
 <p>以标准多头注意力（MHA）为例，设定模型宽度、头数和序列长度：</p>
 <p>假设：</p>
-<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">batch_size = <span class="hljs-number">2</span>
-seq_len = <span class="hljs-number">4</span>
-hidden_size = <span class="hljs-number">512</span>
-num_heads = <span class="hljs-number">8</span>
-head_dim = <span class="hljs-number">64</span>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">batch_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line"><span class="code-token">seq_len</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">4</span></span></span>
+<span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
+<span class="code-line"><span class="code-token">num_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"><span class="code-token">head_dim</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">64</span></span></span>
 </code></pre></div>
 <p>输入：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">X: [2, 4, 512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">X:</span> <span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
 </code></pre></div>
 <p>经过 Q、K、V 线性变换：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Q: [2, 4, 512]
-K: [2, 4, 512]
-V: [2, 4, 512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q:</span> <span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
+<span class="code-line"><span class="code-token">K:</span> <span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
+<span class="code-line"><span class="code-token">V:</span> <span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
 </code></pre></div>
 <p>拆成 8 个注意力头：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Q: [2, 8, 4, 64]
-K: [2, 8, 4, 64]
-V: [2, 8, 4, 64]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q:</span> <span class="code-token">[2,</span> <span class="code-token">8,</span> <span class="code-token">4,</span> <span class="code-token">64]</span></span>
+<span class="code-line"><span class="code-token">K:</span> <span class="code-token">[2,</span> <span class="code-token">8,</span> <span class="code-token">4,</span> <span class="code-token">64]</span></span>
+<span class="code-line"><span class="code-token">V:</span> <span class="code-token">[2,</span> <span class="code-token">8,</span> <span class="code-token">4,</span> <span class="code-token">64]</span></span>
 </code></pre></div>
 <p>注意力分数：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Q @ K.T
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q</span> <span class="code-token">@</span> <span class="code-token">K.T</span></span>
 </code></pre></div>
 <p>形状：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[2, 8, 4, 4]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[2,</span> <span class="code-token">8,</span> <span class="code-token">4,</span> <span class="code-token">4]</span></span>
 </code></pre></div>
 <p>经过 Softmax，再乘以 V：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Attention Output: [2, 8, 4, 64]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Attention</span> <span class="code-token">Output:</span> <span class="code-token">[2,</span> <span class="code-token">8,</span> <span class="code-token">4,</span> <span class="code-token">64]</span></span>
 </code></pre></div>
 <p>最后合并多个头：</p>
-<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[2, 4, 512]
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[2,</span> <span class="code-token">4,</span> <span class="code-token">512]</span></span>
 </code></pre></div>
 <p>批量多头计算时，我们只转置 K 的最后两个维度，保留批量和头数维度不变，代码应写成 <code>K.transpose(-2, -1)</code>。<code>K.T</code> 只适用于之前的二维例子。在 GQA 或 MQA 中，K、V 的头数还可能少于 Q，需要确定哪些 Q 头共同使用同一个 K、V 头。</p>
 <h2 id="s-cf084b6eef">八、知识小测<a class="anchor" href="#s-cf084b6eef" aria-label="本节链接">#</a></h2>
