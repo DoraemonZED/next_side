@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-13d659e99c"><span class="num">01</span><span>一、单头注意力有什么局限？</span></a><a class="" href="#s-bf08fb16d2"><span class="num">02</span><span>二、多个 Head 是怎么计算的？</span></a><a class="" href="#s-052d1e35c6"><span class="num">03</span><span>三、为什么每个 Head 不需要完整的 512 维？</span></a><a class="" href="#s-d704a313e7"><span class="num">04</span><span>四、完整的张量形状变化</span></a><a class="sub" href="#s-bf07622bb6"><span>第一步：输入</span></a><a class="sub" href="#s-98bafd57a8"><span>第二步：生成 Q、K、V</span></a><a class="sub" href="#s-324e96ea71"><span>第三步：拆分 Head</span></a><a class="sub" href="#s-0fac018aa1"><span>第四步：交换维度</span></a><a class="sub" href="#s-5da3ba6030"><span>第五步：计算注意力分数</span></a><a class="sub" href="#s-3ceec5d0a5"><span>第六步：乘以 V</span></a><a class="sub" href="#s-7d0a21b3b7"><span>第七步：合并 Head</span></a><a class="" href="#s-8ce519d1f7"><span class="num">05</span><span>五、用 PyTorch 实现 Multi-Head Attention</span></a><a class="sub" href="#s-28e5df3817"><span>这里有三个细节需要注意</span></a><a class="" href="#s-056fb8eb06"><span class="num">06</span><span>六、真实模型中还有一种变体：GQA</span></a><a class="" href="#s-5d0c327397"><span class="num">07</span><span>七、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-13d659e99c"><span class="num">01</span><span>一、单头注意力有什么局限？</span></a><a class="" href="#s-bf08fb16d2"><span class="num">02</span><span>二、多个 Head 是怎么计算的？</span></a><a class="" href="#s-052d1e35c6"><span class="num">03</span><span>三、为什么每个 Head 不需要完整的 512 维？</span></a><a class="" href="#s-d704a313e7"><span class="num">04</span><span>四、完整的张量形状变化</span></a><a class="sub" href="#s-bf07622bb6"><span>第一步：输入</span></a><a class="sub" href="#s-98bafd57a8"><span>第二步：生成 Q、K、V</span></a><a class="sub" href="#s-324e96ea71"><span>第三步：拆分 Head</span></a><a class="sub" href="#s-0fac018aa1"><span>第四步：交换维度</span></a><a class="sub" href="#s-5da3ba6030"><span>第五步：计算注意力分数</span></a><a class="sub" href="#s-3ceec5d0a5"><span>第六步：乘以 V</span></a><a class="sub" href="#s-7d0a21b3b7"><span>第七步：合并 Head</span></a><a class="" href="#s-8ce519d1f7"><span class="num">05</span><span>五、用 PyTorch 实现 Multi-Head Attention</span></a><a class="sub" href="#s-28e5df3817"><span>这里有三个细节需要注意</span></a><a class="" href="#s-056fb8eb06"><span class="num">06</span><span>六、真实模型中还有一种变体：GQA</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a class="active" aria-current="page" href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -357,24 +357,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <p>GQA 让一组查询头共用一对 K/V 头，缓存量介于 MHA（每个查询头各有一对 K/V）和 MQA（所有查询头共用一对 K/V）之间。</p>
 <p>减少 KV 头数不减少 Q 头数；第 25 课将按缓存张量形状计算显存用量。</p>
-<h2 id="s-5d0c327397">七、知识小测<a class="anchor" href="#s-5d0c327397" aria-label="本节链接">#</a></h2>
-<ol>
-<li>hidden_size=512、num_heads=8，head_dim 是多少？</li>
-<li>为什么多个 Head 并行？</li>
-<li>8头各输出64维，拼接宽度？</li>
-<li>拼接后为什么还有输出投影？</li>
-<li>MHA、MQA、GQA 区别？</li>
-<li>若 KV 头数8降为4，不改其他维度，KV Cache 净元素数怎样变化？</li>
-</ol>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>64。</li>
-<li>在不同可学习的表示子空间进行注意力，增加表达能力。</li>
-<li>512。</li>
-<li>把来自不同头的特征混合到主干隐藏空间。</li>
-<li>分别是 Q 与 KV 同头数、多个Q共用单个KV头、多个Q按组共享KV头。</li>
-<li>减半；不代表整个模型参数或运行内存减半。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>多头注意力将特征分到多个头，各头独立计算注意力，再拼接并投影回隐藏宽度。GQA 让一组查询头共享键值头，在保留多个查询头的同时减少 K/V 参数和缓存。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><small>← 上一课 · 13</small>Q、K、V 的由来和计算</a></div><div style="text-align:right"><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><small>下一课 · 15 →</small>FFN——前馈网络、升维与降维、SwiGLU</a></div></nav>
   </main>

@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-4af7633d98"><span class="num">02</span><span>一、训练跑通与效果合格是两个验收条件</span></a><a class="" href="#s-677d116e09"><span class="num">03</span><span>二、一个小型测试方案</span></a><a class="" href="#s-232cd96f1d"><span class="num">04</span><span>三、计算指标，而不是只看演示</span></a><a class="" href="#s-4fb00818b0"><span class="num">05</span><span>四、什么是灾难性遗忘？</span></a><a class="" href="#s-356e379a3b"><span class="num">06</span><span>五、数据混合比例的计算</span></a><a class="" href="#s-21d346308d"><span class="num">07</span><span>六、对照实验设计</span></a><a class="" href="#s-300e05fc8f"><span class="num">08</span><span>七、复习</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-4af7633d98"><span class="num">02</span><span>一、训练跑通与效果合格是两个验收条件</span></a><a class="" href="#s-677d116e09"><span class="num">03</span><span>二、一个小型测试方案</span></a><a class="" href="#s-232cd96f1d"><span class="num">04</span><span>三、计算指标，而不是只看演示</span></a><a class="" href="#s-4fb00818b0"><span class="num">05</span><span>四、什么是灾难性遗忘？</span></a><a class="" href="#s-356e379a3b"><span class="num">06</span><span>五、数据混合比例的计算</span></a><a class="" href="#s-21d346308d"><span class="num">07</span><span>六、对照实验设计</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a class="active" aria-current="page" href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -160,13 +160,8 @@
 </tbody>
 </table></div>
 <p>这张表是实验模板，不是实测数据。所有测试题保持在训练集之外，模型选择使用验证集，最终测试保留干净。</p>
-<h2 id="s-300e05fc8f">七、复习<a class="anchor" href="#s-300e05fc8f" aria-label="本节链接">#</a></h2>
-<ol>
-<li>为什么不能只看 SFT training loss？它衡量示范回复的概率，不必然衡量新题正确性。</li>
-<li>“正确答案+多余解释”的格式评分是否正确？根据任务，如果只允许数字，exact不合格，应另外记录语义正确与格式错误。</li>
-<li>小领域模型通用能力下降，直接将更多检测题加入训练好吗？不要污染测试集，另造样本与留出题。</li>
-<li>为什么比较 LoRA 与全量训练要固定实验变量？否则无法区分方法本身与数据、学习率、训练量差异。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>SFT 后应同时检查目标任务和原有通用能力，避免灾难性遗忘。训练、验证及通用数据的比例应按明确口径记录，采用相同评测条件对照不同混合策略。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><small>← 上一课 · 46</small>实战：完成一个能对话的小模型</a></div><div style="text-align:right"><a href="48-LoRA%EF%BC%9A%E4%BD%8E%E7%A7%A9%E9%80%82%E9%85%8D%E4%B8%8E%E5%B0%91%E9%87%8F%E5%8F%82%E6%95%B0%E8%AE%AD%E7%BB%83.html"><small>下一课 · 48 →</small>LoRA：低秩适配与少量参数训练</a></div></nav>
   </main>

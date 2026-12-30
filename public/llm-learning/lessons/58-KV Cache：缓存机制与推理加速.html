@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-8baa177930"><span class="num">02</span><span>因果掩码给出的复用条件</span></a><a class="" href="#s-b207f000fa"><span class="num">03</span><span>计算 KV Cache 的张量形状和显存</span></a><a class="" href="#s-b702c35f9d"><span class="num">04</span><span>KV Cache 能节省多少计算？</span></a><a class="" href="#s-586d49c972"><span class="num">05</span><span>验证带缓存与无缓存的输出一致</span></a><a class="" href="#s-85fab4e164"><span class="num">06</span><span>练习与解答</span></a><a class="sub" href="#s-da5547a205"><span>保留八个查询头，把键值头数从四改成八，哪些量会翻倍？</span></a><a class="sub" href="#s-0df7be4f4d"><span>能把上一次请求的缓存直接套到下一次相似提问上吗？</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-8baa177930"><span class="num">02</span><span>因果掩码给出的复用条件</span></a><a class="" href="#s-b207f000fa"><span class="num">03</span><span>计算 KV Cache 的张量形状和显存</span></a><a class="" href="#s-b702c35f9d"><span class="num">04</span><span>KV Cache 能节省多少计算？</span></a><a class="" href="#s-586d49c972"><span class="num">05</span><span>验证带缓存与无缓存的输出一致</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">06</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">推理与部署 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">57</span><span>自回归生成：逐 Token 预测</span></a><a class="active" aria-current="page" href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="num">58</span><span>KV Cache：缓存机制与推理加速</span></a><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="num">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="num">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="num">61</span><span>Ollama 与本地模型推理</span></a><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="num">62</span><span>vLLM 与高性能推理</span></a><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="num">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -121,11 +121,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p><strong>回到真实模型排错</strong>在 <code>MiniMindModel.forward</code> 检查 <code>start_pos</code> 是否与已缓存长度相等，防止新位置重复使用零号角度。在相同权重和前缀下，先比较两条路径的最后一行 logits，容许浮点误差。随机抽出的词不同，单独看文字很难定位原因。</p>
 </aside>
-<h2 id="s-85fab4e164">练习与解答<a class="anchor" href="#s-85fab4e164" aria-label="本节链接">#</a></h2>
-<h3 id="s-da5547a205">保留八个查询头，把键值头数从四改成八，哪些量会翻倍？<a class="anchor" href="#s-da5547a205" aria-label="本节链接">#</a></h3>
-<p>其余配置不变时，每层存储的 K、V 元素数翻倍，例中的 8 MiB 变为 16 MiB。查询头数和查询向量宽度保持不变，整个模型的参数量不会跟着翻倍。</p>
-<h3 id="s-0df7be4f4d">能把上一次请求的缓存直接套到下一次相似提问上吗？<a class="anchor" href="#s-0df7be4f4d" aria-label="本节链接">#</a></h3>
-<p>只在模型权重、词元前缀、位置、掩码及处理规则都一致时复用相同前缀的部分。两个句子意思接近仍然可能有不同编号。先找出最长相同前缀，再从第一次不同的位置继续算。</p>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>KV Cache 保留每层历史键值，减少重复前向计算，但新 Token 仍需读取历史缓存。缓存大小与层数、KV 头数、序列长度及精度成正比，跨请求复用须保证前缀和配置一致。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
 <ul>
 <li>

@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-98e4b70607"><span class="num">01</span><span>一、Attention 和 FFN 分别做什么？</span></a><a class="" href="#s-4f346af838"><span class="num">02</span><span>二、FFN 最基础的结构是什么？</span></a><a class="sub" href="#s-9137320f06"><span>FFN 就是升维吗？从上一课的隐藏层连接到 Transformer FFN</span></a><a class="" href="#s-ab7350ad4a"><span class="num">03</span><span>三、升维到底是什么意思？</span></a><a class="sub" href="#s-cb417955cc"><span>为什么需要更多维度？</span></a><a class="sub" href="#s-83c6f91d15"><span>但是，仅仅升维还不够</span></a><a class="" href="#s-f1005ee48e"><span class="num">04</span><span>四、为什么需要激活函数？</span></a><a class="" href="#s-8bf3732e78"><span class="num">05</span><span>五、为什么经常是升维 4 倍？</span></a><a class="sub" href="#s-7e0aaa290d"><span>看一下参数量</span></a><a class="" href="#s-989de283ac"><span class="num">06</span><span>六、现代大模型常用 SwiGLU</span></a><a class="sub" href="#s-5f74fd45fa"><span>1. SwiGLU 多了一条分支</span></a><a class="sub" href="#s-0192d3bea9"><span>2. 什么是 SiLU？</span></a><a class="sub" href="#s-18052879a0"><span>3. 为什么要增加一条分支？</span></a><a class="" href="#s-5094366440"><span class="num">07</span><span>七、SwiGLU 为什么需要三个线性层？</span></a><a class="" href="#s-ebae012850"><span class="num">08</span><span>八、用 PyTorch 实现两种 FFN</span></a><a class="sub" href="#s-af1fa429bb"><span>1. 普通 FFN</span></a><a class="sub" href="#s-1dfe76b2fc"><span>2. SwiGLU FFN</span></a><a class="" href="#s-8a289b4e7e"><span class="num">09</span><span>九、MiniMind 中的 FFN</span></a><a class="" href="#s-9ada2b9cb0"><span class="num">10</span><span>十、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-98e4b70607"><span class="num">01</span><span>一、Attention 和 FFN 分别做什么？</span></a><a class="" href="#s-4f346af838"><span class="num">02</span><span>二、FFN 最基础的结构是什么？</span></a><a class="sub" href="#s-9137320f06"><span>FFN 就是升维吗？从上一课的隐藏层连接到 Transformer FFN</span></a><a class="" href="#s-ab7350ad4a"><span class="num">03</span><span>三、升维到底是什么意思？</span></a><a class="sub" href="#s-cb417955cc"><span>为什么需要更多维度？</span></a><a class="sub" href="#s-83c6f91d15"><span>但是，仅仅升维还不够</span></a><a class="" href="#s-f1005ee48e"><span class="num">04</span><span>四、为什么需要激活函数？</span></a><a class="" href="#s-8bf3732e78"><span class="num">05</span><span>五、为什么经常是升维 4 倍？</span></a><a class="sub" href="#s-7e0aaa290d"><span>看一下参数量</span></a><a class="" href="#s-989de283ac"><span class="num">06</span><span>六、现代大模型常用 SwiGLU</span></a><a class="sub" href="#s-5f74fd45fa"><span>1. SwiGLU 多了一条分支</span></a><a class="sub" href="#s-0192d3bea9"><span>2. 什么是 SiLU？</span></a><a class="sub" href="#s-18052879a0"><span>3. 为什么要增加一条分支？</span></a><a class="" href="#s-5094366440"><span class="num">07</span><span>七、SwiGLU 为什么需要三个线性层？</span></a><a class="" href="#s-ebae012850"><span class="num">08</span><span>八、用 PyTorch 实现两种 FFN</span></a><a class="sub" href="#s-af1fa429bb"><span>1. 普通 FFN</span></a><a class="sub" href="#s-1dfe76b2fc"><span>2. SwiGLU FFN</span></a><a class="" href="#s-8a289b4e7e"><span class="num">09</span><span>九、MiniMind 中的 FFN</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">10</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a class="active" aria-current="page" href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -524,49 +524,8 @@ SiLU(xW_1)\odot(xW_3)
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不同 MiniMind 版本的具体命名和实现可能有差异，后续源码阅读课采用明确标注的 MiniMind 源码版本。</p>
 </aside>
-<h2 id="s-9ada2b9cb0">十、知识小测<a class="anchor" href="#s-9ada2b9cb0" aria-label="本节链接">#</a></h2>
-<p><strong>第 15 课自测</strong></p>
-<p>先独立作答，再核对本节参考答案。</p>
-<p><strong>1. Attention 和 FFN 最大的区别是什么？</strong></p>
-<ul>
-<li>Attention 负责 Token 间信息交互，FFN 负责特征加工</li>
-<li>两者完全相同</li>
-<li>FFN 负责 Tokenizer</li>
-</ul>
-<p><strong>2. 为什么 FFN 需要激活函数？</strong></p>
-<ul>
-<li>为了让矩阵变大</li>
-<li>为了引入非线性表达能力</li>
-<li>为了增加 Token 数量</li>
-</ul>
-<p><strong>3. 512 维升维到 2048 维，属于几倍升维？</strong></p>
-<ul>
-<li>2 倍</li>
-<li>4 倍</li>
-<li>8 倍</li>
-</ul>
-<p><strong>4. SwiGLU 的逐元素乘法主要体现什么？</strong></p>
-<ul>
-<li>门控机制</li>
-<li>矩阵转置</li>
-<li>位置编码</li>
-</ul>
-<p><strong>5. SwiGLU 中的 SiLU 是什么？</strong></p>
-<ul>
-<li>SiLU(x)=x×Sigmoid(x)</li>
-<li>SiLU(x)=max(0,x)</li>
-<li>SiLU(x)=x²</li>
-</ul>
-<p><strong>6. 为什么 FFN 最终要降回 hidden_size？</strong></p>
-<ul>
-<li>为了和模型其他层的维度保持一致</li>
-<li>为了减少 Token 数量</li>
-<li>为了删除激活函数</li>
-</ul>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>Attention 进行 Token 间交互，FFN 加工单个 Token 特征。2. 引入非线性。3. 4倍。4. 门控机制。5. SiLU(x)=x×Sigmoid(x)。6. 恢复主干隐藏维度以允许残差相加。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>FFN 在每个词元位置独立执行，先升维、非线性组合特征，再降回隐藏宽度。SwiGLU 使用 SiLU 门控分支与上投影逐元素相乘，通过下投影输出。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><small>← 上一课 · 14</small>Multi-Head Attention 多头注意力</a></div><div style="text-align:right"><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><small>下一课 · 16 →</small>残差连接与 LayerNorm _ RMSNorm</a></div></nav>
   </main>

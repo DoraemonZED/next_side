@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-611888efe0"><span class="num">01</span><span>一、Tokenizer 到底做什么？</span></a><a class="" href="#s-5b80ec6fea"><span class="num">02</span><span>二、Token 到底是什么？</span></a><a class="sub" href="#s-f0a47727f0"><span>词表（Vocabulary）是什么？</span></a><a class="" href="#s-cb79fba4a9"><span class="num">03</span><span>三、为什么不直接按单词切分？</span></a><a class="" href="#s-8b41e66819"><span class="num">04</span><span>四、BPE 是怎么工作的？</span></a><a class="sub" href="#s-16ccd3b3a6"><span>BPE 有什么好处？</span></a><a class="" href="#s-61d2672fcc"><span class="num">05</span><span>五、Token 数量为什么重要？</span></a><a class="" href="#s-f7afcc12cf"><span class="num">06</span><span>六、特殊 Token 是什么？</span></a><a class="" href="#s-a8de1c6142"><span class="num">07</span><span>七、Tokenizer 和 Embedding 有什么区别？</span></a><a class="" href="#s-dbb332b5a2"><span class="num">08</span><span>八、Python 实战：自己训练一个 BPE Tokenizer</span></a><a class="sub" href="#s-0b234f8a69"><span>1. 安装依赖</span></a><a class="sub" href="#s-6a634d42d3"><span>2. 准备训练语料</span></a><a class="sub" href="#s-82086224f4"><span>3. 训练 Tokenizer</span></a><a class="sub" href="#s-b227ea211e"><span>4. 编码与解码</span></a><a class="sub" href="#s-eb9676436c"><span>5. 保存和加载</span></a><a class="" href="#s-619be28f82"><span class="num">09</span><span>九、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-611888efe0"><span class="num">01</span><span>一、Tokenizer 到底做什么？</span></a><a class="" href="#s-5b80ec6fea"><span class="num">02</span><span>二、Token 到底是什么？</span></a><a class="sub" href="#s-f0a47727f0"><span>词表（Vocabulary）是什么？</span></a><a class="" href="#s-cb79fba4a9"><span class="num">03</span><span>三、为什么不直接按单词切分？</span></a><a class="" href="#s-8b41e66819"><span class="num">04</span><span>四、BPE 是怎么工作的？</span></a><a class="sub" href="#s-16ccd3b3a6"><span>BPE 有什么好处？</span></a><a class="" href="#s-61d2672fcc"><span class="num">05</span><span>五、Token 数量为什么重要？</span></a><a class="" href="#s-f7afcc12cf"><span class="num">06</span><span>六、特殊 Token 是什么？</span></a><a class="" href="#s-a8de1c6142"><span class="num">07</span><span>七、Tokenizer 和 Embedding 有什么区别？</span></a><a class="" href="#s-dbb332b5a2"><span class="num">08</span><span>八、Python 实战：自己训练一个 BPE Tokenizer</span></a><a class="sub" href="#s-0b234f8a69"><span>1. 安装依赖</span></a><a class="sub" href="#s-6a634d42d3"><span>2. 准备训练语料</span></a><a class="sub" href="#s-82086224f4"><span>3. 训练 Tokenizer</span></a><a class="sub" href="#s-b227ea211e"><span>4. 编码与解码</span></a><a class="sub" href="#s-eb9676436c"><span>5. 保存和加载</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">09</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a class="active" aria-current="page" href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -428,24 +428,8 @@
 <li><strong>输出</strong>：模型给出的编号可能被解码成别的文本。</li>
 </ul>
 <p>所以 <strong>Tokenizer 必须与模型权重配套使用</strong>。</p>
-<h2 id="s-619be28f82">九、知识小测<a class="anchor" href="#s-619be28f82" aria-label="本节链接">#</a></h2>
-<ol>
-<li>Token ID 是模型预测概率吗？</li>
-<li>BPE 如何增加子词词表？</li>
-<li>一个汉字一定是一个 Token 吗？</li>
-<li>BOS、EOS、PAD 分别是什么？</li>
-<li>Tokenizer 与 Embedding 的区别？</li>
-<li>词表大小一样是否可以任意换 tokenizer？</li>
-</ol>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>不是，是词表中的离散编号。</li>
-<li>统计并合并频繁的相邻片段，形成有顺序的合并规则。</li>
-<li>不一定，取决于分词规则。</li>
-<li>序列开始、结束、补位等特殊标记，具体ID由分词器配置确定。</li>
-<li>前者将文本映射为 ID，后者将 ID 映射为可训练向量。</li>
-<li>不可以，ID 与权重行的对应也必须一致。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>Tokenizer 将文字切分并映射为 ID，Embedding 再将 ID 映射为可训练向量。BPE 通过频繁片段的合并建立词表，特殊 Token 则标识控制边界；编码规则必须与权重使用的词表一致。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><small>← 上一课 · 08</small>MNIST 手写数字识别实战</a></div><div style="text-align:right"><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><small>下一课 · 10 →</small>Embedding：Token ID 如何变成向量</a></div></nav>
   </main>

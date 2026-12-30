@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-cc3752bf4b"><span class="num">01</span><span>一、MiniMind 是什么？</span></a><a class="" href="#s-fcb0a8879b"><span class="num">02</span><span>二、下载 MiniMind 源码</span></a><a class="sub" href="#s-48306cd190"><span>1. 克隆项目</span></a><a class="sub" href="#s-06e350f44e"><span>2. 创建 Python 虚拟环境</span></a><a class="sub" href="#s-ed22586670"><span>3. 检查 CUDA</span></a><a class="" href="#s-e14948e4c1"><span class="num">03</span><span>三、MiniMind 项目目录结构</span></a><a class="sub" href="#s-585e32e0fb"><span>各目录的职责</span></a><a class="" href="#s-1846b3f60c"><span class="num">04</span><span>四、整个项目是如何协作的？</span></a><a class="" href="#s-96df4b2533"><span class="num">05</span><span>五、最重要的文件：model_minimind.py</span></a><a class="sub" href="#s-6208e73a4d"><span>类之间的关系</span></a><a class="" href="#s-d8e4289a15"><span class="num">06</span><span>六、MiniMindConfig：模型的配置中心</span></a><a class="sub" href="#s-22bdd0e1a6"><span>1. 认识主要配置参数</span></a><a class="" href="#s-9d600834f0"><span class="num">07</span><span>七、hidden_size：模型的隐藏维度</span></a><a class="" href="#s-34d4d9c040"><span class="num">08</span><span>八、num_hidden_layers：模型深度</span></a><a class="sub" href="#s-17c6a42587"><span>ModuleList 是什么？</span></a><a class="" href="#s-48ff24d511"><span class="num">09</span><span>九、num_attention_heads 和 num_key_value_heads</span></a><a class="sub" href="#s-00a116d91b"><span>为什么要这么做？</span></a><a class="" href="#s-b250e8ccdc"><span class="num">10</span><span>十、intermediate_size：FFN 中间维度</span></a><a class="" href="#s-1807a8403c"><span class="num">11</span><span>十一、其他配置参数</span></a><a class="sub" href="#s-3f52f986c1"><span>1. vocab_size</span></a><a class="sub" href="#s-1b10af514e"><span>2. tie_word_embeddings</span></a><a class="sub" href="#s-b1332c6c94"><span>3. rope_theta</span></a><a class="sub" href="#s-482a2ac421"><span>4. max_position_embeddings</span></a><a class="sub" href="#s-a03b1ffa8b"><span>5. rms_norm_eps</span></a><a class="sub" href="#s-961165aa29"><span>6. use_moe</span></a><a class="" href="#s-5941f819e3"><span class="num">12</span><span>十二、计算 MiniMind 模型参数量</span></a><a class="sub" href="#s-d90a7229f0"><span>第一步：Embedding</span></a><a class="sub" href="#s-2fb8a3e040"><span>第二步：单个 Block 的 Attention</span></a><a class="sub" href="#s-1b86bda8b4"><span>第三步：单个 Block 的 FFN</span></a><a class="sub" href="#s-875493ef73"><span>第四步：归一化参数</span></a><a class="sub" href="#s-44f64881b0"><span>第五步：单个 Block 总参数</span></a><a class="sub" href="#s-be7eddfdcb"><span>第六步：8 个 Block</span></a><a class="sub" href="#s-b642ca783c"><span>第七步：整个模型</span></a><a class="" href="#s-4c9a77844c"><span class="num">13</span><span>十三、动手调整模型配置</span></a><a class="" href="#s-3849642f8f"><span class="num">14</span><span>十四、实践：真正创建一个 MiniMind 模型</span></a><a class="sub" href="#s-a7f8a90230"><span>为什么预测出来的 Token 没有意义？</span></a><a class="" href="#s-3b5cefd49f"><span class="num">15</span><span>十五、查看真实的模型权重</span></a><a class="sub" href="#s-f4e51e97e6"><span>验证 Embedding 权重共享</span></a><a class="" href="#s-b2ef51aaf9"><span class="num">16</span><span>十六、Config、Parameter、Hyperparameter 的区别</span></a><a class="" href="#s-17a0f9e25e"><span class="num">17</span><span>十七、配置、源码类与参数接口速查</span></a><a class="" href="#s-ea31a69b02"><span class="num">18</span><span>十八、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-cc3752bf4b"><span class="num">01</span><span>一、MiniMind 是什么？</span></a><a class="" href="#s-fcb0a8879b"><span class="num">02</span><span>二、下载 MiniMind 源码</span></a><a class="sub" href="#s-48306cd190"><span>1. 克隆项目</span></a><a class="sub" href="#s-06e350f44e"><span>2. 创建 Python 虚拟环境</span></a><a class="sub" href="#s-ed22586670"><span>3. 检查 CUDA</span></a><a class="" href="#s-e14948e4c1"><span class="num">03</span><span>三、MiniMind 项目目录结构</span></a><a class="sub" href="#s-585e32e0fb"><span>各目录的职责</span></a><a class="" href="#s-1846b3f60c"><span class="num">04</span><span>四、整个项目是如何协作的？</span></a><a class="" href="#s-96df4b2533"><span class="num">05</span><span>五、最重要的文件：model_minimind.py</span></a><a class="sub" href="#s-6208e73a4d"><span>类之间的关系</span></a><a class="" href="#s-d8e4289a15"><span class="num">06</span><span>六、MiniMindConfig：模型的配置中心</span></a><a class="sub" href="#s-22bdd0e1a6"><span>1. 认识主要配置参数</span></a><a class="" href="#s-9d600834f0"><span class="num">07</span><span>七、hidden_size：模型的隐藏维度</span></a><a class="" href="#s-34d4d9c040"><span class="num">08</span><span>八、num_hidden_layers：模型深度</span></a><a class="sub" href="#s-17c6a42587"><span>ModuleList 是什么？</span></a><a class="" href="#s-48ff24d511"><span class="num">09</span><span>九、num_attention_heads 和 num_key_value_heads</span></a><a class="sub" href="#s-00a116d91b"><span>为什么要这么做？</span></a><a class="" href="#s-b250e8ccdc"><span class="num">10</span><span>十、intermediate_size：FFN 中间维度</span></a><a class="" href="#s-1807a8403c"><span class="num">11</span><span>十一、其他配置参数</span></a><a class="sub" href="#s-3f52f986c1"><span>1. vocab_size</span></a><a class="sub" href="#s-1b10af514e"><span>2. tie_word_embeddings</span></a><a class="sub" href="#s-b1332c6c94"><span>3. rope_theta</span></a><a class="sub" href="#s-482a2ac421"><span>4. max_position_embeddings</span></a><a class="sub" href="#s-a03b1ffa8b"><span>5. rms_norm_eps</span></a><a class="sub" href="#s-961165aa29"><span>6. use_moe</span></a><a class="" href="#s-5941f819e3"><span class="num">12</span><span>十二、计算 MiniMind 模型参数量</span></a><a class="sub" href="#s-d90a7229f0"><span>第一步：Embedding</span></a><a class="sub" href="#s-2fb8a3e040"><span>第二步：单个 Block 的 Attention</span></a><a class="sub" href="#s-1b86bda8b4"><span>第三步：单个 Block 的 FFN</span></a><a class="sub" href="#s-875493ef73"><span>第四步：归一化参数</span></a><a class="sub" href="#s-44f64881b0"><span>第五步：单个 Block 总参数</span></a><a class="sub" href="#s-be7eddfdcb"><span>第六步：8 个 Block</span></a><a class="sub" href="#s-b642ca783c"><span>第七步：整个模型</span></a><a class="" href="#s-4c9a77844c"><span class="num">13</span><span>十三、动手调整模型配置</span></a><a class="" href="#s-3849642f8f"><span class="num">14</span><span>十四、实践：真正创建一个 MiniMind 模型</span></a><a class="sub" href="#s-a7f8a90230"><span>为什么预测出来的 Token 没有意义？</span></a><a class="" href="#s-3b5cefd49f"><span class="num">15</span><span>十五、查看真实的模型权重</span></a><a class="sub" href="#s-f4e51e97e6"><span>验证 Embedding 权重共享</span></a><a class="" href="#s-b2ef51aaf9"><span class="num">16</span><span>十六、Config、Parameter、Hyperparameter 的区别</span></a><a class="" href="#s-17a0f9e25e"><span class="num">17</span><span>十七、配置、源码类与参数接口速查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">18</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">MiniMind 源码阅读 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a class="active" aria-current="page" href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html"><span class="num">19</span><span>MiniMind 项目结构与配置参数</span></a><a href="20-MiniMind%20Tokenizer%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%96%E7%A0%81%E6%BA%90%E7%A0%81.html"><span class="num">20</span><span>MiniMind Tokenizer 与数据编码源码</span></a><a href="21-Embedding%20%E4%B8%8E%20LM%20Head%20%E6%9D%83%E9%87%8D%E5%85%B1%E4%BA%AB.html"><span class="num">21</span><span>Embedding 与 LM Head 权重共享</span></a><a href="22-RMSNorm%20%E6%BA%90%E7%A0%81%E4%B8%8E%20Pre-Norm%20%E6%95%B0%E6%8D%AE%E6%B5%81.html"><span class="num">22</span><span>RMSNorm 源码与 Pre-Norm 数据流</span></a><a href="23-RoPE%20%E6%BA%90%E7%A0%81%EF%BC%9A%E9%A2%91%E7%8E%87%E3%80%81%E6%97%8B%E8%BD%AC%E4%B8%8E%E7%9B%B8%E5%AF%B9%E4%BD%8D%E7%BD%AE.html"><span class="num">23</span><span>RoPE 源码：频率、旋转与相对位置</span></a><a href="24-Attention%20%E6%BA%90%E7%A0%81%EF%BC%9AGQA%E3%80%81Mask%20%E4%B8%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97.html"><span class="num">24</span><span>Attention 源码：GQA、Mask 与注意力计算</span></a><a href="25-KV%20Cache%20%E6%BA%90%E7%A0%81%EF%BC%9A%E4%BB%8E%20Prefill%20%E5%88%B0%20Decode.html"><span class="num">25</span><span>KV Cache 源码：从 Prefill 到 Decode</span></a><a href="26-FFN%20%E6%BA%90%E7%A0%81%EF%BC%9ASwiGLU%20%E4%B8%8E%E9%97%A8%E6%8E%A7%E5%8D%87%E9%99%8D%E7%BB%B4.html"><span class="num">26</span><span>FFN 源码：SwiGLU 与门控升降维</span></a><a href="27-Transformer%20Block%20%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90.html"><span class="num">27</span><span>Transformer Block 源码分析</span></a><a href="28-%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%95%B4%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%9AForward.html"><span class="num">28</span><span>模型完整前向传播：Forward</span></a><a href="29-Logits%20%E4%B8%8E%E4%B8%8B%E4%B8%80%E4%B8%AA%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">29</span><span>Logits 与下一个 Token 预测</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -1049,48 +1049,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line"><span class="code-token">output</span> <span class="code-token">=</span> <span class="code-token">model(input_ids)</span></span>
 </code></pre></div>
 <p>第一行决定结构，第二行创建网络和参数，第三行执行前向计算。运行前面的完整示例，核对实际结构。</p>
-<h2 id="s-ea31a69b02">十八、知识小测<a class="anchor" href="#s-ea31a69b02" aria-label="本节链接">#</a></h2>
-<p><strong>第 19 课自测</strong></p>
-<p>先独立作答，再核对本节参考答案。</p>
-<p><strong>1. 创建 MiniMindConfig 时，是否已经创建了所有模型权重？</strong></p>
-<ul>
-<li>是</li>
-<li>否，只创建配置对象</li>
-</ul>
-<p><strong>2. hidden_size 从 512 增加到 1024，方形 Q 投影矩阵参数量变成几倍？</strong></p>
-<ul>
-<li>2 倍</li>
-<li>4 倍</li>
-<li>8 倍</li>
-</ul>
-<p><strong>3. Q 有 8 个 Head，KV 有 4 个 Head，属于什么结构？</strong></p>
-<ul>
-<li>标准 MHA</li>
-<li>GQA</li>
-<li>MQA</li>
-</ul>
-<p><strong>4. 为什么使用 nn.ModuleList 而不是普通 List 保存 Block？</strong></p>
-<ul>
-<li>为了自动注册神经网络子模块</li>
-<li>为了自动执行 Attention</li>
-<li>为了减少 Token 数量</li>
-</ul>
-<p><strong>5. Weight Tying 的作用是什么？</strong></p>
-<ul>
-<li>让所有 Block 共享参数</li>
-<li>让 Embedding 和 LM Head 共享权重</li>
-<li>让 Q 和 K 完全相同</li>
-</ul>
-<p><strong>6. 随机初始化的模型为什么不能正常回答问题？</strong></p>
-<ul>
-<li>因为没有 LM Head</li>
-<li>因为没有经过训练学习语言规律</li>
-<li>因为不能执行前向传播</li>
-</ul>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>否，只创建配置。2. 4倍。3. GQA。4. 自动注册子模块。5. 共享 Embedding 和 LM Head 权重。6. 尚未通过训练学习语言规律。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>MiniMind 的模型配置决定网络结构、词表和维度，模型参数是训练得到的权重，训练超参数控制优化过程。阅读源码应把配置字段、模块、张量形状与实际保存的权重一一对应。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><small>← 上一课 · 18</small>GPT 类 Decoder-only Transformer 完整架构</a></div><div style="text-align:right"><a href="20-MiniMind%20Tokenizer%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%96%E7%A0%81%E6%BA%90%E7%A0%81.html"><small>下一课 · 20 →</small>MiniMind Tokenizer 与数据编码源码</a></div></nav>
   </main>

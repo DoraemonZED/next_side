@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-d41eba8442"><span class="num">01</span><span>一、训练的起点究竟在哪里？</span></a><a class="" href="#s-3a1f782687"><span class="num">02</span><span>二、两种训练安排：直接 SFT 与分阶段对齐</span></a><a class="" href="#s-e33b3b506e"><span class="num">03</span><span>三、冻结策略意味着什么？</span></a><a class="" href="#s-05bd25d7e9"><span class="num">04</span><span>四、冻结 LLM 后，Projector 怎样得到梯度？</span></a><a class="" href="#s-f420e41963"><span class="num">05</span><span>五、固定版本权重与训练命令</span></a><a class="sub" href="#s-5485961c13"><span>1. 准备项目和资源</span></a><a class="sub" href="#s-af7428a7e6"><span>2. 推荐：直接监督微调</span></a><a class="sub" href="#s-bda3e1495c"><span>3. 可选：先做视觉对齐</span></a><a class="" href="#s-f85ba78577"><span class="num">06</span><span>六、训练循环和实际初始化源码</span></a><a class="" href="#s-bcdd5333a0"><span class="num">07</span><span>七、保存、续训和验收训练过程</span></a><a class="" href="#s-43199d9507"><span class="num">08</span><span>八、真实源码导航与知识检查</span></a><a class="sub" href="#s-525d4c4881"><span>参考答案</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-d41eba8442"><span class="num">01</span><span>一、训练的起点究竟在哪里？</span></a><a class="" href="#s-3a1f782687"><span class="num">02</span><span>二、两种训练安排：直接 SFT 与分阶段对齐</span></a><a class="" href="#s-e33b3b506e"><span class="num">03</span><span>三、冻结策略意味着什么？</span></a><a class="" href="#s-05bd25d7e9"><span class="num">04</span><span>四、冻结 LLM 后，Projector 怎样得到梯度？</span></a><a class="" href="#s-f420e41963"><span class="num">05</span><span>五、固定版本权重与训练命令</span></a><a class="sub" href="#s-5485961c13"><span>1. 准备项目和资源</span></a><a class="sub" href="#s-af7428a7e6"><span>2. 推荐：直接监督微调</span></a><a class="sub" href="#s-bda3e1495c"><span>3. 可选：先做视觉对齐</span></a><a class="" href="#s-f85ba78577"><span class="num">06</span><span>六、训练循环和实际初始化源码</span></a><a class="" href="#s-bcdd5333a0"><span class="num">07</span><span>七、保存、续训和验收训练过程</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-74d18be7ed"><span class="num">09</span><span>八、真实源码导航</span></a></nav>
     <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a class="active" aria-current="page" href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -272,7 +272,9 @@
 <li>语言检查：短文本能力、指令遵循和图文验证集能力不应明显退化。</li>
 </ul>
 <p>可先使用人工制作的小数据集测试流程、检查显存，确认代码行为后再扩大规模。小数据集上的低损失只证明模型可能记住这些样本，不能证明泛化。</p>
-<h2 id="s-43199d9507">八、真实源码导航与知识检查<a class="anchor" href="#s-43199d9507" aria-label="本节链接">#</a></h2>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>视觉对齐阶段主要训练 Projector，视觉 SFT 再根据冻结策略更新选定语言层及投影器。保存的推理权重可能不含视觉编码器；验收不仅看 loss，还要检查参数更新及同问题换图的结果。</p>
+<h2 id="s-74d18be7ed">八、真实源码导航<a class="anchor" href="#s-74d18be7ed" aria-label="本节链接">#</a></h2>
 <ul>
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/trainer_utils.py">模型初始化与冻结策略</a></li>
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/train_pretrain_vlm.py">Pretrain 脚本</a></li>
@@ -280,21 +282,6 @@
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">视觉编码器与前向融合</a></li>
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/README.md">README 训练流程</a></li>
 </ul>
-<ol>
-<li>只训练 Projector，为什么仍然需要经过冻结 LLM 的反向计算？</li>
-<li>SFT 从语言权重直接训练，需要显式传哪个参数？</li>
-<li><code>freeze_llm=1</code> 时，8 层语言模型中哪些层会参与更新？</li>
-<li>训练输出的 pth 为什么不能独立完成视觉推理？</li>
-<li>loss 逐步下降，但交换图片后模型总输出相同颜色，应该如何解释？</li>
-</ol>
-<h3 id="s-525d4c4881">参考答案<a class="anchor" href="#s-525d4c4881" aria-label="本节链接">#</a></h3>
-<ol>
-<li>损失需沿 LLM 的计算图传到 Projector，冻结参数不更新不等于阻断梯度。</li>
-<li><code>--from_weight llm</code>；当前脚本默认值为 pretrain_vlm。</li>
-<li>Projector、语言模型第 0 层和第 7 层；视觉编码器及其余语言参数冻结。</li>
-<li>文件未包含视觉编码器，运行时需要对应的 SigLIP2 权重、处理器和匹配 Tokenizer。</li>
-<li>可能利用语言先验而没有可靠地使用图片；应检查图文对应和占位融合，并测未见图片与反事实负例。</li>
-</ol>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><small>← 上一课 · 68</small>视觉语言训练数据：图文样本、标签与损失</a></div><div style="text-align:right"><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><small>下一课 · 70 →</small>MiniMind-V 实战：图文推理、评估与部署</a></div></nav>
   </main>

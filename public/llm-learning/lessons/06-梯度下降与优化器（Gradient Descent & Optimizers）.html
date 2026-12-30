@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-d45058d3a0"><span class="num">01</span><span>一、梯度下降如何更新参数？</span></a><a class="sub" href="#s-49e47434e9"><span>1. 把 Loss 看成一座山</span></a><a class="sub" href="#s-3801e90bbb"><span>2. 梯度告诉我们往哪个方向走</span></a><a class="sub" href="#s-490cc88921"><span>3. 梯度下降公式</span></a><a class="" href="#s-7f3a522c09"><span class="num">02</span><span>二、学习率 Learning Rate</span></a><a class="sub" href="#s-dcc757c126"><span>1. 学习率太小</span></a><a class="sub" href="#s-d94a51a016"><span>2. 学习率合适</span></a><a class="sub" href="#s-d21c309717"><span>3. 学习率太大</span></a><a class="" href="#s-c0d8663e5c"><span class="num">03</span><span>三、Batch、Mini-Batch、Epoch、Step 是什么？</span></a><a class="sub" href="#s-9afc34731f"><span>1. Batch：批次</span></a><a class="sub" href="#s-5f349acd2f"><span>2. Epoch：训练轮次</span></a><a class="sub" href="#s-ad65fadc99"><span>3. Step：训练步骤</span></a><a class="sub" href="#s-b4ae953a1e"><span>4. Batch Size 越大越好吗？</span></a><a class="" href="#s-b8acb0b371"><span class="num">04</span><span>四、SGD：随机梯度下降</span></a><a class="sub" href="#s-75318e24c1"><span>1. Batch Gradient Descent：批量梯度下降</span></a><a class="sub" href="#s-e7df6f218e"><span>2. Stochastic Gradient Descent：随机梯度下降</span></a><a class="sub" href="#s-648d131570"><span>3. Mini-Batch Gradient Descent：小批量梯度下降</span></a><a class="sub" href="#s-9631bcc65d"><span>4. 为什么 Mini-Batch 通常更实用？</span></a><a class="" href="#s-d6cf2557e1"><span class="num">05</span><span>五、Momentum：动量优化</span></a><a class="sub" href="#s-4f57abd374"><span>1. Momentum 的核心思想</span></a><a class="sub" href="#s-605e3f251f"><span>2. 用数字感受一下</span></a><a class="sub" href="#s-553672fe2e"><span>3. PyTorch 使用</span></a><a class="" href="#s-4dc4477385"><span class="num">06</span><span>六、Adam：现在非常常见的优化器</span></a><a class="sub" href="#s-372cda00f0"><span>1. 为什么需要 Adam？</span></a><a class="sub" href="#s-4dc97fa23c"><span>2. Adam 的计算过程</span></a><a class="sub" href="#s-8e90fec67a"><span>3. Adam 和 SGD 有什么区别？</span></a><a class="sub" href="#s-c80de6f5b8"><span>4. PyTorch 使用 Adam</span></a><a class="sub" href="#s-429fb9753e"><span>5. AdamW 又是什么？</span></a><a class="" href="#s-591780eb80"><span class="num">07</span><span>七、学习率为什么还需要动态调整？</span></a><a class="sub" href="#s-a6082aa324"><span>1. Learning Rate Scheduler</span></a><a class="sub" href="#s-a78e9d1b68"><span>2. Warmup 是什么？</span></a><a class="sub" href="#s-cfa691411f"><span>3. Cosine Learning Rate</span></a><a class="" href="#s-9a51c132b9"><span class="num">08</span><span>八、动手实践：用 PyTorch 训练一个简单模型</span></a><a class="sub" href="#s-ace29bdac5"><span>1. 完整训练代码</span></a><a class="sub" href="#s-09d8daf1a4"><span>2. 把训练代码和原理对应起来</span></a><a class="" href="#s-799bf696e8"><span class="num">09</span><span>九、补充：为什么训练不一定能找到全局最低点？</span></a><a class="" href="#s-2f4a2500c8"><span class="num">10</span><span>十、本节知识总结</span></a><a class="" href="#s-0b20400417"><span class="num">11</span><span>十一、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-d45058d3a0"><span class="num">01</span><span>一、梯度下降如何更新参数？</span></a><a class="sub" href="#s-49e47434e9"><span>1. 把 Loss 看成一座山</span></a><a class="sub" href="#s-3801e90bbb"><span>2. 梯度告诉我们往哪个方向走</span></a><a class="sub" href="#s-490cc88921"><span>3. 梯度下降公式</span></a><a class="" href="#s-7f3a522c09"><span class="num">02</span><span>二、学习率 Learning Rate</span></a><a class="sub" href="#s-dcc757c126"><span>1. 学习率太小</span></a><a class="sub" href="#s-d94a51a016"><span>2. 学习率合适</span></a><a class="sub" href="#s-d21c309717"><span>3. 学习率太大</span></a><a class="" href="#s-c0d8663e5c"><span class="num">03</span><span>三、Batch、Mini-Batch、Epoch、Step 是什么？</span></a><a class="sub" href="#s-9afc34731f"><span>1. Batch：批次</span></a><a class="sub" href="#s-5f349acd2f"><span>2. Epoch：训练轮次</span></a><a class="sub" href="#s-ad65fadc99"><span>3. Step：训练步骤</span></a><a class="sub" href="#s-b4ae953a1e"><span>4. Batch Size 越大越好吗？</span></a><a class="" href="#s-b8acb0b371"><span class="num">04</span><span>四、SGD：随机梯度下降</span></a><a class="sub" href="#s-75318e24c1"><span>1. Batch Gradient Descent：批量梯度下降</span></a><a class="sub" href="#s-e7df6f218e"><span>2. Stochastic Gradient Descent：随机梯度下降</span></a><a class="sub" href="#s-648d131570"><span>3. Mini-Batch Gradient Descent：小批量梯度下降</span></a><a class="sub" href="#s-9631bcc65d"><span>4. 为什么 Mini-Batch 通常更实用？</span></a><a class="" href="#s-d6cf2557e1"><span class="num">05</span><span>五、Momentum：动量优化</span></a><a class="sub" href="#s-4f57abd374"><span>1. Momentum 的核心思想</span></a><a class="sub" href="#s-605e3f251f"><span>2. 用数字感受一下</span></a><a class="sub" href="#s-553672fe2e"><span>3. PyTorch 使用</span></a><a class="" href="#s-4dc4477385"><span class="num">06</span><span>六、Adam：现在非常常见的优化器</span></a><a class="sub" href="#s-372cda00f0"><span>1. 为什么需要 Adam？</span></a><a class="sub" href="#s-4dc97fa23c"><span>2. Adam 的计算过程</span></a><a class="sub" href="#s-8e90fec67a"><span>3. Adam 和 SGD 有什么区别？</span></a><a class="sub" href="#s-c80de6f5b8"><span>4. PyTorch 使用 Adam</span></a><a class="sub" href="#s-429fb9753e"><span>5. AdamW 又是什么？</span></a><a class="" href="#s-591780eb80"><span class="num">07</span><span>七、学习率为什么还需要动态调整？</span></a><a class="sub" href="#s-a6082aa324"><span>1. Learning Rate Scheduler</span></a><a class="sub" href="#s-a78e9d1b68"><span>2. Warmup 是什么？</span></a><a class="sub" href="#s-cfa691411f"><span>3. Cosine Learning Rate</span></a><a class="" href="#s-9a51c132b9"><span class="num">08</span><span>八、动手实践：用 PyTorch 训练一个简单模型</span></a><a class="sub" href="#s-ace29bdac5"><span>1. 完整训练代码</span></a><a class="sub" href="#s-09d8daf1a4"><span>2. 把训练代码和原理对应起来</span></a><a class="" href="#s-799bf696e8"><span class="num">09</span><span>九、补充：为什么训练不一定能找到全局最低点？</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">10</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">神经网络基础 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="num">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="num">02</span><span>激活函数</span></a><a href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="num">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="num">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="num">05</span><span>反向传播（Backpropagation）</span></a><a class="active" aria-current="page" href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="num">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="num">07</span><span>多层神经网络（MLP）</span></a><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="num">08</span><span>MNIST 手写数字识别实战</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -757,94 +757,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>残差连接。</li>
 <li>梯度裁剪等训练技巧。</li>
 </ul>
-<h2 id="s-2f4a2500c8"><strong>十、本节知识总结</strong><a class="anchor" href="#s-2f4a2500c8" aria-label="本节链接">#</a></h2>
-<p>本课核心概念：</p>
-<div class="table-wrap table-compact"><table>
-<thead>
-<tr>
-<th>知识点</th>
-<th>需要理解的内容</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Gradient Descent</td>
-<td>沿负梯度方向更新参数</td>
-</tr>
-<tr>
-<td>Learning Rate</td>
-<td>控制每次更新幅度</td>
-</tr>
-<tr>
-<td>Batch</td>
-<td>一次参与计算的数据批次</td>
-</tr>
-<tr>
-<td>Epoch</td>
-<td>完整遍历训练集一次</td>
-</tr>
-<tr>
-<td>Step</td>
-<td>一次训练更新</td>
-</tr>
-<tr>
-<td>SGD</td>
-<td>根据当前批次梯度更新</td>
-</tr>
-<tr>
-<td>Momentum</td>
-<td>利用过去梯度的趋势</td>
-</tr>
-<tr>
-<td>Adam</td>
-<td>一阶矩 + 二阶矩，自适应调整</td>
-</tr>
-<tr>
-<td>AdamW</td>
-<td>Adam + 解耦权重衰减</td>
-</tr>
-<tr>
-<td>Warmup</td>
-<td>训练初期逐渐增大学习率</td>
-</tr>
-<tr>
-<td>Scheduler</td>
-<td>随训练进度调整学习率</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="s-0b20400417"><strong>十一、知识检查</strong><a class="anchor" href="#s-0b20400417" aria-label="本节链接">#</a></h2>
-<p>以下 6 道题检验对训练过程的理解。</p>
-<p><strong>第 06 课小测</strong></p>
-<p>先独立作答，再核对本节参考答案。</p>
-<p><strong>1. 梯度是 -4，当前参数是 0.5，学习率是 0.1，更新后的参数是多少？</strong></p>
-<p>0.1</p>
-<p>0.9</p>
-<p>-0.4</p>
-<p><strong>2. 训练集有 1000 条数据，Batch Size = 100，一个 Epoch 通常有多少个 Step？</strong></p>
-<p>1</p>
-<p>10</p>
-<p>100</p>
-<p><strong>3. SGD 和 Mini-Batch 的区别是什么？</strong></p>
-<p>SGD 每次一条样本，Mini-Batch 每次一批样本</p>
-<p>SGD 不需要梯度</p>
-<p>Mini-Batch 不需要反向传播</p>
-<p><strong>4. Momentum 最重要的作用是什么？</strong></p>
-<p>自动增加模型层数</p>
-<p>利用过去梯度积累更新趋势</p>
-<p>把 Loss 直接变成 0</p>
-<p><strong>5. Adam 与普通 SGD 相比，核心区别是什么？</strong></p>
-<p>Adam 不需要反向传播</p>
-<p>Adam 使用梯度的一阶矩和二阶矩调整更新</p>
-<p>Adam 不需要学习率</p>
-<p><strong>6. 为什么大模型训练经常使用 Warmup？</strong></p>
-<p>让训练初期学习率逐渐增加，避免一开始更新过猛</p>
-<p>让 Batch Size 自动变成 1</p>
-<p>让模型不再计算 Loss</p>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>0.9。2. 10 Step。3. 第一项（本课用单样本 SGD 与 mini-batch 对照）。4. 利用过去梯度积累更新趋势。5. 使用一阶矩、二阶矩调整更新。6. 训练初期逐渐提高学习率，减少突变。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>梯度下降沿负梯度方向更新参数，学习率控制幅度；批次与轮数决定数据遍历，优化器更新次数还受梯度累积影响。Momentum 利用历史梯度，Adam 根据一阶和二阶矩调整更新，AdamW 将权重衰减解耦；调度器随训练进度调整学习率。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><small>← 上一课 · 05</small>反向传播（Backpropagation）</a></div><div style="text-align:right"><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><small>下一课 · 07 →</small>多层神经网络（MLP）</a></div></nav>
   </main>

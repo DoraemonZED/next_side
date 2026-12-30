@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-2984e014ca"><span class="num">01</span><span>一、MNIST 是什么？</span></a><a class="" href="#s-c2a3551a3c"><span class="num">02</span><span>二、准备 Python 环境</span></a><a class="" href="#s-ed607281f7"><span class="num">03</span><span>三、加载 MNIST 数据集</span></a><a class="sub" href="#s-b47185dd7d"><span>1. ToTensor() 做了什么？</span></a><a class="sub" href="#s-c60071e003"><span>2. Normalize() 做了什么？</span></a><a class="sub" href="#s-2e18eff9c4"><span>3. DataLoader 做了什么？</span></a><a class="" href="#s-fd5dd7ca5e"><span class="num">04</span><span>四、观察真实数据</span></a><a class="" href="#s-86b72f1972"><span class="num">05</span><span>五、构建 MLP 分类器</span></a><a class="sub" href="#s-dba0b2a32f"><span>1. 为什么需要展平图片？</span></a><a class="sub" href="#s-06506a4c3e"><span>2. 为什么输出层是 10？</span></a><a class="sub" href="#s-4eb2ff1791"><span>3. 为什么最后一层没有 ReLU？</span></a><a class="" href="#s-4d5ad0c5ca"><span class="num">06</span><span>六、计算模型参数量</span></a><a class="" href="#s-fa3aa630d1"><span class="num">07</span><span>七、正式开始训练</span></a><a class="sub" href="#s-53b8e2510b"><span>1. model.train() 是什么？</span></a><a class="sub" href="#s-36405829cc"><span>2. loss.item() 是什么？</span></a><a class="sub" href="#s-b8b644e2d6"><span>3. 训练完成后应该看到什么？</span></a><a class="" href="#s-a06e0187c8"><span class="num">08</span><span>八、测试模型准确率</span></a><a class="sub" href="#s-ae8f2d59e6"><span>评估模式、梯度与预测类别</span></a><a class="" href="#s-b6f786e553"><span class="num">09</span><span>九、保存和加载模型</span></a><a class="sub" href="#s-2a77eecaac"><span>1. 保存参数</span></a><a class="sub" href="#s-e076e41158"><span>2. 加载参数</span></a><a class="" href="#s-d060a3e313"><span class="num">10</span><span>十、让模型识别一张图片</span></a><a class="sub" href="#s-16a6e7ab34"><span>进一步：使用自己写的图片</span></a><a class="" href="#s-7af5d35976"><span class="num">11</span><span>十一、这次实战和 MiniMind 有什么关系？</span></a><a class="" href="#s-dee491684e"><span class="num">12</span><span>十二、本节动手任务</span></a><a class="" href="#s-73311b9758"><span class="num">13</span><span>十三、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-2984e014ca"><span class="num">01</span><span>一、MNIST 是什么？</span></a><a class="" href="#s-c2a3551a3c"><span class="num">02</span><span>二、准备 Python 环境</span></a><a class="" href="#s-ed607281f7"><span class="num">03</span><span>三、加载 MNIST 数据集</span></a><a class="sub" href="#s-b47185dd7d"><span>1. ToTensor() 做了什么？</span></a><a class="sub" href="#s-c60071e003"><span>2. Normalize() 做了什么？</span></a><a class="sub" href="#s-2e18eff9c4"><span>3. DataLoader 做了什么？</span></a><a class="" href="#s-fd5dd7ca5e"><span class="num">04</span><span>四、观察真实数据</span></a><a class="" href="#s-86b72f1972"><span class="num">05</span><span>五、构建 MLP 分类器</span></a><a class="sub" href="#s-dba0b2a32f"><span>1. 为什么需要展平图片？</span></a><a class="sub" href="#s-06506a4c3e"><span>2. 为什么输出层是 10？</span></a><a class="sub" href="#s-4eb2ff1791"><span>3. 为什么最后一层没有 ReLU？</span></a><a class="" href="#s-4d5ad0c5ca"><span class="num">06</span><span>六、计算模型参数量</span></a><a class="" href="#s-fa3aa630d1"><span class="num">07</span><span>七、正式开始训练</span></a><a class="sub" href="#s-53b8e2510b"><span>1. model.train() 是什么？</span></a><a class="sub" href="#s-36405829cc"><span>2. loss.item() 是什么？</span></a><a class="sub" href="#s-b8b644e2d6"><span>3. 训练完成后应该看到什么？</span></a><a class="" href="#s-a06e0187c8"><span class="num">08</span><span>八、测试模型准确率</span></a><a class="sub" href="#s-ae8f2d59e6"><span>评估模式、梯度与预测类别</span></a><a class="" href="#s-b6f786e553"><span class="num">09</span><span>九、保存和加载模型</span></a><a class="sub" href="#s-2a77eecaac"><span>1. 保存参数</span></a><a class="sub" href="#s-e076e41158"><span>2. 加载参数</span></a><a class="" href="#s-d060a3e313"><span class="num">10</span><span>十、让模型识别一张图片</span></a><a class="sub" href="#s-16a6e7ab34"><span>进一步：使用自己写的图片</span></a><a class="" href="#s-7af5d35976"><span class="num">11</span><span>十一、这次实战和 MiniMind 有什么关系？</span></a><a class="" href="#s-dee491684e"><span class="num">12</span><span>十二、本节动手任务</span></a></nav>
     <div class="stage-list"><div class="label">神经网络基础 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="num">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="num">02</span><span>激活函数</span></a><a href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="num">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="num">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="num">05</span><span>反向传播（Backpropagation）</span></a><a href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="num">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="num">07</span><span>多层神经网络（MLP）</span></a><a class="active" aria-current="page" href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="num">08</span><span>MNIST 手写数字识别实战</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -739,36 +739,6 @@ M347 1759 V0 H263 V1759 v1800 v1759 h84z"/></svg></span></span></span><span clas
 <li>[ ] 保存 state_dict，并在独立程序重新加载。</li>
 <li>[ ] 尝试自己的手写数字图像，记录成功或失败案例。</li>
 </ul>
-<h2 id="s-73311b9758">十三、知识检查<a class="anchor" href="#s-73311b9758" aria-label="本节链接">#</a></h2>
-<ol>
-<li>
-<p>28×28 灰度图展平后是多少个特征？</p>
-</li>
-<li>
-<p>batch=32 时输入 Linear(784,256) 输出什么形状？</p>
-</li>
-<li>
-<p>十分类分类头输出的是什么？</p>
-</li>
-<li>
-<p>为什么不先做 Softmax 再传 CrossEntropyLoss？</p>
-</li>
-<li>
-<p>eval() 与 no_grad() 有何不同？</p>
-</li>
-<li>
-<p>保存 state_dict 后重新加载时必须一致的东西是什么？</p>
-</li>
-</ol>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>784。</li>
-<li>[32,256]。</li>
-<li>每条样本十个原始分数 logits。</li>
-<li>它已将 log-softmax 和负对数似然结合。</li>
-<li>eval 切换层行为；no_grad 不记录反向计算图。</li>
-<li>模型结构和权重对应关系，外加匹配的输入预处理。</li>
-</ol>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><small>← 上一课 · 07</small>多层神经网络（MLP）</a></div><div style="text-align:right"><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><small>下一课 · 09 →</small>Tokenizer：文字如何转换成 Token</a></div></nav>
   </main>

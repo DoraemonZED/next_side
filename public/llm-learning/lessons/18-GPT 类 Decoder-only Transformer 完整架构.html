@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-685acac5fa"><span class="num">01</span><span>一、GPT 的完整架构</span></a><a class="" href="#s-e92556178d"><span class="num">02</span><span>二、为什么 GPT 叫 Decoder-only？</span></a><a class="sub" href="#s-07b6e3c376"><span>Decoder-only 为什么能生成文本？</span></a><a class="" href="#s-0bd43ea7ce"><span class="num">03</span><span>三、GPT 的输入：Token ID 如何进入模型？</span></a><a class="" href="#s-7ad25105ce"><span class="num">04</span><span>四、经过多个 Transformer Block</span></a><a class="" href="#s-07a69a8aea"><span class="num">05</span><span>五、Final RMSNorm：为什么最后还要归一化？</span></a><a class="" href="#s-92d0c6fbce"><span class="num">06</span><span>六、LM Head：隐藏向量如何变成词表分数？</span></a><a class="sub" href="#s-8b3106e4b7"><span>1. Logits 如何转换成概率？</span></a><a class="sub" href="#s-87e8867be6"><span>2. 选择下一个 Token</span></a><a class="" href="#s-ffac68462b"><span class="num">07</span><span>七、一个容易忽略的重点：为什么只取最后一个位置？</span></a><a class="" href="#s-1a34b5fb1d"><span class="num">08</span><span>八、完整生成过程：从输入到输出</span></a><a class="" href="#s-57fc31a526"><span class="num">09</span><span>九、训练和推理有什么区别？</span></a><a class="sub" href="#s-c7c753b55e"><span>训练阶段</span></a><a class="sub" href="#s-61bba4537c"><span>推理阶段</span></a><a class="" href="#s-ae4c592fb3"><span class="num">10</span><span>十、完整 GPT 架构代码</span></a><a class="" href="#s-8e1a0dae93"><span class="num">11</span><span>十一、现在认识 MiniMind 的模型配置</span></a><a class="" href="#s-cd44d3b8dc"><span class="num">12</span><span>十二、本课总结：GPT 究竟是什么？</span></a><a class="" href="#s-79e5b9a67f"><span class="num">13</span><span>十三、本阶段综合测试</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-685acac5fa"><span class="num">01</span><span>一、GPT 的完整架构</span></a><a class="" href="#s-e92556178d"><span class="num">02</span><span>二、为什么 GPT 叫 Decoder-only？</span></a><a class="sub" href="#s-07b6e3c376"><span>Decoder-only 为什么能生成文本？</span></a><a class="" href="#s-0bd43ea7ce"><span class="num">03</span><span>三、GPT 的输入：Token ID 如何进入模型？</span></a><a class="" href="#s-7ad25105ce"><span class="num">04</span><span>四、经过多个 Transformer Block</span></a><a class="" href="#s-07a69a8aea"><span class="num">05</span><span>五、Final RMSNorm：为什么最后还要归一化？</span></a><a class="" href="#s-92d0c6fbce"><span class="num">06</span><span>六、LM Head：隐藏向量如何变成词表分数？</span></a><a class="sub" href="#s-8b3106e4b7"><span>1. Logits 如何转换成概率？</span></a><a class="sub" href="#s-87e8867be6"><span>2. 选择下一个 Token</span></a><a class="" href="#s-ffac68462b"><span class="num">07</span><span>七、一个容易忽略的重点：为什么只取最后一个位置？</span></a><a class="" href="#s-1a34b5fb1d"><span class="num">08</span><span>八、完整生成过程：从输入到输出</span></a><a class="" href="#s-57fc31a526"><span class="num">09</span><span>九、训练和推理有什么区别？</span></a><a class="sub" href="#s-c7c753b55e"><span>训练阶段</span></a><a class="sub" href="#s-61bba4537c"><span>推理阶段</span></a><a class="" href="#s-ae4c592fb3"><span class="num">10</span><span>十、完整 GPT 架构代码</span></a><a class="" href="#s-8e1a0dae93"><span class="num">11</span><span>十一、现在认识 MiniMind 的模型配置</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">12</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a class="active" aria-current="page" href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -589,81 +589,8 @@
 <li>增大 intermediate_size：FFN 的中间维度增加。</li>
 <li>增大 vocab_size：输出分类数量增加，Embedding 和 LM Head 通常也会变大。</li>
 </ul>
-<h2 id="s-cd44d3b8dc">十二、本课总结：GPT 究竟是什么？<a class="anchor" href="#s-cd44d3b8dc" aria-label="本节链接">#</a></h2>
-<p>完整架构可概括为：</p>
-<p><strong>GPT 是一个接收 Token ID，通过多层 Transformer 网络提取上下文特征，再通过 LM Head 预测下一个 Token 的自回归语言模型。</strong></p>
-<p>完整流程：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">文本</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Tokenizer</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Token</span> <span class="code-token">IDs</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Embedding</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Transformer</span> <span class="code-token">Blocks</span> <span class="code-token">×</span> <span class="code-token">N</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Final</span> <span class="code-token">RMSNorm</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">LM</span> <span class="code-token">Head</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Logits</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">Softmax</span> <span class="code-token">/</span> <span class="code-token">Sampling</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">下一个</span> <span class="code-token">Token</span></span>
-<span class="code-line"> <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">循环生成</span></span>
-</code></pre></div>
-<h2 id="s-79e5b9a67f">十三、本阶段综合测试<a class="anchor" href="#s-79e5b9a67f" aria-label="本节链接">#</a></h2>
-<p><strong>第二阶段综合测试</strong></p>
-<p>先独立作答，再核对本节参考答案。</p>
-<p><strong>1. GPT 的 Decoder-only 主要使用什么注意力机制？</strong></p>
-<ul>
-<li>双向 Self-Attention</li>
-<li>带 Causal Mask 的 Self-Attention</li>
-<li>Cross-Attention</li>
-</ul>
-<p><strong>2. 假设 hidden_size=512、vocab_size=6400，LM Head 的输出维度是多少？</strong></p>
-<ul>
-<li>512</li>
-<li>6400</li>
-<li>8</li>
-</ul>
-<p><strong>3. 输入有 4 个 Token，模型输出 Logits 的形状通常是什么？</strong></p>
-<ul>
-<li>[B,4,6400]</li>
-<li>[B,512]</li>
-<li>[B,6400,4]</li>
-</ul>
-<p><strong>4. 为什么生成时通常取 logits[:, -1, :]？</strong></p>
-<ul>
-<li>因为第一个位置不能计算</li>
-<li>因为最后一个位置负责预测当前序列后面的 Token</li>
-<li>因为前面的位置没有 Logits</li>
-</ul>
-<p><strong>5. 训练 GPT 时，为什么可以一次处理多个 Token？</strong></p>
-<ul>
-<li>因为训练不使用 Attention</li>
-<li>因为 Causal Mask 保证每个位置不看未来</li>
-<li>因为模型可以提前知道答案</li>
-</ul>
-<p><strong>6. 推理阶段生成下一个 Token 后，通常会怎样做？</strong></p>
-<ul>
-<li>直接结束</li>
-<li>把 Token 追加到序列，再继续预测</li>
-<li>重新初始化模型参数</li>
-</ul>
-<p><strong>7. LM Head 输出的 Logits 是什么？</strong></p>
-<ul>
-<li>原始分数</li>
-<li>已经归一化的概率</li>
-<li>Token ID</li>
-</ul>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>带 Causal Mask 的 Self-Attention。2. 6400。3. [B,4,6400]。4. 最后位置预测序列之后的 token。5. Causal Mask 保障各位置不读未来。6. 把新 token 追加并继续预测。7. 原始分数。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>Decoder-only GPT 将 Token ID 经 Embedding、多层带因果掩码的 Transformer Block、最终归一化和 LM Head 得到词表 logits。训练可同时监督多个位置，生成时则取当前最后一个有效位置预测下一 Token，追加后继续循环。</p>
 <p>下一阶段：第 19 课 MiniMind 项目结构与配置参数，从模型、训练代码、数据集及配置文件的职责入手，逐步进入核心模块源码。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><small>← 上一课 · 17</small>Transformer Block 完整结构</a></div><div style="text-align:right"><a href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html"><small>下一课 · 19 →</small>MiniMind 项目结构与配置参数</a></div></nav>

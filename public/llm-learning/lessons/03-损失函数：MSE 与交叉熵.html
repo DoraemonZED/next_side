@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-245227d915"><span class="num">01</span><span>1. 什么是损失函数？</span></a><a class="" href="#s-47216f1716"><span class="num">02</span><span>2. 第一种损失函数：MSE 均方误差</span></a><a class="" href="#s-a25bb995bb"><span class="num">03</span><span>3. 第二种损失函数：Cross Entropy 交叉熵</span></a><a class="sub" href="#s-a8884b1bc7"><span>3.1 先认识概率分布</span></a><a class="sub" href="#s-77e0a4d525"><span>3.2 交叉熵公式</span></a><a class="sub" href="#s-997b65a000"><span>3.3 为什么它能衡量预测好坏？</span></a><a class="sub" href="#s-8c93dd826a"><span>3.4 为什么不直接使用 MSE？</span></a><a class="" href="#s-e51c482cba"><span class="num">04</span><span>4. 一个重要知识：Logits 和 Softmax</span></a><a class="sub" href="#s-9e6ecf3efc"><span>4.1 Softmax 是什么？</span></a><a class="sub" href="#s-0c115843c8"><span>4.2 PyTorch 实际运行</span></a><a class="sub" href="#s-69f569d619"><span>4.3 为什么 Cross Entropy 可以直接接收 Logits？</span></a><a class="" href="#s-d8550bc3ff"><span class="num">05</span><span>5. 交叉熵如何应用于大模型？</span></a><a class="" href="#s-e456fe4602"><span class="num">06</span><span>6. 大模型不是只预测一次，而是预测整个序列</span></a><a class="" href="#s-a9be81d1df"><span class="num">07</span><span>7. 动手实践：自己计算三种损失</span></a><a class="sub" href="#s-b5c1472cdf"><span>进一步：观察预测概率对损失的影响</span></a><a class="" href="#s-adae12d9ab"><span class="num">08</span><span>8. 本节知识总结</span></a><a class="" href="#s-ea10f23289"><span class="num">09</span><span>分类模型的计算流程</span></a><a class="" href="#s-9be7ad5c1e"><span class="num">10</span><span>9. 课后知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-245227d915"><span class="num">01</span><span>1. 什么是损失函数？</span></a><a class="" href="#s-47216f1716"><span class="num">02</span><span>2. 第一种损失函数：MSE 均方误差</span></a><a class="" href="#s-a25bb995bb"><span class="num">03</span><span>3. 第二种损失函数：Cross Entropy 交叉熵</span></a><a class="sub" href="#s-a8884b1bc7"><span>3.1 先认识概率分布</span></a><a class="sub" href="#s-77e0a4d525"><span>3.2 交叉熵公式</span></a><a class="sub" href="#s-997b65a000"><span>3.3 为什么它能衡量预测好坏？</span></a><a class="sub" href="#s-8c93dd826a"><span>3.4 为什么不直接使用 MSE？</span></a><a class="" href="#s-e51c482cba"><span class="num">04</span><span>4. 一个重要知识：Logits 和 Softmax</span></a><a class="sub" href="#s-9e6ecf3efc"><span>4.1 Softmax 是什么？</span></a><a class="sub" href="#s-0c115843c8"><span>4.2 PyTorch 实际运行</span></a><a class="sub" href="#s-69f569d619"><span>4.3 为什么 Cross Entropy 可以直接接收 Logits？</span></a><a class="" href="#s-d8550bc3ff"><span class="num">05</span><span>5. 交叉熵如何应用于大模型？</span></a><a class="" href="#s-e456fe4602"><span class="num">06</span><span>6. 大模型不是只预测一次，而是预测整个序列</span></a><a class="" href="#s-a9be81d1df"><span class="num">07</span><span>7. 动手实践：自己计算三种损失</span></a><a class="sub" href="#s-b5c1472cdf"><span>进一步：观察预测概率对损失的影响</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">神经网络基础 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="num">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="num">02</span><span>激活函数</span></a><a class="active" aria-current="page" href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="num">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="num">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="num">05</span><span>反向传播（Backpropagation）</span></a><a href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="num">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="num">07</span><span>多层神经网络（MLP）</span></a><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="num">08</span><span>MNIST 手写数字识别实战</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -483,66 +483,8 @@
 <span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;概率:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{p}</span></span><span class="hljs-string">,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">Loss:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{loss.item():</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
 </code></pre></div>
 <p>运行代码，比较正确类别概率升高或下降时的损失。</p>
-<hr />
-<h2 id="s-adae12d9ab">8. 本节知识总结<a class="anchor" href="#s-adae12d9ab" aria-label="本节链接">#</a></h2>
-<p>核心概念与作用：</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>概念</th>
-<th>核心作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>MSE</td>
-<td>衡量预测数值与真实数值的差距</td>
-</tr>
-<tr>
-<td>Cross Entropy</td>
-<td>衡量模型给正确类别分配的概率是否合理</td>
-</tr>
-<tr>
-<td>One-Hot</td>
-<td>表示分类任务中的真实类别</td>
-</tr>
-<tr>
-<td>Logits</td>
-<td>神经网络最后一层输出的原始分数</td>
-</tr>
-<tr>
-<td>Softmax</td>
-<td>把 Logits 转换为概率分布</td>
-</tr>
-</tbody>
-</table></div>
-<p>把它们串起来：</p>
-<h2 id="s-ea10f23289">分类模型的计算流程<a class="anchor" href="#s-ea10f23289" aria-label="本节链接">#</a></h2>
-<p><strong>神经网络</strong></p>
-<p>前向传播</p>
-<p><strong>Logits</strong></p>
-<p>原始输出分数</p>
-<p><strong>Softmax</strong></p>
-<p>转换为概率分布（推理时常用）</p>
-<p><strong>预测概率</strong></p>
-<hr />
-<p>训练时：Logits + 真实标签 → Cross Entropy → Loss</p>
-<h2 id="s-9be7ad5c1e">9. 课后知识检查<a class="anchor" href="#s-9be7ad5c1e" aria-label="本节链接">#</a></h2>
-<ol>
-<li>回归任务预测 [1,5]，真实值 [2,3]，MSE 为多少？</li>
-<li>Logits 是概率吗？</li>
-<li>正确类别概率 0.2 和 0.8 对应的交叉熵是多少？</li>
-<li>PyTorch CrossEntropyLoss 接收什么？</li>
-<li>语言模型预训练通常预测什么？</li>
-</ol>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>(1²+2²)/2=2.5。</li>
-<li>不是，Softmax 将其映射为概率分布。</li>
-<li>分别约 1.609 和 0.223，高正确类概率损失更小。</li>
-<li>原始 logits 和类别索引等符合接口的标签，不先 Softmax。</li>
-<li>下一个 token 的概率，其真实 ID 作为监督标签。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>MSE 衡量回归任务中预测数值与真实数值的距离；交叉熵衡量分类任务给正确类别分配的概率。Logits 是原始分数，Softmax 将其转为概率；训练时 PyTorch 的交叉熵通常直接接收 logits 与类别标签，不需要预先执行 Softmax。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><small>← 上一课 · 02</small>激活函数</a></div><div style="text-align:right"><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><small>下一课 · 04 →</small>导数、偏导数与梯度</a></div></nav>
   </main>

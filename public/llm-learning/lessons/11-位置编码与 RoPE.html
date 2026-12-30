@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-aef4c487d8"><span class="num">01</span><span>一、为什么 Transformer 需要位置编码？</span></a><a class="" href="#s-a0f06dae06"><span class="num">02</span><span>二、加性位置编码</span></a><a class="" href="#s-5e46ffe959"><span class="num">03</span><span>三、经典方案：Sinusoidal Positional Encoding</span></a><a class="sub" href="#s-0185973c7f"><span>Python 实验：生成位置编码矩阵</span></a><a class="" href="#s-c82c137968"><span class="num">04</span><span>四、现代大模型常用：RoPE 旋转位置编码</span></a><a class="sub" href="#s-e62deb5d18"><span>1. 什么叫旋转？</span></a><a class="sub" href="#s-4549839669"><span>2. RoPE 把这个思想用到 Token 向量上</span></a><a class="sub" href="#s-1267b93207"><span>3. 为什么 RoPE 要作用于 Q 和 K？</span></a><a class="sub" href="#s-a457129d3f"><span>4. 为什么要多个旋转频率？</span></a><a class="" href="#s-9aac7e64cb"><span class="num">05</span><span>五、RoPE 的 Python 实验</span></a><a class="sub" href="#s-984f92c1a3"><span>再看一下 RoPE 的输入输出形状</span></a><a class="" href="#s-dee3f78dd5"><span class="num">06</span><span>六、RoPE 和传统位置编码对比</span></a><a class="" href="#s-2b0b0a0c6a"><span class="num">07</span><span>七、RoPE 在注意力代码中的位置</span></a><a class="" href="#s-cf084b6eef"><span class="num">08</span><span>八、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-aef4c487d8"><span class="num">01</span><span>一、为什么 Transformer 需要位置编码？</span></a><a class="" href="#s-a0f06dae06"><span class="num">02</span><span>二、加性位置编码</span></a><a class="" href="#s-5e46ffe959"><span class="num">03</span><span>三、经典方案：Sinusoidal Positional Encoding</span></a><a class="sub" href="#s-0185973c7f"><span>Python 实验：生成位置编码矩阵</span></a><a class="" href="#s-c82c137968"><span class="num">04</span><span>四、现代大模型常用：RoPE 旋转位置编码</span></a><a class="sub" href="#s-e62deb5d18"><span>1. 什么叫旋转？</span></a><a class="sub" href="#s-4549839669"><span>2. RoPE 把这个思想用到 Token 向量上</span></a><a class="sub" href="#s-1267b93207"><span>3. 为什么 RoPE 要作用于 Q 和 K？</span></a><a class="sub" href="#s-a457129d3f"><span>4. 为什么要多个旋转频率？</span></a><a class="" href="#s-9aac7e64cb"><span class="num">05</span><span>五、RoPE 的 Python 实验</span></a><a class="sub" href="#s-984f92c1a3"><span>再看一下 RoPE 的输入输出形状</span></a><a class="" href="#s-dee3f78dd5"><span class="num">06</span><span>六、RoPE 和传统位置编码对比</span></a><a class="" href="#s-2b0b0a0c6a"><span class="num">07</span><span>七、RoPE 在注意力代码中的位置</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a class="active" aria-current="page" href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -473,24 +473,8 @@ q^TR(3\theta)k</annotation></semantics></math></span><span class="katex-html" ar
 <li>再计算 Q 和 K 的相似度。</li>
 <li>进入 Softmax 和 Value 加权计算。</li>
 </ol>
-<h2 id="s-cf084b6eef">八、知识小测<a class="anchor" href="#s-cf084b6eef" aria-label="本节链接">#</a></h2>
-<ol>
-<li>为何普通 Self-Attention 还需要位置信息？</li>
-<li>传统位置编码怎样作用于输入？</li>
-<li>(1,0) 逆时针转90°是什么？</li>
-<li>RoPE 一般作用于哪两个向量？</li>
-<li>为何旋转频率存在多组？</li>
-<li>缓存已有5个位置，追加一个 token 的零基位置？</li>
-</ol>
-<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
-<ol>
-<li>它对词元顺序没有独立的绝对位置编码，模型需要位置关系。</li>
-<li>通常把位置向量加到 token embedding。</li>
-<li>(0,1)。</li>
-<li>Q、K，不直接旋转V。</li>
-<li>不同频率让不同维度表达不同尺度的位置关系。</li>
-<li>5，不应重置为0。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>RoPE 按位置和不同频率旋转 Q、K 的成对坐标，使注意力点积能够反映相对位置。增量生成时必须沿用正确的绝对位置偏移，不能每次重新从零开始。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><small>← 上一课 · 10</small>Embedding：Token ID 如何变成向量</a></div><div style="text-align:right"><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><small>下一课 · 12 →</small>Self-Attention：注意力机制</a></div></nav>
   </main>

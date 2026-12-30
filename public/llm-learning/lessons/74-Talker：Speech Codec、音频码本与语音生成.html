@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-e87c148365"><span class="num">01</span><span>一、为什么不直接预测每一个声音采样点</span></a><a class="" href="#s-27eae63d0d"><span class="num">02</span><span>二、码本和残差量化的直觉</span></a><a class="" href="#s-c41183711f"><span class="num">03</span><span>三、源码的真实音频词表与帧结构</span></a><a class="" href="#s-0d9682610d"><span class="num">04</span><span>四、Talker 的条件不是单独的文本回复</span></a><a class="" href="#s-d83f661a9a"><span class="num">05</span><span>五、为何一个位置会输出 8 路 logits？</span></a><a class="" href="#s-c7b2cdf7ae"><span class="num">06</span><span>六、延迟布局：模型步和实际音频帧不同</span></a><a class="" href="#s-5b435e4eaf"><span class="num">07</span><span>七、动手验证：量化与八路帧恢复</span></a><a class="" href="#s-b12260db82"><span class="num">08</span><span>八、训练数据与输出解码如何衔接</span></a><a class="" href="#s-968c3ea797"><span class="num">09</span><span>九、思考题</span></a><a class="sub" href="#s-525d4c4881"><span>参考答案</span></a><a class="" href="#s-95c11765af"><span class="num">10</span><span>源码与参考</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-e87c148365"><span class="num">01</span><span>一、为什么不直接预测每一个声音采样点</span></a><a class="" href="#s-27eae63d0d"><span class="num">02</span><span>二、码本和残差量化的直觉</span></a><a class="" href="#s-c41183711f"><span class="num">03</span><span>三、源码的真实音频词表与帧结构</span></a><a class="" href="#s-0d9682610d"><span class="num">04</span><span>四、Talker 的条件不是单独的文本回复</span></a><a class="" href="#s-d83f661a9a"><span class="num">05</span><span>五、为何一个位置会输出 8 路 logits？</span></a><a class="" href="#s-c7b2cdf7ae"><span class="num">06</span><span>六、延迟布局：模型步和实际音频帧不同</span></a><a class="" href="#s-5b435e4eaf"><span class="num">07</span><span>七、动手验证：量化与八路帧恢复</span></a><a class="" href="#s-b12260db82"><span class="num">08</span><span>八、训练数据与输出解码如何衔接</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">09</span><span>小结</span></a><a class="" href="#s-95c11765af"><span class="num">10</span><span>源码与参考</span></a></nav>
     <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a class="active" aria-current="page" href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -246,22 +246,8 @@
 <p>README 的训练路线从 T2A 到 A2A 再到 I2T，Mimi codec 始终是外部冻结组件。</p>
 <p>在 <code>eval_omni.py</code> 中，生成器逐步返回文本序列和音频帧。代码将音频帧列表从 <code>[T,8]</code> 转置为 <code>[1,8,T]</code>，处理某些特殊 code，然后使用 <code>model.mimi_model.decode(...).audio_values</code> 恢复波形，按 24 kHz 保存。</p>
 <p>这里不直接执行真实 decode，因为需要独立 Mimi checkpoint 与运行环境。</p>
-<h2 id="s-968c3ea797">九、思考题<a class="anchor" href="#s-968c3ea797" aria-label="本节链接">#</a></h2>
-<ol>
-<li>为什么 8 个 codebook 不等于八声道音频？</li>
-<li>为什么 2112 个候选不全是有效 Mimi 编号？</li>
-<li>为什么相同列的 8 个代码不能直接送入 decoder？</li>
-<li>Talker 在语义输入以外还需要什么？</li>
-<li>12.5 Hz 帧率能否证明模型实际每秒产生 12.5 帧？</li>
-</ol>
-<h3 id="s-525d4c4881">参考答案<a class="anchor" href="#s-525d4c4881" aria-label="本节链接">#</a></h3>
-<ol>
-<li>它们是同一音频时间帧的不同码本索引，与麦克风声道无关。</li>
-<li>音频词表包括正常 codec 条目与 padding、stop、speaker 等控制编号。</li>
-<li>八路 code 流经过不同步数的延迟，同一实际帧应按对角线收集。</li>
-<li>需要已有音频 code 序列的表示，有时还有授权的说话人或参考音频条件。</li>
-<li>不能，它描述 codec 的时间网格，实际生成速率取决于模型与工程系统。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>Talker 根据语言模型的条件预测离散音频码，Speech Codec 将多路码本编号还原为波形。音频码流在时间上需要对齐和完整恢复，不能把单个码本输出当成完整音频帧。</p>
 <h2 id="s-95c11765af">源码与参考<a class="anchor" href="#s-95c11765af" aria-label="本节链接">#</a></h2>
 <ul>
 <li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/model/model_omni.py">model/model_omni.py：TalkerHead、TalkerEmbedding、TalkerModule、stream_generate</a></li>

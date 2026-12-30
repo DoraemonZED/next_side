@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-20e05cb6a8"><span class="num">01</span><span>1. 从图片文件到像素张量</span></a><a class="" href="#s-79124cacac"><span class="num">02</span><span>2. Patch：把图像切成小块</span></a><a class="" href="#s-a850de13dd"><span class="num">03</span><span>3. Patch Embedding 的矩阵理解</span></a><a class="" href="#s-eb07bad804"><span class="num">04</span><span>4. 位置与视觉注意力</span></a><a class="" href="#s-9858e03a02"><span class="num">05</span><span>5. 为什么使用 SigLIP2？</span></a><a class="" href="#s-749e182f93"><span class="num">06</span><span>6. 实验：手动实现 Patch 与投影</span></a><a class="" href="#s-6bbf33f9a6"><span class="num">07</span><span>7. 阅读真实实现</span></a><a class="" href="#s-656d1b51bd"><span class="num">08</span><span>8. 练习与答案</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-20e05cb6a8"><span class="num">01</span><span>1. 从图片文件到像素张量</span></a><a class="" href="#s-79124cacac"><span class="num">02</span><span>2. Patch：把图像切成小块</span></a><a class="" href="#s-a850de13dd"><span class="num">03</span><span>3. Patch Embedding 的矩阵理解</span></a><a class="" href="#s-eb07bad804"><span class="num">04</span><span>4. 位置与视觉注意力</span></a><a class="" href="#s-9858e03a02"><span class="num">05</span><span>5. 为什么使用 SigLIP2？</span></a><a class="" href="#s-749e182f93"><span class="num">06</span><span>6. 实验：手动实现 Patch 与投影</span></a><a class="" href="#s-6bbf33f9a6"><span class="num">07</span><span>7. 阅读真实实现</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a class="active" aria-current="page" href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -143,18 +143,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">model_vlm.py：get_vision_model、image2tensor、get_image_embeddings</a></li>
 </ul>
 <p>相关课次：第10课 Embedding；第11课位置编码；第12课自注意力；第16课归一化；第66课投影器。</p>
-<h2 id="s-656d1b51bd">8. 练习与答案<a class="anchor" href="#s-656d1b51bd" aria-label="本节链接">#</a></h2>
-<ol>
-<li>256×256 图像若采用 32×32 patch，其中每块展平后长度多少？</li>
-<li>两张图的视觉输出形状是什么？同维度是否意味着两张图特征相同？</li>
-<li>冻结视觉编码器，是不是不用计算它的前向传播？</li>
-</ol>
-<p><strong>答案：</strong></p>
-<ol>
-<li>RGB 情况为 3072，patch 数为 64。</li>
-<li>[2,64,768]。形状相同只意味着数据组织一致，内容取决于图像。</li>
-<li>仍然要计算前向特征；冻结只表示参数不更新，不等于跳过模块。</li>
-</ol>
+<h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
+<p>视觉编码器先把图像分块并投影为特征序列，再利用位置与注意力关系提取信息。MiniMind-V 使用 SigLIP2 提供视觉特征，图片分辨率、Patch 数量及预处理决定输入形状。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><small>← 上一课 · 64</small>视觉语言模型：从文本到图文理解</a></div><div style="text-align:right"><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><small>下一课 · 66 →</small>Projector：视觉特征如何进入语言空间</a></div></nav>
   </main>
