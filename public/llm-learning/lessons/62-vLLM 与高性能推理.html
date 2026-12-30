@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">62</span><span>/ 推理与部署</span></div>
       <h1>vLLM 与高性能推理</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 62 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="62"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="62"><p>如果三个用户同时请求生成，分别只需要 2、5、1 个词元，短请求结束后服务器是否要等最长请求完成才开始下一批？以下比较静态批处理与连续批处理，并进一步理解 vLLM 如何平衡吞吐、缓存容量和等待时间。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>了解连续批处理、PagedAttention、吞吐与延迟的取舍。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>并发推理需同时衡量吞吐、缓存容量和等待时间。以下用三个输出长度分别为 2、5、1 的请求比较静态批处理与连续批处理。</p>
 <h2 id="s-10b662c9ee">把调度单位缩短到解码轮次<a class="anchor" href="#s-10b662c9ee" aria-label="本节链接">#</a></h2>
 <p>假设设备只能同时处理两条序列，三个请求按 A、B、C 排队。先忽略提示词的预填充，假设每一轮都恰好用一个时间单位，每个活跃请求生成一个词元。静态组批先把 A 和 B 放在一起，等两者都完成之后才接收 C。</p>
 <p>| 时间段 | 静态批次 | 按轮接纳请求 |

@@ -26,9 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">38</span><span>/ 从零预训练</span></div>
       <h1>验证集、Perplexity 与训练曲线</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 38 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="38"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="38"><p>训练损失持续下降，并不说明模型遇到从未见过的文本时也能预测准确。怎样用独立验证集衡量这种差异，并避免长短不同的样本使评估结果失真？</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>按有效词元评估语言模型并分析过拟合。</p>
-<figure><img src="../assets/images/p38-ppl-weighted.svg" alt="困惑度必须按有效目标词元加权" /><figcaption><span class="figure-no">图 38-01</span>困惑度必须按有效目标词元加权</figcaption></figure>
 <h2 id="s-01e3d37e42">一、训练损失低，模型就一定好吗？<a class="anchor" href="#s-01e3d37e42" aria-label="本节链接">#</a></h2>
 <p>预训练数据中见过的句子可能被模型直接记住。我们需要为训练集和验证集分别记录指标，以判断模型是否在未训练过的文本上也表现较好。验证集不参与梯度更新，也不能在每次评估后把失败样本全部塞回同一验证集再宣称泛化。</p>
 <p>模型预测下一个 token，用真实目标词元的负对数似然衡量：</p>
@@ -45,6 +45,7 @@
 <li>第2批有8个有效目标，平均 loss=1.0。</li>
 </ul>
 <p>简单平均 (0.5+1)/2=0.75 不正确。所有目标的总损失=2×0.5+8×1=9，共10个目标，所以 loss=0.9，PPL≈2.4596。</p>
+<figure><img src="../assets/images/p38-ppl-weighted.svg" alt="困惑度必须按有效目标词元加权" /><figcaption><span class="figure-no">图 38-01</span>困惑度必须按有效目标词元加权</figcaption></figure>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> math
 batches=[(<span class="hljs-number">2</span>,<span class="hljs-number">0.5</span>),(<span class="hljs-number">8</span>,<span class="hljs-number">1.0</span>)]
 loss_sum=<span class="hljs-built_in">sum</span>(n*l <span class="hljs-keyword">for</span> n,l <span class="hljs-keyword">in</span> batches)

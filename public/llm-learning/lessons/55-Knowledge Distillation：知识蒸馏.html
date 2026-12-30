@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">55</span><span>/ 进阶训练技术</span></div>
       <h1>Knowledge Distillation：知识蒸馏</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 55 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="55"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="55"><p>知识蒸馏不仅比较最终预测，还让学生学习教师的候选概率分布。即使两个模型的第一名相同，其他候选的概率关系仍可提供监督信息。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>区分硬标签、软目标、温度及教师学生词表兼容。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>知识蒸馏不仅比较最终预测，还让学生学习教师的候选概率分布。即使两个模型的第一名相同，其他候选的概率关系仍可提供监督信息。</p>
 <h2 id="s-7cf2e73c16">一个正确编号之外的信息<a class="anchor" href="#s-7cf2e73c16" aria-label="本节链接">#</a></h2>
 <p>在普通监督训练中，假设当前位置的正确编号对应“9”，交叉熵只读取模型分给这个编号的概率。两位学生都给了 0.8，那么无论剩余的 0.2 怎么分，单看这个位置的损失都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-\ln0.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.8</span></span></span></span>。我们给出两位学生在一个三词元小词表上的预测。</p>
 <p>| 模型 | 9 | 九 | 闭馆 |

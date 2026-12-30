@@ -26,7 +26,7 @@
     <div class="lessonhead"><div class="serial"><span class="big">18</span><span>/ Transformer 原理</span></div>
       <h1>GPT 类 Decoder-only Transformer 完整架构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 18 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="18"><p>Transformer Block 负责变换序列中各位置的隐藏向量。Decoder-only GPT 将词嵌入、多个采用因果注意力的 Block 和词表输出投影串联起来，使每个位置能够根据已有前缀预测下一个 Token。</p>
+    <article class="lesson" data-lesson="18"><p>一个 Transformer Block 可以更新序列中每个位置的隐藏向量，但尚未产生具体的文字。输入文本如何进入多个 Block，最后一个位置的向量又怎样变成下一个词元的候选分数？Decoder-only GPT 将词嵌入、采用因果注意力的 Block 和词表输出投影串联起来，实现逐词元预测。</p>
 <h2 id="s-685acac5fa">一、GPT 的完整架构<a class="anchor" href="#s-685acac5fa" aria-label="本节链接">#</a></h2>
 <figure><img src="../assets/images/564267e5a6022a05356e.jpg" alt="The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium" /><figcaption><span class="figure-no">图 18-01</span>The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium</figcaption></figure>
 <p><a href="https://medium.com/%40lmpo/decoder-only-transformer-models-a-comprehensive-overview-c54dc3286d71">medium.com</a></p>

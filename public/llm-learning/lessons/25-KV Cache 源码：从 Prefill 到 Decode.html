@@ -27,6 +27,7 @@
       <h1>KV Cache 源码：从 Prefill 到 Decode</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 25 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="25">
+<p>自回归模型每生成一个词元，下一步就多一个历史位置。假设已经处理完三个词元，再追加一个词元时，前三个位置的键和值是否必须全部重算？因果注意力使已完成的历史计算可以复用，形成 KV Cache（键值缓存）。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>在真实模型中定位缓存的生成、保存、读取和拼接位置；验证带缓存的增量 forward 与完整前缀 forward 的结果一致。</p>
 <h2 id="s-d6e87dc011">一、为什么模型无需每次重算历史 K、V？<a class="anchor" href="#s-d6e87dc011" aria-label="本节链接">#</a></h2>

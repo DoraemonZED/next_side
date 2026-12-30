@@ -27,7 +27,7 @@
       <h1>激活函数</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 02 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="02">
-<p>第一课的数值实验使用恒等激活函数：神经元把输入 x 乘以权重并加上偏置后，直接得到输出。若将多个这样的神经元串联，能否拟合曲线等更复杂的关系？</p>
+<p>第一课的房价预测使用恒等激活函数：输入面积乘以权重再加偏置，结果是一条直线。如果面积与价格的关系实际是一条曲线，仅增加神经元、将多个这样的计算层串联，能否拟合曲线？这个问题引出了激活函数的作用。</p>
 <h2 id="s-7c4de75703">1. 为什么神经网络需要非线性激活？<a class="anchor" href="#s-7c4de75703" aria-label="本节链接">#</a></h2>
 <p>设激活函数是恒等函数，则单输入神经元仅执行仿射变换（带偏置的线性变换）：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y=wx+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>

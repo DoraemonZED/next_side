@@ -27,10 +27,10 @@
       <h1>模型完整前向传播：Forward</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 28 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="28">
+<p>一个 Transformer Block 输入和输出都是隐藏向量。若一次传入两条整数编号序列，怎样经过 Embedding、多层 Block 和语言模型输出头得到词表分数（logits）？本课沿 MiniMind 的完整前向传播（forward）核对每步张量形状，以及在相应输入和配置下返回的缓存与损失。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>MiniMind 的前向传播（forward）从整数 Token ID 开始，经 Embedding 和各 Transformer Block 得到隐藏特征，再投影为词表分数（logits）。缓存和损失在相应配置及输入下返回；主干隐藏向量与最终 logits 不应混淆。</p>
 <h2 id="s-371066532f">主干与语言模型的 forward<a class="anchor" href="#s-371066532f" aria-label="本节链接">#</a></h2>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/model_minimind.py#L201-L258"><code>model/model_minimind.py</code></a> 中可以同时找到 <code>MiniMindModel.forward</code> 和 <code>MiniMindForCausalLM.forward</code>。调用外层对象时，代码先把整数编号交给内部主干。主干返回每个位置的特征，外层再把它们映射到词表。输入进来时是整数，主干内部是浮点向量，最后得到的是对每个候选词元的打分。</p>
 <p>实验输入为 [2,5] 个有效编号，C=512、Dense 模型、随机初始化。不传标签，保留所有位置的 logits，用于检查形状与数据依赖。</p>

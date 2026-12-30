@@ -26,9 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">56</span><span>/ 进阶训练技术</span></div>
       <h1>分布式训练：DDP、ZeRO 与数据并行</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 56 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="56"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="56"><p>混合精度和梯度累积能缓解单卡显存压力，但训练速度仍可能达不到要求，甚至连模型都放不下。增加 GPU 后，怎样分配样本或模型状态，并让各卡更新保持一致？</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解多 GPU 训练的梯度同步、分片、通信与 global batch。</p>
-<figure><img src="../assets/images/p56-ddp.svg" alt="DDP：完整模型副本，各自处理不同数据" /><figcaption><span class="figure-no">图 56-01</span>DDP：完整模型副本，各自处理不同数据</figcaption></figure>
 <h2 id="s-b41124123e">一、单卡训练的瓶颈<a class="anchor" href="#s-b41124123e" aria-label="本节链接">#</a></h2>
 <p>小 batch 和混合精度用于减少单卡显存占用。多 GPU 或多机训练通常有两个目标：</p>
 <ul>
@@ -36,6 +36,7 @@
 <li>一张卡放不下模型或状态，需要把模型/状态拆开（降低单卡容量需求）。</li>
 </ul>
 <p>第一个常见做法是数据并行，第二个涉及参数、优化器状态或张量/流水线分片。</p>
+<figure><img src="../assets/images/p56-ddp.svg" alt="DDP：完整模型副本，各自处理不同数据" /><figcaption><span class="figure-no">图 56-01</span>DDP：完整模型副本，各自处理不同数据</figcaption></figure>
 <h2 id="s-5817d5ac8b">二、DDP（DistributedDataParallel）如何训练<a class="anchor" href="#s-5817d5ac8b" aria-label="本节链接">#</a></h2>
 <p>假设两张卡上有相同参数 w=2。GPU0 用样本 x=1,y=0，GPU1 用 x=3,y=0，损失都是 1/2(wx-y)^2。</p>
 <ul>

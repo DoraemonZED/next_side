@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">51</span><span>/ 进阶训练技术</span></div>
       <h1>MoE：混合专家模型与 Router 源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 51 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="51"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="51"><p>八层模型每层改为四个等宽 FFN 专家并增设路由器，可增加六千多万参数，但单选路由每次仅计算一个专家。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>追踪专家路由、Top-K 选择、激活参数和负载均衡。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>八层模型每层改为四个等宽 FFN 专家并增设路由器，可增加六千多万参数，但单选路由每次仅计算一个专家。</p>
 <h2 id="s-ea6953f402">一份输入，几条可选的计算路径<a class="anchor" href="#s-ea6953f402" aria-label="本节链接">#</a></h2>
 <p>在稠密的 Transformer 层里，每个位置的向量经过注意力和残差相加，接下来都交给同一套前馈网络。混合专家模型（Mixture of Experts，MoE）在这里放进几套独立的前馈网络，再加一个小的路由器。路由器接收当前向量，给每个专家打分，挑出一部分专家参与计算。</p>
 <p>专家初始通常没有领域标签，分工取决于训练中的路由决策和任务信号。不同词元或同一词元在不同上下文中都可能被分配到不同专家。</p>

@@ -26,12 +26,13 @@
     <div class="lessonhead"><div class="serial"><span class="big">60</span><span>/ 推理与部署</span></div>
       <h1>推理量化：INT8、INT4 与 GGUF</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 60 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="60"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="60"><p>训练好的模型需要把大量权重搬到推理设备。如果原始权重太大，能否用更少的位数表示同一批参数？关键在于压缩内存，同时测量近似造成的预测误差。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解量化标尺、误差与工具格式，不把文件大小当运行显存。</p>
-<figure><img src="../assets/images/p60-quantize.svg" alt="对称线性量化：浮点到离散刻度，再恢复近似" /><figcaption><span class="figure-no">图 60-01</span>对称线性量化：浮点到离散刻度，再恢复近似</figcaption></figure>
 <h2 id="s-874e52d701">一、为什么需要量化<a class="anchor" href="#s-874e52d701" aria-label="本节链接">#</a></h2>
 <p>推理时不需要反向传播和 Adam 状态，但仍需要把模型权重、KV cache 与临时激活存入设备内存。一款8B参数模型若只按 BF16 权重算，需要约16GB（十进制）。用 Int8 理想权重存储约8GB，Int4约4GB，实际文件还包含量化尺度、分组元数据、未量化层与其他信息。</p>
 <p>量化不是简单把所有浮点数取整，而是为一定范围的数值约定一套映射，实现有限离散值的近似。</p>
+<figure><img src="../assets/images/p60-quantize.svg" alt="对称线性量化：浮点到离散刻度，再恢复近似" /><figcaption><span class="figure-no">图 60-01</span>对称线性量化：浮点到离散刻度，再恢复近似</figcaption></figure>
 <h2 id="s-b190be62d9">二、对称线性量化：手算一次<a class="anchor" href="#s-b190be62d9" aria-label="本节链接">#</a></h2>
 <p>使用有符号的 8 bit 对称量化，取整数范围 [-127,127]，权重为 [-1.0,-0.3,0.25,0.8]。选择：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>s</mi><mo>=</mo><mfrac><mrow><mi>max</mi><mo>⁡</mo><mi mathvariant="normal">∣</mi><mi>w</mi><mi mathvariant="normal">∣</mi></mrow><mn>127</mn></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>127</mn></mfrac><mo separator="true">,</mo><mspace width="1em"/><mi>q</mi><mo>=</mo><mi mathvariant="normal">clip</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">round</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>w</mi><mi mathvariant="normal">/</mi><mi>s</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mo>−</mo><mn>127</mn><mo separator="true">,</mo><mn>127</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s=\frac{\max |w|}{127}=\frac1{127},\quad

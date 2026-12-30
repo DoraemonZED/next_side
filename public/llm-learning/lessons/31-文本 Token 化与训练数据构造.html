@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">31</span><span>/ 从零预训练</span></div>
       <h1>文本 Token 化与训练数据构造</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 31 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="31"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="31"><p>例：正文「河面结冰了」假定编码为三个编号，固定输入长度为八，但只有四个有效预测目标。以下说明 BOS、EOS 与补位的作用。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>了解 BOS/EOS、截断、补位与 labels 的构造。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>例：正文「河面结冰了」假定编码为三个编号，固定输入长度为八，但只有四个有效预测目标。以下说明 BOS、EOS 与补位的作用。</p>
 <h2 id="s-4df09b29de">先给首尾各留一个位置<a class="anchor" href="#s-4df09b29de" aria-label="本节链接">#</a></h2>
 <p>回到 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py#L40-L59"><code>dataset/lm_dataset.py</code></a> 的 <code>PretrainDataset.__getitem__</code>。这里会从一条记录取出 <code>text</code>，转成字符串，调用分词器。分词时关闭自动添加特殊符号，把正文最多允许的长度设为总长减二。接着手工加上开头和结束标记，最后用补位填到统一长度。</p>
 <p>若八个位置先被正文占满，再添加首尾标记，总长会变成十；直接截除末尾可能丢失 EOS，使模型失去学习完整样本停止位置的监督。</p>

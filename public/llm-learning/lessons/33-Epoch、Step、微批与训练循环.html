@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">33</span><span>/ 从零预训练</span></div>
       <h1>Epoch、Step、微批与训练循环</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 33 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="33"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="33"><p>日志中的第 7 个微批可能只完成 2 次优化器更新：梯度累积使两种 Step 计数不同。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>分清微批、优化器步数、累计 token 数和 epoch。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>日志中的第 7 个微批可能只完成 2 次优化器更新：梯度累积使两种 Step 计数不同。</p>
 <h2 id="s-3d1a669290">先约定四种计数单位<a class="anchor" href="#s-3d1a669290" aria-label="本节链接">#</a></h2>
 <p>样本组成微批（microbatch），每个微批执行前向和反向传播；累积若干微批梯度后更新参数。处理完本轮安排给当前进程的全部批次构成一个 Epoch。</p>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L24-L57"><code>trainer/train_pretrain.py</code></a> 的 <code>train_epoch</code> 中，变量 <code>step</code> 来自遍历加载器时的计数。它每读一批就加一。真正负责更新的调用则放在一个条件里面，计数到达累积倍数，或者恰好来到本轮最后一批时，才尝试更新。阅读其他训练器时要重新确认它们怎样定义全局步数。</p>

@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">58</span><span>/ 推理与部署</span></div>
       <h1>KV Cache：缓存机制与推理加速</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 58 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="58"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="58"><p>第57课的自回归循环每次都会追加一个新词元；当上下文增长到数千词元时，重复处理历史位置会带来大量计算开销。第25课已在源码中定位 KV Cache：它利用因果注意力中历史位置不受新词元影响的性质，复用各层旧键值，以显存换计算。本课进一步分析这种取舍。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>区分 prefill 与 decode 的计算和显存，验证缓存输出。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>KV Cache 利用因果注意力中历史位置不受新词元影响的性质，复用各层旧键值并以显存换计算。</p>
 <h2 id="s-8baa177930">因果掩码给出的复用条件<a class="anchor" href="#s-8baa177930" aria-label="本节链接">#</a></h2>
 <p>单个注意力头在位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 的输出为</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover><msub><mi>α</mi><mrow><mi>t</mi><mi>i</mi></mrow></msub><msub><mi>v</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="1em"/><msub><mi>α</mi><mrow><mi>t</mi><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>t</mi><mi mathvariant="sans-serif">T</mi></msubsup><msub><mi>k</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt><mo stretchy="false">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>t</mi><mi mathvariant="sans-serif">T</mi></msubsup><msub><mi>k</mi><mi>j</mi></msub><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt><mo stretchy="false">)</mo></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">o_t=\sum_{i=1}^{t}\alpha_{ti}v_i,\quad

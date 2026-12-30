@@ -26,12 +26,13 @@
     <div class="lessonhead"><div class="serial"><span class="big">47</span><span>/ SFT 监督微调</span></div>
       <h1>SFT 效果评估、灾难性遗忘与数据混合</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 47 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="47"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="47"><p>上一课完成了监督微调。如果模型能正确回答训练中出现过的图书馆问题，却答错只改了一个时间的陌生问题，就可能只是记住答案。怎样同时检查新任务的效果和原有通用能力？</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>保留独立评测并观察领域能力和通用能力的平衡。</p>
-<figure><img src="../assets/images/p47-sft-eval.svg" alt="同一独立测试集上比较模型" /><figcaption><span class="figure-no">图 47-01</span>同一独立测试集上比较模型</figcaption></figure>
 <h2 id="s-4af7633d98">一、训练跑通与效果合格是两个验收条件<a class="anchor" href="#s-4af7633d98" aria-label="本节链接">#</a></h2>
 <p>SFT 成功结束并保存权重，不代表模型能正确回答新问题。挑选少量成功对话不能区分泛化、记忆与随机采样；训练前应确定独立评估题，并统一推理模板和生成配置，比较基础模型与微调模型。</p>
 <p>从任务正确性、格式与指令遵循、泛化与稳定性三个维度评估。仅要求数字时，输出正确数字并附解释可能语义正确，但格式不合格。</p>
+<figure><img src="../assets/images/p47-sft-eval.svg" alt="同一独立测试集上比较模型" /><figcaption><span class="figure-no">图 47-01</span>同一独立测试集上比较模型</figcaption></figure>
 <h2 id="s-677d116e09">二、一个小型测试方案<a class="anchor" href="#s-677d116e09" aria-label="本节链接">#</a></h2>
 <p>复用第46课图书馆任务，但留出新的馆名、数字和句式。以下期望值不是已经测出的真实模型结果。</p>
 <div class="table-wrap"><table>

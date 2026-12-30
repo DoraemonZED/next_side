@@ -27,11 +27,11 @@
       <h1>神经元、权重与偏置</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 01 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="01">
-<p>神经元对输入加权求和并加上偏置，再用激活函数变换结果。神经网络组合多个这样的计算单元；训练通过计算损失对参数的梯度，逐步调整权重和偏置。</p>
-<figure><img src="../assets/images/p01-learning-flow.svg" alt="神经网络训练的最小流程" /><figcaption><span class="figure-no">图 01-01</span>神经网络训练的最小流程</figcaption></figure>
+<p>自回归大语言模型生成文本时，根据已有的词元（Token）预测下一个词元，再把生成结果加入上下文继续预测。这个预测过程由多层神经网络共同完成，各层利用可训练的参数进行数值计算。要理解模型如何从数据学会预测，可以先把问题缩小到一个神经元。</p>
+<p>假设要根据房屋面积预测房价。可以人工指定每平方米的价格，也可以先定义一个含有待定参数的计算式，再用已有的面积与成交价数据学习这些参数，让预测逐渐接近真实价格。一个神经元便可以构成最简单的预测模型。</p>
 <h2 id="s-83a2242107">1. 一个神经元的结构<a class="anchor" href="#s-83a2242107" aria-label="本节链接">#</a></h2>
-<p>以房价回归为例：输入房屋面积（如 100 平方米），输出预测房价。单输入神经元的计算结构如下。</p>
-<figure><img src="../assets/images/lesson-01-1.svg" alt="计算单个神经元的输入、权重、偏置与输出" /><figcaption><span class="figure-no">图 01-02</span>计算单个神经元的输入、权重、偏置与输出</figcaption></figure>
+<p>设输入 x 为房屋面积，输出为预测房价。最简单的做法是让面积乘以一个系数，再加上一个常数；这个系数和常数分别叫权重和偏置。更一般的神经元还可以用激活函数变换计算结果。</p>
+<figure><img src="../assets/images/lesson-01-1.svg" alt="计算单个神经元的输入、权重、偏置与输出" /><figcaption><span class="figure-no">图 01-01</span>计算单个神经元的输入、权重、偏置与输出</figcaption></figure>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat y=f(xw+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span>
 <p>各符号的含义：</p>
 <div class="table-wrap"><table>
@@ -72,7 +72,7 @@
 </table></div>
 <p>训练时更新的是权重 w 和偏置 b；输入 x 由样本提供，并不是模型参数。</p>
 <h2 id="s-63ab29d78a">2. 实际计算一次<a class="anchor" href="#s-63ab29d78a" aria-label="本节链接">#</a></h2>
-<p>假设：</p>
+<p>为便于手算，将面积与房价换成简化的数值单位，例如 50 平方米记作 1 个面积单位，100 万元记作 1 个价格单位。现有一套 100 平方米、成交价 300 万元的教学样本，先任意给权重与偏置设定初值：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x = <span class="hljs-number">2.0</span>
 w = <span class="hljs-number">0.5</span>
 b = <span class="hljs-number">0.1</span>
@@ -143,8 +143,9 @@ b = <span class="hljs-number">0.1</span>
 </tr>
 </tbody>
 </table></div>
-<p>目标值为 3.0。一次参数更新使预测更接近标注值。完整训练循环：</p>
-<p>训练重复执行输入、前向预测、损失计算、反向求导与参数更新（见阶段开头的简图）。</p>
+<p>目标值为 3.0。一次参数更新使预测更接近标注值。将上述步骤连起来，就是神经网络的基本训练循环。</p>
+<figure><img src="../assets/images/p01-learning-flow.svg" alt="神经网络训练的最小流程" /><figcaption><span class="figure-no">图 01-02</span>神经网络训练的最小流程</figcaption></figure>
+<p>训练使用许多不同样本反复执行这个循环。这里只用一个样本验证更新过程；它不足以唯一确定权重与偏置，也不能检验对新房屋的预测能力。</p>
 <hr />
 <h2 id="s-b7bd8d4e7f">6. 实验：用 Python 实现<a class="anchor" href="#s-b7bd8d4e7f" aria-label="本节链接">#</a></h2>
 <p>以下使用纯 Python 实现前向计算、梯度和参数更新。</p>

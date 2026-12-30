@@ -26,12 +26,13 @@
     <div class="lessonhead"><div class="serial"><span class="big">54</span><span>/ 进阶训练技术</span></div>
       <h1>GRPO：组内奖励、策略更新与验证</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 54 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="54"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="54"><p>PPO 需要根据奖励和价值估计判断哪些生成动作更好。若一道题可以一次采样多份回答，能否直接比较它们的奖励来估计相对优势，减少一个额外模型的训练成本？</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>亲手计算同一 prompt 多回答的相对优势、概率比和奖励漏洞。</p>
-<figure><img src="../assets/images/p54-grpo.svg" alt="GRPO：同一 Prompt 组内比较，而非跨题排名" /><figcaption><span class="figure-no">图 54-01</span>GRPO：同一 Prompt 组内比较，而非跨题排名</figcaption></figure>
 <h2 id="s-daf53d54d8">一、PPO 与 GRPO 的关联和差别<a class="anchor" href="#s-daf53d54d8" aria-label="本节链接">#</a></h2>
 <p>第53课的 PPO 通过奖励和价值模型估计优势 A，再利用旧策略概率与新策略概率之比优化生成动作。价值模型本身也要训练，成本较高。</p>
 <p>GRPO（Group Relative Policy Optimization）使用同一个 prompt 采样多条回答，比较组内奖励，得到相对优势，通常不再单独训练价值模型。这是一种训练方法；模型部署后的 agent 可能调用工具、搜索或验证，但不是每个 inference 都自动进行 GRPO 更新。</p>
+<figure><img src="../assets/images/p54-grpo.svg" alt="GRPO：同一 Prompt 组内比较，而非跨题排名" /><figcaption><span class="figure-no">图 54-01</span>GRPO：同一 Prompt 组内比较，而非跨题排名</figcaption></figure>
 <h2 id="s-cb9bccd193">二、从一道数学题计算组内优势<a class="anchor" href="#s-cb9bccd193" aria-label="本节链接">#</a></h2>
 <p>问题：3+4 等于多少？同一策略采样4种回答，评分器分别给出：</p>
 <div class="table-wrap"><table>

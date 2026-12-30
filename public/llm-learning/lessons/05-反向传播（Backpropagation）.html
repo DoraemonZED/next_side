@@ -27,7 +27,7 @@
       <h1>反向传播（Backpropagation）</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 05 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="05">
-<p>多层神经网络共享同一个损失，但各参数影响损失的路径不同。反向传播沿前向计算的依赖关系，从损失开始应用链式法则，高效求出各参数的偏导数。</p>
+<p>一个神经元只有权重和偏置，损失对它们的导数可以直接计算。若两个神经元串联，第一个神经元的参数只能通过第二个神经元间接影响最终损失。如何高效地找到每个参数的梯度？反向传播利用前向计算的依赖关系，从损失开始逐层应用链式法则。</p>
 <h2 id="s-9bbe864f31"><strong>一、先理解前向传播和反向传播</strong><a class="anchor" href="#s-9bbe864f31" aria-label="本节链接">#</a></h2>
 <p>以两层串联网络为例，前向依次计算输入 x、第一层 z₁=xw₁+b₁、隐藏输出 h、第二层 z₂=hw₂+b₂、预测值和损失；反向从 Loss 出发，先求 w₂、b₂ 的梯度，再传至 w₁、b₁。</p>
 <div class="table-wrap"><table>

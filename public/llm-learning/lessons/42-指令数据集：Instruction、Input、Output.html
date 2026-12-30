@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">42</span><span>/ SFT 监督微调</span></div>
       <h1>指令数据集：Instruction、Input、Output</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 42 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="42"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="42"><p>若公告“北馆周六九点开门”的问题只写“几点开门”，答案“9”与“北馆周六上午九点开放”都符合事实。若只接受整数，指令必须明确输出格式。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>将任务转成多轮 conversations 记录并检查分布。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>若公告“北馆周六九点开门”的问题只写“几点开门”，答案“9”与“北馆周六上午九点开放”都符合事实。若只接受整数，指令必须明确输出格式。</p>
 <h2 id="s-c3757e8afc">让作答者看到判分者知道的条件<a class="anchor" href="#s-c3757e8afc" aria-label="本节链接">#</a></h2>
 <p>遮住参考答案，让标注者独立检查任务、依据、日期及输出格式是否明确；需要额外追问的记录应补齐输入。</p>
 <p>将 Instruction、Input、Output 分开编辑，再转换为 MiniMind 消息结构。同任务可替换公告，或对同一公告设计不同指令与答案。</p>

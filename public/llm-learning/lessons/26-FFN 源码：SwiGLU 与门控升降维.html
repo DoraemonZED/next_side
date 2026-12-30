@@ -27,7 +27,7 @@
       <h1>FFN 源码：SwiGLU 与门控升降维</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 26 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="26">
-<p>Attention 将来自前文的上下文信息汇入当前词元后，前馈网络继续加工该位置的向量。MiniMind 的 SwiGLU 使用两条投影分支，利用非线性门控逐元素调制特征，再投影回隐藏维度。</p>
+<p>Attention 将来自前文的信息汇入当前词元，但完成信息汇总不等于已经加工好特征。第15课介绍了 FFN 的非线性变换；现在追踪 MiniMind 的 SwiGLU 如何用两条投影分支生成特征和门控，逐元素调制后再投影回隐藏维度。</p>
 <figure><img src="../assets/images/p26-swiglu.svg" alt="SwiGLU：两个并联投影的门控" /><figcaption><span class="figure-no">图 26-01</span>SwiGLU：两个并联投影的门控</figcaption></figure>
 <h2 id="s-beec044f7a">一、FFN 的计算范围<a class="anchor" href="#s-beec044f7a" aria-label="本节链接">#</a></h2>
 <p>FeedForward 不沿序列长度 T 的轴求和，不直接交换位置间的信息；它对每个位置独立应用同一种可训练的非线性映射。</p>

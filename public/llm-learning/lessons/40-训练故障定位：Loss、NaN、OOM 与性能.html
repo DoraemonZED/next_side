@@ -26,11 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">40</span><span>/ 从零预训练</span></div>
       <h1>训练故障定位：Loss、NaN、OOM 与性能</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 40 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="40"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="40"><p>预训练代码可以正常运行却不一定正常学习：如果损失不降、计算出现非有限值或显存不足，应先确定故障发生在哪个计算环节，而不是随机调整超参数。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>用小样本过拟合、有限值检查与峰值显存隔离故障。</p>
-<figure><img src="../assets/images/p40-debug.svg" alt="训练故障按数据流逐层隔离" /><figcaption><span class="figure-no">图 40-01</span>训练故障按数据流逐层隔离</figcaption></figure>
 <h2 id="s-b802b68e0a">一、第一原则：从最小可重复问题开始<a class="anchor" href="#s-b802b68e0a" aria-label="本节链接">#</a></h2>
 <p>固定 4～16 个样本、单进程、短序列，使用 CPU 或单 GPU 复现故障。逐一排查输入、前向、Loss、梯度、优化器及硬件资源，避免同时改多个超参数。</p>
+<figure><img src="../assets/images/p40-debug.svg" alt="训练故障按数据流逐层隔离" /><figcaption><span class="figure-no">图 40-01</span>训练故障按数据流逐层隔离</figcaption></figure>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">数据 → Tokenizer → Dataset/labels → Forward/logits
                                   ↓
                            Loss → Backward → Step

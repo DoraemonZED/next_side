@@ -27,6 +27,7 @@
       <h1>损失函数：MSE 与交叉熵</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 03 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="03">
+<p>一个神经元能预测房价，但预测 110 万元、实际成交 300 万元时，模型需要知道误差有多大。对于手写数字分类，输出又是一组类别概率，不能直接用数字编号的差值衡量预测质量。这两类任务需要怎样的训练目标？</p>
 <h2 id="s-245227d915">1. 什么是损失函数？<a class="anchor" href="#s-245227d915" aria-label="本节链接">#</a></h2>
 <p>损失函数（Loss Function）将模型输出与目标之间的差异表示为可优化的标量。以下手写数字识别示例的正确类别为 7。</p>
 <figure><img src="../assets/images/p03-digit-loss.svg" alt="分类网络将像素变成十个类别分数" /><figcaption><span class="figure-no">图 03-01</span>分类网络将像素变成十个类别分数</figcaption></figure>

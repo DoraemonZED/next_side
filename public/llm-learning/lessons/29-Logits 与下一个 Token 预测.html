@@ -27,10 +27,10 @@
       <h1>Logits 与下一个 Token 预测</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 29 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="29">
+<p>完成一次 forward 后，模型会在每个输入位置输出一组词表原始分数（logits）；Softmax 将分数转换为概率。输入三个词元「今天去」时，会产生三组分数，哪一组才用于继续生成，另外两组在训练中又有什么作用？</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>Logits 是模型对词表中各候选词元给出的原始分数，Softmax 将这些分数转换为概率。输入三个词元「今天去」时，模型会产生对应三处位置的分数；续写必须基于最后一个有效位置的 logits。</p>
 <h2 id="s-41ce3dfd23">Logits 的位置轴与词表轴<a class="anchor" href="#s-41ce3dfd23" aria-label="本节链接">#</a></h2>
 <p>暂时规定「今」「天」「去」在这个教学词表里各占一枚词元。因果注意力限制了每行能看到的前缀。第 0 行只读到「今」，负责为后面的候选打分。第 1 行已经读到「今天」，第 2 行才能利用完整的「今天去」。训练时后两枚词元已知，可以拿它们检查前两行。续写时要问的是第 2 行。</p>
 <p>| 位置 | 可用的前缀 | 若已知原文，可检查谁 | 续写时的作用 |

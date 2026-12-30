@@ -27,7 +27,7 @@
       <h1>Embedding 与 LM Head 权重共享</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 21 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="21">
-<p>Embedding 按词元 ID 查找输入向量；LM Head（语言模型输出头）将主干隐藏向量转换为整个词表的候选分数。在词表权重共享时，两者复用同一张参数矩阵，减少独立权重。</p>
+<p>Embedding 按词元 ID 读取输入向量；生成预测时，模型还需要把隐藏向量转换成整个词表的候选分数，这一步称为 LM Head（语言模型输出头）。这两个操作的方向不同，为什么却可以共享一张参数矩阵？</p>
 <figure><img src="../assets/images/p21-weight-sharing.svg" alt="共享词表权重：查表和词表投影是两个用途" /><figcaption><span class="figure-no">图 21-01</span>共享词表权重：查表和词表投影是两个用途</figcaption></figure>
 <h2 id="s-f8c8ff5daa">一、先区分 Token、ID 和 Embedding<a class="anchor" href="#s-f8c8ff5daa" aria-label="本节链接">#</a></h2>
 <p>Tokenizer 将文本转为整数序列。编号 37 并不比编号 3 更重要，它们只是词表中的两个地址。神经网络真正处理的是数值特征，因此需要一张可训练的表。</p>

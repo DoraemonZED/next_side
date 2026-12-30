@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">39</span><span>/ 从零预训练</span></div>
       <h1>实战：从零训练 MiniMind 小模型</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 39 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="39"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="39"><p>本实验随机初始化网络，用自生成的观察记录验证下一词元预测、权重保存、重新载入和留出集评估。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>用独立小语料从随机权重跑通全流程并保存。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>本实验随机初始化网络，用自生成的观察记录验证下一词元预测、权重保存、重新载入和留出集评估。</p>
 <h2 id="s-f0f02d7bf4">把目标缩小到能查清每一步<a class="anchor" href="#s-f0f02d7bf4" aria-label="本节链接">#</a></h2>
 <p>本实验沿用仓库自带的分词器，随机初始化语言模型的全部可训练权重。固定分词规则能把实验变量集中在网络上。为了在普通电脑上也能尝试，我们把宽度从前几课的 512 降到 128，层数从八层降为两层。注意力仍用 8 个查询头、4 个键值头，每头宽度 16。前馈中间宽度按配置计算为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo stretchy="false">⌈</mo><mn>128</mn><mi>π</mi><mi mathvariant="normal">/</mi><mn>64</mn><mo stretchy="false">⌉</mo><mo>=</mo><mn>448</mn></mrow><annotation encoding="application/x-tex">64\lceil128\pi/64\rceil=448</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">64</span><span class="mopen">⌈</span><span class="mord">128</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mord">/64</span><span class="mclose">⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">448</span></span></span></span>。</p>
 <p>按第 19 课的账单，单层注意力投影有 49,152 个权重，前馈有 172,032 个，两组主干和两组头内归一化共 288 个。再加入共享词表、两层计算块和末尾归一化，得到以下独立参数量。</p>

@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">46</span><span>/ SFT 监督微调</span></div>
       <h1>实战：完成一个能对话的小模型</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 46 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="46"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="46"><p>本实验从预训练权重微调单轮图书馆公告问答，检验三个独立行为：区分开门与闭馆时间、材料缺失时输出“未知”、答完及时停止。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>基于预训练权重运行微调与留出集验收。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>本实验从预训练权重微调单轮图书馆公告问答，检验三个独立行为：区分开门与闭馆时间、材料缺失时输出“未知”、答完及时停止。</p>
 <h2 id="s-0b46ead8f6">把实验范围缩到能逐条检查<a class="anchor" href="#s-0b46ead8f6" aria-label="本节链接">#</a></h2>
 <p>选用 512 维、8 层、稠密结构的 MiniMind。假设预训练权重保存在仓库的 <code>out/pretrain_512.pth</code>，分词器就在 <code>model</code> 目录。若你训练的是别的宽度、层数或专家结构，下面所有命令都要与它一致。还要核对词表来自同一次实验，即使矩阵行数相同，不同分词器对同一行编号的解释也可能不同。</p>
 <p><strong>接着第 39 课做</strong>天气实验产出的文件是 <code>out/weather_lab_128.pth</code>。只有这份权重时，微调命令改用 <code>--from_weight weather_lab --hidden_size 128 --num_hidden_layers 2</code>，保留输出前缀 <code>library_sft</code>。相应地检查 <code>out/library_sft_128.pth</code>，推理命令也改为 128 维、2 层，仍用 <code>--weight library_sft</code>。这条路线能检查数据和训练流程。只见过几十条天气短句的模型很难学会通用对话，验收时要把跑通程序与答对新问题分开记录。</p>

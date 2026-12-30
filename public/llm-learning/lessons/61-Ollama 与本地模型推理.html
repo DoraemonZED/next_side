@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">61</span><span>/ 推理与部署</span></div>
       <h1>Ollama 与本地模型推理</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 61 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="61"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="61"><p>前一课已经了解了量化权重，但拥有一个模型文件不等于它能直接对话。如何让本地运行器正确读取权重，用对应的分词器和模板处理输入，再将生成结果交给客户端？这些部分必须相互兼容，可分别验证模型加载与请求协议。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解模型格式转换、Modelfile、模板和本地 API。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>本地推理需要权重格式、加载器、分词器和模板相互兼容；可分别验证模型加载与客户端请求协议。</p>
 <h2 id="s-5cb4c33bba">一个回答背后的三层约定<a class="anchor" href="#s-5cb4c33bba" aria-label="本节链接">#</a></h2>
 <p>权重文件记录了很多张矩阵，却未必描述如何连接它们。推理引擎要知道层数、注意力头数、RoPE 参数、归一化位置以及如何解释每个权重名。分词器还要把输入映射到训练时的编号。最后，对话模板要把用户消息和助手开头拼成训练时见过的形式。</p>
 <figure><img src="../assets/images/expanded-44.svg" alt="同一组模拟请求的两种时间口径。用户消息，套对话模板，编码后推理，解码新词元" /><figcaption><span class="figure-no">图 61-01</span>同一组模拟请求的两种时间口径。用户消息，套对话模板，编码后推理，解码新词元</figcaption></figure>

@@ -27,10 +27,10 @@
       <h1>MiniMind Tokenizer 与数据编码源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 20 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="20">
+<p>Tokenizer 把文本片段映射为整数 ID，Embedding 按 ID 读取权重矩阵对应行。如果换掉分词器而仍加载原模型权重，即使词表大小完全一样，编号与文本的映射变化也会导致模型读错向量。本课从一张小词表出发，追踪 MiniMind 怎样编码文本与检查兼容性。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>Tokenizer 将文本片段映射为整数 ID，Embedding 再按 ID 读取权重矩阵中的对应行。因此词表大小相同不代表分词器兼容：编号与文本片段的映射顺序也必须一致。</p>
 <h2 id="s-69e4ce72ea">编号与词表映射<a class="anchor" href="#s-69e4ce72ea" aria-label="本节链接">#</a></h2>
 <p>教学词表的前三个编号为特殊符号，其余对应普通文本片段。本例采用最长匹配规则，不代表真实分词器。</p>
 <p>| 编号 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |

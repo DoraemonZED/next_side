@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">32</span><span>/ 从零预训练</span></div>
       <h1>Dataset、DataLoader 与 Batch</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 32 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="32"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="32"><p>Dataset 负责取出并处理单条样本，DataLoader 按批次组织这些样本。若有七条样本、每批三条且保留尾批，则共三个批次；增加加载进程数并不改变批次划分，断点恢复也应跳过已完成的整批。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>用真实 Dataset 的 getitem 理解 Batch 与 Tensor。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>Dataset 负责取出并处理单条样本，DataLoader 按批次组织这些样本。若有七条样本、每批三条且保留尾批，则共三个批次；增加加载进程数并不改变批次划分，断点恢复也应跳过已完成的整批。</p>
 <h2 id="s-45cc161349">沿着一次取数请求走<a class="anchor" href="#s-45cc161349" aria-label="本节链接">#</a></h2>
 <p><code>PretrainDataset</code> 接收索引（如 4 对应第 5 条记录），完成分词、补齐和标签制作；采样器决定调用顺序及批次成员。</p>
 <p>看看 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L151-L161"><code>trainer/train_pretrain.py</code></a>。在单进程训练中，每轮开始时先根据种子生成一次随机排列。排列只是一串整数，生成它时无需把所有样本都堆进显存。程序将索引序列交给 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L158-L183"><code>trainer/trainer_utils.py</code></a> 里的 <code>SkipBatchSampler</code>。该对象负责按给定大小分组，还能在需要恢复时跳过已经完成的整批。</p>

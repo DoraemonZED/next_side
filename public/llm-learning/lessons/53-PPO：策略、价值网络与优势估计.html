@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">53</span><span>/ 进阶训练技术</span></div>
       <h1>PPO：策略、价值网络与优势估计</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 53 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="53"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="53"><p>同一任务的不同采样回复可能数字正确却格式错误，也可能格式正确但数字错误。PPO 用奖励评价生成轨迹，再估计哪些动作应提高或降低概率。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>掌握 rollout、GAE、裁剪目标、旧策略和参考策略。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>同一任务的不同采样回复可能数字正确却格式错误，也可能格式正确但数字错误。PPO 用奖励评价生成轨迹，再估计哪些动作应提高或降低概率。</p>
 <h2 id="s-acbb117a0d">从一句回答到一连串动作<a class="anchor" href="#s-acbb117a0d" aria-label="本节链接">#</a></h2>
 <p>在语言模型的强化学习里，当前策略决定下一词元的概率分布。把已经读到的提示和已经写出的词元叫作状态，从分布中选出的词元叫作动作。一个动作发生后，词元被追加到上下文，下一步的状态随之变化。直到遇见结束词元或达到长度上限，才得到一条完整的采样轨迹。</p>
 <p>假设按两条规则给图书馆任务评分。时间正确得 2 分，格式完全合格再得 1 分。正确且简短的“9”拿到 3 分，“9 点开门”得到 2 分，“8”若只按格式也能拿到 1 分。这个设计已经暗藏一个问题，模型可能发现随便写个数字也比认真说明材料缺失容易得分。设计奖励时要拿几份故意投机的答案试算。</p>

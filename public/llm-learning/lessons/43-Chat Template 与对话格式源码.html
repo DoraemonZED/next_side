@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">43</span><span>/ SFT 监督微调</span></div>
       <h1>Chat Template 与对话格式源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 43 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="43"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="43"><p>训练使用“用户问，助手答”，推理改为“问，答”，可能改变角色和输出分布。核对推理末尾词元是否与训练时开始作答的位置一致。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>使用同一模板训练与推理，检查角色和生成前缀。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>训练使用“用户问，助手答”，推理改为“问，答”，可能改变角色和输出分布。核对推理末尾词元是否与训练时开始作答的位置一致。</p>
 <h2 id="s-ed19fb91aa">模型收到的是一条有顺序的序列<a class="anchor" href="#s-ed19fb91aa" aria-label="本节链接">#</a></h2>
 <p>对话通常由规则、用户材料和助手回答构成消息列表；模型输入没有独立 <code>role</code> 列，聊天模板将角色与正文渲染成可编码的有序文本。</p>
 <p>打开 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer_config.json"><code>model/tokenizer_config.json</code></a>，先看 <code>bos_token</code> 和 <code>eos_token</code>。本版本把 <code>&lt;|im_start|&gt;</code> 用作消息开始，把 <code>&lt;|im_end|&gt;</code> 用作消息结束。角色名紧接着开始标记，随后有换行，接着才是正文。一条对话里可以出现多组起止标记。不要因为字段名里有“开始”，就误以为整段只能出现一次。</p>

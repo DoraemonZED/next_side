@@ -27,7 +27,7 @@
       <h1>RoPE 源码：频率、旋转与相对位置</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 23 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="23">
-<p>旋转位置编码（Rotary Position Embedding，RoPE）按词元位置旋转查询 Q 和键 K，使注意力点积包含相对位置信息；值向量 V 不作这类位置旋转。</p>
+<p>两个顺序相反的句子可能由相同词元组成，但表达的关系不同。第11课介绍了旋转位置编码（RoPE），现在要弄清它怎样通过旋转查询 Q 和键 K，使注意力匹配分数包含相对位置信息，而值向量 V 不需要做这种旋转。</p>
 <figure><img src="../assets/images/p23-rope-relative.svg" alt="RoPE 示例：不同位置的向量产生相对旋转" /><figcaption><span class="figure-no">图 23-01</span>RoPE 示例：不同位置的向量产生相对旋转</figcaption></figure>
 <h2 id="s-5967587215">一、为什么 RoPE 只旋转 Q、K<a class="anchor" href="#s-5967587215" aria-label="本节链接">#</a></h2>
 <p>查询 q 与键 k 的内积参与计算注意力权重，相对位置应影响这种匹配，例如区分“我喜欢你”和“你喜欢我”。因果掩码限定可见范围，但不直接给出相对距离；RoPE 改变 Q、K 的点积，而 V 保存的是待按权重聚合的内容。</p>

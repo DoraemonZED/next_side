@@ -27,7 +27,7 @@
       <h1>MNIST 手写数字识别实战</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 08 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="08">
-<p>本课训练一个 MLP 分类器，将手写数字灰度图映射为 0～9 的类别，并保存模型用于独立推理。</p>
+<p>前面已经分别理解了神经元、损失、反向传播、优化器和多层网络。现在将它们连成一个完整任务：给定一张此前未见过的手写数字图片，训练出的 MLP 能否判断它属于 0～9 中的哪一类？本课完成数据加载、训练、测试及模型保存与独立推理。</p>
 <figure><img src="../assets/images/p08-mnist-steps.svg" alt="手写数字识别：从像素到类别" /><figcaption><span class="figure-no">图 08-01</span>手写数字识别：从像素到类别</figcaption></figure>
 <h2 id="s-2984e014ca">一、MNIST 是什么？<a class="anchor" href="#s-2984e014ca" aria-label="本节链接">#</a></h2>
 <p>MNIST 是一个经典的手写数字识别数据集。</p>

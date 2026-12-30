@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">45</span><span>/ SFT 监督微调</span></div>
       <h1>SFT 监督微调原理与训练</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 45 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="45"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="45"><p>训练输入包含参考答案，但因果注意力使每个位置仅能读取此前词元；以下用“周六 9 点开门”核对监督目标。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>对 assistant 词元计算 NLL，以较小 LR 更新预训练模型。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>训练输入包含参考答案，但因果注意力使每个位置仅能读取此前词元；以下用“周六 9 点开门”核对监督目标。</p>
 <h2 id="s-c4f6996daf">还是预测下一个词元，学习重点变了<a class="anchor" href="#s-c4f6996daf" aria-label="本节链接">#</a></h2>
 <p>监督微调（Supervised Fine-Tuning，SFT）从已有模型出发，用带示范回复的对话继续训练。先让模型读取正确的历史内容，再要求它对下一步给出高概率。训练时每一步都能使用参考答案中已经出现的部分，这种做法通常叫教师强制。</p>
 <p>我们把角色头部、整句问题和结束边界压成几个符号。设答案含“9”和“点”两个词元，最后还有一个结束词元。下面每行代表一个输出位置，表中“可见前缀”到此为止，后面的内容会被因果注意力遮住。</p>

@@ -26,12 +26,12 @@
     <div class="lessonhead"><div class="serial"><span class="big">30</span><span>/ 从零预训练</span></div>
       <h1>预训练数据集：来源、清洗与准备</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 30 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="30"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="30"><p>训练数据量不等于独立语料覆盖：同一篇文章复制一百遍，只会增加重复学习次数。以下用自编文本验证采集、清洗、去重和数据划分。</p>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>把语料质量、授权、去重与留出集落到可执行流程。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>训练数据量不等于独立语料覆盖：同一篇文章复制一百遍，只会增加重复学习次数。以下用自编文本验证采集、清洗、去重和数据划分。</p>
 <h2 id="s-540abbf009">从训练入口倒推交付格式<a class="anchor" href="#s-540abbf009" aria-label="本节链接">#</a></h2>
 <p>打开 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py#L40-L59"><code>dataset/lm_dataset.py</code></a> 的 <code>PretrainDataset</code>。它通过数据加载器读取文件，再从每条记录里取 <code>text</code> 字段。前面没有一个步骤替你判断段落是否值得学，也没有判断那是不是一条空白通知。因此准备数据时，要先决定你希望模型接触什么样的语言，再考虑如何把它装进文件。</p>
 <p>本课采用 UTF-8 编码的 JSONL 文件。每个物理行都要能够单独解析为一个 JSON 对象。正文中如果有引号、反斜杠或段内换行，让序列化函数处理转义。把多行文章原样拼到两侧的引号之间，很容易令下一行被解析成另一个破损对象。</p>

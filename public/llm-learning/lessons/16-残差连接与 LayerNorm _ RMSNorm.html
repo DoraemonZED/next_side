@@ -26,7 +26,7 @@
     <div class="lessonhead"><div class="serial"><span class="big">16</span><span>/ Transformer 原理</span></div>
       <h1>残差连接与 LayerNorm _ RMSNorm</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 16 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="16"><p>深层 Transformer 依赖残差连接提供直接的状态与梯度路径，依赖归一化控制子层输入或输出的尺度。</p>
+    <article class="lesson" data-lesson="16"><p>Attention 与 FFN 能让词元交换信息、加工特征，但大语言模型需要把这些计算重复堆叠许多层。经过几十次变换后，原始信息和反向传播的梯度怎样更容易保留？激活值的尺度怎样避免失控？残差连接与归一化分别解决这两类问题。</p>
 <h2 id="s-50c499a728">一、为什么需要残差连接？<a class="anchor" href="#s-50c499a728" aria-label="本节链接">#</a></h2>
 <p>先看一个普通神经网络：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入 x
