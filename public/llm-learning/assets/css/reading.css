@@ -139,3 +139,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 @media print{
  .lesson .reading-box{break-inside:avoid;print-color-adjust:exact}
 }
+
+/* 数字列不拆散小数或数值表达式；宽表仍在自己的容器内滚动。 */
+.lesson table td[align="right"]{white-space:nowrap}
