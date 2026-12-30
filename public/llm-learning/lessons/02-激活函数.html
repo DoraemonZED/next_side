@@ -27,7 +27,9 @@
       <h1>激活函数</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 02 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="02">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>第一课用神经元拟合了六个房价样本，得到一条直线。假设房屋面积超过 150 平方米后，价格开始增长得更快，那么这条直线就难以同时贴近转折前后的数据。继续训练，还是改变函数的计算方式，哪一种能解决问题？</p>
+</section>
 <h2 id="s-7c4de75703">1. 为什么神经网络需要非线性激活？<a class="anchor" href="#s-7c4de75703" aria-label="本节链接">#</a></h2>
 <p>设激活函数是恒等函数，则单输入神经元仅执行仿射变换（带偏置的线性变换）：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y=wx+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>
@@ -61,6 +63,7 @@
 <li>输入越小，输出越接近 0。</li>
 <li>可以将数值转化成类似概率的结果。</li>
 </ul>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -88,6 +91,7 @@
 </tr>
 </tbody>
 </table></div>
+</aside>
 <p>Sigmoid 常用于二分类输出和门控。输入很大或很小时，输出分别贴近 1 或 0，无论输入再改变多少，输出都很少变化。这种饱和使导数接近零，可能导致梯度消失。</p>
 <h3 id="s-9508281673">② Tanh<a class="anchor" href="#s-9508281673" aria-label="本节链接">#</a></h3>
 <p>公式：</p>
@@ -210,7 +214,9 @@
 </tr>
 </tbody>
 </table></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意 ReLU 正数区导数为 1，<strong>并不保证整个网络不会梯度消失</strong>，因为跨层梯度还要乘权重、其他激活函数导数等。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 处 ReLU 不可导，PyTorch 常用的 ReLU 在这里约定反向梯度为 0。平方函数丢失符号也只针对单次平方输出；不代表任何包含平方函数的网络都无法保留符号。</p>
+</aside>
 <p>激活函数越复杂、曲线越弯，不等于模型越强。选择合适的非线性，是在可训练性、表达能力、计算成本之间取平衡。</p>
 <h2 id="s-0da28e32f4">4. 实际对比：四种激活函数<a class="anchor" href="#s-0da28e32f4" aria-label="本节链接">#</a></h2>
 <p>比较相同输入下各函数的响应；GELU 按精确公式计算，保留四位小数。</p>

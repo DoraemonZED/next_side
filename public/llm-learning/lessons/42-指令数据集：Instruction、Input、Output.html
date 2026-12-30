@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">42</span><span>/ SFT 监督微调</span></div>
       <h1>指令数据集：Instruction、Input、Output</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 42 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="42"><p>公告写着“北馆周六九点开门”。如果只问“几点开门”，回答“9”和“北馆周六上午九点开放”都没有错。如果训练希望模型只回答整数，就要在指令中明确这一点。</p>
+    <article class="lesson" data-lesson="42"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>公告写着“北馆周六九点开门”。如果只问“几点开门”，回答“9”和“北馆周六上午九点开放”都没有错。如果训练希望模型只回答整数，就要在指令中明确这一点。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>将指令任务转换为支持多轮对话的 conversations 记录，并检查数据的分布。</p>
 <blockquote>
@@ -48,7 +50,9 @@
 <div class="code-box"><div class="code-label"><span>json</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-json">{&quot;conversations&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;提取周六开门整点，只写数字。\n公告：北馆周六 9 点开门。&quot;},{&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;9&quot;}]}
 </code></pre></div>
 <p>JSONL 文件每个物理行放一个完整 JSON 对象。上面的 <code>\n</code> 在磁盘上是反斜线和字母 n，读取后才成为消息内部的换行。若把漂亮打印的多行 JSON 直接逐行送给检查程序，第一行可能只剩一个左花括号，解析当然会失败。使用 JSON 序列化器还能正确处理引号和反斜线。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>Input 允许为空。例如“写一句提醒读者保持安静的短句”已经把任务交代完整，没必要硬加一个空的公告栏。反过来，如果指令是“根据下文概括”，材料却丢失了，应先退回检查。两种记录都能通过字符串类型检查，只有理解任务才知道哪条有问题。</p>
+</aside>
 <h2 id="s-2768d4a5e5">从四条原始记录生成并检查三条对话<a class="anchor" href="#s-2768d4a5e5" aria-label="本节链接">#</a></h2>
 <p>下面的程序只处理一种受控的公告格式。它先用规则独立提取时间，核对编辑给的答案，再用完整用户消息寻找重复和冲突。这样，故意放错的一行会被挡下来，重复行也不会悄悄占用额外训练次数。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> json

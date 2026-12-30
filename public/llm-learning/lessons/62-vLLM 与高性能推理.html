@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">62</span><span>/ 推理与部署</span></div>
       <h1>vLLM 与高性能推理</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 62 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="62"><p>如果三个用户同时请求生成，分别只需要 2、5、1 个词元，短请求结束后服务器是否要等最长请求完成才开始下一批？以下比较静态批处理与连续批处理，并进一步理解 vLLM 如何平衡吞吐、缓存容量和等待时间。</p>
+    <article class="lesson" data-lesson="62"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>如果三个用户同时请求生成，分别只需要 2、5、1 个词元，短请求结束后服务器是否要等最长请求完成才开始下一批？以下比较静态批处理与连续批处理，并进一步理解 vLLM 如何平衡吞吐、缓存容量和等待时间。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解连续批处理和 PagedAttention 如何影响吞吐量与响应延迟。</p>
 <blockquote>
@@ -74,7 +76,9 @@ fast = simulate([<span class="hljs-number">2</span>, <span class="hljs-number">5
 <span class="hljs-keyword">assert</span> fast == (<span class="hljs-number">5</span>, {<span class="hljs-number">0</span>: <span class="hljs-number">2</span>, <span class="hljs-number">1</span>: <span class="hljs-number">5</span>, <span class="hljs-number">2</span>: <span class="hljs-number">3</span>})
 <span class="hljs-built_in">print</span>(slow, fast)
 </code></pre></div>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>把三条长度都改成 5。前两条会同时结束，第三条仍要等到第 6 轮才能进入。两种方式的完成轮数相同。用这一组反例就能看出，不能把一种请求分布的收益当作通用的速度倍数。</p>
+</aside>
 <h2 id="s-eed2099020">从 MiniMind 走到 vLLM<a class="anchor" href="#s-eed2099020" aria-label="本节链接">#</a></h2>
 <p>固定版本的 <code>trainer/rollout_engine.py</code> 提供 Torch 与 SGLang 路径。这里另用 vLLM 学习服务调度，不把 SGLang 的调用参数套给它。若要部署自己的权重，先对照 <code>scripts/convert_model.py</code> 的转换路径，核验导出的配置类、权重、分词器以及当前 vLLM 后端的模型兼容表。</p>
 <p>下面用本机已有、确认受支持的模型目录作为输入。要求终端已有 vLLM、可用计算设备和足够内存。目录指向兼容的完整模型，<code>2048</code> 是本次实验选择的总上下文上限，需在模型支持范围内。先查看本地版本的帮助，再决定参数。</p>

@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">50</span><span>/ 进阶训练技术</span></div>
       <h1>LoRA 权重保存、合并和多适配器实验</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 50 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="50"><p>LoRA 只训练附加在基础权重上的小矩阵。训练结束后，如果不同任务各保存一份适配器，怎样恢复对应的模型行为，怎样在不改变预测结果的情况下取消推理时的额外计算？</p>
+    <article class="lesson" data-lesson="50"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>LoRA 只训练附加在基础权重上的小矩阵。训练结束后，如果不同任务各保存一份适配器，怎样恢复对应的模型行为，怎样在不改变预测结果的情况下取消推理时的额外计算？</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>了解怎样保存、合并和恢复 LoRA 适配器，并验证合并前后模型的输出是否一致。</p>
 <h2 id="s-6b96838347">一、LoRA 训练好的究竟是什么<a class="anchor" href="#s-6b96838347" aria-label="本节链接">#</a></h2>
@@ -60,7 +62,9 @@ merged = F.linear(x,merged_weight)
 <span class="hljs-keyword">assert</span> torch.allclose(unmerged,merged)
 </code></pre></div>
 <p>注意 nn.Linear 使用 batch 的行向量形式，内部通常执行 xW^T。正因为如此 PyTorch 的 weight 是 [out,in]，上面的 B@A 是正确形状。若 W 有 bias，合并不必新增一份 bias，除非 adapter 方案也训练了 bias。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>训练中的 dropout 在 adapter 分支可能带来随机差异。进行合并一致性检查时应关闭 dropout、model.eval()；浮点精度差异允许容差。</p>
+</aside>
 <h2 id="s-55fbfe7d85">四、保存什么，合并前检查什么<a class="anchor" href="#s-55fbfe7d85" aria-label="本节链接">#</a></h2>
 <p>最小保存记录：</p>
 <ul>

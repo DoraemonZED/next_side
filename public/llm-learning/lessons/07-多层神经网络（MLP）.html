@@ -27,7 +27,9 @@
       <h1>多层神经网络（MLP）</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 07 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="07">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>识别手写数字时，模型需要读取许多像素，找出不同的笔画和形状特征，最后给 0～9 十个数字分别打分。单个神经元只能输出一个数值，所以我们让多个神经元组成一层，再把这样的层连接起来，中间使用激活函数。这种网络叫多层感知机（Multi-Layer Perceptron，MLP），Transformer 中的 FFN 也采用类似的结构。</p>
+</section>
 <h2 id="s-36b9e3a9e9">一、从一个神经元扩展到多个神经元<a class="anchor" href="#s-36b9e3a9e9" aria-label="本节链接">#</a></h2>
 <p>单个神经元的计算式为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a=f(xw+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span>
@@ -102,6 +104,7 @@
 <p>如果要识别 0～9 这 10 个数字：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>输出维度</mtext><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">输出维度=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord cjk_fallback">输出维度</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span></span>
 <p>最终得到 10 个分数，每个分数代表模型对对应数字的预测倾向。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">数字 0：0.01
 数字 1：0.02
@@ -115,7 +118,10 @@
 数字 9：0.02
 </code></pre></div>
 <p>模型认为这张图片最可能是数字 3。</p>
+</aside>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意：这些数值是经过 Softmax 后的概率示例；实际训练时通常直接输出 Logits。</p>
+</aside>
 <h2 id="s-6b4b35af5a">三、为什么需要隐藏层？<a class="anchor" href="#s-6b4b35af5a" aria-label="本节链接">#</a></h2>
 <p>图像识别需要对不同字体、倾斜角度、笔画粗细和形状变化作出正确判断。</p>
 <p>如果只用一个线性神经元：</p>
@@ -233,7 +239,9 @@ output = layer(x)
 layer.bias.shape
 <span class="hljs-comment"># torch.Size([2])</span>
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>刚才手算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">xW</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span></span></span></span> 时，一个神经元的权重放在矩阵的一列；PyTorch 则把它放在一行，所以计算前需要转置。实际的乘加过程相同。</p>
+</aside>
 <h3 id="s-880fdb2407">2. 看看实际参数<a class="anchor" href="#s-880fdb2407" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-built_in">print</span>(layer.weight)
 <span class="hljs-built_in">print</span>(layer.bias)
@@ -393,7 +401,9 @@ y=a_1+a_2=|x|</annotation></semantics></math></span><span class="katex-html" ari
 </tbody>
 </table></div>
 <p>输入为正数时，第一个神经元给出正值；输入为负数时，第二个神经元给出正值。最后一层把两者相加，就能得到绝对值。单个仿射函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">wx+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 只能画出一条直线，无法在整个实数轴上表示 V 形的绝对值函数。这种升维配合激活函数的做法，让网络能组合出更多形状的函数。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>两个输出来自同一个输入，不是两个<strong>独立信息源</strong>。隐藏层越宽，神经元能尝试的不同计算方式越多，但需要更多参数、显存和运算。能否真正学到更好的特征，还要看数据、训练过程和网络设计。</p>
+</aside>
 <p>这个网络也可以直接用 Python 验证，不依赖任何第三方包：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params">x</span>):
     <span class="hljs-comment"># 两个并联神经元分别按各自的权重和偏置计算</span>

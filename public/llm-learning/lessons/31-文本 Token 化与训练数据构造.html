@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">31</span><span>/ 从零预训练</span></div>
       <h1>文本 Token 化与训练数据构造</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 31 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="31"><p>假设「河面结冰了」被分成三个词元，而模型每次接收长度为八的输入。剩下的位置需要放什么？训练既要让模型学会预测正文中的词元，也要让它学会何时结束。下面解释开头、结束标记和补位为什么会影响有效预测目标的数量。</p>
+    <article class="lesson" data-lesson="31"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>假设「河面结冰了」被分成三个词元，而模型每次接收长度为八的输入。剩下的位置需要放什么？训练既要让模型学会预测正文中的词元，也要让它学会何时结束。下面解释开头、结束标记和补位为什么会影响有效预测目标的数量。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>了解开头标记（BOS）、结束标记（EOS）、截断和补位，看看如何构造训练标签（labels）。</p>
 <blockquote>
@@ -72,7 +74,9 @@
 <p>第二组正文七枚，预算只有六枚，编号 9 被截掉。末尾还是会补上结束标记。第三组什么正文也没有，剩下「看见开头就输出结束」这一个训练目标。大量空白记录会让模型反复练习过早停止，这也是上一课要移除空记录的理由。</p>
 <h3 id="s-0ce3ad3c61">同样长的张量，为什么有人学到的内容多一倍<a class="anchor" href="#s-0ce3ad3c61" aria-label="本节链接">#</a></h3>
 <p>总长为 128 时，正文有 7 枚和 126 枚词元的两条记录，都需要存储 128 个位置，却分别只有 8 和 127 个预测目标。固定长度便于堆叠样本，但许多短句会让计算浪费在补位上。可以把长度接近的样本分到一组，再用自定义组批函数将它们补到本批最长的长度。如果只排序而仍使用定长数据集，张量长度还是 128，计算量不会减少。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>一条记录如果包含整本笔记，每次取数据都只截取同样的开头，训练再多轮也看不到后半本。可以先按段落切分，再用分词器检查长度。使用重叠窗口保留上下文时，要确定重叠的词元是否重复计入损失；不要在任意半句话之后都加结束符，否则模型可能学会在不自然的位置停止。</p>
+</aside>
 <h2 id="s-ac92533150">检查一条真实训练样本<a class="anchor" href="#s-ac92533150" aria-label="本节链接">#</a></h2>
 <p>在仓库根目录准备第 30 课格式的本地语料。下例只检查第一条、最大长度为 8；对照第 20 课的换行、数字和标点编码。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> dataset.lm_dataset <span class="hljs-keyword">import</span> PretrainDataset

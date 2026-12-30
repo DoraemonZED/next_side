@@ -27,7 +27,9 @@
       <h1>Attention 源码：GQA、Mask 与注意力计算</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 24 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="24">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>普通多头注意力的每个头都有自己的键和值，推理时需要分别缓存。MiniMind 可以保留 8 个查询头，只计算 4 个键值头，每两个查询头共享一组键值。这叫分组查询注意力（Grouped Query Attention，GQA）。计算时会展开 KV 头，但不会因此增加可训练参数。</p>
+</section>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -85,7 +87,9 @@ w, answer = read(scores, values, <span class="hljs-number">2</span>)
 </code></pre></div>
 <p>可以访问的位置只有前两个时，结果是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.25</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>0.75</mn><mo>×</mo><mn>10</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">0.25\times2+0.75\times10=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>。允许访问第三个位置，结果就会靠近 999。若先对全部位置归一化，再仅仅把第三项置零，前两项之和会远小于 1。因此源码先用掩码排除未来位置，再执行 Softmax，使可见位置的概率之和仍为 1。</p>
 <h3 id="s-1325d74e7f">调试时为什么看不到分数表<a class="anchor" href="#s-1325d74e7f" aria-label="本节链接">#</a></h3>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>若当前序列长于一、没有旧缓存、没有需要排除的补位，而且配置与运行环境允许，代码会把这段计算交给 PyTorch 的缩放点积注意力接口。它可能选择不同的计算内核。学习时可以在创建模型前显式设置 <code>flash_attn=False</code>，再观察手工计算分支的分数矩阵。</p>
+</aside>
 <p>每头取回的结果形状为 [2,8,3,64]。先把位置换回第二个轴，再把相邻的头和头内坐标合并，得到 [2,3,512]。最后 <code>o_proj</code> 把头的输出重新线性组合。若跳过轴交换直接重排，元素总量依旧正确，却可能把另一位置的数拼到当前词元里。</p>
 <h3 id="s-c108dfb05d">输入扰动检查<a class="anchor" href="#s-c108dfb05d" aria-label="本节链接">#</a></h3>
 <p>构造两行等长输入，前两个编号完全一致，第三个编号故意选得不同。关闭训练模式下的随机丢弃，在相同模型中分别前向计算，比较前两个位置的输出。因果遮挡正确时，未来编号的改变不应显著改变前两行结果。不能只比较最后一行：第三个位置本来就能读取全部三个词元，这样无法检查前面位置有没有看到未来信息。</p>

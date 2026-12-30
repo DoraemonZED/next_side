@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">59</span><span>/ 推理与部署</span></div>
       <h1>Temperature、Top-K、Top-P 与生成控制</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 59 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="59"><p>同一个模型、同一句输入，为什么有时生成完全相同的回答，有时却有不同续写？这是因为模型给出候选分数（logits）后，还要决定保留哪些候选词元，以及按什么概率从中选取。温度会改变候选之间的概率比例，Top-K 和 Top-P 会限制候选范围。把分数固定下来，就能分别观察三种设置的影响。</p>
+    <article class="lesson" data-lesson="59"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>同一个模型、同一句输入，为什么有时生成完全相同的回答，有时却有不同续写？这是因为模型给出候选分数（logits）后，还要决定保留哪些候选词元，以及按什么概率从中选取。温度会改变候选之间的概率比例，Top-K 和 Top-P 会限制候选范围。把分数固定下来，就能分别观察三种设置的影响。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>用可以重复的概率实验了解温度、Top-K 和 Top-P 怎样改变采样结果。</p>
 <blockquote>
@@ -77,7 +79,9 @@ d = distribution(z, <span class="hljs-number">1</span>, <span class="hljs-number
 rng = Random(<span class="hljs-number">7</span>)
 <span class="hljs-built_in">print</span>(d, rng.choices(<span class="hljs-built_in">list</span>(d), <span class="hljs-built_in">list</span>(d.values()), k=<span class="hljs-number">8</span>))
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>本例采用严格大于的判定。该版本先标记累计概率超过阈值的候选，再将掩码向后移动一位，把刚刚让累计概率超过阈值的候选也留下。若前两项的累计值恰好等于阈值，第三项也可能被保留。浮点舍入也会影响边界。Top-K 用第 K 大的值作门槛，分数并列时保留数可能超过 K。</p>
+</aside>
 <p><strong>怎样比较两组解码设置</strong>固定权重、提示、最大生成长度和停止规则。先用贪心生成一条参照，再只变温度，每个设置试多个种子。记录任务正确率、重复片段比例和生成长度。一次读起来流畅的回答无法说明整体更可靠。</p>
 <h2 id="s-85fab4e164">练习与解答<a class="anchor" href="#s-85fab4e164" aria-label="本节链接">#</a></h2>
 <h3 id="s-3c2fb20708">把上例温度降到 0.5，关闭 Top-K，Top-P 仍为 0.82，保留谁？<a class="anchor" href="#s-3c2fb20708" aria-label="本节链接">#</a></h3>

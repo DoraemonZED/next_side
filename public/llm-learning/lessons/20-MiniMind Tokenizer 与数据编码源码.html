@@ -27,7 +27,9 @@
       <h1>MiniMind Tokenizer 与数据编码源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 20 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="20">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>Tokenizer 给每个文本片段分配整数 ID，Embedding 再按 ID 取出权重矩阵的一行。如果更换分词器却仍用原权重，两个词表即使一样大，只要同一片段的编号变了，模型就会读错向量。用下面的小词表检查 MiniMind 如何编码文本和保证兼容。</p>
+</section>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -89,8 +91,12 @@ msg = [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-str
 <p>将长短不同的句子放进同一个批次时，短句需要补齐到相同长度。<code>input_ids</code> 里放实际编号，<code>attention_mask</code> 里通常用 1 标记正文、0 标记补位。核对编号和掩码是否一一对应，再比较 <code>len(tok)</code> 与基础词表大小。新增符号可能使两者不同，必须保证实际会送进模型的所有编号都落在嵌入表的行号范围内。</p>
 <p>对话模板还会插入角色、换行和回复起点。调试时保留 <code>repr</code> 的结果，空白符也属于输入。若先渲染成字符串再另行编码，应核查边界标记是否已经由模板生成，防止重复添加。预训练数据集会显式补上首尾标记，普通文本不需要套用用户提问的模板。</p>
 <h3 id="s-f7f4d6fa34">设计一份可以随权重一起保存的检查记录<a class="anchor" href="#s-f7f4d6fa34" aria-label="本节链接">#</a></h3>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>用四条包含特殊字符的文本做兼容性测试。第一条在「河面」前加空格，第二条在中间插入换行，第三条写成「温度−2°C」，第四条在段首放一个真实的表情符号。为每一条保留输入原样、编号列表、完整解码和是否应用模板四列。以后迁移机器或更新依赖时，用旧分词器的记录对照新环境，哪怕只有一个编号变化也要先定位原因。</p>
+</aside>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>还要单独测试一条含有字面特殊标记的文本。例如技术文档里可能原样写出了结束符。若它被识别成控制编号，正文中就会混进提前结束的信号。此时要根据语料用途决定是否保留、转写为普通文字或单独移出训练集合。不要无条件清掉所有尖括号，那会同时破坏数学表达与网页示例。先观察分词器怎样编码这些标记，再根据训练目标决定处理方式。</p>
+</aside>
 <p>将测试记录和分词器随权重归档，升级时同时比对还原文本和编号。</p>
 <h2 id="s-20357d9bf5">判断错误属于哪一层<a class="anchor" href="#s-20357d9bf5" aria-label="本节链接">#</a></h2>
 <h3 id="s-1446ba22be">两个分词器各自都能完美往返，能否证明它们兼容同一套权重？<a class="anchor" href="#s-1446ba22be" aria-label="本节链接">#</a></h3>

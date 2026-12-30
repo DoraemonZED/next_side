@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">38</span><span>/ 从零预训练</span></div>
       <h1>验证集、Perplexity 与训练曲线</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 38 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="38"><p>训练损失持续下降，并不说明模型遇到从未见过的文本时也能预测准确。怎样用独立验证集衡量这种差异，并避免长短不同的样本使评估结果失真？</p>
+    <article class="lesson" data-lesson="38"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>训练损失持续下降，并不说明模型遇到从未见过的文本时也能预测准确。怎样用独立验证集衡量这种差异，并避免长短不同的样本使评估结果失真？</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>按实际参与损失计算的词元评估模型，判断训练误差降低时是否发生过拟合。</p>
 <h2 id="s-01e3d37e42">一、训练损失低，模型就一定好吗？<a class="anchor" href="#s-01e3d37e42" aria-label="本节链接">#</a></h2>
@@ -40,7 +42,9 @@
 <h2 id="s-d23ec0124e">二、Perplexity（困惑度）<a class="anchor" href="#s-d23ec0124e" aria-label="本节链接">#</a></h2>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">PPL</mi><mo>⁡</mo><mo>=</mo><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{PPL}=\exp(L)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mop"><span class="mord mathrm">PPL</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">exp</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span></span></span></span></span>
 <p>如果一个模型面对4种词元总是均匀分配0.25，并且每个真实目标概率均为0.25，那么 NLL=ln4≈1.3863，PPL=4。若真实目标获得0.5概率，NLL≈0.6931，PPL=2。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>PPL 可以类比“有效候选数量”，但不是准确的候选个数，更不是准确率。一个词表更大的 tokenizer 可能将文本划成更少个 token；不同 tokenizer 的 PPL 不宜直接对比。</p>
+</aside>
 <h2 id="s-ccd7124c91">三、为什么不能直接对各 batch loss 求平均<a class="anchor" href="#s-ccd7124c91" aria-label="本节链接">#</a></h2>
 <p>记两个验证批次：</p>
 <ul>

@@ -27,7 +27,9 @@
       <h1>模型完整前向传播：Forward</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 28 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="28">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>一个 Transformer Block 的输入和输出都是隐藏向量。本课传入两条整数编号序列，检查 MiniMind 的完整前向传播（forward）：先由 Embedding 查表，再经过多层 Block，最后用语言模型输出头算出词表分数（logits）。同时检查不同输入和配置下如何返回缓存与损失。</p>
+</section>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -91,8 +93,12 @@ torch.testing.assert_close(last.logits, full.logits[:, -<span class="hljs-number
                            atol=<span class="hljs-number">1e-5</span>, rtol=<span class="hljs-number">1e-4</span>)
 </code></pre></div>
 <p>第二次调用把 <code>logits_to_keep</code> 设为 1。程序仍要计算整个前缀的隐藏状态，最后只选末尾位置进入预测头。两条五词元样本的分数个数由 64,000 降到 12,800。它只减少 LM Head 要计算的位置数，不会自动复用上一轮的计算结果。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p><strong>先确认最后一列有没有补位。</strong> 上面的输入全部有效。右侧补齐的批次中，短句的末尾可能是补位，直接取末尾就会读错位置。此时先保留完整输出，再按有效长度索引。</p>
+</aside>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>推理模式、关闭梯度记录和冻结参数是不同设置。这里的 <code>eval()</code> 决定随机丢弃等层按推理方式工作，<code>no_grad()</code> 让本次计算不必记录反向传播需要的中间过程。只调用前者仍然可以计算梯度。若把后者放进训练循环的前向步骤，随后就无法沿着那次运算回传误差。</p>
+</aside>
 <h2 id="s-0ad937e422">检查层索引与 Hook 输出<a class="anchor" href="#s-0ad937e422" aria-label="本节链接">#</a></h2>
 <h3 id="s-f5a31d22ba">第三层应写 layers[3] 吗？钩子为何取 out[0]？<a class="anchor" href="#s-f5a31d22ba" aria-label="本节链接">#</a></h3>
 <p>层号从零计数，第三层对应索引 2。单层返回隐藏状态与缓存两个成员，前者位于元组第 0 项。若再取一次第 0 项，就只剩第一条样本。</p>

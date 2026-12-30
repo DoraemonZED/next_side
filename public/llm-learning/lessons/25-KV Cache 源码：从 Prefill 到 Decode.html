@@ -27,7 +27,9 @@
       <h1>KV Cache 源码：从 Prefill 到 Decode</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 25 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="25">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>模型已经处理完三个词元，再追加第四个时，因果注意力保证前三个位置的计算结果不受第四个影响。因此可以保存旧的 K、V，避免重复计算。这就是 KV Cache（键值缓存），模型每处理一个新词元，缓存就增加一个位置。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>在 MiniMind 中找到键值缓存在哪里创建、保存、读取和拼接，验证使用缓存和重算完整前缀的结果是否一致。</p>
 <h2 id="s-d6e87dc011">一、为什么模型无需每次重算历史 K、V？<a class="anchor" href="#s-d6e87dc011" aria-label="本节链接">#</a></h2>
@@ -137,7 +139,9 @@ diff = (cached.logits[:, -<span class="hljs-number">1</span>] - full.logits[:, -
 torch.testing.assert_close(cached.logits[:, -<span class="hljs-number">1</span>], full.logits[:, -<span class="hljs-number">1</span>],
                            atol=<span class="hljs-number">1e-5</span>, rtol=<span class="hljs-number">1e-4</span>)
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不同 PyTorch 内核或配置可能带来微小浮点误差。若差异明显，先检查 eval()、模型权重是否相同、因果遮挡、位置切片、cache 元组布局和 dtype，再用第24课的 Attention 断点逐层比较。不同版本的 cache API 可能不同，先打印函数签名和输出，不要直接修改源码。</p>
+</aside>
 <h2 id="s-19717650de">五、源码实验：多 token 追加的遮挡<a class="anchor" href="#s-19717650de" aria-label="本节链接">#</a></h2>
 <p>把 new_ids 改为 [[45,56]]，同时比较 cached.logits 与 full.logits 的最后两行，缓存长度应为5。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">with</span> torch.no_grad():

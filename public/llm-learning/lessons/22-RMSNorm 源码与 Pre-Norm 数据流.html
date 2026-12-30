@@ -27,7 +27,9 @@
       <h1>RMSNorm 源码与 Pre-Norm 数据流</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 22 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="22">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>同一个词元经过多层矩阵运算和残差相加后，向量里的数可能越来越大或越来越小。第16课介绍了归一化；MiniMind 先用 RMSNorm（均方根归一化）调整向量大小，再交给 Attention 或 FFN，而原向量沿残差路径直接传递。这就是 Pre-Norm。</p>
+</section>
 <figure><img src="../assets/images/p22-rmsnorm.svg" alt="Pre-Norm 的第一条残差路径" /><figcaption><span class="figure-no">图 22-01</span>Pre-Norm 的第一条残差路径</figcaption></figure>
 <h2 id="s-d9ead45c0d">一、为什么需要归一化<a class="anchor" href="#s-d9ead45c0d" aria-label="本节链接">#</a></h2>
 <p>向量 [3,4] 与 [30,40] 方向相同，但后者数值大十倍。如果经过多层乘法和残差相加，激活的数值可能继续放大或缩小。归一化调整激活的大小，而不是直接修改模型权重。</p>
@@ -94,7 +96,9 @@ loss.backward()
 x = torch.tensor([[[<span class="hljs-number">3.</span>,<span class="hljs-number">4.</span>], [<span class="hljs-number">1.</span>,<span class="hljs-number">2.</span>]]])
 <span class="hljs-built_in">print</span>(RMSNorm(<span class="hljs-number">2</span>)(x))
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>实现中先转 float32，是因为半精度下计算平方、累加容易损失精度，数值较大时甚至溢出。源码的具体 dtype 转换以所用提交为准。正常训练仍由 autograd 对 gamma 和输入求梯度。</p>
+</aside>
 <h2 id="s-1d22dc19e1">三、Pre-Norm 与残差路径<a class="anchor" href="#s-1d22dc19e1" aria-label="本节链接">#</a></h2>
 <p>MiniMind 的 Dense Block 可以抽象成：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">x ────────────────┐

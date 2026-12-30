@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">18</span><span>/ Transformer 原理</span></div>
       <h1>GPT 类 Decoder-only Transformer 完整架构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 18 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="18"><p>一个 Transformer Block 的输出仍是一组隐藏向量，并不是文字。GPT 要真正生成内容，需把文本转成 Token ID，再查词嵌入矩阵、依次经过多个使用因果注意力的 Block，最后通过输出线性层得到词表中的候选分数。每次从这些分数选出下一个 Token，这便是 Decoder-only GPT 的生成过程。</p>
+    <article class="lesson" data-lesson="18"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>一个 Transformer Block 的输出仍是一组隐藏向量，并不是文字。GPT 要真正生成内容，需把文本转成 Token ID，再查词嵌入矩阵、依次经过多个使用因果注意力的 Block，最后通过输出线性层得到词表中的候选分数。每次从这些分数选出下一个 Token，这便是 Decoder-only GPT 的生成过程。</p>
+</section>
 <h2 id="s-685acac5fa">一、GPT 的完整架构<a class="anchor" href="#s-685acac5fa" aria-label="本节链接">#</a></h2>
 <figure><img src="../assets/images/564267e5a6022a05356e.jpg" alt="The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium" /><figcaption><span class="figure-no">图 18-01</span>The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium</figcaption></figure>
 <p><a href="https://medium.com/%40lmpo/decoder-only-transformer-models-a-comprehensive-overview-c54dc3286d71">medium.com</a></p>
@@ -118,7 +120,9 @@
 <p>经过 Tokenizer，假设得到：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">input_ids = [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>, <span class="hljs-number">412</span>]
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这里的 ID 只是示意。</p>
+</aside>
 <p>假设模型配置：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">vocab_size = <span class="hljs-number">6400</span>
 hidden_size = <span class="hljs-number">512</span>
@@ -336,7 +340,9 @@ Logits：[1,4,6400]
 <p>直到达到停止条件。</p>
 </li>
 </ol>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>按完整序列重算容易理解，但会反复生成历史 Token 的 K、V。真实推理一般会暂存这些向量（KV Cache），以减少重复计算，详见第 25 课。</p>
+</aside>
 <h2 id="s-57fc31a526">九、训练和推理有什么区别？<a class="anchor" href="#s-57fc31a526" aria-label="本节链接">#</a></h2>
 <h3 id="s-c7c753b55e">训练阶段<a class="anchor" href="#s-c7c753b55e" aria-label="本节链接">#</a></h3>
 <p>假设训练文本：</p>
@@ -505,6 +511,7 @@ logits = model(input_ids)
 <p>预期输出：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">torch.Size([1, 4, 6400])
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这里的代码仍然是教学版：</p>
 <ul>
 <li>Attention 需要包含 Causal Mask。</li>
@@ -513,6 +520,7 @@ logits = model(input_ids)
 <li>没有 Chat Template。</li>
 <li>没有完整训练逻辑。</li>
 </ul>
+</aside>
 <h2 id="s-8e1a0dae93">十一、现在认识 MiniMind 的模型配置<a class="anchor" href="#s-8e1a0dae93" aria-label="本节链接">#</a></h2>
 <p>以下为 MiniMind 配置参数示例：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-meta">@dataclass</span>
@@ -523,7 +531,9 @@ logits = model(input_ids)
     num_attention_heads: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span>
     intermediate_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">1365</span>
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不同版本和模型规模可能有差异。</p>
+</aside>
 <p>这些参数对应的含义：</p>
 <div class="table-wrap"><table>
 <thead>

@@ -27,7 +27,9 @@
       <h1>Tokenizer：文字如何转换成 Token</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 09 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="09">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>神经网络处理的是数字，不能直接对汉字做矩阵运算。Tokenizer（分词器）先将文本切成模型词表里已有的小片段，这些片段叫 Token（词元），再给出各片段的整数编号 ID。接下来由 Embedding 将编号换成向量。</p>
+</section>
 <figure><img src="../assets/images/p09-tokenizer-flow.svg" alt="Token 化流程：字符串、片段、词元编号" /><figcaption><span class="figure-no">图 09-01</span>Token 化流程：字符串、片段、词元编号</figcaption></figure>
 <h2 id="s-611888efe0">一、Tokenizer 到底做什么？<a class="anchor" href="#s-611888efe0" aria-label="本节链接">#</a></h2>
 <p>例如输入文本经过如下编码流程：</p>
@@ -83,6 +85,7 @@
 </tr>
 </tbody>
 </table></div>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
 <p><code>unbelievable</code></p>
 <p>可能被切成：</p>
@@ -97,6 +100,7 @@
 </code></pre></div>
 <p>也可能切成其他组合。</p>
 <p>这取决于模型使用的 Tokenizer 和它训练出来的词表。</p>
+</aside>
 <h3 id="s-f0a47727f0">词表（Vocabulary）是什么？<a class="anchor" href="#s-f0a47727f0" aria-label="本节链接">#</a></h3>
 <p>词表（Vocabulary）就像一张编号表，规定每个 Token 对应哪个整数。假设有下面这个简化词表：</p>
 <div class="table-wrap"><table>
@@ -194,7 +198,9 @@ s + t
 <p>就可能变成一个完整 Token。</p>
 <p>继续合并，词表逐渐扩大。</p>
 <figure><img src="../assets/images/p09-bpe-merge.svg" alt="BPE 合并示意：优先合并频繁相邻片段" /><figcaption><span class="figure-no">图 09-02</span>BPE 合并示意：优先合并频繁相邻片段</figcaption></figure>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>实际实现还会用预分词规则确定哪些片段能够合并，决定如何处理字节，记录合并规则的先后顺序，并处理多个组合出现次数相同的情况。合并不能跨过预分词禁止的边界。</p>
+</aside>
 <h3 id="s-16ccd3b3a6">BPE 有什么好处？<a class="anchor" href="#s-16ccd3b3a6" aria-label="本节链接">#</a></h3>
 <ol>
 <li>常见词可以作为一个 Token，减少 Token 数量。</li>
@@ -270,7 +276,9 @@ s + t
 </tr>
 </tbody>
 </table></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不同模型不一定全部使用这些 Token，具体名称和 ID 也可能不同。</p>
+</aside>
 <p>另外，聊天模型还可能有表示角色和消息边界的特殊标记。</p>
 <p>例如：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&lt;user&gt;你好&lt;/user&gt;

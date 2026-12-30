@@ -114,3 +114,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 @media(max-width:480px){.brand small{display:none}.mast .actions{gap:9px}.mast .actions>a,.mast .actions>button{font-size:12px}.catalog-tools{flex-wrap:wrap}.index{padding:25px 18px 50px}.lesson table{font-size:13px}.lesson{--reading-size:17px}.lessonhead h1{font-size:30px}.lessonhead .meta{font-size:12px}.code-box pre{padding:12px;font-size:12px}.pager{font-size:13px}}
 
 @media(max-width:680px){.brand small{display:none}.mast .bar{gap:10px;flex-wrap:wrap}.mast .actions{gap:10px;flex-wrap:wrap;margin-left:auto}.mast .actions>a,.mast .actions>button{font-size:12px}.layout{max-width:100%;min-width:0}.lessonhead h1{overflow-wrap:anywhere}.lesson figure{max-width:100%}.lesson figure img{width:auto;max-width:100%}}
+
+/* 导读 / 例子 / 补充：语义标记而不是关键词匹配。正文及核心推导保持原字号。 */
+.lesson .reading-box{
+ min-width:0; margin:1.05em 0; padding:.7em 1em .75em;
+ border:1px solid var(--line); border-left:3px solid #859c8c; border-radius:5px;
+ background:var(--example-wash); color:var(--ink);
+ font-size:.91em; line-height:1.72;
+}
+.lesson .reading-guide{background:var(--guide-wash);border-left-color:var(--accent)}
+.lesson .reading-note{background:var(--note-wash);border-left-color:#a8875b}
+.lesson .reading-box-label{font:650 .78em/1.45 var(--sans);color:var(--accent);letter-spacing:.09em;margin-bottom:.42em}
+.lesson .reading-note .reading-box-label{color:#805326}
+.lesson .reading-box p{margin:.48em 0}
+.lesson .reading-box .reading-box-label + p{margin-top:0}
+.lesson .reading-box > :last-child{margin-bottom:0}
+.lesson .reading-box ul,.lesson .reading-box ol{margin:.55em 0}
+.lesson .reading-box .katex-display{margin:.4em 0;padding:2px 1px}
+.lesson .reading-box .table-wrap,.lesson .reading-box .code-box,.lesson .reading-box figure{margin:.65em 0}
+@media(max-width:480px){
+ .lesson .reading-box{font-size:max(15px,.91em);padding:.65em .75em}
+ .lesson .reading-box-label{font-size:12px}
+}
+@media print{
+ .lesson .reading-box{break-inside:avoid;print-color-adjust:exact}
+}

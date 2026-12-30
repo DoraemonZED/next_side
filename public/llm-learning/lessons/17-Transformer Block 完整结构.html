@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">17</span><span>/ Transformer 原理</span></div>
       <h1>Transformer Block 完整结构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 17 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="17"><p>这一课把注意力、前馈网络、位置编码、残差连接和归一化连成一个完整模块。以一段输入为例，跟踪它的张量形状和每一步计算：先交换 Token 间的信息，再独立处理各个 Token 的特征，并在两次计算中保留原输入的直接路径。</p>
+    <article class="lesson" data-lesson="17"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>这一课把注意力、前馈网络、位置编码、残差连接和归一化连成一个完整模块。以一段输入为例，跟踪它的张量形状和每一步计算：先交换 Token 间的信息，再独立处理各个 Token 的特征，并在两次计算中保留原输入的直接路径。</p>
+</section>
 <h2 id="s-a646641be9">一、先看完整的 Transformer Block<a class="anchor" href="#s-a646641be9" aria-label="本节链接">#</a></h2>
 <p>把自注意力、前馈网络，以及它们各自的归一化、残差连接组成一个可重复堆叠的模块，称为 Transformer Block。MiniMind 采用 Pre-Norm：先归一化一份输入供子层计算，再把计算结果加回归一化之前的原值。</p>
 <figure><img src="../assets/images/818f6014643480cb02fb.jpg" alt="LLaMA Components: RMSNorm, SwiGLU, and RoPE - Interactive | Michael Brenndoerfer | Michael Brenndoerfer" /><figcaption><span class="figure-no">图 17-01</span>LLaMA Components: RMSNorm, SwiGLU, and RoPE - Interactive | Michael Brenndoerfer | Michael Brenndoerfer</figcaption></figure>
@@ -309,7 +311,9 @@ Transformer Block 8
 <li>中间的 Block 继续组合、转换特征。</li>
 <li>后面的 Block 进一步形成适合预测下一个 Token 的表示。</li>
 </ul>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>以上是便于理解多层加工的示意，不代表训练前就指定了每层职责；每层实际学习到的特征取决于训练。</p>
+</aside>
 <h3 id="s-9b6674178c">多层 Block 的参数是否共享？<a class="anchor" href="#s-9b6674178c" aria-label="本节链接">#</a></h3>
 <p>通常不共享。</p>
 <p>例如：</p>
@@ -383,7 +387,9 @@ output = block(x)
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入形状：torch.Size([2, 4, 512])
 输出形状：torch.Size([2, 4, 512])
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>该实现尚未将 RoPE、KV Cache 接入 Attention；后续源码课会展示真实实现。</p>
+</aside>
 <h2 id="s-16a7ab7609">十二、知识小测<a class="anchor" href="#s-16a7ab7609" aria-label="本节链接">#</a></h2>
 <p><strong>第 17 课自测</strong></p>
 <p>先独立作答，再核对本节参考答案。</p>

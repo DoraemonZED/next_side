@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">58</span><span>/ 推理与部署</span></div>
       <h1>KV Cache：缓存机制与推理加速</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 58 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="58"><p>上一课讲过，模型每选出一个词元，就把它放到输入末尾，再计算下一个。如果已有几千个词元，每次都把历史部分重新计算一遍，开销会很大。第25课介绍的 KV Cache 可以保存每层已经算出的键和值，新词元不会改变历史计算。这样可以减少重复计算，但需要额外显存存放缓存。</p>
+    <article class="lesson" data-lesson="58"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>上一课讲过，模型每选出一个词元，就把它放到输入末尾，再计算下一个。如果已有几千个词元，每次都把历史部分重新计算一遍，开销会很大。第25课介绍的 KV Cache 可以保存每层已经算出的键和值，新词元不会改变历史计算。这样可以减少重复计算，但需要额外显存存放缓存。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>比较预填充（prefill）与逐步解码（decode）的计算量和显存占用，验证缓存前后的输出是否一致。</p>
 <blockquote>
@@ -98,7 +100,9 @@ ks, vs = [], []
 <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(ks) == <span class="hljs-built_in">len</span>(vs) == <span class="hljs-number">4</span>
 </code></pre></div>
 <p>第三步的查询为零，三个分数都等于零，注意力均分。三个值是 3、−1、1，因此输出应为 1。若误把当前值放在读取之后追加，第二步就会与完整计算不符。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p><strong>回到真实模型排错</strong>在 <code>MiniMindModel.forward</code> 检查 <code>start_pos</code> 是否与已缓存长度相等，防止新位置重复使用零号角度。在相同权重和前缀下，先比较两条路径的最后一行 logits，容许浮点误差。随机抽出的词不同，单独看文字很难定位原因。</p>
+</aside>
 <h2 id="s-85fab4e164">练习与解答<a class="anchor" href="#s-85fab4e164" aria-label="本节链接">#</a></h2>
 <h3 id="s-da5547a205">保留八个查询头，把键值头数从四改成八，哪些量会翻倍？<a class="anchor" href="#s-da5547a205" aria-label="本节链接">#</a></h3>
 <p>其余配置不变时，每层存储的 K、V 元素数翻倍，例中的 8 MiB 变为 16 MiB。查询头数和查询向量宽度保持不变，整个模型的参数量不会跟着翻倍。</p>

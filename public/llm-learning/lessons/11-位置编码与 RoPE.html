@@ -43,7 +43,9 @@
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢你
 你喜欢我
 </code></pre></div>
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>如果这两个句子切分后包含相同的 Token，只是排列顺序不同，那么仅凭这些 Token 的初始向量很难区分两者。位置编码帮助模型知道它们在序列中的位置。</p>
+</section>
 <h2 id="s-aef4c487d8">一、为什么 Transformer 需要位置编码？<a class="anchor" href="#s-aef4c487d8" aria-label="本节链接">#</a></h2>
 <p>考虑两个顺序不同的序列：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 2, 3]
@@ -311,7 +313,9 @@ q^TR(3\theta)k</annotation></semantics></math></span><span class="katex-html" ar
 <p>对于位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">pos</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal">os</span></span></span></span>，旋转角度：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo>⋅</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\alpha_{pos,i}=pos\cdot\theta_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">os</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal">os</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
 <p>每一组二维向量都根据自己的角度旋转。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不同的实际模型还可能改变基频（决定各组的旋转速度）和频率缩放方式，形成不同版本的 RoPE。</p>
+</aside>
 <h2 id="s-9aac7e64cb">五、RoPE 的 Python 实验<a class="anchor" href="#s-9aac7e64cb" aria-label="本节链接">#</a></h2>
 <p>下面的二维实验验证旋转矩阵如何随位置索引改变。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
@@ -349,7 +353,9 @@ theta = math.pi / <span class="hljs-number">6</span>  <span class="hljs-comment"
 位置 3: [0.0, 1.0]
 </code></pre></div>
 <p>这里我们让每个位置多旋转 30 度。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>真正的 RoPE 会给每组二维向量分配不同的频率，代码中的 30° 只演示一组。前面的正弦位置编码实验使用偶数 d_model=64，因为每两列要分别计算一列正弦和一列余弦。</p>
+</aside>
 <h3 id="s-984f92c1a3">再看一下 RoPE 的输入输出形状<a class="anchor" href="#s-984f92c1a3" aria-label="本节链接">#</a></h3>
 <p>假设：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">q.shape = [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">8</span>]

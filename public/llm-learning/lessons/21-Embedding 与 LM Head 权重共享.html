@@ -27,7 +27,9 @@
       <h1>Embedding 与 LM Head 权重共享</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 21 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="21">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>模型接收词元 ID 时，用 Embedding 读取向量；预测时，用 LM Head（语言模型输出头）把隐藏向量变成每个候选词元的分数。下面用同一张小矩阵演示两种计算怎样共享权重。</p>
+</section>
 <figure><img src="../assets/images/p21-weight-sharing.svg" alt="共享词表权重：查表和词表投影是两个用途" /><figcaption><span class="figure-no">图 21-01</span>共享词表权重：查表和词表投影是两个用途</figcaption></figure>
 <h2 id="s-f8c8ff5daa">一、先区分 Token、ID 和 Embedding<a class="anchor" href="#s-f8c8ff5daa" aria-label="本节链接">#</a></h2>
 <p>Tokenizer 将文本转为整数序列。编号 37 和编号 3 只是词表中的两个位置，大小没有重要程度的含义。模型需要一张能训练的向量表，将编号换成数值特征。</p>
@@ -103,7 +105,9 @@ ids = torch.tensor([[<span class="hljs-number">1</span>, <span class="hljs-numbe
     <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Embedding输出:&quot;</span>, emb(ids).shape)
     <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;模型logits:&quot;</span>, m(ids).logits.shape)
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>若源码版本没有上述 Hugging Face 获取输入、输出权重的方法，检查 <code>print(m)</code> 后直接定位模型中的 Embedding 与 lm_head；不要随意重命名源代码属性。模型是随机初始化的，生成结果不具有语言意义。</p>
+</aside>
 <h2 id="s-4188c13d4d">六、知识检查<a class="anchor" href="#s-4188c13d4d" aria-label="本节链接">#</a></h2>
 <ol>
 <li>输入序列从4个词元增加到8个，Embedding 参数量翻倍吗？不变，增加的是激活张量的行数。</li>

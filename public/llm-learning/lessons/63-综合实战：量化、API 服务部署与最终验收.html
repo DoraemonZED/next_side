@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">63</span><span>/ 推理与部署</span></div>
       <h1>综合实战：量化、API 服务部署与最终验收</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 63 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="63"><p>前面已完成模型训练、微调、量化和推理。部署成服务时，怎样确保体积缩小后的模型仍通过原来的质量测试，且 API 实际加载的正是被评估过的那个版本？最终验收需要同时核对权重体积、误差和服务输出。</p>
+    <article class="lesson" data-lesson="63"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>前面已完成模型训练、微调、量化和推理。部署成服务时，怎样确保体积缩小后的模型仍通过原来的质量测试，且 API 实际加载的正是被评估过的那个版本？最终验收需要同时核对权重体积、误差和服务输出。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>准备正确的模型权重、配置和分词器，部署推理服务，用可重复的实验检查部署效果。</p>
 <blockquote>
@@ -58,7 +60,9 @@ error = <span class="hljs-built_in">abs</span>(dot(restored, x) - dot(w, x))
 <span class="hljs-keyword">assert</span> error &lt;= s * <span class="hljs-built_in">sum</span>(<span class="hljs-built_in">map</span>(<span class="hljs-built_in">abs</span>, x)) / <span class="hljs-number">2</span>
 <span class="hljs-built_in">print</span>(s, q, restored, error)
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>程序使用标准库 <code>Decimal</code>，避免二进制浮点误差影响恰好位于两个编码之间的十进制数。代码中的整数仍是 Python 对象，只演示量化后的数值，不代表真实低位存储已经完成。真正的低位权重需要按格式打包，并由匹配的算子读取。若先全部还原成高精度矩阵再计算，运行时内存与时延可能没有改善。</p>
+</aside>
 <h2 id="s-6300a3c68c">计算 3000 万参数模型的权重大小<a class="anchor" href="#s-6300a3c68c" aria-label="本节链接">#</a></h2>
 <p>沿用第 19 课教学配置的 30,025,216 个参数。假设每 64 个数共用一个 16 位刻度，分组整齐，全部权重都参与量化。平均每个权重消耗 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>16</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo>=</mo><mn>4.25</mn></mrow><annotation encoding="application/x-tex">4+16/64=4.25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">16/64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.25</span></span></span></span> 位。下面统一用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mtext> </mtext><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow><mo>=</mo><msup><mn>2</mn><mn>20</mn></msup></mrow><annotation encoding="application/x-tex">1\,\mathrm{MiB}=2^{20}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">MiB</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span> 字节。</p>
 <p>| 存储口径 | 计算 | 理论大小 |

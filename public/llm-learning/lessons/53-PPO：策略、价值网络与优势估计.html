@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">53</span><span>/ 进阶训练技术</span></div>
       <h1>PPO：策略、价值网络与优势估计</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 53 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="53"><p>让模型对同一道题生成几份回答。有的数字正确但格式错误，有的格式符合要求却算错了数字。PPO 根据奖励评估生成回答时的每次词元选择，再判断哪些选择的概率应该提高或降低。</p>
+    <article class="lesson" data-lesson="53"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>让模型对同一道题生成几份回答。有的数字正确但格式错误，有的格式符合要求却算错了数字。PPO 根据奖励评估生成回答时的每次词元选择，再判断哪些选择的概率应该提高或降低。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解如何采样一段回答（rollout）、估计优势（GAE）、计算裁剪目标，并区分旧策略与参考策略。</p>
 <blockquote>
@@ -34,7 +36,9 @@
 </blockquote>
 <h2 id="s-acbb117a0d">语言模型中的状态与动作<a class="anchor" href="#s-acbb117a0d" aria-label="本节链接">#</a></h2>
 <p>在语言模型的强化学习里，当前策略决定下一词元的概率分布。把已经读到的提示和已经写出的词元叫作状态，从分布中选出的词元叫作动作。一个动作发生后，词元被追加到上下文，下一步的状态随之变化。直到遇见结束词元或达到长度上限，才得到一条完整的采样轨迹。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>假设按两条规则给图书馆任务评分。时间正确得 2 分，格式完全合格再得 1 分。正确且简短的“9”拿到 3 分，“9 点开门”得到 2 分，“8”若只按格式也能拿到 1 分。按这套规则，材料缺失时模型随便写一个数字，可能比如实说明不知道得到更高奖励。因此设计评分规则后，应先用几份故意钻空子的答案检查得分是否合理。</p>
+</aside>
 <figure><img src="../assets/images/expanded-39.svg" alt="组内比较　·　奖励相对本组平均值 2 的偏移。旧策略采样，对完整回复评分，估计动作优势，约束策略更新" /><figcaption><span class="figure-no">图 53-01</span>组内比较　·　奖励相对本组平均值 2 的偏移。旧策略采样，对完整回复评分，估计动作优势，约束策略更新</figcaption></figure>
 <p><em>图：评分者看的是最终回复。优势估计把反馈分配回生成过程，概率比则记录策略更新后对同一动作的态度。</em></p>
 <h2 id="s-4513e41c05">PPO 如何判断一次选择好不好<a class="anchor" href="#s-4513e41c05" aria-label="本节链接">#</a></h2>
@@ -90,7 +94,9 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </code></pre></div>
 <h2 id="s-95de7c63f6">MiniMind 的 PPO 与 GRPO 实现<a class="anchor" href="#s-95de7c63f6" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_grpo.py"><code>trainer/train_grpo.py</code></a> 默认每道题采样 6 次，计算组内标准差时使用总体分母。要追踪上面的双侧裁剪公式，需明确选择 <code>--loss_type grpo</code>。固定提交的默认值为 <code>cispo</code>，它给概率比设置上界并切断该权重的梯度，再乘以对数概率和优势。只看文件名很容易把两条分支混在一起。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>还应读一遍 <code>calculate_rewards</code>。项目会结合奖励模型、长度条件和重复惩罚评分，其中对长度有额外偏好。图书馆任务恰好要求极短回复，直接套用可能把正确的“9”扣分。先把正确短答、错误长答、空答和重复答送给评分函数，逐项列出得分，再决定使用哪些规则。最终验收仍要用单独的事实题，避免训练与考试共享同一处漏洞。</p>
+</aside>
 <h2 id="s-b2e7875293">更新前的推理题<a class="anchor" href="#s-b2e7875293" aria-label="本节链接">#</a></h2>
 <h3 id="s-0a27e31804">若四份回答全得满分，组内优势是多少？全得零分呢？<a class="anchor" href="#s-0a27e31804" aria-label="本节链接">#</a></h3>
 <p>两种情况下每个分数都等于组内均值，分子全部为零。分母加上小量后结果仍为零。这一组没有相对好坏的奖励信号，但参考分布的惩罚项等其他损失仍可能产生梯度。</p>

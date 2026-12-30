@@ -27,7 +27,9 @@
       <h1>MNIST 手写数字识别实战</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 08 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="08">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>本课用 MNIST 数据训练一个 MLP，目标是让它识别未见过的手写数字。我们将加载图片及其真实标签，计算损失，用反向传播与优化器更新参数，然后测试识别准确率。最后保存模型，在另一个程序中直接加载它进行预测。</p>
+</section>
 <figure><img src="../assets/images/p08-mnist-steps.svg" alt="手写数字识别：从像素到类别" /><figcaption><span class="figure-no">图 08-01</span>手写数字识别：从像素到类别</figcaption></figure>
 <h2 id="s-2984e014ca">一、MNIST 是什么？<a class="anchor" href="#s-2984e014ca" aria-label="本节链接">#</a></h2>
 <p>MNIST 是一个经典的手写数字识别数据集。</p>
@@ -62,7 +64,9 @@ M347 1759 V0 H263 V1759 v1800 v1759 h84z"/></svg></span></span></span><span clas
 <li>0～1 之间表示不同灰度。</li>
 </ul>
 <p>模型读入的是这些像素亮度，而不是人眼看到的数字。图片真实写的是 7 还是别的数字，由训练数据中的标签告诉模型。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>房价回归输入一个面积数值，输出一个可以连续变化的价格。MNIST 输入 784 个像素，输出十个类别分数，再根据概率分布选择类别。两种任务都让模型从数据中学习输入和输出的关系，但输入的内容、预测的结果以及计算误差的损失函数不同。</p>
+</aside>
 <h2 id="s-c2a3551a3c">二、准备 Python 环境<a class="anchor" href="#s-c2a3551a3c" aria-label="本节链接">#</a></h2>
 <p>实验需要 Python 和 PyTorch，可在 CPU 上运行。环境配置命令以 Windows PowerShell 为示例；如使用 NVIDIA GPU，还需安装相应驱动及支持 CUDA 的 PyTorch。</p>
 <p>建议新建一个目录：</p>
@@ -95,7 +99,9 @@ M347 1759 V0 H263 V1759 v1800 v1759 h84z"/></svg></span></span></span><span clas
 CUDA 是否可用: True
 GPU: NVIDIA ...
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>如果 CUDA 显示 False，也可以先使用 CPU 完成课程，只是训练速度可能慢一些。</p>
+</aside>
 <p>PyTorch 不会自动将计算转移到 GPU，设备需显式指定。</p>
 <p>例如：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">device = torch.device(
@@ -181,7 +187,9 @@ test_loader = DataLoader(
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0.3081</mn></mrow><annotation encoding="application/x-tex">\sigma=0.3081</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.3081</span></span></span></span>：MNIST 图片像素值的标准差。</li>
 </ul>
 <p>先减去平均值，再除以标准差，整个训练集的像素数值就会接近均值为 0、方差为 1。这样能避免输入数值尺度不合适，通常让模型训练更稳定。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意：标准化之后，像素值不再是 0～1，而是可能出现负数。</p>
+</aside>
 <h3 id="s-2e18eff9c4">3. DataLoader 做了什么？<a class="anchor" href="#s-2e18eff9c4" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">batch_size=<span class="hljs-number">64</span>
 </code></pre></div>
@@ -479,8 +487,10 @@ Epoch [3/5], Loss: 0.07
 Epoch [4/5], Loss: 0.05
 Epoch [5/5], Loss: 0.04
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这些数值是示意，不是实测记录。随机初始化、运行环境和数据顺序都可能影响结果。代码将各批次的平均损失再求平均；假如最后一批比前几批少，这种方式与按所有样本严格求平均会略有不同。</p>
 <p>重点是观察整体趋势，而不是要求每轮都严格下降。</p>
+</aside>
 <h2 id="s-a06e0187c8">八、测试模型准确率<a class="anchor" href="#s-a06e0187c8" aria-label="本节链接">#</a></h2>
 <p>Loss 下降并不代表模型一定识别准确。</p>
 <p>所以我们需要使用测试集，检查模型面对没参与训练的数据时表现如何。</p>
@@ -653,7 +663,9 @@ model.<span class="hljs-built_in">eval</span>()
 
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;识别结果:&quot;</span>, prediction)
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意：真实手写图片还可能需要居中、裁剪和调整笔画大小。这里只做了基础预处理，不能保证所有图片都能得到很好的识别结果。</p>
+</aside>
 <h2 id="s-7af5d35976">十一、这次实战和 MiniMind 有什么关系？<a class="anchor" href="#s-7af5d35976" aria-label="本节链接">#</a></h2>
 <p>MNIST 和大语言模型的输入不同：前者读入图片像素，后者读入 Token 对应的向量。网络结构、要预测的类别和训练目标也不同。不过训练都经过前向计算、交叉熵损失、反向传播以及参数更新。</p>
 <div class="table-wrap"><table>

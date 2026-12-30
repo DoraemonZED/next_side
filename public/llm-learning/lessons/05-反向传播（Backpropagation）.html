@@ -27,7 +27,9 @@
       <h1>反向传播（Backpropagation）</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 05 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="05">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>单个神经元的损失很容易写成权重和偏置的函数。如果串联两个神经元，调整第一个神经元的参数，要等到第二个神经元计算完，才看得出损失怎样变化。反向传播沿着前向计算的相反方向逐层求导，把损失对后层输出的影响继续传给前层，从而得到每个参数的梯度。</p>
+</section>
 <h2 id="s-9bbe864f31"><strong>一、先理解前向传播和反向传播</strong><a class="anchor" href="#s-9bbe864f31" aria-label="本节链接">#</a></h2>
 <p>两层串联网络的前向计算从输入 x 开始：第一层算出 z₁=xw₁+b₁，得到隐藏输出 h；第二层再计算 z₂=hw₂+b₂，最终得到预测值和损失。反向传播从 Loss 开始，先求 w₂、b₂ 的梯度，再根据前后层的依赖向 w₁、b₁ 传递。</p>
 <div class="table-wrap"><table>
@@ -571,10 +573,12 @@ print(&quot;b2.grad:&quot;, b2.grad.item())
 <li>按照链式法则，把梯度向前传递。</li>
 <li>把每个参数的梯度保存到 <code>.grad</code> 中。</li>
 </ol>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">w1.grad
 </code></pre></div>
 <p>就是 Loss 对 w₁ 的偏导数。</p>
+</aside>
 <p>注意：<code>.backward()</code> 只计算梯度，不会自动更新参数。</p>
 <p>参数更新通常由优化器完成：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer.step()

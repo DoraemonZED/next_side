@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">39</span><span>/ 从零预训练</span></div>
       <h1>实战：从零训练 MiniMind 小模型</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 39 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="39"><p>本课真正训练一个小型 MiniMind。先用程序生成一组观察日记，再从随机参数开始学习预测下一词元。训练完保存权重，重新加载模型，并检查它在未参与训练的日记上预测得怎么样。</p>
+    <article class="lesson" data-lesson="39"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>本课真正训练一个小型 MiniMind。先用程序生成一组观察日记，再从随机参数开始学习预测下一词元。训练完保存权重，重新加载模型，并检查它在未参与训练的日记上预测得怎么样。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>使用一份独立的小语料，从随机权重开始训练模型，保存并重新加载权重进行验证。</p>
 <blockquote>
@@ -38,7 +40,9 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>128</mn><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mn>49</mn><mtext> </mtext><mn>152</mn><mo>+</mo><mn>172</mn><mtext> </mtext><mn>032</mn><mo>+</mo><mn>288</mn><mo stretchy="false">)</mo><mo>+</mo><mn>128</mn><mo>=</mo><mn>1</mn><mtext> </mtext><mn>262</mn><mtext> </mtext><mn>272.</mn></mrow><annotation encoding="application/x-tex">6400\times128+2(49\,152+172\,032+288)+128=1\,262\,272.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">49</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">152</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">172</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">032</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">288</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">262</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">272.</span></span></span></span></span>
 <figure><img src="../assets/images/expanded-28.svg" alt="训练的对照基线　·　若对所有词元给出均匀概率。生成 64 条短句，留出 8 条，两层模型训练，重载并复评" /><figcaption><span class="figure-no">图 39-01</span>训练的对照基线　·　若对所有词元给出均匀概率。生成 64 条短句，留出 8 条，两层模型训练，重载并复评</figcaption></figure>
 <p><em>图：先用结构和样本都很小的实验验证整条训练路径。上图以均匀分布作参照，图下的规模是实验设计，不代表大规模预训练的效果。</em></p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p><strong>实验边界。</strong> 下文提供按指定提交设计的复现步骤。参数量、批次数和文件路径来自代码推算。完整训练耗时、损失和续写质量应以本次实际日志为准。这样的小语料只能检查训练流程与简单句型学习，无法支撑通用问答能力。</p>
+</aside>
 <h2 id="s-6c49aa499e">先准备隔离的项目环境<a class="anchor" href="#s-6c49aa499e" aria-label="本节链接">#</a></h2>
 <p>建议用 Python 3.11、Git 和独立虚拟环境，先从 CPU 路径开始。为依赖和缓存留出数 GB 空间。首次取源码与安装依赖需要联网，不需要下载预训练权重。下面按空的工作目录、单进程和普通终端编写，避免在已有实验目录误覆盖同名文件。</p>
 <div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">git <span class="hljs-built_in">clone</span> https://github.com/jingyaogong/minimind.git minimind-lab
@@ -112,7 +116,9 @@ net.<span class="hljs-built_in">eval</span>()
         <span class="hljs-keyword">assert</span> count &gt; <span class="hljs-number">0</span>
         <span class="hljs-built_in">print</span>(part, <span class="hljs-built_in">len</span>(ds), count, total / count)
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这个随机基线固定了一个种子，但不保证与训练脚本分配权重时的随机状态逐位一致。要严格比较同一网络的起点，可以在训练入口首次更新前额外保存一次初始化权重，再用同一个评估程序读取。</p>
+</aside>
 <p>现在进入 <code>trainer</code> 子目录。这里的相对路径与 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L74-L132"><code>trainer/train_pretrain.py</code></a> 和模型初始化工具保持一致。训练命令写成一整行，避免不同终端续行符的差异。</p>
 <div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash"><span class="hljs-built_in">cd</span> trainer
 python train_pretrain.py --device cpu --num_workers 0 --hidden_size 128 --num_hidden_layers 2 --use_moe 0 --max_seq_len 64 --data_path ../dataset/weather_train.jsonl --epochs 3 --batch_size 4 --accumulation_steps 2 --learning_rate 0.001 --warmup_ratio 0.1 --grad_clip 1.0 --log_interval 1 --save_interval 8 --save_weight weather_lab --from_weight none --from_resume 0 --seed 42

@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">36</span><span>/ 从零预训练</span></div>
       <h1>学习率调度、Checkpoint 与断点续训</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 36 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="36"><p>训练在第 600 批中断后，仅载入权重可能使批号和学习率重新从起点开始。断点续训还需要训练进度与优化器等状态。</p>
+    <article class="lesson" data-lesson="36"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>训练在第 600 批中断后，仅载入权重可能使批号和学习率重新从起点开始。断点续训还需要训练进度与优化器等状态。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>分清模型参数、优化器状态、训练进度与随机状态，知道断点续训时要保存和恢复什么。</p>
 <blockquote>
@@ -77,7 +79,9 @@ remaining = [rate(i, total) <span class="hljs-keyword">for</span> i <span class=
 <h3 id="s-4392c15d2d">断点里未必有正在累积的梯度<a class="anchor" href="#s-4392c15d2d" aria-label="本节链接">#</a></h3>
 <p>设每四批更新一次，却在第六批保存。第五和第六批的梯度已经累积到参数的梯度缓冲中，尚未提交给优化器。当前保存逻辑没有单独写入这些梯度。恢复后若直接从第七批开始，就只剩第七和第八批的贡献。</p>
 <p>为了让实验更容易复现，可以把保存间隔设为累积步数的整数倍。保持原来的随机种子、数据快照和批大小。源码会根据轮数重设种子并跳过之前的批次，但这仍不等于保存了所有随机过程的完整状态。涉及随机增强、随机丢弃或者硬件变化时，不能预先承诺逐位相同。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>普通权重目录可以通过参数修改，但断点助手使用另行指定的相对路径。改动一个目录不会改变另一个目录。如果两个实验在同一仓库运行，即使普通权重目录不同，只要保存前缀相同，就可能覆盖彼此的恢复文件。</p>
+</aside>
 <p>记录提交号、启动目录、完整命令、每轮批次总数与最近已更新批号；在长任务开始前用小规模实验验证保存、加载和继续更新。</p>
 <h2 id="s-532b9d0031">恢复训练时检查哪些日志？<a class="anchor" href="#s-532b9d0031" aria-label="本节链接">#</a></h2>
 <p>恢复第 2 轮第 10 批时，内部轮号为 1。跳过十批后加载器还剩四十批，调用训练函数时会把跳过的十批加回原本的每轮长度。因此第一条新进度应指向本轮第 11 批，对应全局第 61 步。把日志间隔临时设为 1，再验证学习率是否符合刚才的计算。</p>

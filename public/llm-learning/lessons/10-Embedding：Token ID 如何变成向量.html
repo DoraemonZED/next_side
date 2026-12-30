@@ -33,7 +33,9 @@
 <p>转换成数字：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[<span class="hljs-number">12</span>, <span class="hljs-number">35</span>, <span class="hljs-number">108</span>, <span class="hljs-number">206</span>]
 </code></pre></div>
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>ID 12 与 ID 206 只是词表里的编号。它们本身不能说明两个词在含义上差多少。Embedding 将每个编号换成一组可以随训练改变的数值，让模型用可训练的向量表示词元。</p>
+</section>
 <h2 id="s-35ee10be81">一、Embedding 的作用<a class="anchor" href="#s-35ee10be81" aria-label="本节链接">#</a></h2>
 <p>Embedding（嵌入层）根据每个 Token 的整数编号取出一组浮点数，这组数就是它的向量。</p>
 <p>例如：</p>
@@ -103,7 +105,9 @@ M347 1759 V0 H263 V1759 v2400 v1759 h84z"/></svg></span></span></span><span clas
 <p>Embedding 就取矩阵的第 2 行：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo stretchy="false">[</mo><mn>2</mn><mo stretchy="false">]</mo><mo>=</mo><mo stretchy="false">[</mo><mn>0.7</mn><mo separator="true">,</mo><mn>0.8</mn><mo separator="true">,</mo><mn>0.9</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[2]=[0.7,0.8,0.9]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mopen">[</span><span class="mord">2</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.9</span><span class="mclose">]</span></span></span></span></span>
 <p>这就是所谓的 <strong>Embedding Lookup（向量查表）</strong>。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>注意：这里的 Token ID 是从 0 开始的，所以 ID 为 2 对应第三行。</p>
+</aside>
 <h2 id="s-5ac728ef31">三、为什么要升维？<a class="anchor" href="#s-5ac728ef31" aria-label="本节链接">#</a></h2>
 <p>编号只告诉模型到哪一行查找。把该编号换成多维向量后，模型才有一组可以学习和更新的数值来表示 Token 的特征。</p>
 <p>例如，假设只有 3 个维度：</p>
@@ -112,7 +116,9 @@ M347 1759 V0 H263 V1759 v2400 v1759 h84z"/></svg></span></span></span><span clas
 <p>模型用整组数字共同表示一个 Token 的信息，这叫分布式表示。并不是第一个数字专门表示情感、第二个数字专门表示动物。向量维度越高，模型可调整的参数越多，能尝试的表示方式也越多，但计算和存储成本会增加，实际效果不一定随维度增长而持续提升。</p>
 <p>例如一个教学词表里，「猫」「键盘」「狗」的编号分别为 1、2、90。猫和键盘的编号相邻，但含义更接近的可能是猫和狗。模型训练后的向量位置可以与编号顺序完全不同。</p>
 <figure><img src="../assets/images/concept-10-embedding-space.svg" alt="人为构造的二维表示：编号相近的词元不一定在特征空间相近" /><figcaption><span class="figure-no">图 10-02</span>人为构造的二维表示：编号相近的词元不一定在特征空间相近</figcaption></figure>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>图中的坐标是人为设定的示意值。真实 Embedding 通常远不止 2 维。判断两个词的表示是否相似，还要看选用的是哪一层的表示、怎样计算距离，以及词出现的上下文；不能把图中的位置当成真实而固定的语义坐标。</p>
+</aside>
 <h3 id="s-57720f63ad">用 MNIST 做个类比<a class="anchor" href="#s-57720f63ad" aria-label="本节链接">#</a></h3>
 <p>MNIST 的像素本来就是数值，可以直接用线性层计算新的向量。语言模型接收的是编号，Embedding 则根据编号直接查表。</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">784 个像素

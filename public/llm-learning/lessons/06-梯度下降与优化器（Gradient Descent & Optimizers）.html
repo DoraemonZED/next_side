@@ -27,7 +27,9 @@
       <h1>梯度下降与优化器（Gradient Descent &amp; Optimizers）</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 06 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="06">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>反向传播告诉了我们各参数应该向哪个方向小幅调整。例如某个参数的梯度为负，略微增大它就能使损失降低。但究竟增大多少、是否还要参考之前的梯度，要由优化器决定。训练过程还要设置每次计算梯度时使用多少样本。</p>
+</section>
 <h2 id="s-d45058d3a0"><strong>一、梯度下降如何更新参数？</strong><a class="anchor" href="#s-d45058d3a0" aria-label="本节链接">#</a></h2>
 <p>以第一课的单输入神经元（恒等激活）为例：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\hat y=xw+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>
@@ -239,12 +241,14 @@
 </tr>
 </tbody>
 </table></div>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
 <ul>
 <li>Batch Size = 1：每次只用一条样本计算梯度。</li>
 <li>Batch Size = 32：每次用 32 条样本计算梯度。</li>
 <li>Batch Size = 1024：每次用 1024 条样本计算梯度。</li>
 </ul>
+</aside>
 <p>实际训练中，通常使用 Mini-Batch。</p>
 <p>大模型训练还会涉及梯度累积（Gradient Accumulation），后面在预训练阶段再详细讲。</p>
 <h2 id="s-b8acb0b371"><strong>四、SGD：随机梯度下降</strong><a class="anchor" href="#s-b8acb0b371" aria-label="本节链接">#</a></h2>
@@ -503,8 +507,10 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>训练刚开始时，常希望参数能较快走向损失较低的区域；接近谷底后，再缩短步长，避免来回越过低点。学习率调度器可以按训练进度改变每一步的步长。</p>
 <h3 id="s-a6082aa324"><strong>1. Learning Rate Scheduler</strong><a class="anchor" href="#s-a6082aa324" aria-label="本节链接">#</a></h3>
 <p>学习率调度器就是用来动态调整学习率的。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如：</p>
 <p><code>训练开始：0.001 训练中期：0.0005 训练后期：0.0001</code></p>
+</aside>
 <p>常见策略有：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -534,10 +540,12 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </table></div>
 <h3 id="s-a78e9d1b68"><strong>2. Warmup 是什么？</strong><a class="anchor" href="#s-a78e9d1b68" aria-label="本节链接">#</a></h3>
 <p>大模型训练中经常使用 Warmup。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>例如最终学习率是：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\eta=0.001</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.001</span></span></span></span></span>
 <p>训练刚开始不直接使用 0.001，而是逐渐增加：</p>
 <p>例如线性 warmup 持续 10 步：第 0 步为 0，第 1 步为 0.0001，第 5 步为 0.0005，第 10 步达到 0.001。此处只说明调度规律，实际训练应根据总步数与稳定性确定 warmup 长度。</p>
+</aside>
 <p>刚开始训练时，梯度还不够稳定，优化器积累的统计信息也很少。warmup 先采用较小的学习率，再逐渐升高到目标值，以减少参数突然发生大幅变化的风险。</p>
 <h3 id="s-cfa691411f"><strong>3. Cosine Learning Rate</strong><a class="anchor" href="#s-cfa691411f" aria-label="本节链接">#</a></h3>
 <p>余弦学习率衰减也是大模型训练中常见的策略。</p>

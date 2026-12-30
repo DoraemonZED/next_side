@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">46</span><span>/ SFT 监督微调</span></div>
       <h1>实战：完成一个能对话的小模型</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 46 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="46"><p>本课加载预训练的模型，用图书馆公告问答做一次单轮对话微调。训练后检查模型能否分清开门与闭馆时间，公告没给出时间时能否回答“未知”，以及回答完后能否停止。</p>
+    <article class="lesson" data-lesson="46"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>本课加载预训练的模型，用图书馆公告问答做一次单轮对话微调。训练后检查模型能否分清开门与闭馆时间，公告没给出时间时能否回答“未知”，以及回答完后能否停止。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>加载预训练权重并进行微调，用未参加训练的验证集检查效果。</p>
 <blockquote>
@@ -34,7 +36,9 @@
 </blockquote>
 <h2 id="s-0b46ead8f6">微调实验的任务与验收条件<a class="anchor" href="#s-0b46ead8f6" aria-label="本节链接">#</a></h2>
 <p>本实验使用 512 维、8 层、稠密结构的 MiniMind，假定预训练权重位于 <code>out/pretrain_512.pth</code>，分词器位于 <code>model</code> 目录。如果之前训练的宽度、层数或专家结构不同，必须同步修改下文命令。分词器也应来自同一次实验；即使词表矩阵行数相同，不同分词器的相同编号也可能代表不同词元。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p><strong>接着第 39 课做</strong>天气实验产出的文件是 <code>out/weather_lab_128.pth</code>。只有这份权重时，微调命令改用 <code>--from_weight weather_lab --hidden_size 128 --num_hidden_layers 2</code>，保留输出前缀 <code>library_sft</code>。相应地检查 <code>out/library_sft_128.pth</code>，推理命令也改为 128 维、2 层，仍用 <code>--weight library_sft</code>。这条路线能检查数据和训练流程。只见过几十条天气短句的模型很难学会通用对话，验收时要把跑通程序与答对新问题分开记录。</p>
+</aside>
 <p>每份公告派生开门、闭馆两道题，部分公告故意缺少开门时间，以检验是否根据材料而非记忆常见数字作答。通用聊天训练仍需覆盖更多话题、轮次与表达。</p>
 <figure><img src="../assets/images/expanded-34.svg" alt="分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收" /><figcaption><span class="figure-no">图 46-01</span>分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收</figcaption></figure>
 <p><em>图：训练材料使用四个馆名。留出另外的馆名和改写后的句式，评估时再第一次交给模型。</em></p>
@@ -108,7 +112,9 @@ python train_full_sft.py --hidden_size 512 --num_hidden_layers 8 --use_moe 0 --f
 <h2 id="s-a1e5bfaf62">检查模型能否回答陌生问题<a class="anchor" href="#s-a1e5bfaf62" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/eval_llm.py"><code>eval_llm.py</code></a> 默认会采样，流式显示还会跳过特殊标记。看到一行正确文字，无法证明模型主动产生了结束编号。可以临时在生成后检查新增编号，记录是否出现 <code>eos_token_id</code>，或只是触及长度上限。要稳定复测，给同一批提示使用贪心生成，并让不同权重读取相同的模板前缀。</p>
 <p>如果训练样例都答错，先核对权重前缀和输入模板；然后用少量已知样例尝试过拟合，以验证训练是否有效。如果训练样例答对，但把“闭馆”换成“营业到”就失败，说明数据的表达方式不够多样。增加问法时另留一批未见公告，不能把反复修改过的验收题作为最终成绩。两轮训练只是为了获得第一份对照记录，学习效果以真实输出为准。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>将“未说明写未知”移到句首，含闭馆时间的公告移到句末，仍只问开门时间。若模型改答最近出现的数字，记录位置敏感性；补充数据时配对两种材料与要求的顺序。</p>
+</aside>
 <h2 id="s-bc811c8bd5">复盘<a class="anchor" href="#s-bc811c8bd5" aria-label="本节链接">#</a></h2>
 <h3 id="s-cf7534f29f">只回答对了前三条，可以宣称真实正确率为 75% 吗？<a class="anchor" href="#s-cf7534f29f" aria-label="本节链接">#</a></h3>
 <p>四条样题的准确率确实是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span></span></span></span>。但前两条高度相关，而且馆名、时间和句式覆盖很窄。应保留原始分数和失败类别，再单独抽取更多独立公告评估，不能把小样本比例直接推广到全部读者问题。</p>

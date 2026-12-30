@@ -5,5 +5,6 @@
   --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
   --mono:Menlo,Consolas,"Liberation Mono",monospace;
   --roman:Georgia,serif;
+  --guide-wash:#edf4ef; --example-wash:#f4f4ee; --note-wash:#f7f1e7;
   --reading-size:18px; --reading-line:1.88;
 }

@@ -26,13 +26,17 @@
     <div class="lessonhead"><div class="serial"><span class="big">47</span><span>/ SFT 监督微调</span></div>
       <h1>SFT 效果评估、灾难性遗忘与数据混合</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 47 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="47"><p>上一课完成了监督微调。假设模型把训练中出现过的图书馆问题都回答正确，但只改一个开门时间，它就答错了。这可能说明模型记住了答案，却没学会按公告回答。评估时除了检查新任务，还要看看模型原本的能力有没有下降。</p>
+    <article class="lesson" data-lesson="47"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>上一课完成了监督微调。假设模型把训练中出现过的图书馆问题都回答正确，但只改一个开门时间，它就答错了。这可能说明模型记住了答案，却没学会按公告回答。评估时除了检查新任务，还要看看模型原本的能力有没有下降。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>保留独立测试数据，检查微调后模型是否学会特定任务，以及原有通用能力是否下降。</p>
 <h2 id="s-4af7633d98">一、训练跑通与效果合格是两个验收条件<a class="anchor" href="#s-4af7633d98" aria-label="本节链接">#</a></h2>
 <p>SFT 成功结束并保存权重，不代表模型能正确回答新问题。挑选少量成功对话不能区分泛化、记忆与随机采样；训练前应确定独立评估题，并统一推理模板和生成配置，比较基础模型与微调模型。</p>
 <p>从任务正确性、格式与指令遵循、泛化与稳定性三个维度评估。仅要求数字时，输出正确数字并附解释可能语义正确，但格式不合格。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>第 38 课的房价例子中，模型穿过全部训练点仍可能在新输入上犯错。监督微调也是同样的道理：把训练问答记得很准确只证明拟合能力，换馆名、时间、句式后仍能依照材料作答，才提供泛化证据。</p>
+</aside>
 <figure><img src="../assets/images/p47-sft-eval.svg" alt="同一独立测试集上比较模型" /><figcaption><span class="figure-no">图 47-01</span>同一独立测试集上比较模型</figcaption></figure>
 <h2 id="s-677d116e09">二、一个小型测试方案<a class="anchor" href="#s-677d116e09" aria-label="本节链接">#</a></h2>
 <p>复用第46课图书馆任务，但留出新的馆名、数字和句式。以下期望值不是已经测出的真实模型结果。</p>
@@ -93,7 +97,9 @@ rows=[{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs
 <p>四个样本只有两个完全命中，exact=0.5；拒答的 subset 只有一个样本，unknown=1，并不能推广成所有未知问题必定能正确拒答。通用问答可设置人工评分 rubric，记录错误类型、严重性与证据；避免让一个不可靠的单一“裁判模型”成为所有评估事实的唯一来源。</p>
 <h2 id="s-4fb00818b0">四、什么是灾难性遗忘？<a class="anchor" href="#s-4fb00818b0" aria-label="本节链接">#</a></h2>
 <p>如果用非常小的领域数据、过高学习率进行很多次全量微调，模型原有的通用行为可能退化。比如基础模型能解释常见概念，但大量重复“只写数字”的训练后，普通问题也倾向只输出数字。这叫 catastrophic forgetting 的一类表现。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不是所有能力变化都是“遗忘”：推理模板错误、tokenizer 改变、截断、舍弃原权重等也可能造成类似症状。因此应先用同样配置对比模型，排除工程变化。</p>
+</aside>
 <p>应对手段：</p>
 <ul>
 <li>适度降低 LR，减少 epochs，并保存可回滚的中间权重。</li>

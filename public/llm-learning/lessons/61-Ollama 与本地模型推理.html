@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">61</span><span>/ 推理与部署</span></div>
       <h1>Ollama 与本地模型推理</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 61 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="61"><p>前一课已经了解了量化权重，但拥有一个模型文件不等于它能直接对话。如何让本地运行器正确读取权重，用对应的分词器和模板处理输入，再将生成结果交给客户端？这些部分必须相互兼容，可分别验证模型加载与请求协议。</p>
+    <article class="lesson" data-lesson="61"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>前一课已经了解了量化权重，但拥有一个模型文件不等于它能直接对话。如何让本地运行器正确读取权重，用对应的分词器和模板处理输入，再将生成结果交给客户端？这些部分必须相互兼容，可分别验证模型加载与请求协议。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>了解模型格式转换、Modelfile 和对话模板，通过本地 API 调用模型。</p>
 <blockquote>
@@ -36,7 +38,9 @@
 <p>权重文件记录了很多张矩阵，却未必描述如何连接它们。推理引擎要知道层数、注意力头数、RoPE 参数、归一化位置以及如何解释每个权重名。分词器还要把输入映射到训练时的编号。最后，对话模板要把用户消息和助手开头拼成训练时见过的形式。</p>
 <figure><img src="../assets/images/expanded-44.svg" alt="同一组模拟请求的两种时间口径。用户消息，套对话模板，编码后推理，解码新词元" /><figcaption><span class="figure-no">图 61-01</span>同一组模拟请求的两种时间口径。用户消息，套对话模板，编码后推理，解码新词元</figcaption></figure>
 <p><em>图：把一次回答分成四段。排查异常时，先确定是输入前缀不同、模型计算不同，还是返回字段读错。</em></p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>设训练词表把「蓝」放在第 31 行，另一个分词器却把它编成 47。即使两张词表恰好都有 6400 行，读取的向量仍不同。即使词表一致，如果模板缺少助手起始标记，模型也可能继续生成用户发言。遇到此类问题，先检查一条短句的完整输入编号和角色标记，不要先靠调温度尝试修复。</p>
+</aside>
 <h2 id="s-8e22b38f30">MiniMind 的模型导出与加载方式<a class="anchor" href="#s-8e22b38f30" aria-label="本节链接">#</a></h2>
 <p>本书指定提交的 <code>scripts/convert_model.py</code> 中有两种有用的导出思路。<code>convert_torch2transformers_minimind</code> 保留项目自己的模型类；<code>convert_torch2transformers</code> 尝试按稠密或专家结构构造对应的 Qwen3 系列对象。先查看实际配置和权重映射。把文件后缀改成 <code>.gguf</code> 不会产生新格式。</p>
 <p>Ollama 的导入文档描述了通过 <code>Modelfile</code> 引用兼容的 GGUF 或受支持的模型目录。一个转换成功的 Transformers 目录仍需验证目标引擎是否识别架构、分词器和量化格式。这里分成两步实验。先用本机已有、能够运行的模型验证 HTTP 调用，再在具备兼容导出文件时核对自己的模型。</p>

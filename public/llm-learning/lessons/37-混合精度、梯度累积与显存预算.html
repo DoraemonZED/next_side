@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">37</span><span>/ 从零预训练</span></div>
       <h1>混合精度、梯度累积与显存预算</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 37 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="37"><p>模型权重可以成功加载，却可能在第一次反向传播时耗尽显存。训练为什么比推理需要更多内存？在不改变训练目标的前提下，混合精度与梯度累积怎样降低峰值显存？</p>
+    <article class="lesson" data-lesson="37"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>模型权重可以成功加载，却可能在第一次反向传播时耗尽显存。训练为什么比推理需要更多内存？在不改变训练目标的前提下，混合精度与梯度累积怎样降低峰值显存？</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解 FP32、FP16、BF16 的区别，以及显存有限时怎样继续训练。</p>
 <h2 id="s-7a6950a2de">一、为什么模型可以加载却不一定能训练<a class="anchor" href="#s-7a6950a2de" aria-label="本节链接">#</a></h2>
@@ -132,7 +134,9 @@ model.zero_grad()
 <div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">nvidia<span class="hljs-literal">-smi</span>
 python <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;import torch; print(torch.cuda.is_available(), torch.version.cuda)&quot;</span>
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>不要先猜显卡支持 BF16。确认可用后执行 <code>torch.cuda.is_bf16_supported()</code>。再用 <code>torch.cuda.reset_peak_memory_stats()</code> 与 <code>torch.cuda.max_memory_allocated()</code> 做小实验，记录激活峰值；allocated 与 reserved 的含义不同。</p>
+</aside>
 <p>遇到 OOM，先依次缩小 microbatch、max_seq_len、模型宽度或深度；需要维持相近有效 batch 时，可以用梯度累积（accumulation）。梯度检查点（gradient checkpointing）指不保留部分前向激活，反向传播时再算一次，用额外计算时间换显存。它与第36课保存到磁盘的 checkpoint 不同。</p>
 <p>对照 MiniMind <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py">train_pretrain.py</a>，找 autocast、scaler、accumulation_steps、grad_clip 的使用位置，记下当前版本的实际参数。</p>
 <h2 id="s-973de69c5f">六、检查题<a class="anchor" href="#s-973de69c5f" aria-label="本节链接">#</a></h2>

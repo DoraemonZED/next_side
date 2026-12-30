@@ -26,7 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">52</span><span>/ 进阶训练技术</span></div>
       <h1>DPO：直接偏好优化</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 52 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="52"><p>如果公告只写了闭馆时间，却问模型几点开门，那么回答“未提供开门时间”就比凭空猜“早上九点”更好。DPO 训练需要知道同一个问题的两份回答中哪份更好，不要求标注者再单独写一份完整的标准答案。</p>
+    <article class="lesson" data-lesson="52"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>如果公告只写了闭馆时间，却问模型几点开门，那么回答“未提供开门时间”就比凭空猜“早上九点”更好。DPO 训练需要知道同一个问题的两份回答中哪份更好，不要求标注者再单独写一份完整的标准答案。</p>
+</section>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>理解 DPO 如何比较偏好回答（chosen）和非偏好回答（rejected）的概率，以及为什么需要冻结的参考模型。</p>
 <blockquote>
@@ -46,7 +48,9 @@
   ]
 }
 </code></pre></div>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>这里判断回答优劣的依据是它是否忠于材料。训练数据应包含短答胜出、长答胜出、答案长度相近三种情况，否则模型可能学成只要字数多就给高分。可以把理由写进独立的标注记录，审查时再抽查两位编辑是否使用了同一标准。</p>
+</aside>
 <figure><img src="../assets/images/expanded-38.svg" alt="同一提示配两份候选，比较两种模型的相对偏好。相同提示，两份候选回答，比较相对偏好，更新当前策略" /><figcaption><span class="figure-no">图 52-01</span>同一提示配两份候选，比较两种模型的相对偏好。相同提示，两份候选回答，比较相对偏好，更新当前策略</figcaption></figure>
 <p><em>图：每份回答都要经过当前模型和冻结的参考模型评分，一对样例会产生四个序列分数。</em></p>
 <h2 id="s-1ce56f3223">如何计算完整回答的对数概率？<a class="anchor" href="#s-1ce56f3223" aria-label="本节链接">#</a></h2>
@@ -89,7 +93,9 @@ both_lower = compare((-<span class="hljs-number">6</span>, -<span class="hljs-nu
 <p>最后一组中偏好回复从 -5 降至 -6，另一份从 -4 降至 -7，相对差值仍为 2。仅看到 DPO 损失下降，无法保证偏好回复自身变得更常见。评估时还应记录两条分数曲线，再用独立提示检查实际生成的事实正确性和长度。</p>
 <h2 id="s-eddcaa097e">在训练源码中定位四个分数<a class="anchor" href="#s-eddcaa097e" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_dpo.py"><code>trainer/train_dpo.py</code></a> 先把整批偏好回答放在前半部分，其余放在后半部分。<code>logits_to_log_probs</code> 取每个实际目标编号对应的对数概率，<code>dpo_loss</code> 乘上掩码，沿序列求和，再把两半一一配对。本版本的命令行默认 <code>beta</code> 是 0.15。数据集已将输入、目标与掩码的位置对齐到下一词元预测。不同于 SFT 中模型内部执行的错位，这里不能再移动一次。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>还应检查截断之后两份回复是否仍保有差异。如果两份长回答只有最后一句不同，却都被长度上限截掉，模型读到的两个序列就相同。对确定性计算而言，两份分数相减为零，这条数据无法告诉模型应该偏向哪份回复。</p>
+</aside>
 <p>还可以安排一个小测试来验证配对方向。只取两对题，让偏好回复和另一份回复的分数都预先可知。按脚本的拼接次序喂入一次，再交换前后两半。若初次两题的相对差值都为正，交换后两题都应变成负值，平均损失也应从小于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span> 变成大于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span>。</p>
 <h2 id="s-8c14442472">偏好数据的判断题<a class="anchor" href="#s-8c14442472" aria-label="本节链接">#</a></h2>
 <h3 id="s-87ed090726">若参考模型已经极度偏爱甲，当前模型也偏爱甲，损失一定低于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span> 吗？<a class="anchor" href="#s-87ed090726" aria-label="本节链接">#</a></h3>

@@ -27,8 +27,10 @@
       <h1>损失函数：MSE 与交叉熵</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 03 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="03">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>预测房价时，如果预测 110 万元、实际成交 300 万元，误差就是 190 万元。数值越接近实际价格，预测越准确。</p>
 <p>手写数字识别却不同：把 7 认成 8，并不比把 7 认成 1 更接近正确答案，因为 7、8、1 在这里代表不同类别，而不是待预测的数值大小。模型输出的是各类别的概率。因此，回归和分类通常使用不同的损失函数。</p>
+</section>
 <h2 id="s-245227d915">1. 什么是损失函数？<a class="anchor" href="#s-245227d915" aria-label="本节链接">#</a></h2>
 <p>训练需要用一个数衡量模型预测得有多差，并以减小这个数为目标。计算这个数的规则称为损失函数（Loss Function）。第一课中的 L 表示损失，并不是某种损失函数的名称。以下用正确类别为 7 的手写数字说明分类损失。</p>
 <figure><img src="../assets/images/p03-digit-loss.svg" alt="分类网络将像素变成十个类别分数" /><figcaption><span class="figure-no">图 03-01</span>分类网络将像素变成十个类别分数</figcaption></figure>
@@ -185,6 +187,7 @@
 <figure><img src="../assets/images/p03-cross-entropy.svg" alt="交叉熵 −ln(p) 与正确类别概率" /><figcaption><span class="figure-no">图 03-03</span>交叉熵 −ln(p) 与正确类别概率</figcaption></figure>
 <p>用下方表格手算不同概率对应的损失，或执行 -math.log(p) 查看结果。</p>
 <p>概率越接近 1，损失越接近 0；概率越接近 0，损失越大。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>看几个具体数字：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -220,6 +223,7 @@
 </tr>
 </tbody>
 </table></div>
+</aside>
 <h3 id="s-8c93dd826a">3.4 为什么不直接使用 MSE？<a class="anchor" href="#s-8c93dd826a" aria-label="本节链接">#</a></h3>
 <p>两类损失的比较：</p>
 <div class="table-wrap"><table>
@@ -404,7 +408,9 @@ loss = criterion(torch.softmax(logits, dim=<span class="hljs-number">1</span>), 
 <p>正确 Token 的概率提高，损失随之降低。GPT 预训练的目标：</p>
 <p><strong>给定前面的 Token，尽可能提高正确下一个 Token 的预测概率。</strong></p>
 <p>MNIST 有 10 个类别；GPT 的预测类别覆盖整个 Tokenizer 词表。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>假设词表有 6400 个 Token，那么模型每次预测都需要在 6400 个候选 Token 中计算概率。</p>
+</aside>
 <p>因此语言模型的输出层通常为每个词表条目给出一个 logit。</p>
 <h2 id="s-e456fe4602">6. 大模型不是只预测一次，而是预测整个序列<a class="anchor" href="#s-e456fe4602" aria-label="本节链接">#</a></h2>
 <p>自回归训练通常对序列中多个有效位置同时计算下一 Token 的预测损失，而非只训练末尾位置。</p>
