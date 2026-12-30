@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>实战：从零训练 MiniMind 小模型 · 大模型学习</title>
+  <meta name="description" content="从零预训练第39课：实战：从零训练 MiniMind 小模型">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">从零预训练　/　第 39 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-f0f02d7bf4"><span class="num">02</span><span>把目标缩小到能查清每一步</span></a><a class="" href="#s-6c49aa499e"><span class="num">03</span><span>先准备隔离的项目环境</span></a><a class="" href="#s-505b218274"><span class="num">04</span><span>用标准库生成语料，先核对再写盘</span></a><a class="" href="#s-2c5b7d269c"><span class="num">05</span><span>先量随机网络，再启动训练</span></a><a class="" href="#s-a8cbe9ede3"><span class="num">06</span><span>文件写出来之后再做一次独立验证</span></a><a class="" href="#s-d6b217fa5b"><span class="num">07</span><span>实验后再回答</span></a><a class="sub" href="#s-b81c610219"><span>为什么明明用了现成的分词器，还能称为从零训练？</span></a><a class="sub" href="#s-b6667939f9"><span>只把批大小改为 8，计划更新多少次？</span></a><a class="sub" href="#s-3001149964"><span>验证损失下降后，能否直接把模型当成天气助手？</span></a><a class="" href="#s-49faec3e36"><span class="num">08</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a class="active" aria-current="page" href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">39</span><span>/ 从零预训练</span></div>
+      <h1>实战：从零训练 MiniMind 小模型</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 39 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="39"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>用独立小语料从随机权重跑通全流程并保存。</p>
+<blockquote>
+<p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
+</blockquote>
+<p>这次亲手回答一个问题。只给一套随机初始化的网络几十句短文，它能否在见过的句型上降低下一枚词元的预测误差？我们用一份自己生成的观察记录，从空白网络开始，跑通训练、保存、重新载入和留出集评估。</p>
+<h2 id="s-f0f02d7bf4">把目标缩小到能查清每一步<a class="anchor" href="#s-f0f02d7bf4" aria-label="本节链接">#</a></h2>
+<p>本实验沿用仓库自带的分词器，随机初始化语言模型的全部可训练权重。固定分词规则能把实验变量集中在网络上。为了在普通电脑上也能尝试，我们把宽度从前几课的 512 降到 128，层数从八层降为两层。注意力仍用 8 个查询头、4 个键值头，每头宽度 16。前馈中间宽度按配置计算为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo stretchy="false">⌈</mo><mn>128</mn><mi>π</mi><mi mathvariant="normal">/</mi><mn>64</mn><mo stretchy="false">⌉</mo><mo>=</mo><mn>448</mn></mrow><annotation encoding="application/x-tex">64\lceil128\pi/64\rceil=448</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">64</span><span class="mopen">⌈</span><span class="mord">128</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mord">/64</span><span class="mclose">⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">448</span></span></span></span>。</p>
+<p>按第 19 课的账单，单层注意力投影有 49,152 个权重，前馈有 172,032 个，两组主干和两组头内归一化共 288 个。再加入共享词表、两层计算块和末尾归一化，得到以下独立参数量。</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>128</mn><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mn>49</mn><mtext> </mtext><mn>152</mn><mo>+</mo><mn>172</mn><mtext> </mtext><mn>032</mn><mo>+</mo><mn>288</mn><mo stretchy="false">)</mo><mo>+</mo><mn>128</mn><mo>=</mo><mn>1</mn><mtext> </mtext><mn>262</mn><mtext> </mtext><mn>272.</mn></mrow><annotation encoding="application/x-tex">6400\times128+2(49\,152+172\,032+288)+128=1\,262\,272.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">49</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">152</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">172</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">032</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">288</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">262</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">272.</span></span></span></span></span>
+<figure><img src="../assets/images/expanded-28.svg" alt="训练的对照基线　·　若对所有词元给出均匀概率。生成 64 条短句，留出 8 条，两层模型训练，重载并复评" /><figcaption><span class="figure-no">图 39-01</span>训练的对照基线　·　若对所有词元给出均匀概率。生成 64 条短句，留出 8 条，两层模型训练，重载并复评</figcaption></figure>
+<p><em>图：先用结构和样本都很小的实验验证整条训练路径。上图以均匀分布作参照，图下的规模是实验设计，不代表大规模预训练的效果。</em></p>
+<p><strong>实验边界。</strong> 下文提供按指定提交设计的复现步骤。参数量、批次数和文件路径来自代码推算。完整训练耗时、损失和续写质量应以本次实际日志为准。这样的小语料只能检查训练流程与简单句型学习，无法支撑通用问答能力。</p>
+<h2 id="s-6c49aa499e">先准备隔离的项目环境<a class="anchor" href="#s-6c49aa499e" aria-label="本节链接">#</a></h2>
+<p>建议用 Python 3.11、Git 和独立虚拟环境，先从 CPU 路径开始。为依赖和缓存留出数 GB 空间。首次取源码与安装依赖需要联网，不需要下载预训练权重。下面按空的工作目录、单进程和普通终端编写，避免在已有实验目录误覆盖同名文件。</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">git <span class="hljs-built_in">clone</span> https://github.com/jingyaogong/minimind.git minimind-lab
+<span class="hljs-built_in">cd</span> minimind-lab
+git checkout --detach 6c774d858ac7069e89c45c9968420438df8d0bb8
+git rev-parse HEAD
+python -m venv .venv
+</code></pre></div>
+<p>Windows PowerShell 中用 <code>.\.venv\Scripts\Activate.ps1</code> 激活环境，macOS 或 Linux 的 Bash 中用 <code>source .venv/bin/activate</code>。如果系统命令是 <code>python3</code>，创建环境时用它代替 <code>python</code>。激活后执行下面命令，核对解释器路径指向新环境。</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">python -c <span class="hljs-string">&quot;import sys; print(sys.executable, sys.version)&quot;</span>
+python -m pip install --upgrade pip
+python -m pip install torch==2.6.0 transformers==4.57.6 datasets==3.6.0 numpy==1.26.4 <span class="hljs-string">&quot;pyarrow&gt;=15,&lt;26&quot;</span> jinja2==3.1.2
+python -c <span class="hljs-string">&quot;import datasets, torch, transformers; print(torch.__version__, transformers.__version__)&quot;</span>
+</code></pre></div>
+<p>这里只安装本次预训练路径涉及的主要依赖。版本参考仓库的 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/requirements.txt"><code>requirements.txt</code></a>，完整工程还包含其他用途的工具。如果系统没有相应的 PyTorch 安装包，先核对 Python 版本、操作系统和处理器架构。若要切换到显卡，另按硬件环境配置匹配的 PyTorch 并验证其可用性，再改训练命令的设备参数。</p>
+<h2 id="s-505b218274">用标准库生成语料，先核对再写盘<a class="anchor" href="#s-505b218274" aria-label="本节链接">#</a></h2>
+<p>将下面的程序保存在仓库根目录，文件名为 <code>make_weather.py</code>。先运行 <code>python make_weather.py</code>，检查样本数量和第一条训练文本。需要正式写入时运行 <code>python make_weather.py --write</code>。文件按独占创建方式打开，若同名文件已经存在，应先检查它的内容和来源。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> itertools <span class="hljs-keyword">import</span> product
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> sys
+
+hours = [<span class="hljs-string">&quot;清晨&quot;</span>, <span class="hljs-string">&quot;正午&quot;</span>, <span class="hljs-string">&quot;傍晚&quot;</span>, <span class="hljs-string">&quot;夜里&quot;</span>]
+sites = [<span class="hljs-string">&quot;河边&quot;</span>, <span class="hljs-string">&quot;桥头&quot;</span>, <span class="hljs-string">&quot;坡上&quot;</span>, <span class="hljs-string">&quot;湖畔&quot;</span>]
+events = [<span class="hljs-string">&quot;起了薄雾&quot;</span>, <span class="hljs-string">&quot;吹起微风&quot;</span>, <span class="hljs-string">&quot;落下小雨&quot;</span>, <span class="hljs-string">&quot;飘起细雪&quot;</span>]
+train, valid = [], []
+<span class="hljs-keyword">for</span> i, j, k <span class="hljs-keyword">in</span> product(<span class="hljs-built_in">range</span>(<span class="hljs-number">4</span>), repeat=<span class="hljs-number">3</span>):
+    line = <span class="hljs-string">f&quot;<span class="hljs-subst">{hours[i]}</span>，<span class="hljs-subst">{sites[j]}</span><span class="hljs-subst">{events[k]}</span>。&quot;</span>
+    dest = valid <span class="hljs-keyword">if</span> i == j <span class="hljs-keyword">and</span> k % <span class="hljs-number">2</span> == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> train
+    dest.append(line)
+
+<span class="hljs-keyword">assert</span> (<span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(valid)) == (<span class="hljs-number">56</span>, <span class="hljs-number">8</span>)
+<span class="hljs-keyword">assert</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">set</span>(train).intersection(valid)
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>(train), <span class="hljs-built_in">len</span>(valid), train[<span class="hljs-number">0</span>])
+<span class="hljs-keyword">if</span> <span class="hljs-string">&quot;--write&quot;</span> <span class="hljs-keyword">in</span> sys.argv:
+    <span class="hljs-keyword">for</span> name, rows <span class="hljs-keyword">in</span> [(<span class="hljs-string">&quot;train&quot;</span>, train), (<span class="hljs-string">&quot;valid&quot;</span>, valid)]:
+        path = Path(<span class="hljs-string">&quot;dataset&quot;</span>) / <span class="hljs-string">f&quot;weather_<span class="hljs-subst">{name}</span>.jsonl&quot;</span>
+        <span class="hljs-keyword">with</span> path.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;x&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>) <span class="hljs-keyword">as</span> out:
+            <span class="hljs-keyword">for</span> text <span class="hljs-keyword">in</span> rows:
+                out.write(json.dumps({<span class="hljs-string">&quot;text&quot;</span>: text}, ensure_ascii=<span class="hljs-literal">False</span>) + <span class="hljs-string">&quot;\n&quot;</span>)
+</code></pre></div>
+<p>共有四种时间、四处地点和四种天气，组合出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>4</mn><mn>3</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">4^3=64</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> 句。留出的条件是时间编号等于地点编号，而且天气编号为偶数，因此有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">4\times2=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span> 条。验证句的组成片段在训练中都出现过，具体组合没有出现。这个设计适合观察相同句型的重新组合，不能代替独立来源的自然文本评估。</p>
+<h2 id="s-2c5b7d269c">先量随机网络，再启动训练<a class="anchor" href="#s-2c5b7d269c" aria-label="本节链接">#</a></h2>
+<p>同样在根目录保存下方程序为 <code>check_weather.py</code>。先运行 <code>python check_weather.py</code>，记录随机初始化时的两列损失。这里直接复用数据集和模型，不需要手工移动标签。按每批有效预测目标数加权，避免给补位计分。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> datasets  <span class="hljs-comment"># 与仓库入口保持导入顺序一致</span>
+<span class="hljs-keyword">from</span> dataset.lm_dataset <span class="hljs-keyword">import</span> PretrainDataset
+<span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">from</span> torch.utils.data <span class="hljs-keyword">import</span> DataLoader
+<span class="hljs-keyword">from</span> transformers <span class="hljs-keyword">import</span> AutoTokenizer
+<span class="hljs-keyword">from</span> model.model_minimind <span class="hljs-keyword">import</span> MiniMindConfig, MiniMindForCausalLM
+
+tok = AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>, local_files_only=<span class="hljs-literal">True</span>)
+torch.manual_seed(<span class="hljs-number">42</span>)
+cfg = MiniMindConfig(hidden_size=<span class="hljs-number">128</span>, num_hidden_layers=<span class="hljs-number">2</span>)
+net = MiniMindForCausalLM(cfg)
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">sum</span>(p.numel() <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> net.parameters()) == <span class="hljs-number">1_262_272</span>
+<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(sys.argv) &gt; <span class="hljs-number">1</span>:
+    state = torch.load(sys.argv[<span class="hljs-number">1</span>], map_location=<span class="hljs-string">&quot;cpu&quot;</span>, weights_only=<span class="hljs-literal">True</span>)
+    net.load_state_dict(state, strict=<span class="hljs-literal">True</span>)
+net.<span class="hljs-built_in">eval</span>()
+<span class="hljs-keyword">with</span> torch.no_grad():
+    <span class="hljs-keyword">for</span> part <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;train&quot;</span>, <span class="hljs-string">&quot;valid&quot;</span>):
+        ds = PretrainDataset(<span class="hljs-string">f&quot;dataset/weather_<span class="hljs-subst">{part}</span>.jsonl&quot;</span>, tok, <span class="hljs-number">64</span>)
+        total, count = <span class="hljs-number">0.0</span>, <span class="hljs-number">0</span>
+        <span class="hljs-keyword">for</span> x, y <span class="hljs-keyword">in</span> DataLoader(ds, batch_size=<span class="hljs-number">4</span>, shuffle=<span class="hljs-literal">False</span>):
+            n = <span class="hljs-built_in">int</span>((y[:, <span class="hljs-number">1</span>:] != -<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>())
+            <span class="hljs-keyword">if</span> n:
+                total += <span class="hljs-built_in">float</span>(net(x, labels=y).loss) * n
+                count += n
+        <span class="hljs-keyword">assert</span> count &gt; <span class="hljs-number">0</span>
+        <span class="hljs-built_in">print</span>(part, <span class="hljs-built_in">len</span>(ds), count, total / count)
+</code></pre></div>
+<p>这个随机基线固定了一个种子，但不保证与训练脚本分配权重时的随机状态逐位一致。要严格比较同一网络的起点，可以在训练入口首次更新前额外保存一次初始化权重，再用同一个评估程序读取。</p>
+<p>现在进入 <code>trainer</code> 子目录。这里的相对路径与 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L74-L132"><code>trainer/train_pretrain.py</code></a> 和模型初始化工具保持一致。训练命令写成一整行，避免不同终端续行符的差异。</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash"><span class="hljs-built_in">cd</span> trainer
+python train_pretrain.py --device cpu --num_workers 0 --hidden_size 128 --num_hidden_layers 2 --use_moe 0 --max_seq_len 64 --data_path ../dataset/weather_train.jsonl --epochs 3 --batch_size 4 --accumulation_steps 2 --learning_rate 0.001 --warmup_ratio 0.1 --grad_clip 1.0 --log_interval 1 --save_interval 8 --save_weight weather_lab --from_weight none --from_resume 0 --seed 42
+</code></pre></div>
+<p><code>--from_weight none</code> 让初始化工具跳过已有模型权重，<code>--from_resume 0</code> 关闭旧进度恢复。每轮 56 条、每批 4 条，得到 14 个微批。两批累积一次，三轮共 42 个微批，计划更新 21 次。预热比例为 0.1，按源码取整后覆盖前四个微批。若第一轮分母不是 14，先核对输入路径和行数。</p>
+<h2 id="s-a8cbe9ede3">文件写出来之后再做一次独立验证<a class="anchor" href="#s-a8cbe9ede3" aria-label="本节链接">#</a></h2>
+<p>正常完成后回到根目录，先检查普通权重和恢复文件均存在，再把这一轮的普通权重交给先前的评估程序。只加载由本次实验自行产生的文件。</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash"><span class="hljs-built_in">cd</span> ..
+python -c <span class="hljs-string">&quot;from pathlib import Path; print(Path(&#x27;out/weather_lab_128.pth&#x27;).is_file(), Path(&#x27;checkpoints/weather_lab_128_resume.pth&#x27;).is_file())&quot;</span>
+python check_weather.py out/weather_lab_128.pth
+</code></pre></div>
+<p>比较训练前后两次报告。若有效目标数量变了，先解决分词或数据版本差异。若训练损失降低而验证损失上升，检查是否过度记忆了有限组合。若都下降，可以说这次模型在两份指定数据上的平均负对数似然有所改善。只有这几个数字，还不足以对日常对话的表现作判断。</p>
+<p>如果中途停机且已有恢复文件，在原来的 <code>trainer</code> 目录用原命令重跑，只把 <code>--from_resume 0</code> 改成 <code>--from_resume 1</code>。观察跳过提示和后续批号。若要独立重做实验，应换一个未使用的保存前缀，保留上一轮的权重与实验记录。</p>
+<h2 id="s-d6b217fa5b">实验后再回答<a class="anchor" href="#s-d6b217fa5b" aria-label="本节链接">#</a></h2>
+<h3 id="s-b81c610219">为什么明明用了现成的分词器，还能称为从零训练？<a class="anchor" href="#s-b81c610219" aria-label="本节链接">#</a></h3>
+<p>这里从零指语言模型的权重随机初始化，没有载入已训练的网络参数。分词规则沿用仓库版本。若研究目标是词表学习，还要单独从原始语料训练分词器并重新对齐模型词表。</p>
+<h3 id="s-b6667939f9">只把批大小改为 8，计划更新多少次？<a class="anchor" href="#s-b6667939f9" aria-label="本节链接">#</a></h3>
+<p>每轮有七个微批，前六批组成三组，最后一批在轮末再提交一次。三轮共十二次。最后一组仍按配置除以二，比较实验时也要记录这个变化。</p>
+<h3 id="s-3001149964">验证损失下降后，能否直接把模型当成天气助手？<a class="anchor" href="#s-3001149964" aria-label="本节链接">#</a></h3>
+<p>这些样本只教过短句的延续，没有真实天气观测输入，也没有指令与回复配对。要做助手还要解决任务数据、对话模板和回答监督等问题，这正是下一阶段开始讨论的内容。</p>
+<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
+<p>先按本章 CPU 小规模方案建立可复现基线；在配有兼容 NVIDIA GPU 的环境，可选用 CUDA 加速，通过 <code>python -c &quot;import torch; print(torch.cuda.is_available())&quot;</code> 验证。初次实验宜采用小模型和小 batch，结合显存使用情况逐步扩大配置；训练前记录仓库提交、参数与数据哈希。</p>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
+<ul>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py">trainer/train_pretrain.py</a></p>
+</li>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L141-L156">trainer/trainer_utils.py　行 141–156</a></p>
+</li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><small>← 上一课 · 38</small>验证集、Perplexity 与训练曲线</a></div><div style="text-align:right"><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><small>下一课 · 40 →</small>训练故障定位：Loss、NaN、OOM 与性能</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

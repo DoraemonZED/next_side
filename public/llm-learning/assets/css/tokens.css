@@ -1,0 +1,9 @@
+:root{
+  --ink:#1c2d2e; --paper:#fffefa; --muted:#4e625f; --line:#cbd5cf;
+  --accent:#125c54; --gold:#af4c2c; --wash:#eff5f1; --ochre:#fbf0e2; --canvas:#e8ede8;
+  --serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --mono:Menlo,Consolas,"Liberation Mono",monospace;
+  --roman:Georgia,serif;
+  --reading-size:18px; --reading-line:1.88;
+}

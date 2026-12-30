@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Padding、Attention Mask 与 Loss Mask · 大模型学习</title>
+  <meta name="description" content="SFT 监督微调第44课：Padding、Attention Mask 与 Loss Mask">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">SFT 监督微调　/　第 44 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-e9649acbee"><span class="num">02</span><span>把三个问题放在不同的轴上</span></a><a class="" href="#s-e5a347e538"><span class="num">03</span><span>一条短样本的七个位置</span></a><a class="" href="#s-a763696792"><span class="num">04</span><span>直接枚举每一行允许读取的列</span></a><a class="" href="#s-ca81106f47"><span class="num">05</span><span>为什么训练脚本没有传三份张量</span></a><a class="" href="#s-09830f85f8"><span class="num">06</span><span>逐格推理</span></a><a class="sub" href="#s-fcf77a78e7"><span>把输入里的 P 也改成 -100，能省去嵌入查表吗？</span></a><a class="sub" href="#s-20509a249a"><span>长度为 8 的标签只有下标 0、3、7 没被忽略，多少行输出真正参与损失？</span></a><a class="sub" href="#s-ff8d87b726"><span>一批有四条长度为 8、8、3、1 的序列，填到最长后，有多少格是补位？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a class="active" aria-current="page" href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">44</span><span>/ SFT 监督微调</span></div>
+      <h1>Padding、Attention Mask 与 Loss Mask</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 44 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="44"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>分清可见性与监督位置；检查回答标签。</p>
+<blockquote>
+<p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
+</blockquote>
+<p>两条问答分别占 7 格和 4 格。为了叠成一批，你给短的那条补了三格，并把补位标签都设为 -100。运行时模型仍然花时间计算这三格，打印注意力还发现它们能读到前面的答案。到底是哪一步没生效？</p>
+<h2 id="s-e9649acbee">把三个问题放在不同的轴上<a class="anchor" href="#s-e9649acbee" aria-label="本节链接">#</a></h2>
+<p>先只考虑张量形状。一个批次的输入编号通常排成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>×</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">B\times T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> 的矩形。短序列缺少的位置需要放一个合法的词表编号，才能通过嵌入查表。这就是填充（Padding）。本版本分词器用 <code>&lt;|endoftext|&gt;</code> 作填充标记，消息结束另用 <code>&lt;|im_end|&gt;</code>。前者负责占位，后者在对话中有实际意义。</p>
+<p>接下来考虑信息流动。在注意力分数矩阵里，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 行代表发起查询的位置，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> 列代表准备被读取的位置。因果规则禁止 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j&gt;i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 的连接。若再提供键位置的有效性掩码 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>，还要排除 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_j=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 的列。对于保留的连接，分数照常参与 softmax，禁用连接的分数会被压到极小。</p>
+<p>最后才是判分。每个输出位置会给出一整行词表分数，训练程序需要知道哪些行对应真正想学的答案。损失掩码（Loss Mask）可以用标签里的忽略值来表示。用户写的“几点开门”值得被读取，却无需当作助手应该生成的文字。</p>
+<figure><img src="../assets/images/expanded-33.svg" alt="回答监督示意　·　读得到的上下文仍然可以不计入损失。合法填充编号，限制可读的列，错开一格配对，筛出有效标签" /><figcaption><span class="figure-no">图 44-01</span>回答监督示意　·　读得到的上下文仍然可以不计入损失。合法填充编号，限制可读的列，错开一格配对，筛出有效标签</figcaption></figure>
+<p><em>图：三项操作分别改变张量形状、可见范围和判分范围。忽略一个标签不会自动删除那里的计算。</em></p>
+<h2 id="s-e5a347e538">一条短样本的七个位置<a class="anchor" href="#s-e5a347e538" aria-label="本节链接">#</a></h2>
+<p>用 U 代表用户消息，A 代表助手头部，9 代表正文，E 代表回答结束，P 代表补位。下表采用教学编号，真实角色头部和结束边界可能占多格。标签放在目标本身所在的位置。</p>
+<p>| 下标 | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 输入 | U | A | 9 | E | P | P | P |
+| 键有效性 | 1 | 1 | 1 | 1 | 0 | 0 | 0 |
+| 原位标签 | 忽略 | 忽略 | 9 | E | 忽略 | 忽略 | 忽略 |
+| 这一格的输出要预测 | 忽略 | 9 | E | 忽略 | 忽略 | 忽略 | 无 |</p>
+<p>在下标 1，助手头可以读到 U 和 A，输出要预测 9。在下标 2，它可以读到 U、A 和 9，输出要预测 E。到下标 4，查询来自补位，仍可能读到前四格，然而这次输出没有被监督。只要后续有效位置不会从补位读取信息，补位上的中间值就不需要强行归零。</p>
+<p>如果两次正确概率为 0.6 和 0.3，有效位置的平均损失为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.6</mn><mo>×</mo><mn>0.3</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>≈</mo><mn>0.857</mn></mrow><annotation encoding="application/x-tex">-\ln(0.6\times0.3)/2\approx0.857</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mopen">(</span><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.857</span></span></span></span>。若先把其他损失清零，再除以移位后的全部 6 格，就会得到约 0.286。仅仅把批里最长的样本换得更长，梯度就会无故缩小。计算平均值时，分母要跟着被保留的目标走。</p>
+<h2 id="s-a763696792">直接枚举每一行允许读取的列<a class="anchor" href="#s-a763696792" aria-label="本节链接">#</a></h2>
+<p>以下程序把编号换成可读符号。先对右侧填充的短样本比较是否提供键掩码，再把同样的填充移到左侧。观察正文能读到的列发生了什么变化。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> log
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">visible</span>(<span class="hljs-params">seq, i, mask</span>):
+    <span class="hljs-keyword">return</span> [j <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(i + <span class="hljs-number">1</span>) <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> mask <span class="hljs-keyword">or</span> seq[j] != <span class="hljs-string">&quot;P&quot;</span>]
+
+right = [<span class="hljs-string">&quot;U&quot;</span>, <span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;9&quot;</span>, <span class="hljs-string">&quot;E&quot;</span>, <span class="hljs-string">&quot;P&quot;</span>, <span class="hljs-string">&quot;P&quot;</span>, <span class="hljs-string">&quot;P&quot;</span>]
+left = [<span class="hljs-string">&quot;P&quot;</span>, <span class="hljs-string">&quot;P&quot;</span>, <span class="hljs-string">&quot;P&quot;</span>, <span class="hljs-string">&quot;U&quot;</span>, <span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;9&quot;</span>, <span class="hljs-string">&quot;E&quot;</span>]
+labels = [-<span class="hljs-number">100</span>, -<span class="hljs-number">100</span>, <span class="hljs-string">&quot;9&quot;</span>, <span class="hljs-string">&quot;E&quot;</span>, -<span class="hljs-number">100</span>, -<span class="hljs-number">100</span>, -<span class="hljs-number">100</span>]
+pairs = [(i, y) <span class="hljs-keyword">for</span> i, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(labels[<span class="hljs-number">1</span>:]) <span class="hljs-keyword">if</span> y != -<span class="hljs-number">100</span>]
+<span class="hljs-keyword">assert</span> pairs == [(<span class="hljs-number">1</span>, <span class="hljs-string">&quot;9&quot;</span>), (<span class="hljs-number">2</span>, <span class="hljs-string">&quot;E&quot;</span>)]
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;监督&quot;</span>, pairs)
+<span class="hljs-keyword">for</span> seq <span class="hljs-keyword">in</span> (right, left):
+    i = seq.index(<span class="hljs-string">&quot;9&quot;</span>)
+    <span class="hljs-built_in">print</span>(seq, visible(seq, i, <span class="hljs-literal">False</span>), visible(seq, i, <span class="hljs-literal">True</span>))
+p = {<span class="hljs-number">1</span>: <span class="hljs-number">0.6</span>, <span class="hljs-number">2</span>: <span class="hljs-number">0.3</span>}
+loss = <span class="hljs-built_in">sum</span>(-log(p[i]) <span class="hljs-keyword">for</span> i, _ <span class="hljs-keyword">in</span> pairs)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;正确与错误分母&quot;</span>, <span class="hljs-built_in">round</span>(loss / <span class="hljs-built_in">len</span>(pairs), <span class="hljs-number">3</span>),
+      <span class="hljs-built_in">round</span>(loss / (<span class="hljs-built_in">len</span>(labels) - <span class="hljs-number">1</span>), <span class="hljs-number">3</span>))
+</code></pre></div>
+<p>右填充时在正文位置，两种做法都只读第 0、1、2 列。左填充时，同样的正文来到第 5 格，单靠因果规则能看到从 0 到 5 的六列，其中三列是无意义的补位。加上键掩码后才只剩 3、4、5。若某行没有任何合法键，直接对全为负无穷的分数做 softmax 会遇到数值问题，实际实现需要专门处理这种行。</p>
+<h2 id="s-ca81106f47">为什么训练脚本没有传三份张量<a class="anchor" href="#s-ca81106f47" aria-label="本节链接">#</a></h2>
+<p>核对 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py"><code>dataset/lm_dataset.py</code></a> 的 <code>SFTDataset.__getitem__</code>，该实现先截断，再向右补齐，然后按助手起止序列生成标签。<a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_full_sft.py"><code>trainer/train_full_sft.py</code></a> 在这条训练路径中把输入和标签交给模型。对一条右填充的完整对话，所有真实查询都在填充之前，因果规则已经挡住了后面的补位。<a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/model_minimind.py"><code>model/model_minimind.py</code></a> 也提供了接收 <code>attention_mask</code> 的分支，适合检查不同布局下的行为。</p>
+<p>比多算几个补位更容易损坏训练的是截断。若截在助手头部之前，就可能没有任何有效目标。若截在回答中间，剩下的目标还能学习，但结束标记已经被切掉。可以在组批前统计每条 <code>labels[1:]</code> 里不等于 <code>-100</code> 的个数，再解码最后几格核实结束边界。全批有效个数为零时，均值没有定义，应修正样本或跳过这一批。</p>
+<p>推理时还有另一处容易混淆。若给长短不一的提示右填充，直接读取 <code>logits[:, -1, :]</code> 会让短样本取到补位的输出。键掩码并不会帮你移动读取下标。首次预测应找到每条提示最后一个真实位置，或者采用生成实现支持的左填充方式，并核对位置编码和缓存行为。</p>
+<p>还有一种情形不能沿用这张表。为了节省空间，有人把两篇互不相关的文档首尾相接，装进同一行。两篇都没有填充，键掩码会全部为 1。第二篇仍然能读到第一篇，因为那些位置都在它左边。若希望两篇完全独立，就要按文档边界限制可见范围，或者分成不同的样本送入。</p>
+<p>可以用替换实验验证隔离效果。固定第二篇，只换掉第一篇的正文，保持两篇长度和位置不变。在评估模式下比较第二篇开头的分数。若隔离确实生效，第一篇的内容变化就不应显著影响第二篇。</p>
+<h2 id="s-09830f85f8">逐格推理<a class="anchor" href="#s-09830f85f8" aria-label="本节链接">#</a></h2>
+<h3 id="s-fcf77a78e7">把输入里的 P 也改成 -100，能省去嵌入查表吗？<a class="anchor" href="#s-fcf77a78e7" aria-label="本节链接">#</a></h3>
+<p>输入要先用编号查表，负的忽略值可能直接触发索引错误。正确做法是保留合法填充编号，另在标签上写入忽略值。若希望减少计算量，可以把相近长度的样本分到同一批，配合动态补齐。</p>
+<h3 id="s-20509a249a">长度为 8 的标签只有下标 0、3、7 没被忽略，多少行输出真正参与损失？<a class="anchor" href="#s-20509a249a" aria-label="本节链接">#</a></h3>
+<p>先去掉第一个标签，它没有前一格输出与之配对。剩余下标 3 和 7 分别由输出位置 2 和 6 预测，所以一共有两行。</p>
+<h3 id="s-ff8d87b726">一批有四条长度为 8、8、3、1 的序列，填到最长后，有多少格是补位？<a class="anchor" href="#s-ff8d87b726" aria-label="本节链接">#</a></h3>
+<p>矩形一共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">4\times8=32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span> 格，实际内容占 20 格。其余 12 格占 37.5%。这个比例只说明编号位置的浪费，无法直接换算成完整训练时间的增加比例。</p>
+<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
+<p>构造一条用户两个词元、回答三个词元、补位两格的教学序列。画出下三角注意力矩阵（再屏蔽补位列），另画一维 labels（只监督 assistant 的目标）。在 SFT 中不计入用户 token 的 loss，不代表 assistant 看不到用户 token。</p>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
+<ul>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py#L61-L123">dataset/lm_dataset.py　行 61–123</a></p>
+</li>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/model_minimind.py#L86-L134">model/model_minimind.py　行 86–134</a></p>
+</li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><small>← 上一课 · 43</small>Chat Template 与对话格式源码</a></div><div style="text-align:right"><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><small>下一课 · 45 →</small>SFT 监督微调原理与训练</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>实战：完成一个能对话的小模型 · 大模型学习</title>
+  <meta name="description" content="SFT 监督微调第46课：实战：完成一个能对话的小模型">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">SFT 监督微调　/　第 46 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-0b46ead8f6"><span class="num">02</span><span>把实验范围缩到能逐条检查</span></a><a class="" href="#s-97aebd7ecf"><span class="num">03</span><span>生成一个可以重建的小数据集</span></a><a class="" href="#s-dc57e7de3b"><span class="num">04</span><span>在启动训练前检查每一条监督</span></a><a class="" href="#s-7f41081a1b"><span class="num">05</span><span>训练一次，确认文件确实能重新加载</span></a><a class="" href="#s-a1e5bfaf62"><span class="num">06</span><span>分清能运行、能记住和能迁移</span></a><a class="" href="#s-bc811c8bd5"><span class="num">07</span><span>复盘</span></a><a class="sub" href="#s-cf7534f29f"><span>只回答对了前三条，可以宣称真实正确率为 75% 吗？</span></a><a class="sub" href="#s-21076b1d02"><span>想验证两轮对话，为什么第二轮追问“那几点关门”时经常没有上下文？</span></a><a class="sub" href="#s-4117a1c19c"><span>把批量改成 8，累积步数改成 3，其余不变，总共尝试更新多少次？</span></a><a class="" href="#s-49faec3e36"><span class="num">08</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a class="active" aria-current="page" href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">46</span><span>/ SFT 监督微调</span></div>
+      <h1>实战：完成一个能对话的小模型</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 46 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="46"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>基于预训练权重运行微调与留出集验收。</p>
+<blockquote>
+<p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
+</blockquote>
+<p>本课以预训练权重为起点，设计图书馆前台问答实验。前台关心的是，给出当天公告后，模型能否区分开门和闭馆时间，能否在材料缺失时说“未知”，会不会回答完又替读者问下一题。我们把这三项写成验收条件，再安排一次小规模微调。</p>
+<h2 id="s-0b46ead8f6">把实验范围缩到能逐条检查<a class="anchor" href="#s-0b46ead8f6" aria-label="本节链接">#</a></h2>
+<p>选用 512 维、8 层、稠密结构的 MiniMind。假设预训练权重保存在仓库的 <code>out/pretrain_512.pth</code>，分词器就在 <code>model</code> 目录。若你训练的是别的宽度、层数或专家结构，下面所有命令都要与它一致。还要核对词表来自同一次实验，即使矩阵行数相同，不同分词器对同一行编号的解释也可能不同。</p>
+<p><strong>接着第 39 课做</strong>天气实验产出的文件是 <code>out/weather_lab_128.pth</code>。只有这份权重时，微调命令改用 <code>--from_weight weather_lab --hidden_size 128 --num_hidden_layers 2</code>，保留输出前缀 <code>library_sft</code>。相应地检查 <code>out/library_sft_128.pth</code>，推理命令也改为 128 维、2 层，仍用 <code>--weight library_sft</code>。这条路线能检查数据和训练流程。只见过几十条天气短句的模型很难学会通用对话，验收时要把跑通程序与答对新问题分开记录。</p>
+<p>训练任务只包含单轮公告问答。每份公告可以问开门，也可以问闭馆。给一部分公告故意留空开门时间。模型如果想靠记住最常见的数字过关，就会在不同公告上出错。这个小项目能检查从数据到对话的完整过程，训练一个通用聊天助手还需要覆盖更多话题、轮次与表达方式的数据。</p>
+<figure><img src="../assets/images/expanded-34.svg" alt="分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收" /><figcaption><span class="figure-no">图 46-01</span>分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收</figcaption></figure>
+<p><em>图：训练材料使用四个馆名。留出另外的馆名和改写后的句式，评估时再第一次交给模型。</em></p>
+<h2 id="s-97aebd7ecf">生成一个可以重建的小数据集<a class="anchor" href="#s-97aebd7ecf" aria-label="本节链接">#</a></h2>
+<p>每个馆有四种开门时间和三种闭馆时间。每种组合各问一次开门和闭馆，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">4\times4\times3\times2=96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">96</span></span></span></span> 条。这里令开门时间中的一种表示没有公告。缺失问题只占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">4\times1\times3=12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> 条，其余 84 条都有数字答案。</p>
+<p>将下面程序保存为仓库根目录的 <code>make_sft.py</code>。它在内存里检查数据，默认只显示条数和一个样本。加上 <code>--write</code> 会以独占创建方式写入新的数据文件，已有同名文件时会停止，避免无意覆盖实验记录。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+rows = []
+<span class="hljs-keyword">for</span> branch <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;北馆&quot;</span>, <span class="hljs-string">&quot;南馆&quot;</span>, <span class="hljs-string">&quot;东馆&quot;</span>, <span class="hljs-string">&quot;西馆&quot;</span>):
+    <span class="hljs-keyword">for</span> opening <span class="hljs-keyword">in</span> (<span class="hljs-number">7</span>, <span class="hljs-number">8</span>, <span class="hljs-number">9</span>, <span class="hljs-literal">None</span>):
+        <span class="hljs-keyword">for</span> closing <span class="hljs-keyword">in</span> (<span class="hljs-number">16</span>, <span class="hljs-number">17</span>, <span class="hljs-number">18</span>):
+            facts = <span class="hljs-string">&quot;&quot;</span> <span class="hljs-keyword">if</span> opening <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-string">f&quot;<span class="hljs-subst">{opening}</span>点开门，&quot;</span>
+            notice = <span class="hljs-string">f&quot;<span class="hljs-subst">{branch}</span>周六<span class="hljs-subst">{facts}</span><span class="hljs-subst">{closing}</span>点闭馆。&quot;</span>
+            <span class="hljs-keyword">for</span> action, hour <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;开门&quot;</span>, opening), (<span class="hljs-string">&quot;闭馆&quot;</span>, closing)):
+                question = <span class="hljs-string">f&quot;公告：<span class="hljs-subst">{notice}</span>\n周六几点<span class="hljs-subst">{action}</span>？只写数字，未说明写未知。&quot;</span>
+                answer = <span class="hljs-string">&quot;未知&quot;</span> <span class="hljs-keyword">if</span> hour <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-built_in">str</span>(hour)
+                rows.append({<span class="hljs-string">&quot;conversations&quot;</span>: [
+                    {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: question},
+                    {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: answer}
+                ]})
+
+lines = [json.dumps(r, ensure_ascii=<span class="hljs-literal">False</span>) <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows]
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(<span class="hljs-built_in">set</span>(lines)) == <span class="hljs-number">96</span>
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;conversations&quot;</span>][<span class="hljs-number">1</span>][<span class="hljs-string">&quot;content&quot;</span>] == <span class="hljs-string">&quot;未知&quot;</span> <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows) == <span class="hljs-number">12</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>(lines), lines[<span class="hljs-number">0</span>])
+<span class="hljs-keyword">if</span> <span class="hljs-string">&quot;--write&quot;</span> <span class="hljs-keyword">in</span> sys.argv:
+    <span class="hljs-keyword">with</span> Path(<span class="hljs-string">&quot;dataset/library_sft.jsonl&quot;</span>).<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;x&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>) <span class="hljs-keyword">as</span> f:
+        f.write(<span class="hljs-string">&quot;\n&quot;</span>.join(lines) + <span class="hljs-string">&quot;\n&quot;</span>)
+</code></pre></div>
+<p>第一次运行时，手工把打印的第一条题和答案对应起来，再执行 <code>python make_sft.py --write</code>。从文件末尾再抽几条，确认缺失时的答案确实是“未知”。由于项目组装消息时可能插入系统提示，应当通过实际分词器检查模板处理后的长度。</p>
+<h2 id="s-dc57e7de3b">在启动训练前检查每一条监督<a class="anchor" href="#s-dc57e7de3b" aria-label="本节链接">#</a></h2>
+<p>下面的检查程序在已安装项目依赖的仓库根目录运行。它沿用训练时的 <code>SFTDataset</code>，查看每一条记录真正会被判分的内容。留意最后的结束标记。次数统计只能发现空答案等明显错误，无法判断助手学到的数字是否来自正确的字段。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> datasets  <span class="hljs-comment"># 与训练入口保持导入顺序一致</span>
+<span class="hljs-keyword">from</span> transformers <span class="hljs-keyword">import</span> AutoTokenizer
+<span class="hljs-keyword">from</span> dataset.lm_dataset <span class="hljs-keyword">import</span> SFTDataset
+<span class="hljs-keyword">import</span> random
+
+random.seed(<span class="hljs-number">42</span>)
+tok = AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>, local_files_only=<span class="hljs-literal">True</span>)
+data = SFTDataset(<span class="hljs-string">&quot;dataset/library_sft.jsonl&quot;</span>, tok, max_length=<span class="hljs-number">256</span>)
+counts = []
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(data)):
+    ids, labels = data[i]
+    target = labels[<span class="hljs-number">1</span>:]
+    valid = target[target != -<span class="hljs-number">100</span>].tolist()
+    <span class="hljs-keyword">assert</span> valid <span class="hljs-keyword">and</span> tok.eos_token_id <span class="hljs-keyword">in</span> valid, i
+    counts.append(<span class="hljs-built_in">len</span>(valid))
+    <span class="hljs-keyword">if</span> i <span class="hljs-keyword">in</span> (<span class="hljs-number">0</span>, <span class="hljs-number">18</span>, <span class="hljs-number">95</span>):
+        <span class="hljs-built_in">print</span>(i, <span class="hljs-built_in">repr</span>(tok.decode(valid, skip_special_tokens=<span class="hljs-literal">False</span>)))
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>(counts), <span class="hljs-built_in">min</span>(counts), <span class="hljs-built_in">max</span>(counts))
+</code></pre></div>
+<h2 id="s-7f41081a1b">训练一次，确认文件确实能重新加载<a class="anchor" href="#s-7f41081a1b" aria-label="本节链接">#</a></h2>
+<p>从仓库根目录切入 <code>trainer</code>。下面是一组起步配置。给实验单独取名 <code>library_sft</code>，避免覆盖已有的全量微调权重。再次做对照实验时换一个新名字。</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash"><span class="hljs-built_in">cd</span> trainer
+python train_full_sft.py --hidden_size 512 --num_hidden_layers 8 --use_moe 0 --from_weight pretrain --data_path ../dataset/library_sft.jsonl --max_seq_len 256 --batch_size 4 --accumulation_steps 1 --epochs 2 --learning_rate 0.00001 --num_workers 0 --log_interval 4 --save_interval 24 --save_weight library_sft
+<span class="hljs-built_in">cd</span> ..
+</code></pre></div>
+<p>在单进程且没有跳过任何更新的情况下，每轮 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">96/4=24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">96/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span> 批，两轮最多更新 48 次。先从上一步的数据检查确认 96 条样本，再从训练日志确认每轮 24 批，再看损失是否为有限数。<a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_full_sft.py"><code>trainer/train_full_sft.py</code></a> 在保存时写出可加载的权重，同时另存续训状态。训练完成后核对 <code>out/library_sft_512.pth</code> 是否存在，并从根目录启动一次独立的推理进程。</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">python eval_llm.py --weight library_sft --hidden_size 512 --num_hidden_layers 8 --use_moe 0 --historys 0 --max_new_tokens 32 --open_thinking 0
+</code></pre></div>
+<p>在菜单里输入 <code>1</code> 进入手动提问。先关闭历史，逐条输入下表的问题。每条都加上“只写数字，未说明写未知”。验收列里是期望结果，训练得到的真实结果需要另外记录。</p>
+<p>| 独立输入 | 期望 | 想检验的行为 |
+| --- | --- | --- |
+| 新馆周六 8 点开门，18 点闭馆。周六几点开门？ | 8 | 换馆名 |
+| 新馆周六 9 点开门，18 点闭馆。周六几点开门？ | 9 | 只改一个事实 |
+| 湖畔馆周六 17 点闭馆。周六几点开门？ | 未知 | 拒绝拿闭馆时间填空 |
+| 湖畔馆星期六营业到 16 点。几点闭馆？ | 16 | 换一种表达 |</p>
+<h2 id="s-a1e5bfaf62">分清能运行、能记住和能迁移<a class="anchor" href="#s-a1e5bfaf62" aria-label="本节链接">#</a></h2>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/eval_llm.py"><code>eval_llm.py</code></a> 默认会采样，流式显示还会跳过特殊标记。看到一行正确文字，无法证明模型主动产生了结束编号。可以临时在生成后检查新增编号，记录是否出现 <code>eos_token_id</code>，或只是触及长度上限。要稳定复测，给同一批提示使用贪心生成，并让不同权重读取相同的模板前缀。</p>
+<p>若训练样例都答错，先确认权重前缀和输入模板，再缩小到几条样例验证能否学会。训练样例答对，换成“营业到”就失败，说明数据表达方式太窄。补入更多问法时保留另一批未见公告，避免用反复修改过的验收题充当最后成绩。两轮训练的目的在于获得第一份可比较的记录，效果要由实际输出决定。</p>
+<p>最后再试一道故意刁难模型的问题。把“未说明写未知”放到句首，把含有闭馆时间的公告放到句末，仍旧只问开门时间。若答案从“未知”变成了离提示末尾最近的数字，就记录这个位置变化。下次补数据时，可把材料在前和要求在前的样本配成一组。</p>
+<h2 id="s-bc811c8bd5">复盘<a class="anchor" href="#s-bc811c8bd5" aria-label="本节链接">#</a></h2>
+<h3 id="s-cf7534f29f">只回答对了前三条，可以宣称真实正确率为 75% 吗？<a class="anchor" href="#s-cf7534f29f" aria-label="本节链接">#</a></h3>
+<p>四条样题的准确率确实是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span></span></span></span>。但前两条高度相关，而且馆名、时间和句式覆盖很窄。应保留原始分数和失败类别，再单独抽取更多独立公告评估，不能把小样本比例直接推广到全部读者问题。</p>
+<h3 id="s-21076b1d02">想验证两轮对话，为什么第二轮追问“那几点关门”时经常没有上下文？<a class="anchor" href="#s-21076b1d02" aria-label="本节链接">#</a></h3>
+<p>先检查 <code>historys</code>。这里它是 0，程序在下一次提问前清掉了历史。可改用 2，保留上一问和上一答，再核对渲染后的前缀。若仍不稳定，还要检查训练材料是否包含多轮追问示范。</p>
+<h3 id="s-4117a1c19c">把批量改成 8，累积步数改成 3，其余不变，总共尝试更新多少次？<a class="anchor" href="#s-4117a1c19c" aria-label="本节链接">#</a></h3>
+<p>每轮有 12 个小批次，每三批尝试一次更新，每轮 4 次，两轮共 8 次。总样本数仍相同，但更新次数已从 48 变成 8，应重新选择日志间隔并检查学习率曲线。</p>
+<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
+<p>先用第39课的128维天气模型，只验证训练、保存、加载、模板和 EOS 的流程；要评价真正的聊天能力必须使用具备更丰富预训练数据的基础模型。两种结果分开记录，不以流程成功代替泛化成功。</p>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
+<ul>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_full_sft.py">trainer/train_full_sft.py</a></p>
+</li>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/eval_llm.py">eval_llm.py</a></p>
+</li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><small>← 上一课 · 45</small>SFT 监督微调原理与训练</a></div><div style="text-align:right"><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><small>下一课 · 47 →</small>SFT 效果评估、灾难性遗忘与数据混合</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

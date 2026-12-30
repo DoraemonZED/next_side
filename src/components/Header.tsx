@@ -37,9 +37,10 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { LoginDialog } from '@/components/LoginDialog'
 
-const navItems = [
+const navItems: { name: string; href: string; standalone?: boolean }[] = [
   { name: '首页', href: '/' },
   { name: '博客', href: '/blog' },
+  { name: '大模型学习', href: '/llm-learning/', standalone: true },
   { name: '游戏', href: '/games' },
   { name: '简历', href: '/resume' },
 ]
@@ -200,8 +201,9 @@ export function Header({ initialAuthState }: HeaderProps) {
                 <SheetTitle className="text-left text-primary font-bold">AWEI 导航</SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-4 mt-8">
-                {navItems.map((item) => (
-                  <Link
+                {navItems.map((item) => {
+                  const NavLink = item.standalone ? 'a' : Link
+                  return <NavLink
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsOpen(false)}
@@ -211,8 +213,8 @@ export function Header({ initialAuthState }: HeaderProps) {
                     )}
                   >
                     {item.name}
-                  </Link>
-                ))}
+                  </NavLink>
+                })}
               </nav>
             </SheetContent>
           </Sheet>
@@ -222,21 +224,22 @@ export function Header({ initialAuthState }: HeaderProps) {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-4">
-            {navItems.map((item) => (
-              <Link
+          <nav className="hidden md:flex items-center space-x-4 lg:space-x-6 text-sm font-medium ml-3 lg:ml-4">
+            {navItems.map((item) => {
+              const NavLink = item.standalone ? 'a' : Link
+              return <NavLink
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'site-header__link transition-colors relative py-1',
+                  'site-header__link transition-colors relative py-1 whitespace-nowrap',
                   (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) 
                     ? 'text-foreground after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-primary' 
                     : 'text-muted-foreground'
                 )}
               >
                 {item.name}
-              </Link>
-            ))}
+              </NavLink>
+            })}
           </nav>
         </div>
 

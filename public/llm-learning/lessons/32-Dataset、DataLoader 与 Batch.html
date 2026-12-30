@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dataset、DataLoader 与 Batch · 大模型学习</title>
+  <meta name="description" content="从零预训练第32课：Dataset、DataLoader 与 Batch">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">从零预训练　/　第 32 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-45cc161349"><span class="num">02</span><span>沿着一次取数请求走</span></a><a class="" href="#s-d3b3637f85"><span class="num">03</span><span>把两条样本放到同一张纸上</span></a><a class="" href="#s-c0ca1015f5"><span class="num">04</span><span>数清一轮里有几个批次</span></a><a class="" href="#s-0eb467301b"><span class="num">05</span><span>在标准库里重演采样和堆叠</span></a><a class="" href="#s-bc73689934"><span class="num">06</span><span>调整加载进程之前，先定位真正的等待</span></a><a class="" href="#s-7c8c16a140"><span class="num">07</span><span>用编号检查恢复逻辑</span></a><a class="sub" href="#s-8e84ae1f14"><span>十三条记录，每批五条，跳过两批后还读到几条？</span></a><a class="sub" href="#s-b9b6c5e318"><span>采样顺序不变，加载进程数增加，理论上会多出几次优化器更新？</span></a><a class="sub" href="#s-71c21a572c"><span>上表两条样本在移位后各有几个有效目标？</span></a><a class="" href="#s-49faec3e36"><span class="num">08</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a class="active" aria-current="page" href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">32</span><span>/ 从零预训练</span></div>
+      <h1>Dataset、DataLoader 与 Batch</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 32 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="32"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>用真实 Dataset 的 getitem 理解 Batch 与 Tensor。</p>
+<blockquote>
+<p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
+</blockquote>
+<p>某次训练只有七条样本，日志却只有三个批次。你把加载进程从零调到四，日志依然只有三个批次。接着你想从第二批恢复训练，发现程序又把第一条样本读了一遍。究竟谁负责决定样本顺序，谁负责把数据拼起来？</p>
+<h2 id="s-45cc161349">沿着一次取数请求走<a class="anchor" href="#s-45cc161349" aria-label="本节链接">#</a></h2>
+<p>把每条样本想成一对等长整数向量。给定编号 4，<code>PretrainDataset</code> 会取出第 5 条记录并完成分词、补齐和标签制作。它并不知道自己今天是第几个被读到的。当前批次还有谁参与、下一批从哪个编号开始，这些问题由上游的采样过程决定。</p>
+<p>看看 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L151-L161"><code>trainer/train_pretrain.py</code></a>。在单进程训练中，每轮开始时先根据种子生成一次随机排列。排列只是一串整数，生成它时无需把所有样本都堆进显存。程序将索引序列交给 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L158-L183"><code>trainer/trainer_utils.py</code></a> 里的 <code>SkipBatchSampler</code>。该对象负责按给定大小分组，还能在需要恢复时跳过已经完成的整批。</p>
+<figure><img src="../assets/images/expanded-23.svg" alt="一个批次三条记录　·　相同位置沿批次轴对齐。排列样本编号，每三个分一组，逐条读取样本，叠成两张表" /><figcaption><span class="figure-no">图 32-01</span>一个批次三条记录　·　相同位置沿批次轴对齐。排列样本编号，每三个分一组，逐条读取样本，叠成两张表</figcaption></figure>
+<p><em>图：采样对象先确定本批有哪些记录，数据集按编号制作样本，加载器将输入和标签分别堆叠。</em></p>
+<p>举个具体例子。七个编号的顺序暂定为 [4,1,6,0,2,5,3]。每批三个，第一组读第 4、1、6 号，第二组读第 0、2、5 号，最后只剩第 3 号。这个版本的采样器会交付最后一小批。若把「跳过一批」误写为「跳过第一个编号」，就会把剩下的记录重新组合，得到与原来不同的训练历史。</p>
+<h2 id="s-d3b3637f85">把两条样本放到同一张纸上<a class="anchor" href="#s-d3b3637f85" aria-label="本节链接">#</a></h2>
+<p>上一课每条样本的最大长度为 8。为了便于画表，先把本课的长度改为 6。假设第一条正文有三枚，第二条有两枚。分别经过数据集后，都已经带上开头、结束和补位。</p>
+<p>| 内容 | 位置 0 | 位置 1 | 位置 2 | 位置 3 | 位置 4 | 位置 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 第一条输入 | 1 | 6 | 5 | 7 | 2 | 0 |
+| 第二条输入 | 1 | 4 | 8 | 2 | 0 | 0 |
+| 第一条标签 | 1 | 6 | 5 | 7 | 2 | −100 |
+| 第二条标签 | 1 | 4 | 8 | 2 | −100 | −100 |</p>
+<p>加载器默认的整理逻辑会沿新的批次维，把两个输入张量堆叠为 [2,6]，再把两个标签张量堆叠为另一个 [2,6]。输入和标签按成员分别归组，各自的列序不会变化。若你拿到的是十二项的一维长向量，很可能误用了拼接，丢掉了样本边界。</p>
+<p>这一步也解释了定长补齐的实用意义。若两条输入分别长五和四，直接堆叠就没有整齐的矩形可用。可以在取出每一条时固定补齐，也可以等看到同一批次的所有样本后再补到本批最长。后者需要自定义整理逻辑，使输入、标签以及可能使用的掩码一起对齐。</p>
+<h2 id="s-c0ca1015f5">数清一轮里有几个批次<a class="anchor" href="#s-c0ca1015f5" aria-label="本节链接">#</a></h2>
+<p>设样本数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span>，每批计划拿 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span> 条。把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> 除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span>，商是完整批次数，余数表示最后是否还有样本。保留尾批时，总批次数就是向上取整。断点里记着此前跳过的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 批，实际还需要读取的数量就相应减少。</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo fence="true">⌈</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo fence="true">⌉</mo></mrow><mo separator="true">,</mo><mspace width="2em"/><msub><mi>M</mi><mtext>剩余</mtext></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>M</mi><mo>−</mo><mi>s</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">M=\left\lceil N/B\right\rceil,\qquad M_{\text{剩余}}=\max(0,M-s).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">⌈</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose delimcenter" style="top:0em;">⌉</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord cjk_fallback mtight">剩余</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span>
+<p>本例中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>7</mn><mo separator="true">,</mo><mi>B</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">N=7,B=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>，所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">M=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>。跳过一批后剩下两批，第一批三条、第二批一条，共四条。四条记录与两批数据是两个不同的计量单位。若把前者直接当作循环次数，进度条和后面的学习率都会错位。</p>
+<h2 id="s-0eb467301b">在标准库里重演采样和堆叠<a class="anchor" href="#s-0eb467301b" aria-label="本节链接">#</a></h2>
+<p>下面故意固定排列，排除不同随机数生成器带来的差异。样本的第二个坐标直接记录它来自哪一行，因此即使在批次拼好后，也能追溯到原始编号。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> math <span class="hljs-keyword">import</span> ceil
+
+order = [<span class="hljs-number">4</span>, <span class="hljs-number">1</span>, <span class="hljs-number">6</span>, <span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>, <span class="hljs-number">3</span>]
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sample</span>(<span class="hljs-params">i</span>):
+    x = [<span class="hljs-number">1</span>, <span class="hljs-number">10</span> + i, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>]
+    y = [t <span class="hljs-keyword">if</span> t <span class="hljs-keyword">else</span> -<span class="hljs-number">100</span> <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> x]
+    <span class="hljs-keyword">return</span> x, y
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">batches</span>(<span class="hljs-params">indices, size, skip=<span class="hljs-number">0</span></span>):
+    <span class="hljs-keyword">for</span> start <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(skip * size, <span class="hljs-built_in">len</span>(indices), size):
+        group = indices[start:start + size]
+        xs, ys = <span class="hljs-built_in">zip</span>(*(sample(i) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> group))
+        <span class="hljs-keyword">yield</span> group, <span class="hljs-built_in">list</span>(xs), <span class="hljs-built_in">list</span>(ys)
+
+all_batches = <span class="hljs-built_in">list</span>(batches(order, <span class="hljs-number">3</span>))
+resumed = <span class="hljs-built_in">list</span>(batches(order, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>))
+<span class="hljs-keyword">for</span> group, xs, ys <span class="hljs-keyword">in</span> all_batches:
+    <span class="hljs-built_in">print</span>(group, (<span class="hljs-built_in">len</span>(xs), <span class="hljs-built_in">len</span>(xs[<span class="hljs-number">0</span>])), xs, ys)
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(all_batches) == ceil(<span class="hljs-built_in">len</span>(order) / <span class="hljs-number">3</span>)
+<span class="hljs-keyword">assert</span> resumed == all_batches[<span class="hljs-number">1</span>:]
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">sorted</span>(i <span class="hljs-keyword">for</span> g, _, _ <span class="hljs-keyword">in</span> all_batches <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> g) == <span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">7</span>))
+</code></pre></div>
+<p>试着将组大小从 3 改成 4，同时在恢复分支仍然跳过一批。原先已经处理的是三个编号，新设置却会跳过四个。哪一条记录被漏掉了？把两次执行的 <code>group</code> 并排看，就能找出这条不该跳过的记录。这也是为什么复现训练需要保存批大小和数据顺序。</p>
+<h2 id="s-bc73689934">调整加载进程之前，先定位真正的等待<a class="anchor" href="#s-bc73689934" aria-label="本节链接">#</a></h2>
+<p>在真实的 <code>DataLoader</code> 中，<code>num_workers=0</code> 便于单进程调试，格式错误通常能直接追到出错的样本。增大这个数后，多个工作进程可以准备接下来要用的数据。它们不会把一个模型变成多个模型，也不会直接改变每批的目标条数。</p>
+<p>测量时，先排除第一个批次里可能发生的文件读取、缓存构建和进程启动。随后分别记录取下一批所等待的时间、设备传输时间和模型计算时间。若模型计算已经占去了绝大多数时间，继续提高读取并发未必有收益。反过来，若取数等待很长，先检查分词、磁盘访问与重复解析。</p>
+<p>多设备训练时，当前项目还会使用分布式采样器给不同进程分配样本。此时应按各进程实际收到的编号数量计算本地批次，遇到不能均分的训练集，还要留意为对齐进程而出现的重复项。先把单进程的七条记录跑清楚，再尝试多个进程，是查清这些细节的好办法。</p>
+<h2 id="s-7c8c16a140">用编号检查恢复逻辑<a class="anchor" href="#s-7c8c16a140" aria-label="本节链接">#</a></h2>
+<h3 id="s-8e84ae1f14">十三条记录，每批五条，跳过两批后还读到几条？<a class="anchor" href="#s-8e84ae1f14" aria-label="本节链接">#</a></h3>
+<p>先得到 5、5、3 三组。前两组共十条已经处理，因此剩下的是一批三条。若代码总按固定批大小创建张量，尾批就可能形状不匹配。</p>
+<h3 id="s-b9b6c5e318">采样顺序不变，加载进程数增加，理论上会多出几次优化器更新？<a class="anchor" href="#s-b9b6c5e318" aria-label="本节链接">#</a></h3>
+<p>在这里的确定性数据集和有序交付设置下，批次划分没有变化。若训练循环和累积设置也不变，就不会因此增加更新次数。</p>
+<h3 id="s-71c21a572c">上表两条样本在移位后各有几个有效目标？<a class="anchor" href="#s-71c21a572c" aria-label="本节链接">#</a></h3>
+<p>先忽略第一列标签，再数剩余列中非 −100 的项，第一条有四个，第二条有三个。这个批次共有七个有效预测目标。它与批大小为二、每行六列可以同时成立。</p>
+<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
+<p>用 <code>DataLoader(ds,batch_size=2,shuffle=False,num_workers=0)</code> 取第一批，打印 <code>type(batch)</code> 和每项的 <code>.shape</code>、<code>.dtype</code>。在 Windows 上先关闭多进程，等逻辑正确后再增加 worker；多进程入口用 <code>if __name__ == '__main__':</code> 保护。</p>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
+<ul>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L151-L161">trainer/train_pretrain.py　行 151–161</a></p>
+</li>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L158-L183">trainer/trainer_utils.py　行 158–183</a></p>
+</li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><small>← 上一课 · 31</small>文本 Token 化与训练数据构造</a></div><div style="text-align:right"><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><small>下一课 · 33 →</small>Epoch、Step、微批与训练循环</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

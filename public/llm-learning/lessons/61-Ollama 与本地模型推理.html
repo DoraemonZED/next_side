@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ollama 与本地模型推理 · 大模型学习</title>
+  <meta name="description" content="推理与部署第61课：Ollama 与本地模型推理">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">推理与部署　/　第 61 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-5cb4c33bba"><span class="num">02</span><span>一个回答背后的三层约定</span></a><a class="" href="#s-8e22b38f30"><span class="num">03</span><span>先检查 MiniMind 能走哪条加载路径</span></a><a class="" href="#s-8a58f3b219"><span class="num">04</span><span>一次可控的本地调用</span></a><a class="" href="#s-2a14fbf202"><span class="num">05</span><span>拆开冷启动与逐词速度</span></a><a class="" href="#s-85fab4e164"><span class="num">06</span><span>练习与解答</span></a><a class="sub" href="#s-850c0fb998"><span>模型可以回答，却反复打印角色标签，先查什么？</span></a><a class="sub" href="#s-30bc36a911"><span>用现成模型跑通接口，能证明 MiniMind 权重可导入吗？</span></a><a class="sub" href="#s-a4fa0bef47"><span>首次总耗时 6 秒，再次为 2 秒，能否说逐词速度提升了三倍？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">推理与部署 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">57</span><span>自回归生成：逐 Token 预测</span></a><a href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="num">58</span><span>KV Cache：缓存机制与推理加速</span></a><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="num">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="num">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a class="active" aria-current="page" href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="num">61</span><span>Ollama 与本地模型推理</span></a><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="num">62</span><span>vLLM 与高性能推理</span></a><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="num">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">61</span><span>/ 推理与部署</span></div>
+      <h1>Ollama 与本地模型推理</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 61 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="61"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>理解模型格式转换、Modelfile、模板和本地 API。</p>
+<blockquote>
+<p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
+</blockquote>
+<p>本地已经有训练完的 MiniMind 权重，还有一个能在 Ollama 中运行的聊天模型。把两个文件放到同一个文件夹里，能否用相同的命令加载？先把文件、加载器和请求协议拆开，再做一次可以复核的本地推理。</p>
+<h2 id="s-5cb4c33bba">一个回答背后的三层约定<a class="anchor" href="#s-5cb4c33bba" aria-label="本节链接">#</a></h2>
+<p>权重文件记录了很多张矩阵，却未必描述如何连接它们。推理引擎要知道层数、注意力头数、RoPE 参数、归一化位置以及如何解释每个权重名。分词器还要把输入映射到训练时的编号。最后，对话模板要把用户消息和助手开头拼成训练时见过的形式。</p>
+<figure><img src="../assets/images/expanded-44.svg" alt="同一组模拟请求的两种时间口径。用户消息，套对话模板，编码后推理，解码新词元" /><figcaption><span class="figure-no">图 61-01</span>同一组模拟请求的两种时间口径。用户消息，套对话模板，编码后推理，解码新词元</figcaption></figure>
+<p><em>图：把一次回答分成四段。排查异常时，先确定是输入前缀不同、模型计算不同，还是返回字段读错。</em></p>
+<p>设训练词表把「蓝」放在第 31 行，另一个分词器却把它编成 47。即使两张词表恰好都有 6400 行，读取的向量仍不同。更隐蔽的是，词表相同而助手起始标记缺失，模型可能继续模仿用户发言。先对照一条短句的完整输入编号，比盲目调温度更能缩小范围。</p>
+<h2 id="s-8e22b38f30">先检查 MiniMind 能走哪条加载路径<a class="anchor" href="#s-8e22b38f30" aria-label="本节链接">#</a></h2>
+<p>本书指定提交的 <code>scripts/convert_model.py</code> 中有两种有用的导出思路。<code>convert_torch2transformers_minimind</code> 保留项目自己的模型类；<code>convert_torch2transformers</code> 尝试按稠密或专家结构构造对应的 Qwen3 系列对象。先查看实际配置和权重映射。把文件后缀改成 <code>.gguf</code> 不会产生新格式。</p>
+<p>Ollama 的导入文档描述了通过 <code>Modelfile</code> 引用兼容的 GGUF 或受支持的模型目录。一个转换成功的 Transformers 目录仍需验证目标引擎是否识别架构、分词器和量化格式。这里分成两步实验。先用本机已有、能够运行的模型验证 HTTP 调用，再在具备兼容导出文件时核对自己的模型。</p>
+<p>| 手里的材料 | 下一项检查 | 通过的依据 |
+| --- | --- | --- |
+| MiniMind 的 .pth | 用相符配置在原项目加载 | 权重键、形状与前向结果一致 |
+| 已导出的模型目录 | 核对架构、词表、特殊编号和模板 | 相同输入得到可解释的候选排序 |
+| 已注册的本地模型 | 查看名称和版本，再发一条短请求 | 有响应、能结束，字段和模板符合预期 |</p>
+<h2 id="s-8a58f3b219">一次可控的本地调用<a class="anchor" href="#s-8a58f3b219" aria-label="本节链接">#</a></h2>
+<p>下面的客户端要求本机已运行 Ollama，并且已有一个本地聊天模型。在终端设置环境变量 <code>LOCAL_MODEL</code>，值要与本机模型清单中的完整名称相同。此例没有拉取模型的步骤。请求只包含一道无敏感信息的算术题。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> json, os
+<span class="hljs-keyword">from</span> urllib.request <span class="hljs-keyword">import</span> Request, urlopen
+
+base = <span class="hljs-string">&quot;http://127.0.0.1:11434/api/&quot;</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ask</span>(<span class="hljs-params">endpoint, payload=<span class="hljs-literal">None</span></span>):
+    raw = <span class="hljs-literal">None</span> <span class="hljs-keyword">if</span> payload <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> json.dumps(payload).encode()
+    req = Request(base + endpoint, data=raw,
+                  headers={<span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>})
+    <span class="hljs-keyword">with</span> urlopen(req, timeout=<span class="hljs-number">90</span>) <span class="hljs-keyword">as</span> r:
+        <span class="hljs-keyword">return</span> json.load(r)
+
+name = os.environ[<span class="hljs-string">&quot;LOCAL_MODEL&quot;</span>]
+items = ask(<span class="hljs-string">&quot;tags&quot;</span>)[<span class="hljs-string">&quot;models&quot;</span>]
+<span class="hljs-keyword">if</span> name <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> {m.get(<span class="hljs-string">&quot;name&quot;</span>) <span class="hljs-keyword">or</span> m.get(<span class="hljs-string">&quot;model&quot;</span>) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> items}:
+    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;请先核对本机模型清单&quot;</span>)
+reply = ask(<span class="hljs-string">&quot;chat&quot;</span>, {
+    <span class="hljs-string">&quot;model&quot;</span>: name, <span class="hljs-string">&quot;stream&quot;</span>: <span class="hljs-literal">False</span>,
+    <span class="hljs-string">&quot;messages&quot;</span>: [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;只写出 7 加 5 的结果&quot;</span>}],
+    <span class="hljs-string">&quot;options&quot;</span>: {<span class="hljs-string">&quot;temperature&quot;</span>: <span class="hljs-number">0</span>, <span class="hljs-string">&quot;num_predict&quot;</span>: <span class="hljs-number">32</span>}
+})
+<span class="hljs-built_in">print</span>(reply[<span class="hljs-string">&quot;message&quot;</span>][<span class="hljs-string">&quot;content&quot;</span>], reply.get(<span class="hljs-string">&quot;done_reason&quot;</span>))
+</code></pre></div>
+<p><code>/api/chat</code> 接收消息数组，答案在 <code>message.content</code>。若使用 <code>/api/generate</code> 传入一个提示字符串，常规生成文本位于 <code>response</code>。这里关闭流式返回，让客户端一次解析完整 JSON。启用流式输出时需要逐条收集消息片段，再读最后的统计字段。</p>
+<h2 id="s-2a14fbf202">拆开冷启动与逐词速度<a class="anchor" href="#s-2a14fbf202" aria-label="本节链接">#</a></h2>
+<p>模型刚载入时总耗时可能主要花在读权重。记录冷请求，再在模型仍驻留时重复同样的提示。用生成数量除以生成耗时，得到解码速度。Ollama 的耗时字段以纳秒计。以下输入完全手造，只用来练习统计。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">rate</span>(<span class="hljs-params">count, duration_ns</span>):
+    <span class="hljs-keyword">if</span> duration_ns &lt;= <span class="hljs-number">0</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">return</span> count * <span class="hljs-number">1_000_000_000</span> / duration_ns
+
+sample = <span class="hljs-built_in">dict</span>(eval_count=<span class="hljs-number">24</span>, eval_duration=<span class="hljs-number">800_000_000</span>,
+              total_duration=<span class="hljs-number">2_400_000_000</span>)
+decode = rate(sample[<span class="hljs-string">&quot;eval_count&quot;</span>], sample[<span class="hljs-string">&quot;eval_duration&quot;</span>])
+overall = rate(sample[<span class="hljs-string">&quot;eval_count&quot;</span>], sample[<span class="hljs-string">&quot;total_duration&quot;</span>])
+<span class="hljs-keyword">assert</span> decode == <span class="hljs-number">30</span> <span class="hljs-keyword">and</span> overall == <span class="hljs-number">10</span>
+<span class="hljs-keyword">assert</span> rate(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>) <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>
+<span class="hljs-built_in">print</span>(decode, overall)
+</code></pre></div>
+<p>同一组数字得到每秒 30 和 10 个词元。前者关注解码，后者把装载、提示处理等时间也放进分母。若问题很长而答案极短，用户可能更在意等多久才看到第一个字。测首个有效输出的等待时间要用流式客户端计时，不能从一份非流式最终响应精确还原。</p>
+<h2 id="s-85fab4e164">练习与解答<a class="anchor" href="#s-85fab4e164" aria-label="本节链接">#</a></h2>
+<h3 id="s-850c0fb998">模型可以回答，却反复打印角色标签，先查什么？<a class="anchor" href="#s-850c0fb998" aria-label="本节链接">#</a></h3>
+<p>对照训练时的对话模板，检查消息是否已被手动序列化后又套了一遍模板。再核对助手起始符、结束编号和解码时是否保留特殊词元。</p>
+<h3 id="s-30bc36a911">用现成模型跑通接口，能证明 MiniMind 权重可导入吗？<a class="anchor" href="#s-30bc36a911" aria-label="本节链接">#</a></h3>
+<p>这只验证了本机服务、请求格式与客户端解析。还需确认目标模型架构可加载，再对照固定输入的分词、首步候选和停止条件。</p>
+<h3 id="s-a4fa0bef47">首次总耗时 6 秒，再次为 2 秒，能否说逐词速度提升了三倍？<a class="anchor" href="#s-a4fa0bef47" aria-label="本节链接">#</a></h3>
+<p>还缺两次的实际输出数和生成耗时。若它们相同，变化可能只在模型载入或提示缓存。分项报告冷启动、预填充和解码才能判断。</p>
+<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
+<p>先通过固定输入在 PyTorch 原模型中记录输出，再转换为推理引擎支持的兼容格式；确认架构、词表映射与 chat template 被保留。Ollama 能运行多个模型格式不是把任意 .pth 文件直接当可用模型。</p>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
+<ul>
+<li>
+<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/scripts/convert_model.py">scripts/convert_model.py</a></p>
+</li>
+<li>
+<p><a href="https://docs.ollama.com/import">Ollama 模型导入与支持范围</a></p>
+</li>
+<li>
+<p><a href="https://docs.ollama.com/api/tags">列出已有模型</a></p>
+</li>
+<li>
+<p><a href="https://docs.ollama.com/api/chat">对话请求</a></p>
+</li>
+<li>
+<p><a href="https://docs.ollama.com/api/generate">生成请求与计时字段</a></p>
+</li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><small>← 上一课 · 60</small>推理量化：INT8、INT4 与 GGUF</a></div><div style="text-align:right"><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><small>下一课 · 62 →</small>vLLM 与高性能推理</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

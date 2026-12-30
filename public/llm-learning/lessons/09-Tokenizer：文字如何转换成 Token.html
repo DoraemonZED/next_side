@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tokenizer：文字如何转换成 Token · 大模型学习</title>
+  <meta name="description" content="Transformer 原理第09课：Tokenizer：文字如何转换成 Token">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">Transformer 原理　/　第 09 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-e34fb07950"><span class="num">01</span><span>第二阶段：Transformer 原理</span></a><a class="" href="#s-611888efe0"><span class="num">02</span><span>一、Tokenizer 到底做什么？</span></a><a class="" href="#s-5b80ec6fea"><span class="num">03</span><span>二、Token 到底是什么？</span></a><a class="sub" href="#s-f0a47727f0"><span>词表（Vocabulary）是什么？</span></a><a class="" href="#s-cb79fba4a9"><span class="num">04</span><span>三、为什么不直接按单词切分？</span></a><a class="" href="#s-8b41e66819"><span class="num">05</span><span>四、BPE 是怎么工作的？</span></a><a class="sub" href="#s-16ccd3b3a6"><span>BPE 有什么好处？</span></a><a class="" href="#s-61d2672fcc"><span class="num">06</span><span>五、Token 数量为什么重要？</span></a><a class="" href="#s-f7afcc12cf"><span class="num">07</span><span>六、特殊 Token 是什么？</span></a><a class="" href="#s-a8de1c6142"><span class="num">08</span><span>七、Tokenizer 和 Embedding 有什么区别？</span></a><a class="" href="#s-dbb332b5a2"><span class="num">09</span><span>八、Python 实战：自己训练一个 BPE Tokenizer</span></a><a class="sub" href="#s-0b234f8a69"><span>1. 安装依赖</span></a><a class="sub" href="#s-6a634d42d3"><span>2. 准备训练语料</span></a><a class="sub" href="#s-82086224f4"><span>3. 训练 Tokenizer</span></a><a class="sub" href="#s-b227ea211e"><span>4. 编码与解码</span></a><a class="sub" href="#s-eb9676436c"><span>5. 保存和加载</span></a><a class="" href="#s-297318bfe7"><span class="num">10</span><span>九、本课知识总结</span></a><a class="" href="#s-db305bf841"><span class="num">11</span><span>文本进入大模型的第一步</span></a><a class="" href="#s-9ada2b9cb0"><span class="num">12</span><span>十、知识小测</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a><a class="" href="#s-59d310511c"><span class="num">13</span><span>下一课预告</span></a></nav>
+    <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a class="active" aria-current="page" href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">09</span><span>/ Transformer 原理</span></div>
+      <h1>Tokenizer：文字如何转换成 Token</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 09 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="09"><h2 id="s-e34fb07950">第二阶段：Transformer 原理<a class="anchor" href="#s-e34fb07950" aria-label="本节链接">#</a></h2>
+
+<p>上一阶段以 MNIST 为例介绍了神经网络的图像输入。</p>
+<p>一张 28×28 的图片，最终变成了 784 个数字，组成一个 Tensor，送进神经网络。</p>
+<p>但现在换成大语言模型：</p>
+<p>用户输入：</p>
+<blockquote>
+<p>我喜欢学习人工智能。</p>
+</blockquote>
+<p>神经网络能直接接收这句话吗？</p>
+<p><strong>不能。神经网络处理的是数字，不是中文字符串。</strong></p>
+<p>所以，在文字进入 Transformer 之前，必须先经过一个重要组件：<strong>Tokenizer（分词器）</strong>。</p>
+<figure><img src="../assets/images/p09-tokenizer-flow.svg" alt="Token 化流程：字符串、片段、词元编号" /><figcaption><span class="figure-no">图 09-01</span>Token 化流程：字符串、片段、词元编号</figcaption></figure>
+<h2 id="s-611888efe0">一、Tokenizer 到底做什么？<a class="anchor" href="#s-611888efe0" aria-label="本节链接">#</a></h2>
+<p>先看完整流程：</p>
+<p><strong>原始文本</strong></p>
+<p>我喜欢学习人工智能</p>
+<p>Tokenizer：切分文本</p>
+<p><strong>Tokens（文本片段）</strong></p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">&quot;</mi><mtext>我</mtext><mi mathvariant="normal">&quot;</mi><mo separator="true">,</mo><mi mathvariant="normal">&quot;</mi><mtext>喜欢</mtext><mi mathvariant="normal">&quot;</mi><mo separator="true">,</mo><mi mathvariant="normal">&quot;</mi><mtext>学习</mtext><mi mathvariant="normal">&quot;</mi><mo separator="true">,</mo><mi mathvariant="normal">&quot;</mi><mtext>人工</mtext><mi mathvariant="normal">&quot;</mi><mo separator="true">,</mo><mi mathvariant="normal">&quot;</mi><mtext>智能</mtext><mi mathvariant="normal">&quot;</mi></mrow><annotation encoding="application/x-tex">&quot;我&quot;, &quot;喜欢&quot;, &quot;学习&quot;, &quot;人工&quot;, &quot;智能&quot;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">&quot;</span><span class="mord cjk_fallback">我</span><span class="mord">&quot;</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">&quot;</span><span class="mord cjk_fallback">喜欢</span><span class="mord">&quot;</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">&quot;</span><span class="mord cjk_fallback">学习</span><span class="mord">&quot;</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">&quot;</span><span class="mord cjk_fallback">人工</span><span class="mord">&quot;</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">&quot;</span><span class="mord cjk_fallback">智能</span><span class="mord">&quot;</span></span></span></span></span>
+<p>仅为示意，实际切分由具体 Tokenizer 决定</p>
+<p>查词表，转换为整数</p>
+<p><strong>Token IDs（数字编号）</strong></p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>101</mn><mo separator="true">,</mo><mn>205</mn><mo separator="true">,</mo><mn>306</mn><mo separator="true">,</mo><mn>407</mn><mo separator="true">,</mo><mn>508</mn></mrow><annotation encoding="application/x-tex">101, 205, 306, 407, 508</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">101</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">205</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">306</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">407</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">508</span></span></span></span></span>
+<p>数字仅为示意</p>
+<p>Embedding：下一课学习</p>
+<p><strong>向量 Tensor</strong></p>
+<p><code>[0.12, -0.35, …]</code>（向量的部分坐标，仅为示例）</p>
+<p>进入 Transformer 网络</p>
+<p>Tokenizer 主要完成两件事：</p>
+<ol>
+<li>把文本切分成 Token。</li>
+<li>把每个 Token 转换成词表中的数字 ID。</li>
+</ol>
+<p>反过来也可以将 Token ID 解码回文本。</p>
+<h2 id="s-5b80ec6fea">二、Token 到底是什么？<a class="anchor" href="#s-5b80ec6fea" aria-label="本节链接">#</a></h2>
+<p>这是本课最重要的概念之一。</p>
+<p>很多人会认为：</p>
+<ul>
+<li>一个汉字就是一个 Token。</li>
+<li>一个英文单词就是一个 Token。</li>
+<li>一个标点符号就是一个 Token。</li>
+</ul>
+<p>其实都不一定。</p>
+<p><strong>Token 是模型词表中的一个基本文本单元。</strong></p>
+<p>一个 Token 可能是：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单个汉字</td>
+<td>我</td>
+</tr>
+<tr>
+<td>多个汉字</td>
+<td>人工智能</td>
+</tr>
+<tr>
+<td>英文单词</td>
+<td>apple</td>
+</tr>
+<tr>
+<td>单词的一部分</td>
+<td>learn、ing</td>
+</tr>
+<tr>
+<td>标点</td>
+<td>，</td>
+</tr>
+<tr>
+<td>其他字符组合</td>
+<td>数字或特殊符号</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如：</p>
+<p><code>unbelievable</code></p>
+<p>可能被切成：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[&quot;un&quot;, &quot;believ&quot;, &quot;able&quot;]
+</code></pre></div>
+<p>而不一定是一个完整单词。</p>
+<p>中文也是一样：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&quot;我喜欢机器学习&quot;
+</code></pre></div>
+<p>可能被切成：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[&quot;我&quot;, &quot;喜欢&quot;, &quot;机器&quot;, &quot;学习&quot;]
+</code></pre></div>
+<p>也可能切成其他组合。</p>
+<p>这取决于模型使用的 Tokenizer 和它训练出来的词表。</p>
+<h3 id="s-f0a47727f0">词表（Vocabulary）是什么？<a class="anchor" href="#s-f0a47727f0" aria-label="本节链接">#</a></h3>
+<p>可以把它理解为一本字典。</p>
+<p>假设我们有一个极其简单的词表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Token ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我</td>
+<td>0</td>
+</tr>
+<tr>
+<td>喜欢</td>
+<td>1</td>
+</tr>
+<tr>
+<td>机器</td>
+<td>2</td>
+</tr>
+<tr>
+<td>学习</td>
+<td>3</td>
+</tr>
+<tr>
+<td>人工智能</td>
+<td>4</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>U</mi><mi>N</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">UNK</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span></span>
+<p>| 5 |</p>
+<p>那么：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢机器学习
+</code></pre></div>
+<p>就可以转换为：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
+</code></pre></div>
+<p>这里：</p>
+<ul>
+<li>Vocabulary：整个词表。</li>
+<li>Token：词表中的文本单元。</li>
+<li>Token ID：这个单元对应的数字编号。</li>
+<li>Vocab Size：词表大小，这里是 6。</li>
+</ul>
+<p>注意：Token ID 只是编号。</p>
+<p>ID 为 1000 的 Token，并不比 ID 为 100 的 Token 更重要，也不代表它们的语义大小。</p>
+<h2 id="s-cb79fba4a9">三、为什么不直接按单词切分？<a class="anchor" href="#s-cb79fba4a9" aria-label="本节链接">#</a></h2>
+<p>假设我们直接使用完整单词作为词表。</p>
+<p>训练语料中有：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢机器学习
+</code></pre></div>
+<p>词表里有：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我、喜欢、机器、学习
+</code></pre></div>
+<p>但后来用户输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢深度学习
+</code></pre></div>
+<p>如果词表里没有「深度」，就可能出现未知词问题。</p>
+<p>这就是纯粹的词级分词面临的一个问题。</p>
+<p>解决方案之一就是：<strong>子词算法（Subword Tokenization）</strong>。</p>
+<p>目前很多大语言模型采用子词或字节级别的 Tokenizer。</p>
+<p>常见算法包括：</p>
+<ul>
+<li>BPE（Byte Pair Encoding）</li>
+<li>WordPiece</li>
+<li>Unigram</li>
+</ul>
+<p>MiniMind 使用什么实现，我们后面会结合它的真实源码来看。</p>
+<h2 id="s-8b41e66819">四、BPE 是怎么工作的？<a class="anchor" href="#s-8b41e66819" aria-label="本节链接">#</a></h2>
+<p>我们重点学习 BPE。</p>
+<p>它的核心思想很简单：</p>
+<p><strong>不断把语料中经常相邻出现的符号合并，逐渐形成更大的 Token。</strong></p>
+<p>举个简化例子。</p>
+<p>假设训练语料是：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">low
+lower
+newest
+</code></pre></div>
+<p>第一步：拆成基础字符。</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l o w
+l o w e r
+n e w e s t
+</code></pre></div>
+<p>第二步：统计相邻字符组合的出现频率。</p>
+<p>例如：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l + o
+o + w
+w + e
+e + r
+e + s
+s + t
+</code></pre></div>
+<p>第三步：找到频率较高的组合，进行合并。</p>
+<p>假设先合并：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l + o → lo
+</code></pre></div>
+<p>再合并：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">lo + w → low
+</code></pre></div>
+<p>于是：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">low
+</code></pre></div>
+<p>就可能变成一个完整 Token。</p>
+<p>继续合并，词表逐渐扩大。</p>
+<figure><img src="../assets/images/p09-bpe-merge.svg" alt="BPE 合并示意：优先合并频繁相邻片段" /><figcaption><span class="figure-no">图 09-02</span>BPE 合并示意：优先合并频繁相邻片段</figcaption></figure>
+<p>实际 BPE 还有预分词、字节处理、合并规则排序等细节。这里先理解核心原理即可。</p>
+<h3 id="s-16ccd3b3a6">BPE 有什么好处？<a class="anchor" href="#s-16ccd3b3a6" aria-label="本节链接">#</a></h3>
+<ol>
+<li>常见词可以作为一个 Token，减少 Token 数量。</li>
+<li>生僻词可以拆成多个子词，不必把所有单词都提前加入词表。</li>
+<li>词表大小可控。</li>
+<li>可以处理训练时没完整出现过的新词。</li>
+</ol>
+<p>这就是为什么大语言模型通常不直接使用「一个完整单词对应一个 ID」的方案。</p>
+<h2 id="s-61d2672fcc">五、Token 数量为什么重要？<a class="anchor" href="#s-61d2672fcc" aria-label="本节链接">#</a></h2>
+<p>假设用户输入了 1000 个汉字。</p>
+<p>它不一定对应 1000 个 Token。</p>
+<p>实际 Token 数量取决于 Tokenizer。</p>
+<p>Token 数量会影响很多东西：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>影响</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文长度</td>
+<td>模型通常按 Token 计算上下文窗口</td>
+</tr>
+<tr>
+<td>推理速度</td>
+<td>处理的 Token 越多，通常计算量越大</td>
+</tr>
+<tr>
+<td>KV Cache</td>
+<td>保存历史 Token 对应的注意力缓存</td>
+</tr>
+<tr>
+<td>推理成本</td>
+<td>很多模型服务按输入、输出 Token 计费</td>
+</tr>
+<tr>
+<td>模型参数量</td>
+<td>词表大小会影响 Embedding 和输出层参数</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里先记住：</p>
+<p><strong>大语言模型预测的是下一个 Token，而不是直接预测下一个汉字或单词。</strong></p>
+<p>例如模型收到：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气
+</code></pre></div>
+<p>它不是直接计算「明天」这个汉字或词语，而是先计算词表中所有 Token 对应的预测分数，再选择或采样下一个 Token。</p>
+<p>后面学习 Logits 和生成过程时会深入讲解。</p>
+<h2 id="s-f7afcc12cf">六、特殊 Token 是什么？<a class="anchor" href="#s-f7afcc12cf" aria-label="本节链接">#</a></h2>
+<p>除了普通文本 Token，模型还会有一些特殊 Token。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BOS</td>
+<td>表示一段序列开始</td>
+</tr>
+<tr>
+<td>EOS</td>
+<td>表示一段序列结束</td>
+</tr>
+<tr>
+<td>PAD</td>
+<td>补齐序列长度</td>
+</tr>
+<tr>
+<td>UNK</td>
+<td>表示未知 Token</td>
+</tr>
+</tbody>
+</table></div>
+<p>不同模型不一定全部使用这些 Token，具体名称和 ID 也可能不同。</p>
+<p>另外，聊天模型还可能有表示角色和消息边界的特殊标记。</p>
+<p>例如：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&lt;user&gt;你好&lt;/user&gt;
+&lt;assistant&gt;你好！&lt;/assistant&gt;
+</code></pre></div>
+<p>这里只是示意。真实模型可能采用专门的消息边界 Token 和 Chat Template。</p>
+<p>这些内容在后面的 SFT 阶段还会专门学习。</p>
+<h2 id="s-a8de1c6142">七、Tokenizer 和 Embedding 有什么区别？<a class="anchor" href="#s-a8de1c6142" aria-label="本节链接">#</a></h2>
+<p>这是一个非常重要的分界线。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>输入</th>
+<th>输出</th>
+<th>本质</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tokenizer</td>
+<td>字符串</td>
+<td>整数 ID</td>
+<td>文本编码</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>整数 ID</td>
+<td>浮点向量</td>
+<td>向量查表</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&quot;机器学习&quot;
+    ↓ Tokenizer
+[1234, 5678]
+    ↓ Embedding
+[
+  [0.12, -0.35, 0.28, ...],
+  [0.45,  0.17, 0.62, ...]
+]
+</code></pre></div>
+<p>注意：</p>
+<p>Tokenizer 不负责学习语义向量。</p>
+<p>Embedding 才会把 Token ID 映射到模型可以计算的向量。</p>
+<p>下一课我们会讲：</p>
+<p><strong>为什么一个整数 ID 能通过 Embedding 变成几百维甚至几千维的向量？</strong></p>
+<hr />
+<h2 id="s-dbb332b5a2">八、Python 实战：自己训练一个 BPE Tokenizer<a class="anchor" href="#s-dbb332b5a2" aria-label="本节链接">#</a></h2>
+<p>本实验直接训练小型 Tokenizer，无需下载完整大模型。</p>
+<p>这样能真正看到 Tokenizer 是怎么建立词表、切分文本的。</p>
+<h3 id="s-0b234f8a69">1. 安装依赖<a class="anchor" href="#s-0b234f8a69" aria-label="本节链接">#</a></h3>
+<p>在上一课的 Python 虚拟环境中执行：</p>
+<div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">pip install tokenizers
+</code></pre></div>
+<p>这里使用 Hugging Face 的 <code>tokenizers</code> 库，但我们训练的是自己的小型 BPE，不是 MiniMind 的 Tokenizer。</p>
+<h3 id="s-6a634d42d3">2. 准备训练语料<a class="anchor" href="#s-6a634d42d3" aria-label="本节链接">#</a></h3>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">corpus = [
+    <span class="hljs-string">&quot;我喜欢机器学习&quot;</span>,
+    <span class="hljs-string">&quot;我喜欢人工智能&quot;</span>,
+    <span class="hljs-string">&quot;人工智能正在改变世界&quot;</span>,
+    <span class="hljs-string">&quot;机器学习是人工智能的重要基础&quot;</span>,
+    <span class="hljs-string">&quot;I like machine learning&quot;</span>,
+    <span class="hljs-string">&quot;I like deep learning&quot;</span>,
+    <span class="hljs-string">&quot;machine learning is interesting&quot;</span>,
+    <span class="hljs-string">&quot;deep learning is powerful&quot;</span>,
+]
+</code></pre></div>
+<p>这些文本就是 Tokenizer 学习词表的材料。</p>
+<h3 id="s-82086224f4">3. 训练 Tokenizer<a class="anchor" href="#s-82086224f4" aria-label="本节链接">#</a></h3>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> tokenizers <span class="hljs-keyword">import</span> Tokenizer, models, trainers
+<span class="hljs-keyword">from</span> tokenizers <span class="hljs-keyword">import</span> pre_tokenizers, decoders
+
+<span class="hljs-comment"># 创建 BPE 模型</span>
+tokenizer = Tokenizer(
+    models.BPE(unk_token=<span class="hljs-string">&quot;[UNK]&quot;</span>)
+)
+
+<span class="hljs-comment"># 使用 ByteLevel 预分词</span>
+tokenizer.pre_tokenizer = (
+    pre_tokenizers.ByteLevel(add_prefix_space=<span class="hljs-literal">False</span>)
+)
+
+tokenizer.decoder = decoders.ByteLevel()
+
+<span class="hljs-comment"># 定义训练器</span>
+trainer = trainers.BpeTrainer(
+    vocab_size=<span class="hljs-number">300</span>,
+    min_frequency=<span class="hljs-number">2</span>,
+    special_tokens=[
+        <span class="hljs-string">&quot;[UNK]&quot;</span>,
+        <span class="hljs-string">&quot;[BOS]&quot;</span>,
+        <span class="hljs-string">&quot;[EOS]&quot;</span>,
+        <span class="hljs-string">&quot;[PAD]&quot;</span>
+    ],
+    initial_alphabet=pre_tokenizers.ByteLevel.alphabet()
+)
+
+<span class="hljs-comment"># 训练</span>
+tokenizer.train_from_iterator(corpus, trainer)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;词表大小：&quot;</span>, tokenizer.get_vocab_size())
+</code></pre></div>
+<p>这里有几个关键点：</p>
+<ul>
+<li><code>models.BPE()</code>：选择 BPE 算法。</li>
+<li><code>BpeTrainer()</code>：负责训练词表和合并规则。</li>
+<li><code>vocab_size=300</code>：希望词表规模最多达到 300 左右，不保证一定达到。</li>
+<li><code>min_frequency=2</code>：组合至少出现一定次数才考虑合并。</li>
+<li><code>special_tokens</code>：预先加入特殊 Token。</li>
+<li><code>ByteLevel</code>：以字节级别的方式处理文本，能避免普通字符词表遇到很多未知字符的问题。</li>
+</ul>
+<h3 id="s-b227ea211e">4. 编码与解码<a class="anchor" href="#s-b227ea211e" aria-label="本节链接">#</a></h3>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">text = <span class="hljs-string">&quot;我喜欢学习人工智能&quot;</span>
+
+<span class="hljs-comment"># 文本 → Token</span>
+encoding = tokenizer.encode(text)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;原文：&quot;</span>, text)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Tokens：&quot;</span>, encoding.tokens)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Token IDs：&quot;</span>, encoding.ids)
+
+<span class="hljs-comment"># Token ID → 文本</span>
+decoded = tokenizer.decode(encoding.ids)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;解码结果：&quot;</span>, decoded)
+</code></pre></div>
+<p>运行后，你会看到：</p>
+<ul>
+<li>Tokens：文本被拆成了哪些片段。</li>
+<li>Token IDs：每个片段对应的数字。</li>
+<li>解码结果：把数字还原成文本。</li>
+</ul>
+<p>具体输出会根据训练语料和库版本有所不同，不要把某一次输出当成固定规则。</p>
+<h3 id="s-eb9676436c">5. 保存和加载<a class="anchor" href="#s-eb9676436c" aria-label="本节链接">#</a></h3>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-comment"># 保存</span>
+tokenizer.save(<span class="hljs-string">&quot;my_tokenizer.json&quot;</span>)
+
+<span class="hljs-comment"># 加载</span>
+loaded_tokenizer = Tokenizer.from_file(
+    <span class="hljs-string">&quot;my_tokenizer.json&quot;</span>
+)
+
+result = loaded_tokenizer.encode(<span class="hljs-string">&quot;机器学习&quot;</span>)
+
+<span class="hljs-built_in">print</span>(result.tokens)
+<span class="hljs-built_in">print</span>(result.ids)
+</code></pre></div>
+<p>(实战重点)</p>
+<p>我们现在已经自己训练出了一个 Tokenizer。</p>
+<p>但有一个非常重要的注意事项：</p>
+<p><strong>不能拿自己训练的 Tokenizer 去加载 MiniMind 的模型权重进行推理。</strong></p>
+<p>因为 MiniMind 的 Embedding 矩阵中，每一行都对应它自己 Tokenizer 的某个 Token ID。</p>
+<p>如果 Token ID 的映射关系不同，模型就会把数字理解成完全不同的 Token。</p>
+<p>所以：</p>
+<p><strong>Tokenizer 和模型权重必须匹配。</strong></p>
+<hr />
+<h2 id="s-297318bfe7">九、本课知识总结<a class="anchor" href="#s-297318bfe7" aria-label="本节链接">#</a></h2>
+<p>本课的核心数据流：</p>
+<h2 id="s-db305bf841">文本进入大模型的第一步<a class="anchor" href="#s-db305bf841" aria-label="本节链接">#</a></h2>
+<p>原始文本 String</p>
+<p>Tokenizer</p>
+<p>Token IDs（整数）</p>
+<p>Embedding（向量）</p>
+<p>Transformer</p>
+<h2 id="s-9ada2b9cb0">十、知识小测<a class="anchor" href="#s-9ada2b9cb0" aria-label="本节链接">#</a></h2>
+<p>试着自己回答下面 6 道题，看看是否真正理解了。</p>
+<p><strong>第 09 课离线自测（补写）</strong></p>
+<ol>
+<li>Token ID 是模型预测概率吗？</li>
+<li>BPE 如何增加子词词表？</li>
+<li>一个汉字一定是一个 Token 吗？</li>
+<li>BOS、EOS、PAD 分别是什么？</li>
+<li>Tokenizer 与 Embedding 的区别？</li>
+<li>词表大小一样是否可以任意换 tokenizer？</li>
+</ol>
+<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
+<ol>
+<li>不是，是词表中的离散编号。</li>
+<li>统计并合并频繁的相邻片段，形成有顺序的合并规则。</li>
+<li>不一定，取决于分词规则。</li>
+<li>序列开始、结束、补位等特殊标记，具体ID由分词器配置确定。</li>
+<li>前者将文本映射为 ID，后者将 ID 映射为可训练向量。</li>
+<li>不可以，ID 与权重行的对应也必须一致。</li>
+</ol>
+<hr />
+<h2 id="s-59d310511c">下一课预告<a class="anchor" href="#s-59d310511c" aria-label="本节链接">#</a></h2>
+<p><strong>第 10 课：Embedding——Token ID 如何变成向量？</strong></p>
+<p>我们会从一个简单的矩阵开始，逐步弄明白：</p>
+<ol>
+<li>为什么一个整数 ID 能变成几百维向量？</li>
+<li>Embedding 矩阵长什么样？</li>
+<li><code>vocab_size × hidden_size</code> 是什么意思？</li>
+<li>PyTorch 的 <code>nn.Embedding()</code> 是怎么工作的？</li>
+<li>Embedding 中的向量是怎么通过反向传播训练出来的？</li>
+</ol>
+<p>上述概念为后续 Transformer 中的张量计算奠定基础。</p>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><small>← 上一课 · 08</small>MNIST 手写数字识别实战</a></div><div style="text-align:right"><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><small>下一课 · 10 →</small>Embedding：Token ID 如何变成向量</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

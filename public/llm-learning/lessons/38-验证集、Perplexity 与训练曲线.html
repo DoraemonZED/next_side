@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>验证集、Perplexity 与训练曲线 · 大模型学习</title>
+  <meta name="description" content="从零预训练第38课：验证集、Perplexity 与训练曲线">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">从零预训练　/　第 38 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-01e3d37e42"><span class="num">02</span><span>一、训练损失低，模型就一定好吗？</span></a><a class="" href="#s-d23ec0124e"><span class="num">03</span><span>二、Perplexity（困惑度）</span></a><a class="" href="#s-ccd7124c91"><span class="num">04</span><span>三、为什么不能直接对各 batch loss 求平均</span></a><a class="" href="#s-83cfdd2a71"><span class="num">05</span><span>四、代码：验证一次语言模型</span></a><a class="" href="#s-7af79de73a"><span class="num">06</span><span>五、如何阅读曲线</span></a><a class="" href="#s-b1fe4a59dc"><span class="num">07</span><span>六、从数据到报告：小型实验记录</span></a><a class="" href="#s-ba929e3b06"><span class="num">08</span><span>七、自测</span></a></nav>
+    <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a class="active" aria-current="page" href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">38</span><span>/ 从零预训练</span></div>
+      <h1>验证集、Perplexity 与训练曲线</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 38 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="38"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>按有效词元评估语言模型并分析过拟合。</p>
+<figure><img src="../assets/images/p38-ppl-weighted.svg" alt="困惑度必须按有效目标词元加权" /><figcaption><span class="figure-no">图 38-01</span>困惑度必须按有效目标词元加权</figcaption></figure>
+<h2 id="s-01e3d37e42">一、训练损失低，模型就一定好吗？<a class="anchor" href="#s-01e3d37e42" aria-label="本节链接">#</a></h2>
+<p>预训练数据中见过的句子可能被模型直接记住。我们需要为训练集和验证集分别记录指标，以判断模型是否在未训练过的文本上也表现较好。验证集不参与梯度更新，也不能在每次评估后把失败样本全部塞回同一验证集再宣称泛化。</p>
+<p>模型预测下一个 token，用真实目标词元的负对数似然衡量：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>t</mi><mrow><mo>&lt;</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L=-\frac{1}{N}\sum_{i=1}^{N}\log p_\theta(t_i\mid t_{&lt;i})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.106em;vertical-align:-1.2777em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>N 只包含有效目标词元，例如 labels=-100（忽略位置）不计入。</p>
+<h2 id="s-d23ec0124e">二、Perplexity（困惑度）<a class="anchor" href="#s-d23ec0124e" aria-label="本节链接">#</a></h2>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">PPL</mi><mo>⁡</mo><mo>=</mo><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{PPL}=\exp(L)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mop"><span class="mord mathrm">PPL</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">exp</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span></span></span></span></span>
+<p>如果一个模型面对4种词元总是均匀分配0.25，并且每个真实目标概率均为0.25，那么 NLL=ln4≈1.3863，PPL=4。若真实目标获得0.5概率，NLL≈0.6931，PPL=2。</p>
+<p>PPL 可以类比“有效候选数量”，但不是准确的候选个数，更不是准确率。一个词表更大的 tokenizer 可能将文本划成更少个 token；不同 tokenizer 的 PPL 不宜直接对比。</p>
+<h2 id="s-ccd7124c91">三、为什么不能直接对各 batch loss 求平均<a class="anchor" href="#s-ccd7124c91" aria-label="本节链接">#</a></h2>
+<p>记两个验证批次：</p>
+<ul>
+<li>第1批有2个有效目标，平均 loss=0.5。</li>
+<li>第2批有8个有效目标，平均 loss=1.0。</li>
+</ul>
+<p>简单平均 (0.5+1)/2=0.75 不正确。所有目标的总损失=2×0.5+8×1=9，共10个目标，所以 loss=0.9，PPL≈2.4596。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> math
+batches=[(<span class="hljs-number">2</span>,<span class="hljs-number">0.5</span>),(<span class="hljs-number">8</span>,<span class="hljs-number">1.0</span>)]
+loss_sum=<span class="hljs-built_in">sum</span>(n*l <span class="hljs-keyword">for</span> n,l <span class="hljs-keyword">in</span> batches)
+count=<span class="hljs-built_in">sum</span>(n <span class="hljs-keyword">for</span> n,_ <span class="hljs-keyword">in</span> batches)
+<span class="hljs-built_in">print</span>(loss_sum/count,math.exp(loss_sum/count))
+</code></pre></div>
+<p>本质是 CrossEntropyLoss 的平均分母必须一致。SFT、padding、截断后的 batch 有效监督目标数都可能不同。</p>
+<h2 id="s-83cfdd2a71">四、代码：验证一次语言模型<a class="anchor" href="#s-83cfdd2a71" aria-label="本节链接">#</a></h2>
+<p>以下函数使用常见 CausalLM 输出接口，假设 loader 产出未平移的 ids 和 labels，模型内部根据当前位置预测下一位置。具体项目若 Dataset 已平移标签，必须改为对应方案，不可双重平移。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> math
+<span class="hljs-keyword">import</span> torch
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">model, loader, device=<span class="hljs-string">&quot;cpu&quot;</span></span>):
+    old_mode=model.training
+    model.<span class="hljs-built_in">eval</span>()
+    total=<span class="hljs-number">0.0</span>; count=<span class="hljs-number">0</span>
+    <span class="hljs-keyword">try</span>:
+        <span class="hljs-keyword">with</span> torch.no_grad():
+            <span class="hljs-keyword">for</span> ids,labels <span class="hljs-keyword">in</span> loader:
+                ids=ids.to(device)
+                labels=labels.to(device)
+                <span class="hljs-comment"># 该接口内部做shift，所以有效目标看 labels[:,1:]</span>
+                n=<span class="hljs-built_in">int</span>((labels[:,<span class="hljs-number">1</span>:]!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>().item())
+                <span class="hljs-keyword">if</span> n==<span class="hljs-number">0</span>:
+                    <span class="hljs-keyword">continue</span>
+                loss=model(ids,labels=labels).loss
+                <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> torch.isfinite(loss):
+                    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;验证损失出现非有限值&quot;</span>)
+                total+=<span class="hljs-built_in">float</span>(loss)*n
+                count+=n
+        <span class="hljs-keyword">if</span> count==<span class="hljs-number">0</span>:
+            <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;验证集没有有效目标&quot;</span>)
+        avg=total/count
+        <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;tokens&quot;</span>:count,<span class="hljs-string">&quot;loss&quot;</span>:avg,
+                <span class="hljs-string">&quot;ppl&quot;</span>:math.exp(avg) <span class="hljs-keyword">if</span> avg&lt;<span class="hljs-number">700</span> <span class="hljs-keyword">else</span> <span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;inf&quot;</span>)}
+    <span class="hljs-keyword">finally</span>:
+        model.train(old_mode)
+</code></pre></div>
+<p>如果是自定义模型得到 logits 但没返回 loss，则用 F.cross_entropy(logits[:,:-1,:].reshape(-1,V), labels[:,1:].reshape(-1), ignore_index=-100,reduction=&quot;sum&quot;) 获得总 NLL，再除有效目标数。忽略位置与 Attention mask 不同：被忽略目标仍可能是上下文的一部分。</p>
+<h2 id="s-7af79de73a">五、如何阅读曲线<a class="anchor" href="#s-7af79de73a" aria-label="本节链接">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>训练/验证走势</th>
+<th>可能解释</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两者都降低</td>
+<td>在两份数据上学习改善</td>
+<td>持续观察、记录最佳 checkpoint</td>
+</tr>
+<tr>
+<td>训练降低，验证升高</td>
+<td>过拟合或分布不匹配</td>
+<td>检查验证数据、早停或调整数据/LR</td>
+</tr>
+<tr>
+<td>两者都高且不下降</td>
+<td>训练不足或实现错误</td>
+<td>小数据过拟合测试、核对目标对齐</td>
+</tr>
+<tr>
+<td>Loss 突然变 NaN</td>
+<td>数值不稳定或数据问题</td>
+<td>检查有效标签、dtype、梯度</td>
+</tr>
+<tr>
+<td>验证异常低于训练</td>
+<td>可能简单或泄漏</td>
+<td>按文档哈希核对重复和 split</td>
+</tr>
+</tbody>
+</table></div>
+<p>训练曲线若因为数据顺序、随机性产生抖动，不应只根据一个 batch 判断。固定随机种子、验证集与 tokenizer，比较相同有效 token 数下的曲线。</p>
+<h2 id="s-b1fe4a59dc">六、从数据到报告：小型实验记录<a class="anchor" href="#s-b1fe4a59dc" aria-label="本节链接">#</a></h2>
+<p>先把原始文档分成 train 和 valid，之后再进行分词切片。这样一篇长文不会因切片被随机打散到两边。将验证样本保留，训练中只定期测量，保存每次 epoch 或固定 optimizer steps 的统计。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+<span class="hljs-keyword">import</span> json
+record={<span class="hljs-string">&quot;step&quot;</span>:<span class="hljs-number">100</span>,<span class="hljs-string">&quot;train_loss&quot;</span>:<span class="hljs-number">2.9</span>,<span class="hljs-string">&quot;valid_loss&quot;</span>:<span class="hljs-number">3.1</span>,
+        <span class="hljs-string">&quot;valid_tokens&quot;</span>:<span class="hljs-number">5120</span>}
+<span class="hljs-comment"># 以下仅为格式示意，并非实际训练结果</span>
+record[<span class="hljs-string">&quot;ppl&quot;</span>]=<span class="hljs-built_in">__import__</span>(<span class="hljs-string">&quot;math&quot;</span>).exp(record[<span class="hljs-string">&quot;valid_loss&quot;</span>])
+<span class="hljs-comment"># 独立实验目录，避免覆盖已有记录</span>
+path=Path(<span class="hljs-string">&quot;weather_eval_log.jsonl&quot;</span>)
+<span class="hljs-keyword">with</span> path.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;a&quot;</span>,encoding=<span class="hljs-string">&quot;utf-8&quot;</span>) <span class="hljs-keyword">as</span> f:
+    f.write(json.dumps(record)+<span class="hljs-string">&quot;\n&quot;</span>)
+</code></pre></div>
+<p>下一课的小语料训练将先记录随机网络的结果，再加载训练后权重重评；两次使用完全相同的验证集与目标计数。对于 SFT，还要做人工可检查的回答正确性、指令遵循等评估。</p>
+<h2 id="s-ba929e3b06">七、自测<a class="anchor" href="#s-ba929e3b06" aria-label="本节链接">#</a></h2>
+<ol>
+<li>平均 NLL 从3下降到2，PPL 由约20.09变为7.39，不能称准确率提高了某百分比。</li>
+<li>验证循环为何要 model.eval()？使 dropout 等模块完成评估模式切换；no_grad() 只控制梯度记录，两者作用不同。</li>
+<li>为什么 PPL 不宜直接跨 tokenizer 比较？token 粒度与分母不同。</li>
+<li>验证集可以反复用于调学习率，但最终泛化评估应另外使用未参与调参的测试集。</li>
+</ol>
+<p>下一课：实际从随机初始化训练一个小型 MiniMind。</p>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><small>← 上一课 · 37</small>混合精度、梯度累积与显存预算</a></div><div style="text-align:right"><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><small>下一课 · 39 →</small>实战：从零训练 MiniMind 小模型</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

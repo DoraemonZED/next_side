@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>训练故障定位：Loss、NaN、OOM 与性能 · 大模型学习</title>
+  <meta name="description" content="从零预训练第40课：训练故障定位：Loss、NaN、OOM 与性能">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">从零预训练　/　第 40 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-b802b68e0a"><span class="num">02</span><span>一、第一原则：从最小可重复问题开始</span></a><a class="" href="#s-0ca8543b82"><span class="num">03</span><span>二、Loss 一直不下降</span></a><a class="" href="#s-efe05425b2"><span class="num">04</span><span>三、Loss/梯度出现 NaN</span></a><a class="" href="#s-91a8d9b05d"><span class="num">05</span><span>四、CUDA Out Of Memory</span></a><a class="" href="#s-1f9b1c3b22"><span class="num">06</span><span>五、为什么 GPU 利用率低？</span></a><a class="" href="#s-e0f650df92"><span class="num">07</span><span>六、记录实验而不是只保留最后一次运行</span></a><a class="" href="#s-860456870b"><span class="num">08</span><span>七、故障自测</span></a></nav>
+    <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a class="active" aria-current="page" href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">40</span><span>/ 从零预训练</span></div>
+      <h1>训练故障定位：Loss、NaN、OOM 与性能</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 40 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="40"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>用小样本过拟合、有限值检查与峰值显存隔离故障。</p>
+<figure><img src="../assets/images/p40-debug.svg" alt="训练故障按数据流逐层隔离" /><figcaption><span class="figure-no">图 40-01</span>训练故障按数据流逐层隔离</figcaption></figure>
+<h2 id="s-b802b68e0a">一、第一原则：从最小可重复问题开始<a class="anchor" href="#s-b802b68e0a" aria-label="本节链接">#</a></h2>
+<p>第 39 课介绍了完整的训练流程。工程上，模型训练失败时不要先改十个超参数。像调试 Spring Boot 服务一样，把问题定位在输入数据、模型前向、Loss、梯度、优化器或硬件资源之一。先用固定4～16个样本、单进程、短序列、CPU 或单GPU复现。</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">数据 → Tokenizer → Dataset/labels → Forward/logits
+                                  ↓
+                           Loss → Backward → Step
+                                  ↓
+                           Checkpoint → Evaluate
+</code></pre></div>
+<p>故障分析的核心是找到第一个不符合预期的环节，而不是只看末尾错误。</p>
+<h2 id="s-0ca8543b82">二、Loss 一直不下降<a class="anchor" href="#s-0ca8543b82" aria-label="本节链接">#</a></h2>
+<p>先确认：</p>
+<ol>
+<li>labels 与 input_ids 对齐方式。MiniMind 实现可能在模型内部 shift；Dataset若已经移动，则不能再次 shift。</li>
+<li>模型是否拥有 requires_grad=True 的参数。LoRA 场景应核对具体哪些参数可训练。</li>
+<li>Loss 是否有限、有效 token 数是否非零，模型梯度是否有非零值。</li>
+<li>参数有没有真正改变，optimizer.step() 是否实际执行。</li>
+<li>LR 太小、每步刚清零就没更新、冻结错了层、训练数据乱码等。</li>
+</ol>
+<p>下面是单个教学分类网络的最小过拟合实验。它不是语言模型性能测试，而用于验证训练机制。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
+torch.manual_seed(<span class="hljs-number">42</span>)
+x=torch.tensor([[<span class="hljs-number">0.</span>,<span class="hljs-number">0.</span>],[<span class="hljs-number">0.</span>,<span class="hljs-number">1.</span>],[<span class="hljs-number">1.</span>,<span class="hljs-number">0.</span>],[<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>]])
+y=torch.tensor([<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0</span>])  <span class="hljs-comment"># XOR</span>
+net=nn.Sequential(nn.Linear(<span class="hljs-number">2</span>,<span class="hljs-number">16</span>),nn.Tanh(),nn.Linear(<span class="hljs-number">16</span>,<span class="hljs-number">2</span>))
+opt=torch.optim.AdamW(net.parameters(),lr=<span class="hljs-number">0.03</span>)
+<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">200</span>):
+    opt.zero_grad()
+    z=net(x)
+    loss=nn.functional.cross_entropy(z,y)
+    loss.backward()
+    opt.step()
+    <span class="hljs-keyword">if</span> step % <span class="hljs-number">50</span> == <span class="hljs-number">0</span>:
+        <span class="hljs-built_in">print</span>(step,<span class="hljs-built_in">float</span>(loss))
+<span class="hljs-built_in">print</span>(net(x).argmax(-<span class="hljs-number">1</span>).tolist())
+</code></pre></div>
+<p>固定四条数据都无法学习，应先查训练代码；对于大语言模型，则构造小而干净的短文本，观察是否能把该批 loss 明显下降。此时过拟合是为了验证管线，并非最终目标。</p>
+<h2 id="s-efe05425b2">三、Loss/梯度出现 NaN<a class="anchor" href="#s-efe05425b2" aria-label="本节链接">#</a></h2>
+<p>原因可能包括过大的 lr、FP16 上溢、数据标签越界、所有监督位置被忽略，以及掩码导致全为负无穷后 softmax。先在异常批保存其样本 ID 与模型配置（避免保存在日志里的敏感原始文本），不要继续训练破坏 checkpoint。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_finite</span>(<span class="hljs-params">model, loss</span>):
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> torch.isfinite(loss):
+        <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">&quot;Loss 非有限&quot;</span>)
+    <span class="hljs-keyword">for</span> name,p <span class="hljs-keyword">in</span> model.named_parameters():
+        <span class="hljs-keyword">if</span> p.grad <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> torch.isfinite(p.grad).<span class="hljs-built_in">all</span>():
+            <span class="hljs-keyword">raise</span> RuntimeError(<span class="hljs-string">f&quot;nonfinite grad: <span class="hljs-subst">{name}</span>&quot;</span>)
+</code></pre></div>
+<p>在 FP16 下先进行 scaler.unscale_ 后再检查实际梯度，注意 GradScaler 自身可跳过含 inf 的更新。可短暂关闭 AMP 使用 FP32 回放异常批，判断是数据逻辑还是精度问题。必要时对小实验使用 <code>torch.autograd.detect_anomaly()</code> 帮助追踪反向路径，不建议长期打开（开销较大）。</p>
+<p>稳妥处理 softmax：对不允许访问的位置加负无穷，确保至少一个合法 key，或使用能够正确处理全 mask 行的接口；不要把 NaN 全替换成0掩盖问题。</p>
+<h2 id="s-91a8d9b05d">四、CUDA Out Of Memory<a class="anchor" href="#s-91a8d9b05d" aria-label="本节链接">#</a></h2>
+<p>模型权重占用只是显存一部分。先确认没有其他程序持有显存，用 nvidia-smi 看模型运行时显卡状态，使用：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">if</span> torch.cuda.is_available():
+    <span class="hljs-built_in">print</span>(torch.cuda.get_device_name(<span class="hljs-number">0</span>))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;allocated&quot;</span>,torch.cuda.memory_allocated()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;reserved&quot;</span>,torch.cuda.memory_reserved()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;peak&quot;</span>,torch.cuda.max_memory_allocated()/<span class="hljs-number">2</span>**<span class="hljs-number">20</span>,<span class="hljs-string">&quot;MiB&quot;</span>)
+</code></pre></div>
+<p>建议优先次序：</p>
+<ul>
+<li>降低 microbatch size，使用适当累积维持有效 batch。</li>
+<li>降低序列长度，观察注意力与激活成本。</li>
+<li>合适时启用 AMP 或 activation checkpointing。</li>
+<li>减少模型宽度、层数；微调可考虑低秩适配。</li>
+<li>若 Python 代码保存了每一步的 output 或 loss Tensor，检查它是否保留计算图。记录 loss.item() 或 detached 值，而不是把计算图存入列表。</li>
+</ul>
+<p>清空 CUDA cache 只可能释放未使用的缓存，不会释放仍由 Tensor 引用的内存，不能当作根治。</p>
+<h2 id="s-1f9b1c3b22">五、为什么 GPU 利用率低？<a class="anchor" href="#s-1f9b1c3b22" aria-label="本节链接">#</a></h2>
+<p>观察每一步的数据加载与 GPU 运算耗时：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> time, torch
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">measure</span>(<span class="hljs-params">fn</span>):
+    <span class="hljs-keyword">if</span> torch.cuda.is_available():
+        torch.cuda.synchronize()
+    t=time.perf_counter()
+    fn()
+    <span class="hljs-keyword">if</span> torch.cuda.is_available():
+        torch.cuda.synchronize()
+    <span class="hljs-keyword">return</span> time.perf_counter()-t
+<span class="hljs-comment"># 在真实训练循环中分别包装一次数据读取、前向、反向与优化器</span>
+</code></pre></div>
+<p>GPU 操作通常异步，没 synchronize 时简单计时可能低估实际耗时。先预热数轮再记录稳定值，分别统计有效 tokens/s 与显存。Windows DataLoader 先从 num_workers=0 验证，再谨慎增加 worker；不要盲目提高数量。</p>
+<h2 id="s-e0f650df92">六、记录实验而不是只保留最后一次运行<a class="anchor" href="#s-e0f650df92" aria-label="本节链接">#</a></h2>
+<p>建议每次记录：</p>
+<ul>
+<li>Git commit、配置、语料文件哈希/数量、tokenizer 版本。</li>
+<li>seed、精度、batch、序列长度、optimizer 与 LR。</li>
+<li>出现异常的 step、样本 ID、当前 loss、grad norm、峰值显存。</li>
+<li>修改的单一变量、复现命令、验证结果。</li>
+</ul>
+<p>若训练中断，先检查第36课的续训文件完整性与保存步数。不能仅因为文件存在就认定它可恢复。</p>
+<h2 id="s-860456870b">七、故障自测<a class="anchor" href="#s-860456870b" aria-label="本节链接">#</a></h2>
+<p>A. loss≈ln(vocab_size) 且从未下降。答：先检查目标对齐、参数更新和有效梯度，做小样本过拟合。
+B. 五百步时仅一个 batch NaN。答：记录并重放该批、检查 labels/mask/精度，使用旧 checkpoint 比对。
+C. 每步显存持续增加。答：检查是否保存计算图、hook 输出未 detach、梯度保留及缓存增长。
+D. 验证异常好。答：检查训练与验证的文档重复、过于简单的任务、错误计入 padding 等。</p>
+<p>下一阶段：让只有续写能力的预训练模型学习对话和指令。</p>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><small>← 上一课 · 39</small>实战：从零训练 MiniMind 小模型</a></div><div style="text-align:right"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><small>下一课 · 41 →</small>为什么预训练模型不一定会聊天</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

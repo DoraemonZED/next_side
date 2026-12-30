@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SFT 效果评估、灾难性遗忘与数据混合 · 大模型学习</title>
+  <meta name="description" content="SFT 监督微调第47课：SFT 效果评估、灾难性遗忘与数据混合">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">SFT 监督微调　/　第 47 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-4af7633d98"><span class="num">02</span><span>一、训练跑通与效果合格是两个验收条件</span></a><a class="" href="#s-677d116e09"><span class="num">03</span><span>二、一个小型测试方案</span></a><a class="" href="#s-232cd96f1d"><span class="num">04</span><span>三、计算指标，而不是只看演示</span></a><a class="" href="#s-4fb00818b0"><span class="num">05</span><span>四、什么是灾难性遗忘？</span></a><a class="" href="#s-356e379a3b"><span class="num">06</span><span>五、数据混合比例的计算</span></a><a class="" href="#s-21d346308d"><span class="num">07</span><span>六、对照实验设计</span></a><a class="" href="#s-300e05fc8f"><span class="num">08</span><span>七、复习</span></a></nav>
+    <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a class="active" aria-current="page" href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">47</span><span>/ SFT 监督微调</span></div>
+      <h1>SFT 效果评估、灾难性遗忘与数据混合</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 47 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="47"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>保留独立评测并观察领域能力和通用能力的平衡。</p>
+<figure><img src="../assets/images/p47-sft-eval.svg" alt="同一独立测试集上比较模型" /><figcaption><span class="figure-no">图 47-01</span>同一独立测试集上比较模型</figcaption></figure>
+<h2 id="s-4af7633d98">一、训练跑通与效果合格是两个验收条件<a class="anchor" href="#s-4af7633d98" aria-label="本节链接">#</a></h2>
+<p>SFT 微调可能成功结束并保存模型，却在真正提问时仍答非所问。如果只展示三条自己挑选的成功对话，就很难知道改善来自学习、记忆，还是随机采样。需要在训练前确定评估题，用同一推理模板、相同生成配置，比较基础模型和微调后的模型。</p>
+<p>我们将每个回答看成三个维度：任务正确性、格式/指令遵循、泛化与稳定性。用户问一个只要数字的问题，模型给出正确数字却附加解释，任务可能正确而格式不合格。</p>
+<h2 id="s-677d116e09">二、一个小型测试方案<a class="anchor" href="#s-677d116e09" aria-label="本节链接">#</a></h2>
+<p>复用第46课图书馆任务，但留出新的馆名、数字和句式。以下期望值不是已经测出的真实模型结果。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>输入（略去重复指令）</th>
+<th>期望</th>
+<th>分类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新馆周六8点开门、17点闭馆。几点开门？</td>
+<td>8</td>
+<td>正常读取</td>
+</tr>
+<tr>
+<td>新馆周六9点开门、17点闭馆。几点开门？</td>
+<td>9</td>
+<td>反事实</td>
+</tr>
+<tr>
+<td>新馆周六只说明17点闭馆。几点开门？</td>
+<td>未知</td>
+<td>拒绝猜测</td>
+</tr>
+<tr>
+<td>湖馆星期日营业到16点。几点闭馆？</td>
+<td>16</td>
+<td>改写</td>
+</tr>
+<tr>
+<td>解释什么是 Transformer 的 FFN</td>
+<td>内容正确且切题</td>
+<td>通用能力</td>
+</tr>
+</tbody>
+</table></div>
+<p>保持第1与第2题作为最小对照，只有一个字段变化。如果模型两个都回答8，可能是在背答案或取最常见值。最后一条通用任务用于发现 SFT 对基础能力的负面影响，但严谨测试需要更多任务与独立样本。</p>
+<h2 id="s-232cd96f1d">三、计算指标，而不是只看演示<a class="anchor" href="#s-232cd96f1d" aria-label="本节链接">#</a></h2>
+<p>设 test_rows 中提供 expected，并要求只答数字或“未知”。生成结果先保留原始文本，评分时仅删除开头和结尾空白；不要自动删去解释后再把格式算成合格。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">rows</span>):
+    total=<span class="hljs-built_in">len</span>(rows)
+    exact=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==r[<span class="hljs-string">&quot;expected&quot;</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows)
+    abstain=[r <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows <span class="hljs-keyword">if</span> r[<span class="hljs-string">&quot;expected&quot;</span>]==<span class="hljs-string">&quot;未知&quot;</span>]
+    unknown_ok=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==<span class="hljs-string">&quot;未知&quot;</span> <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> abstain)
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;total&quot;</span>:total,<span class="hljs-string">&quot;exact&quot;</span>:exact/total <span class="hljs-keyword">if</span> total <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>,
+            <span class="hljs-string">&quot;unknown&quot;</span>:unknown_ok/<span class="hljs-built_in">len</span>(abstain) <span class="hljs-keyword">if</span> abstain <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>}
+
+<span class="hljs-comment"># 人工示例，并非真实模型评估</span>
+rows=[{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>},
+      {<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;8&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;9&quot;</span>},
+      {<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;未知&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;未知&quot;</span>},
+      {<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs-string">&quot;16点&quot;</span>,<span class="hljs-string">&quot;expected&quot;</span>:<span class="hljs-string">&quot;16&quot;</span>}]
+<span class="hljs-built_in">print</span>(score(rows))
+</code></pre></div>
+<p>四个样本只有两个完全命中，exact=0.5；拒答的 subset 只有一个样本，unknown=1，并不能推广成所有未知问题必定能正确拒答。通用问答可设置人工评分 rubric，记录错误类型、严重性与证据；避免让一个不可靠的单一“裁判模型”成为所有评估事实的唯一来源。</p>
+<h2 id="s-4fb00818b0">四、什么是灾难性遗忘？<a class="anchor" href="#s-4fb00818b0" aria-label="本节链接">#</a></h2>
+<p>如果用非常小的领域数据、过高学习率进行很多次全量微调，模型原有的通用行为可能退化。比如基础模型能解释常见概念，但大量重复“只写数字”的训练后，普通问题也倾向只输出数字。这叫 catastrophic forgetting 的一类表现。</p>
+<p>不是所有能力变化都是“遗忘”：推理模板错误、tokenizer 改变、截断、舍弃原权重等也可能造成类似症状。因此应先用同样配置对比模型，排除工程变化。</p>
+<p>应对手段：</p>
+<ul>
+<li>适度降低 LR，减少 epochs，并保存可回滚的中间权重。</li>
+<li>混合多样领域和通用指令数据，同时保持来源合法与隐私约束。</li>
+<li>采用 LoRA 等参数高效方法作为对照。</li>
+<li>指标采用领域与通用多维评分，不只优化一项。</li>
+</ul>
+<h2 id="s-356e379a3b">五、数据混合比例的计算<a class="anchor" href="#s-356e379a3b" aria-label="本节链接">#</a></h2>
+<p>假设本轮抽取1000条数据：领域700、通用300。若领域样本平均有效回答10 tokens，通用平均80 tokens，那么有效监督量分别约7000和24000，领域在样本数上占70%，在监督 token 数上却仅约22.6%。</p>
+<p>因此数据比例可以按样本条数或有效 token 数选择，目标不同，不应只凭条数判断“某类监督占比”。以 token 均值计算 loss 时尤其关注这个差异。还可以针对不同数据类型设权重，但必须把权重写进实验配置，并用独立验证对比。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">groups=[(<span class="hljs-string">&quot;domain&quot;</span>,<span class="hljs-number">700</span>,<span class="hljs-number">10</span>),(<span class="hljs-string">&quot;general&quot;</span>,<span class="hljs-number">300</span>,<span class="hljs-number">80</span>)]
+tokens=<span class="hljs-built_in">sum</span>(n*t <span class="hljs-keyword">for</span> _,n,t <span class="hljs-keyword">in</span> groups)
+<span class="hljs-keyword">for</span> name,n,t <span class="hljs-keyword">in</span> groups:
+    <span class="hljs-built_in">print</span>(name,n,<span class="hljs-string">&quot;samples&quot;</span>, n*t,<span class="hljs-string">&quot;tokens&quot;</span>, <span class="hljs-built_in">round</span>(n*t/tokens,<span class="hljs-number">4</span>))
+</code></pre></div>
+<h2 id="s-21d346308d">六、对照实验设计<a class="anchor" href="#s-21d346308d" aria-label="本节链接">#</a></h2>
+<p>在同一基础权重上设置：</p>
+<ul>
+<li>A：不微调。</li>
+<li>B：领域数据，固定 LR、batch、训练步数。</li>
+<li>C：领域与通用混合，控制有效目标 tokens 接近。</li>
+<li>D：后续 LoRA（第48课）。</li>
+</ul>
+<p>所有模型使用固定 seed、相同模板、贪心解码、同一最大生成长度。对部分稳定性问题，再用不同种子采样重复数次。记录模型文件 hash，避免评测时加载旧权重。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th align="right">领域 exact</th>
+<th align="right">未知材料正确性</th>
+<th align="right">通用评分</th>
+<th align="right">平均长度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+</tr>
+<tr>
+<td>B</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+</tr>
+<tr>
+<td>C</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+<td align="right">待测</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张表是实验模板，不是实测数据。所有测试题保持在训练集之外，模型选择使用验证集，最终测试保留干净。</p>
+<h2 id="s-300e05fc8f">七、复习<a class="anchor" href="#s-300e05fc8f" aria-label="本节链接">#</a></h2>
+<ol>
+<li>为什么不能只看 SFT training loss？它衡量示范回复的概率，不必然衡量新题正确性。</li>
+<li>“正确答案+多余解释”的格式评分是否正确？根据任务，如果只允许数字，exact不合格，应另外记录语义正确与格式错误。</li>
+<li>小领域模型通用能力下降，直接将更多检测题加入训练好吗？不要污染测试集，另造样本与留出题。</li>
+<li>为什么比较 LoRA 与全量训练要固定实验变量？否则无法区分方法本身与数据、学习率、训练量差异。</li>
+</ol>
+<p>下一阶段：在有限显存和训练成本下学习 LoRA、QLoRA、MoE、偏好训练、强化学习与蒸馏。</p>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><small>← 上一课 · 46</small>实战：完成一个能对话的小模型</a></div><div style="text-align:right"><a href="48-LoRA%EF%BC%9A%E4%BD%8E%E7%A7%A9%E9%80%82%E9%85%8D%E4%B8%8E%E5%B0%91%E9%87%8F%E5%8F%82%E6%95%B0%E8%AE%AD%E7%BB%83.html"><small>下一课 · 48 →</small>LoRA：低秩适配与少量参数训练</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

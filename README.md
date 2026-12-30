@@ -1,14 +1,31 @@
 # Next.js 个人网站
 
-这是一个基于 Next.js 构建的个人网站，包含博客、简历、游戏等功能。
+这是一个基于 Next.js 构建的个人网站，包含博客、大模型学习、简历、游戏等功能。
 
 ## 功能特性
 
 - 📝 博客系统（支持 Markdown）
+- 📚 大模型学习（独立静态阅读版，63 课的 MiniMind 系列）
 - 🎮 游戏中心（独立 HTML 游戏）
 - 📄 个人简历
 - 🎨 响应式设计
 - 🌓 主题切换
+
+## 大模型学习：独立静态教材
+
+网站导航「大模型学习」进入 `/llm-learning/`，由 Next.js rewrite 提供独立静态目录页（`public/llm-learning/index.html`）。教材沿用原版 7 阶段、63 课、搜索、章节导航、配图、公式和复制代码交互，不受 Next.js 全局页面样式影响。课程 URL 可直接打开和分享，顶部「返回墨客」返回主站。普通博客和游戏数据仓库不变。
+
+教材源稿及日常编辑仍在本地 `~/Desktop/minimind学习/`。修改完成后先在教材项目中重新生成和校验，再回到本 Next.js 项目导出：
+
+```bash
+cd ~/Desktop/minimind学习
+node scripts/build.cjs
+python3 scripts/check.py
+cd ~/Desktop/next_site
+python3 ops/export-llm-learning.py ~/Desktop/minimind学习
+```
+
+导出器校验课次及 Markdown 摘要，只发布审定后的 HTML 和实际用到的离线资源，排除本地编写说明、Markdown 源稿、未分页的 A4 样张及构建依赖。保留完整课程正文；仅调整站内路径和网页导航。生成目录 `public/llm-learning/` 由导出器维护，其中 `publication.json` 保存可核对的文件摘要。不要直接修改生成文件。提交该目录的变更至主应用仓库后，已有 systemd 自动部署会发布新版教材，无需手动 SSH 或另开服务；不需把教材复制到博客或游戏仓库。
 
 ## Docker 部署
 

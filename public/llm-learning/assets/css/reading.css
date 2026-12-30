@@ -1,0 +1,116 @@
+/* 连续阅读版：不设 A4 页面或固定高度，不按纸面切割内容。 */
+*{box-sizing:border-box}
+html{scroll-padding-top:88px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:.22em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a:hover,button:hover{color:var(--gold)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.mast{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
+.mast .bar{max-width:1250px;margin:auto;padding:15px 36px;display:flex;gap:20px;align-items:center}
+.brand{font:italic 700 29px/1 var(--roman);letter-spacing:-.045em;text-decoration:none;color:var(--accent);white-space:nowrap}
+.brand small{font:600 14px var(--sans);letter-spacing:.08em;color:var(--ink);margin-left:8px}
+.mast .context{border-left:1px solid var(--line);padding-left:20px;color:var(--muted);font-size:13px}
+.mast .actions{margin-left:auto;display:flex;align-items:center;gap:22px}
+.mast .actions>a,.mast .actions>button{font-size:13px;color:var(--accent);text-decoration:none;border:0;background:none;white-space:nowrap}
+.mast #progress{position:absolute;bottom:-1px;left:0;height:2px;width:0;background:var(--gold)}
+.layout{max-width:1250px;margin:0 auto;display:grid;grid-template-columns:minmax(200px,235px) minmax(0,795px);gap:clamp(36px,6vw,88px);padding:0 36px;justify-content:center}
+.side{align-self:start;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto;padding:30px 10px 30px 0;scrollbar-width:thin}
+.side details>summary{display:none}
+.side .label,.kicker{font:600 12px/1.5 var(--sans);color:var(--gold);letter-spacing:.14em;text-transform:uppercase}
+.side .toc{margin:12px 0 26px}
+.side a{display:flex;gap:8px;align-items:baseline;color:var(--muted);text-decoration:none;font-size:13px;line-height:1.5;padding:7px 10px;border-left:2px solid var(--line);overflow-wrap:anywhere}
+.side a:hover,.side a.active{color:var(--accent);background:var(--wash);border-left-color:var(--accent)}
+.side .sub{padding-left:25px;font-size:12px}
+.side .num{flex:none;color:var(--gold);font:italic 14px var(--roman)}
+.content{min-width:0;padding:44px 0 64px}
+.lessonhead{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.lessonhead .serial{display:flex;gap:12px;align-items:baseline;color:var(--muted);font-size:13px;letter-spacing:.07em}
+.lessonhead .serial .big{font:italic 46px/1 var(--roman);color:var(--gold);letter-spacing:0}
+.lessonhead h1{font:700 clamp(31px,3.7vw,43px)/1.35 var(--sans);margin:12px 0 12px;color:var(--ink);letter-spacing:-.015em}
+.lessonhead .meta{font:13px/1.55 var(--sans);color:var(--muted);display:flex;gap:13px;flex-wrap:wrap}
+.badge{border:1px solid var(--line);border-radius:20px;padding:1px 10px;color:var(--accent);font-weight:600}
+.lesson{font:500 var(--reading-size)/var(--reading-line) var(--serif);overflow-wrap:anywhere}
+.lesson p{margin:.82em 0}
+.lesson > :first-child{margin-top:0}
+.lesson > :last-child{margin-bottom:0}
+.lesson h2{font:700 1.45em/1.4 var(--sans);color:var(--ink);margin:1.45em 0 .6em;padding-top:.48em;border-top:1px solid var(--line);text-wrap:balance}
+.lesson h3{font:650 1.1em/1.55 var(--sans);color:var(--accent);margin:1.2em 0 .5em}
+.lesson h4{font:650 .98em/1.55 var(--sans);color:var(--accent);margin:1.15em 0 .45em}
+.lesson > h2:first-child{border-top:0;padding-top:0}
+.lesson h2 a.anchor,.lesson h3 a.anchor,.lesson h4 a.anchor{font:14px/1 var(--sans);color:var(--muted);text-decoration:none;opacity:0;margin-left:12px}
+.lesson h2:hover .anchor,.lesson h3:hover .anchor,.lesson h4:hover .anchor,.lesson .anchor:focus-visible{opacity:1}
+.lesson strong{font-weight:700;color:var(--ink)}
+.lesson ul,.lesson ol{padding-left:1.5em;margin:.8em 0}
+.lesson li+li{margin-top:.3em}
+.lesson li::marker{color:var(--accent);font-weight:600}
+.lesson hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+/* 二级标题自带分隔线，避免源稿中的横线与标题形成重复留白。 */
+.lesson hr:has(+ h2){display:none}
+.lesson blockquote{border-left:3px solid var(--accent);padding:10px 16px;margin:1.15em 0;background:var(--wash);color:var(--muted);font:.91em/1.8 var(--sans)}
+.lesson blockquote p{margin:.35em 0}
+.lesson figure{margin:1.1em 0 1.05em;padding:0}
+.lesson img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:3px}
+.lesson figure img{max-height:660px;object-fit:contain}
+.lesson figcaption{font:13px/1.65 var(--sans);color:var(--muted);margin:6px 0 0;text-align:left;padding:6px 11px;background:var(--wash);border-left:2px solid var(--accent)}
+.lesson figcaption .figure-no{color:var(--accent);font-weight:600;margin-right:9px;white-space:nowrap}
+.lesson .table-wrap{margin:1.05em 0;overflow-x:auto;max-width:100%}
+.lesson table{border-collapse:collapse;width:100%;font:400 14px/1.65 var(--sans);text-align:left;font-variant-numeric:tabular-nums}
+.lesson table th,.lesson table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.lesson table th{background:var(--wash);color:var(--accent);font-weight:650;border-top:1px solid var(--accent)}
+.lesson tbody tr:nth-child(even){background:#f9faf6}
+.lesson code{font:400 .86em/1.5 var(--mono);color:var(--accent);background:var(--wash);padding:.09em .25em;border-radius:3px}
+.code-box{border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:1.05em 0;background:#f3f6f3}
+.code-label{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-bottom:1px solid var(--line);background:#e8efeb;font:600 12px/1.35 var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.code-label button{border:1px solid var(--line);background:var(--paper);border-radius:3px;font:12px var(--sans);padding:3px 9px;color:var(--accent)}
+.code-box pre{margin:0;padding:12px 16px;overflow:auto;line-height:1.58;tab-size:4;font:400 13.5px/1.65 var(--mono);font-variant-ligatures:none}
+.code-box pre code{font:inherit;line-height:inherit;background:none;padding:0;color:#233d40}
+.hljs-keyword,.hljs-literal,.hljs-built_in{color:#893346;font-weight:650}.hljs-string,.hljs-doctag{color:#116459}.hljs-comment{color:#626f69;font-style:italic}.hljs-number,.hljs-params{color:#944120}.hljs-title,.hljs-meta,.hljs-attribute,.hljs-type{color:#244e89}
+.lesson .katex{font-size:1.04em}
+.lesson .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.78em 0;padding:4px 1px;font-size:1.055em}
+.lesson .math-fallback{display:block;background:var(--ochre);color:var(--ink);padding:.6em;font-family:var(--mono);white-space:pre-wrap}
+.pager{margin-top:40px;border-top:1px solid var(--accent);display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:24px;font:600 14px/1.5 var(--sans)}
+.pager a{text-decoration:none}.pager a:last-child{text-align:right}.pager small{display:block;font-weight:400;color:var(--muted)}
+.big-reader{--reading-size:21px}
+.index{max-width:1000px;margin:0 auto;padding:55px 32px 70px}
+.hero{padding:14px 0 33px;border-bottom:2px solid var(--accent)}
+.hero h1{font:700 clamp(35px,5vw,60px)/1.23 var(--sans);letter-spacing:-.04em;margin:10px 0 22px}
+.hero h1 span{display:block;color:var(--accent);font:italic 700 .85em/1.12 var(--roman);letter-spacing:-.04em;margin-bottom:8px}
+.hero p{max-width:680px;font:500 20px/1.7 var(--serif);color:var(--muted)}
+.hero .stats{display:flex;gap:25px;flex-wrap:wrap;margin:24px 0 2px;font-size:13px;color:var(--muted)}
+.hero .stats b{font:italic 27px var(--roman);color:var(--gold);margin-right:7px}
+.hero .go{display:inline-block;background:var(--accent);color:var(--paper);padding:11px 19px;text-decoration:none;border-radius:3px;margin-top:20px;font-weight:600}
+.catalog-tools{display:flex;align-items:center;gap:12px;margin:30px 0}
+.catalog-tools input{flex:1;padding:11px 14px;background:var(--paper);border:1px solid var(--line);border-radius:3px;min-width:0}
+.catalog-tools small{color:var(--muted);white-space:nowrap}
+.stage{margin:36px 0 28px}
+.stage-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--accent);padding-bottom:10px}
+.stage-head .stage-no{font:italic 28px var(--roman);color:var(--gold)}
+.stage-head h2{font:700 22px/1.4 var(--sans);margin:0}
+.stage-head small{margin-left:auto;color:var(--muted)}
+.stage .goal{color:var(--muted);font:16px/1.75 var(--serif);margin:13px 0}
+.stage .rows{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+.stage .row{display:flex;align-items:baseline;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;line-height:1.6}
+.stage .row:hover{color:var(--accent);background:var(--wash)}
+.stage .row b{font:italic 18px var(--roman);color:var(--gold);min-width:25px}
+.stage .row small{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:auto}
+.index-foot{border-top:1px solid var(--line);color:var(--muted);margin-top:45px;padding-top:20px;font-size:13px}
+@media(max-width:860px){
+ .layout{display:block;padding:0 22px}
+ .side{position:relative;top:auto;max-height:none;padding:14px 0 0;border-bottom:1px solid var(--line)}
+ .side details>summary{display:block;font-weight:600;color:var(--accent);cursor:pointer;padding:10px 0}
+ .side details .toc{max-height:45vh;overflow:auto}
+ .side .stage-list{display:none}
+ .content{padding-top:25px}
+ .mast .bar{padding:13px 22px;gap:10px}
+ .mast .context{display:none}
+ .mast .actions{gap:12px}
+ .lessonhead .serial .big{font-size:36px}
+ .stage .rows{grid-template-columns:1fr}
+ .stage-head{flex-wrap:wrap}.stage-head small{margin-left:0}
+}
+@media(max-width:480px){.brand small{display:none}.mast .actions{gap:9px}.mast .actions>a,.mast .actions>button{font-size:12px}.catalog-tools{flex-wrap:wrap}.index{padding:25px 18px 50px}.lesson table{font-size:13px}.lesson{--reading-size:17px}.lessonhead h1{font-size:30px}.lessonhead .meta{font-size:12px}.code-box pre{padding:12px;font-size:12px}.pager{font-size:13px}}
+
+@media(max-width:680px){.brand small{display:none}.mast .bar{gap:10px;flex-wrap:wrap}.mast .actions{gap:10px;flex-wrap:wrap;margin-left:auto}.mast .actions>a,.mast .actions>button{font-size:12px}.layout{max-width:100%;min-width:0}.lessonhead h1{overflow-wrap:anywhere}.lesson figure{max-width:100%}.lesson figure img{width:auto;max-width:100%}}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>混合精度、梯度累积与显存预算 · 大模型学习</title>
+  <meta name="description" content="从零预训练第37课：混合精度、梯度累积与显存预算">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">从零预训练　/　第 37 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-7a6950a2de"><span class="num">02</span><span>一、为什么模型可以加载却不一定能训练</span></a><a class="" href="#s-ffd46621a2"><span class="num">03</span><span>二、FP32、FP16、BF16 的差别</span></a><a class="" href="#s-f02fd0ce83"><span class="num">04</span><span>三、AMP（Automatic Mixed Precision）是什么</span></a><a class="" href="#s-97c3ab4eb6"><span class="num">05</span><span>四、梯度累积</span></a><a class="" href="#s-091ebc0ff8"><span class="num">06</span><span>五、Windows 下的 NVIDIA GPU 环境检查</span></a><a class="" href="#s-973de69c5f"><span class="num">07</span><span>六、检查题</span></a></nav>
+    <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a class="active" aria-current="page" href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">37</span><span>/ 从零预训练</span></div>
+      <h1>混合精度、梯度累积与显存预算</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 37 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="37"><h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>理解 FP32、FP16、BF16 及如何在有限显存上训练。</p>
+<figure><img src="../assets/images/p37-amp-cycle.svg" alt="FP16 AMP 梯度处理顺序" /><figcaption><span class="figure-no">图 37-01</span>FP16 AMP 梯度处理顺序</figcaption></figure>
+<h2 id="s-7a6950a2de">一、为什么模型可以加载却不一定能训练<a class="anchor" href="#s-7a6950a2de" aria-label="本节链接">#</a></h2>
+<p>第19课的模型约30M参数。若只保存 FP32 权重，约30,025,216×4 字节≈114.5 MiB。但真正训练还需要梯度、AdamW 的一阶和二阶状态、前向激活、临时矩阵、框架与 CUDA 分配器空间。即便权重本身放得下，训练仍可能 OOM。</p>
+<p>在典型全部 FP32 的 AdamW 情形，仅参数、梯度、两个动量就粗略需要16字节/参数，大约458 MiB。不含激活、工作区和可能另存的 master weights。激活通常随 batch、序列长度、层数变化，普通注意力分数还随长度平方增长。</p>
+<h2 id="s-ffd46621a2">二、FP32、FP16、BF16 的差别<a class="anchor" href="#s-ffd46621a2" aria-label="本节链接">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th align="right">总位宽</th>
+<th align="right">指数位</th>
+<th align="right">尾数位（不含隐含位）</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP32</td>
+<td align="right">32</td>
+<td align="right">8</td>
+<td align="right">23</td>
+<td>精度较高</td>
+</tr>
+<tr>
+<td>FP16</td>
+<td align="right">16</td>
+<td align="right">5</td>
+<td align="right">10</td>
+<td>表示范围较窄</td>
+</tr>
+<tr>
+<td>BF16</td>
+<td align="right">16</td>
+<td align="right">8</td>
+<td align="right">7</td>
+<td>范围接近 FP32，精度更粗</td>
+</tr>
+</tbody>
+</table></div>
+<p>FP16 的最大有限值为65504。两个较大激活相乘容易上溢；很小的梯度也可能下溢。BF16 保留8位指数，因此通常更不容易溢出，但同一区间刻度更粗。不能笼统说 BF16 在所有运算上更精确。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">for</span> dtype <span class="hljs-keyword">in</span> [torch.float32,torch.float16,torch.bfloat16]:
+    info = torch.finfo(dtype)
+    <span class="hljs-built_in">print</span>(dtype,<span class="hljs-string">&quot;max:&quot;</span>,info.<span class="hljs-built_in">max</span>,<span class="hljs-string">&quot;eps:&quot;</span>,info.eps,<span class="hljs-string">&quot;tiny:&quot;</span>,info.tiny)
+    <span class="hljs-built_in">print</span>(torch.tensor([<span class="hljs-number">1.0</span>,<span class="hljs-number">1.0001</span>,<span class="hljs-number">1e-8</span>,<span class="hljs-number">1e5</span>],dtype=dtype))
+</code></pre></div>
+<p>这一实验可在CPU运行。你会看到同一个数学值，因格式不同得到不同的存储值。</p>
+<h2 id="s-f02fd0ce83">三、AMP（Automatic Mixed Precision）是什么<a class="anchor" href="#s-f02fd0ce83" aria-label="本节链接">#</a></h2>
+<p>自动混合精度不会把所有运算强制改成某种 dtype。它根据操作类型，选择适合的低精度或保留较高精度。矩阵乘通常适合低精度加速，而归一化、Loss 等操作需要关注数值稳定性。FP16 训练通常配合 gradient scaling，先放大 Loss，使很小的梯度在反向传播中不容易下溢，然后在参数更新前恢复正确的梯度尺度。如果发现 inf/NaN，scaler 可以跳过不安全更新并调整 scale。</p>
+<p>PyTorch <a href="https://pytorch.org/docs/stable/amp.html">AMP 官方说明</a>。版本不同，GradScaler 构造签名可能变化；以下按常见 torch.amp API 编写。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
+device = <span class="hljs-string">&quot;cuda&quot;</span> <span class="hljs-keyword">if</span> torch.cuda.is_available() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;cpu&quot;</span>
+<span class="hljs-comment"># 在不支持 BF16 的显卡上选择 FP16；CPU 回退 FP32</span>
+amp = device==<span class="hljs-string">&quot;cuda&quot;</span>
+dtype = torch.bfloat16 <span class="hljs-keyword">if</span> amp <span class="hljs-keyword">and</span> torch.cuda.is_bf16_supported() <span class="hljs-keyword">else</span> torch.float16
+fp16 = amp <span class="hljs-keyword">and</span> dtype==torch.float16
+
+model=nn.Sequential(nn.Linear(<span class="hljs-number">8</span>,<span class="hljs-number">32</span>),nn.SiLU(),nn.Linear(<span class="hljs-number">32</span>,<span class="hljs-number">2</span>)).to(device)
+optimizer=torch.optim.AdamW(model.parameters(),lr=<span class="hljs-number">1e-3</span>)
+scaler=torch.amp.GradScaler(<span class="hljs-string">&quot;cuda&quot;</span>, enabled=fp16)
+optimizer.zero_grad(set_to_none=<span class="hljs-literal">True</span>)
+x=torch.randn(<span class="hljs-number">4</span>,<span class="hljs-number">8</span>,device=device)
+y=torch.tensor([<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>],device=device)
+<span class="hljs-keyword">with</span> torch.autocast(device_type=device,dtype=dtype,enabled=amp):
+    logits=model(x)
+    loss=nn.functional.cross_entropy(logits,y)
+scaler.scale(loss).backward()
+scaler.unscale_(optimizer)
+torch.nn.utils.clip_grad_norm_(model.parameters(),<span class="hljs-number">1.0</span>)
+scaler.step(optimizer)
+scaler.update()
+<span class="hljs-built_in">print</span>(device,dtype,loss.item())
+</code></pre></div>
+<p>Loss scaling 的正确顺序：scale → backward → unscale → clip → step → update。梯度裁剪应在 unscale 后，否则会错误裁剪放大后的梯度。</p>
+<h2 id="s-97c3ab4eb6">四、梯度累积<a class="anchor" href="#s-97c3ab4eb6" aria-label="本节链接">#</a></h2>
+<p>如果 batch=16 放不下，但 batch=4 能放下，可以将4个微批的梯度累计后更新一次。设每批有效 token 数相同，Loss 均值除以 K=4，相当于全批平均梯度。</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><mi mathvariant="normal">∇</mi><msub><mi>L</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\nabla L = \frac14\sum_{j=1}^{4}\nabla L_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.2149em;vertical-align:-1.4138em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span>
+<p>重要：每个 microbatch 内可能有效目标数不同。真实语言模型训练要检查 loss reduction 与 labels=-100，如果想严格等价于一次大 batch 的逐 token 平均，应按有效目标数加权。另一个差别是 dropout、浮点顺序、BatchNorm（语言模型通常不用）等因素。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
+torch.manual_seed(<span class="hljs-number">42</span>)
+model=nn.Linear(<span class="hljs-number">3</span>,<span class="hljs-number">1</span>)
+x=torch.randn(<span class="hljs-number">12</span>,<span class="hljs-number">3</span>); y=torch.randn(<span class="hljs-number">12</span>,<span class="hljs-number">1</span>)
+
+<span class="hljs-comment"># 一次性 batch 梯度</span>
+model.zero_grad()
+(model(x)-y).square().mean().backward()
+full=model.weight.grad.detach().clone()
+
+<span class="hljs-comment"># 3 个微批，每批4个样本</span>
+model.zero_grad()
+<span class="hljs-keyword">for</span> a,b <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(x.split(<span class="hljs-number">4</span>),y.split(<span class="hljs-number">4</span>)):
+    loss=(model(a)-b).square().mean()/<span class="hljs-number">3</span>
+    loss.backward()
+<span class="hljs-keyword">assert</span> torch.allclose(model.weight.grad,full,atol=<span class="hljs-number">1e-6</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;一致&quot;</span>,full)
+</code></pre></div>
+<p>若一轮只剩2个微批，不能仍无条件除以4来宣称与大 batch 完全等价。可按实际有效 token 数或实际组大小归一化，具体行为读固定训练脚本。</p>
+<h2 id="s-091ebc0ff8">五、Windows 下的 NVIDIA GPU 环境检查<a class="anchor" href="#s-091ebc0ff8" aria-label="本节链接">#</a></h2>
+<div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">nvidia<span class="hljs-literal">-smi</span>
+python <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;import torch; print(torch.cuda.is_available(), torch.version.cuda)&quot;</span>
+</code></pre></div>
+<p>不要先猜显卡支持 BF16。确认可用后执行 <code>torch.cuda.is_bf16_supported()</code>。再用 <code>torch.cuda.reset_peak_memory_stats()</code> 与 <code>torch.cuda.max_memory_allocated()</code> 做小实验，记录激活峰值；allocated 与 reserved 的含义不同。</p>
+<p>遇到 OOM 优先依次缩小 microbatch、max_seq_len、模型宽度/深度；在相近有效 batch 下考虑 accumulation。Gradient checkpointing 则是删除部分中间激活，反向传播重新计算，牺牲时间换显存，不等同于第36课的磁盘 checkpoint。</p>
+<p>对照 MiniMind <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py">train_pretrain.py</a>，找 autocast、scaler、accumulation_steps、grad_clip 的使用位置，记下当前版本的实际参数。</p>
+<h2 id="s-973de69c5f">六、检查题<a class="anchor" href="#s-973de69c5f" aria-label="本节链接">#</a></h2>
+<ul>
+<li>4个微批每批 2 条、两个 GPU，累积4次，全局 batch 16条（若数据并行每张卡均为2条）。</li>
+<li>为什么 FP16 不意味着训练总显存减半？优化器、梯度、激活、缓冲区可能保留高精度或有额外存储。</li>
+<li>clip 应在何时？反传完成、unscale 后、step 前。</li>
+<li>能否为省显存每次累积都 zero_grad？不能，会删除上一批的梯度。</li>
+</ul>
+<p>下一课建立验证曲线，区分训练损失降低和真正学到规律。</p>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><small>← 上一课 · 36</small>学习率调度、Checkpoint 与断点续训</a></div><div style="text-align:right"><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><small>下一课 · 38 →</small>验证集、Perplexity 与训练曲线</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

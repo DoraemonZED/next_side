@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPT 类 Decoder-only Transformer 完整架构 · 大模型学习</title>
+  <meta name="description" content="Transformer 原理第18课：GPT 类 Decoder-only Transformer 完整架构">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <span class="context">Transformer 原理　/　第 18 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a><button type="button" id="size" aria-label="切换大字阅读" aria-pressed="false">A+</button></div>
+</div><div id="progress"></div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-685acac5fa"><span class="num">01</span><span>一、GPT 的完整架构</span></a><a class="" href="#s-e92556178d"><span class="num">02</span><span>二、为什么 GPT 叫 Decoder-only？</span></a><a class="sub" href="#s-07b6e3c376"><span>Decoder-only 为什么能生成文本？</span></a><a class="" href="#s-0bd43ea7ce"><span class="num">03</span><span>三、GPT 的输入：Token ID 如何进入模型？</span></a><a class="" href="#s-7ad25105ce"><span class="num">04</span><span>四、经过多个 Transformer Block</span></a><a class="" href="#s-07a69a8aea"><span class="num">05</span><span>五、Final RMSNorm：为什么最后还要归一化？</span></a><a class="" href="#s-92d0c6fbce"><span class="num">06</span><span>六、LM Head：隐藏向量如何变成词表分数？</span></a><a class="sub" href="#s-8b3106e4b7"><span>1. Logits 如何转换成概率？</span></a><a class="sub" href="#s-87e8867be6"><span>2. 选择下一个 Token</span></a><a class="" href="#s-ffac68462b"><span class="num">07</span><span>七、一个容易忽略的重点：为什么只取最后一个位置？</span></a><a class="" href="#s-1a34b5fb1d"><span class="num">08</span><span>八、完整生成过程：从输入到输出</span></a><a class="" href="#s-57fc31a526"><span class="num">09</span><span>九、训练和推理有什么区别？</span></a><a class="sub" href="#s-c7c753b55e"><span>训练阶段</span></a><a class="sub" href="#s-61bba4537c"><span>推理阶段</span></a><a class="" href="#s-ae4c592fb3"><span class="num">10</span><span>十、完整 GPT 架构代码</span></a><a class="" href="#s-8e1a0dae93"><span class="num">11</span><span>十一、现在认识 MiniMind 的模型配置</span></a><a class="" href="#s-cd44d3b8dc"><span class="num">12</span><span>十二、本课总结：GPT 究竟是什么？</span></a><a class="" href="#s-79e5b9a67f"><span class="num">13</span><span>十三、本阶段综合测试</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a><a class="" href="#s-747e0a8333"><span class="num">14</span><span>第二阶段小结</span></a><a class="" href="#s-bc7c10a5f5"><span class="num">15</span><span>下一阶段：阅读 MiniMind 模型源码</span></a></nav>
+    <div class="stage-list"><div class="label">Transformer 原理 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="num">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="num">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="num">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="num">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="num">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="num">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="num">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="num">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="num">17</span><span>Transformer Block 完整结构</span></a><a class="active" aria-current="page" href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="num">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">18</span><span>/ Transformer 原理</span></div>
+      <h1>GPT 类 Decoder-only Transformer 完整架构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 18 / 63 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="18"><p>第二阶段最后一课</p>
+<p>前面我们已经把 Transformer 的各个组件拆开学习了。</p>
+<p>本课将各组件组合为完整的 GPT 模型，说明文本如何通过 Decoder-only Transformer 逐 Token 生成，并为 MiniMind 的源码阅读建立整体架构概念。</p>
+<h2 id="s-685acac5fa">一、GPT 的完整架构<a class="anchor" href="#s-685acac5fa" aria-label="本节链接">#</a></h2>
+<p>先看一张整体结构图。</p>
+<figure><img src="../assets/images/564267e5a6022a05356e.jpg" alt="The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium" /><figcaption><span class="figure-no">图 18-01</span>The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium</figcaption></figure>
+<p><a href="https://medium.com/%40lmpo/decoder-only-transformer-models-a-comprehensive-overview-c54dc3286d71?utm_source=chatgpt.com">medium.com</a></p>
+<p>GPT 的核心结构可以简化成：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">用户输入文本
+     │
+     ↓
+  Tokenizer
+     │
+     ↓
+   Token IDs
+     │
+     ↓
+  Embedding
+     │
+     ↓
+┌─────────────────────┐
+│ Transformer Block 1 │
+└─────────────────────┘
+     │
+     ↓
+┌─────────────────────┐
+│ Transformer Block 2 │
+└─────────────────────┘
+     │
+     ↓
+         ...
+     │
+     ↓
+┌─────────────────────┐
+│ Transformer Block N │
+└─────────────────────┘
+     │
+     ↓
+  Final RMSNorm
+     │
+     ↓
+    LM Head
+     │
+     ↓
+    Logits
+     │
+     ↓
+  预测下一个 Token
+     │
+     ↓
+  Tokenizer 解码
+     │
+     ↓
+    输出文本
+</code></pre></div>
+<p>你可以看到，GPT 本质上就是：</p>
+<p><strong>Embedding + 多层 Transformer Block + 输出层。</strong></p>
+<p>下面逐个理解。</p>
+<h2 id="s-e92556178d">二、为什么 GPT 叫 Decoder-only？<a class="anchor" href="#s-e92556178d" aria-label="本节链接">#</a></h2>
+<p>先认识 Transformer 的三种经典结构。</p>
+<figure><img src="../assets/images/1531a933bf816bd87bec.jpg" alt="Transformer图解 - 李理的博客" /><figcaption><span class="figure-no">图 18-02</span>Transformer图解 - 李理的博客</figcaption></figure>
+<p><strong>1. Encoder-only</strong></p>
+<p>代表：BERT。</p>
+<p>可以同时看到前后文，适合理解文本、分类、提取信息等任务。</p>
+<figure><img src="../assets/images/e7ac5ca0c1a1d78c7cd0.jpg" alt="【深度学习】Attention is All You Need : Transformer模型 | 细语呢喃" /><figcaption><span class="figure-no">图 18-03</span>【深度学习】Attention is All You Need : Transformer模型 | 细语呢喃</figcaption></figure>
+<p><strong>2. Encoder-Decoder</strong></p>
+<p>代表：T5。</p>
+<p>Encoder 理解输入，Decoder 根据输入生成输出，常用于翻译、文本转换等任务。</p>
+<figure><img src="../assets/images/5d8542a2ee3f0628c366.jpg" alt="&quot;Comparing BERT, GPT, T5, and XLNet Architectures&quot; | AI Tutorial | Next Electronics" /><figcaption><span class="figure-no">图 18-04</span>&quot;Comparing BERT, GPT, T5, and XLNet Architectures&quot; | AI Tutorial | Next Electronics</figcaption></figure>
+<p><strong>3. Decoder-only</strong></p>
+<p>代表：GPT、LLaMA。</p>
+<p>使用带因果掩码的 Self-Attention，只根据前面的 Token 预测下一个 Token。</p>
+<h3 id="s-07b6e3c376">Decoder-only 为什么能生成文本？<a class="anchor" href="#s-07b6e3c376" aria-label="本节链接">#</a></h3>
+<p>假设输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
+</code></pre></div>
+<p>模型需要预测：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果
+</code></pre></div>
+<p>它不能提前看到答案，只能根据已经出现的 Token 预测下一个 Token。</p>
+<p>这就是自回归（Autoregressive）。</p>
+<p>GPT 每次预测一个 Token，再把预测出来的 Token 接到输入后面，继续预测。</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
+   ↓ 预测
+我 喜欢 苹果
+   ↓ 预测
+我 喜欢 苹果 手机
+   ↓ 预测
+我 喜欢 苹果 手机。
+</code></pre></div>
+<p>这就是 GPT 文本生成的基本机制。</p>
+<h2 id="s-0bd43ea7ce">三、GPT 的输入：Token ID 如何进入模型？<a class="anchor" href="#s-0bd43ea7ce" aria-label="本节链接">#</a></h2>
+<p>假设用户输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢人工智能
+</code></pre></div>
+<p>经过 Tokenizer，假设得到：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">input_ids = [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>, <span class="hljs-number">412</span>]
+</code></pre></div>
+<p>这里的 ID 只是示意。</p>
+<p>假设模型配置：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">vocab_size = <span class="hljs-number">6400</span>
+hidden_size = <span class="hljs-number">512</span>
+num_hidden_layers = <span class="hljs-number">8</span>
+num_attention_heads = <span class="hljs-number">8</span>
+</code></pre></div>
+<p>Embedding 矩阵形状：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>6400</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">E\in\mathbb{R}^{6400\times512}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6400</span><span class="mbin mtight">×</span><span class="mord mtight">512</span></span></span></span></span></span></span></span></span></span></span></span></span>
+<p>每个 Token ID 都从这个矩阵中查出对应的 512 维向量。</p>
+<p>输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 4]
+</code></pre></div>
+<p>输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 4, 512]
+</code></pre></div>
+<p>这里：</p>
+<ul>
+<li>1：Batch Size。</li>
+<li>4：Token 数量。</li>
+<li>512：每个 Token 的特征维度。</li>
+</ul>
+<p>注意：模型不是直接理解汉字，而是把 Token 转换成向量，再通过神经网络处理这些向量。</p>
+<h2 id="s-7ad25105ce">四、经过多个 Transformer Block<a class="anchor" href="#s-7ad25105ce" aria-label="本节链接">#</a></h2>
+<p>Embedding 输出：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>B</mi><mo>×</mo><mi>T</mi><mo>×</mo><mi>C</mi></mrow></msup></mrow><annotation encoding="application/x-tex">X\in\mathbb{R}^{B\times T\times C}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8913em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.07153em;">C</span></span></span></span></span></span></span></span></span></span></span></span></span>
+<p>这里：</p>
+<ul>
+<li>B：批次大小。</li>
+<li>T：序列长度。</li>
+<li>C：隐藏维度。</li>
+</ul>
+<p>然后依次经过多个 Block：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>=</mo><mi>B</mi><mi>l</mi><mi>o</mi><mi>c</mi><msub><mi>k</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_1=Block_1(X)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">Bl</span><span class="mord mathnormal">oc</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">)</span></span></span></span></span>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mn>2</mn></msub><mo>=</mo><mi>B</mi><mi>l</mi><mi>o</mi><mi>c</mi><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_2=Block_2(X_1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">Bl</span><span class="mord mathnormal">oc</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mn>3</mn></msub><mo>=</mo><mi>B</mi><mi>l</mi><mi>o</mi><mi>c</mi><msub><mi>k</mi><mn>3</mn></msub><mo stretchy="false">(</mo><msub><mi>X</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_3=Block_3(X_2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">Bl</span><span class="mord mathnormal">oc</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>一直到：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mi>N</mi></msub><mo>=</mo><mi>B</mi><mi>l</mi><mi>o</mi><mi>c</mi><msub><mi>k</mi><mi>N</mi></msub><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_N=Block_N(X_{N-1})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">Bl</span><span class="mord mathnormal">oc</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>假设有 8 层 Block：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding
+   ↓ [1,4,512]
+Block 1
+   ↓ [1,4,512]
+Block 2
+   ↓ [1,4,512]
+Block 3
+   ↓ [1,4,512]
+...
+Block 8
+   ↓ [1,4,512]
+</code></pre></div>
+<p>每层都会进一步处理 Token 特征。</p>
+<p><strong>重要：每个 Block 都不会改变 Token 数量和 hidden_size。</strong></p>
+<p>所以最终仍然是：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mi>N</mi></msub><mo>:</mo><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>512</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">X_N:[1,4,512]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">512</span><span class="mclose">]</span></span></span></span></span>
+<h2 id="s-07a69a8aea">五、Final RMSNorm：为什么最后还要归一化？<a class="anchor" href="#s-07a69a8aea" aria-label="本节链接">#</a></h2>
+<p>经过所有 Transformer Block 后，还会进行一次最终归一化：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mi>R</mi><mi>M</mi><mi>S</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>N</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H=RMSNorm(X_N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">RMSN</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>例如：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[1,4,512]
+输出：[1,4,512]
+</code></pre></div>
+<p>它和 Block 内部的 RMSNorm 不同。</p>
+<p>Block 内部通常有两次 RMSNorm，而模型末尾还有一个 Final RMSNorm。</p>
+<p>它的作用是对最终隐藏状态再做一次归一化，为输出预测提供更稳定的特征表示。</p>
+<h2 id="s-92d0c6fbce">六、LM Head：隐藏向量如何变成词表分数？<a class="anchor" href="#s-92d0c6fbce" aria-label="本节链接">#</a></h2>
+<p>这是完整语言模型中的关键组成。</p>
+<p>之前我们学习 MNIST 时，模型最后一层是：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">10</span>)
+</code></pre></div>
+<p>因为 MNIST 只有 10 个类别。</p>
+<p>GPT 也需要一个输出层，只不过它的分类数量不是 10，而是整个词表大小。</p>
+<p>假设：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
+vocab_size = <span class="hljs-number">6400</span>
+</code></pre></div>
+<p>LM Head 就是：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-number">6400</span>, bias=<span class="hljs-literal">False</span>)
+</code></pre></div>
+<p>数学表达：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mi>o</mi><mi>g</mi><mi>i</mi><mi>t</mi><mi>s</mi><mo>=</mo><mi>H</mi><msubsup><mi>W</mi><mrow><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">Logits=HW_{head}^T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">L</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mord mathnormal">i</span><span class="mord mathnormal">t</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1383em;vertical-align:-0.247em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">h</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">d</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span>
+<p>形状变化：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">H：[1,4,512]
+       ↓ LM Head
+Logits：[1,4,6400]
+</code></pre></div>
+<p>什么意思？</p>
+<p>每个 Token 位置都会得到 6400 个分数。</p>
+<p>这 6400 个分数分别对应词表里的 6400 个 Token。</p>
+<p>例如：</p>
+<p><strong>最后一个位置的预测分数（示意）</strong></p>
+<p><strong>苹果</strong></p>
+<p>8.2</p>
+<p><strong>香蕉</strong></p>
+<p>5.6</p>
+<p><strong>手机</strong></p>
+<p>3.1</p>
+<p><strong>电脑</strong></p>
+<p>1.8</p>
+<p><strong>汽车</strong></p>
+<p>-0.5</p>
+<p>这里只展示 6400 个 Token 中的 5 个，数值是虚构的 Logits。</p>
+<p>Logits 是原始分数，不是概率。</p>
+<p>分数越高，代表模型越倾向于预测这个 Token。</p>
+<h3 id="s-8b3106e4b7">1. Logits 如何转换成概率？<a class="anchor" href="#s-8b3106e4b7" aria-label="本节链接">#</a></h3>
+<p>使用 Softmax：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">P_i=\frac{e^{z_i}}{\sum_j e^{z_j}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4632em;vertical-align:-1.1218em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3414em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6065em;"><span style="top:-3.0051em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.044em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.044em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1218em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>例如三个 Token 的 Logits：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">logits = [<span class="hljs-number">2.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.1</span>]
+</code></pre></div>
+<p>经过 Softmax 后：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果：0.659
+香蕉：0.242
+手机：0.099
+</code></pre></div>
+<p>概率加起来等于 1。</p>
+<h3 id="s-87e8867be6">2. 选择下一个 Token<a class="anchor" href="#s-87e8867be6" aria-label="本节链接">#</a></h3>
+<p>最简单的方式是选择概率最大的 Token：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">next_token = torch.argmax(logits, dim=-<span class="hljs-number">1</span>)
+</code></pre></div>
+<p>这叫 Greedy Decoding（贪心解码）。</p>
+<p>实际生成时，还可以使用 Temperature、Top-K、Top-P 等采样策略，第五阶段后面的推理部分会专门深入讲解。</p>
+<h2 id="s-ffac68462b">七、一个容易忽略的重点：为什么只取最后一个位置？<a class="anchor" href="#s-ffac68462b" aria-label="本节链接">#</a></h2>
+<p>假设输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
+</code></pre></div>
+<p>经过 LM Head，输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">位置1：[6400个分数]
+位置2：[6400个分数]
+位置3：[6400个分数]
+位置4：[6400个分数]
+</code></pre></div>
+<p>每个位置都预测它后面的 Token：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>输入位置</th>
+<th>训练时要预测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我</td>
+<td>喜欢</td>
+</tr>
+<tr>
+<td>喜欢</td>
+<td>苹果</td>
+</tr>
+<tr>
+<td>苹果</td>
+<td>手机</td>
+</tr>
+<tr>
+<td>手机</td>
+<td>下一个 Token</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果我们正在进行正常的文本生成，已经输入了完整的：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
+</code></pre></div>
+<p>那么当前最需要的是：</p>
+<p><strong>最后一个位置的输出，因为它负责预测接下来出现的 Token。</strong></p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">last_logits = logits[:, -<span class="hljs-number">1</span>, :]
+</code></pre></div>
+<p>形状：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 6400]
+</code></pre></div>
+<p>再进行 Softmax 和采样，得到下一个 Token ID。</p>
+<p>这就是 GPT 为什么能够一轮一轮生成文本。</p>
+<h2 id="s-1a34b5fb1d">八、完整生成过程：从输入到输出<a class="anchor" href="#s-1a34b5fb1d" aria-label="本节链接">#</a></h2>
+<p>假设用户输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气
+</code></pre></div>
+<p>假设 Tokenizer 编码后：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">input_ids = [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>]
+</code></pre></div>
+<p>模型执行：</p>
+<p><strong>第一轮</strong></p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309]
+预测：412（很好）
+</code></pre></div>
+<p><strong>第二轮</strong></p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309, 412]
+预测：513（适合）
+</code></pre></div>
+<p><strong>第三轮</strong></p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309, 412, 513]
+预测：614（出门）
+</code></pre></div>
+<p><strong>第四轮</strong></p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[101, 205, 309, 412, 513, 614]
+预测：EOS
+</code></pre></div>
+<p>EOS 表示序列结束（如果模型和生成模板使用了这个结束 Token）。</p>
+<p>最后 Tokenizer 将 ID 解码为文字：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气很好，适合出门。
+</code></pre></div>
+<p><strong>自回归生成流程</strong></p>
+<ol>
+<li>
+<p><strong>输入 Prompt</strong></p>
+<p>用户提供初始文本。</p>
+</li>
+<li>
+<p><strong>模型前向计算</strong></p>
+<p>经过 Embedding 和所有 Transformer Blocks。</p>
+</li>
+<li>
+<p><strong>得到 Logits</strong></p>
+<p>取最后一个位置的词表分数。</p>
+</li>
+<li>
+<p><strong>选择下一个 Token</strong></p>
+<p>Greedy 或采样。</p>
+</li>
+<li>
+<p><strong>追加 Token</strong></p>
+<p>将新 Token 加入输入序列。</p>
+</li>
+<li>
+<p><strong>重复计算</strong></p>
+<p>直到达到停止条件。</p>
+</li>
+</ol>
+<p>注意：上面是概念上的完整流程。真实推理一般会使用 KV Cache，避免每次都重新计算所有历史 Token。这个我们后面专门学习。</p>
+<h2 id="s-57fc31a526">九、训练和推理有什么区别？<a class="anchor" href="#s-57fc31a526" aria-label="本节链接">#</a></h2>
+<p>这是理解 GPT 非常关键的地方。</p>
+<h3 id="s-c7c753b55e">训练阶段<a class="anchor" href="#s-c7c753b55e" aria-label="本节链接">#</a></h3>
+<p>假设训练文本：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
+</code></pre></div>
+<p>模型输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果
+</code></pre></div>
+<p>训练标签：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">喜欢 苹果 手机
+</code></pre></div>
+<p>这就是 Next Token Prediction。</p>
+<p>模型一次性处理整个序列，通过 Causal Mask 保证每个位置不能看到未来 Token。</p>
+<p>然后计算预测结果与真实标签之间的 Cross Entropy Loss。</p>
+<p>例如：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型输入</th>
+<th>预测目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我</td>
+<td>喜欢</td>
+</tr>
+<tr>
+<td>我 喜欢</td>
+<td>苹果</td>
+</tr>
+<tr>
+<td>我 喜欢 苹果</td>
+<td>手机</td>
+</tr>
+</tbody>
+</table></div>
+<p>训练过程中，所有位置都可以贡献 Loss。</p>
+<h3 id="s-61bba4537c">推理阶段<a class="anchor" href="#s-61bba4537c" aria-label="本节链接">#</a></h3>
+<p>用户输入：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
+</code></pre></div>
+<p>模型预测：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果
+</code></pre></div>
+<p>然后继续：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果
+</code></pre></div>
+<p>预测：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">手机
+</code></pre></div>
+<p>推理阶段没有真实标签，因此不会计算训练 Loss，也不会进行反向传播和参数更新。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对比</th>
+<th>训练</th>
+<th>推理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>训练文本</td>
+<td>用户 Prompt</td>
+</tr>
+<tr>
+<td>标签</td>
+<td>有</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>计算</td>
+<td>通常不计算</td>
+</tr>
+<tr>
+<td>反向传播</td>
+<td>有</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>更新参数</td>
+<td>有</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>预测方式</td>
+<td>整个序列并行计算</td>
+<td>逐 Token 生成</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s-ae4c592fb3">十、完整 GPT 架构代码<a class="anchor" href="#s-ae4c592fb3" aria-label="本节链接">#</a></h2>
+<p>下面给出一个教学版 GPT 主体代码。</p>
+<p>前面课程已经实现过 RMSNorm、Attention、SwiGLU，这里重点展示它们如何组合成完整模型。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
+
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">GPTModel</span>(nn.Module):
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">
+        self,
+        vocab_size=<span class="hljs-number">6400</span>,
+        hidden_size=<span class="hljs-number">512</span>,
+        num_layers=<span class="hljs-number">8</span>,
+        num_heads=<span class="hljs-number">8</span>,
+        intermediate_size=<span class="hljs-number">1365</span>
+    </span>):
+        <span class="hljs-built_in">super</span>().__init__()
+
+        <span class="hljs-comment"># Token ID → 向量</span>
+        <span class="hljs-variable language_">self</span>.embedding = nn.Embedding(
+            vocab_size,
+            hidden_size
+        )
+
+        <span class="hljs-comment"># 多层 Transformer Block</span>
+        <span class="hljs-variable language_">self</span>.layers = nn.ModuleList([
+            TransformerBlock(
+                hidden_size,
+                num_heads,
+                intermediate_size
+            )
+            <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_layers)
+        ])
+
+        <span class="hljs-comment"># 最终归一化</span>
+        <span class="hljs-variable language_">self</span>.norm = nn.RMSNorm(hidden_size)
+
+        <span class="hljs-comment"># 隐藏向量 → 词表分数</span>
+        <span class="hljs-variable language_">self</span>.lm_head = nn.Linear(
+            hidden_size,
+            vocab_size,
+            bias=<span class="hljs-literal">False</span>
+        )
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, input_ids</span>):
+
+        <span class="hljs-comment"># [B,T] → [B,T,C]</span>
+        x = <span class="hljs-variable language_">self</span>.embedding(input_ids)
+
+        <span class="hljs-comment"># 依次通过 Transformer Blocks</span>
+        <span class="hljs-keyword">for</span> layer <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.layers:
+            x = layer(x)
+
+        <span class="hljs-comment"># Final RMSNorm</span>
+        x = <span class="hljs-variable language_">self</span>.norm(x)
+
+        <span class="hljs-comment"># [B,T,C] → [B,T,Vocab]</span>
+        logits = <span class="hljs-variable language_">self</span>.lm_head(x)
+
+        <span class="hljs-keyword">return</span> logits
+
+
+<span class="hljs-comment"># 创建模型</span>
+model = GPTModel()
+
+<span class="hljs-comment"># 假设输入 1 个句子，4 个 Token</span>
+input_ids = torch.tensor([
+    [<span class="hljs-number">101</span>, <span class="hljs-number">205</span>, <span class="hljs-number">309</span>, <span class="hljs-number">412</span>]
+])
+
+logits = model(input_ids)
+
+<span class="hljs-built_in">print</span>(logits.shape)
+</code></pre></div>
+<p>预期输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">torch.Size([1, 4, 6400])
+</code></pre></div>
+<p>这里的代码仍然是教学版：</p>
+<ul>
+<li>Attention 需要包含 Causal Mask。</li>
+<li>尚未接入完整 RoPE。</li>
+<li>没有 KV Cache。</li>
+<li>没有 Chat Template。</li>
+<li>没有完整训练逻辑。</li>
+</ul>
+<p>真实 MiniMind 的实现会在这些地方增加更多细节。</p>
+<h2 id="s-8e1a0dae93">十一、现在认识 MiniMind 的模型配置<a class="anchor" href="#s-8e1a0dae93" aria-label="本节链接">#</a></h2>
+<p>当你打开 MiniMind 项目时，通常会看到类似下面的模型配置：</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-meta">@dataclass</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">MiniMindConfig</span>:
+    vocab_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">6400</span>
+    hidden_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">512</span>
+    num_hidden_layers: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span>
+    num_attention_heads: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span>
+    intermediate_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">1365</span>
+</code></pre></div>
+<p>不同版本和模型规模可能有差异。</p>
+<p>这些参数对应的含义：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vocab_size</td>
+<td>词表大小</td>
+</tr>
+<tr>
+<td>hidden_size</td>
+<td>每个 Token 的隐藏维度</td>
+</tr>
+<tr>
+<td>num_hidden_layers</td>
+<td>Transformer Block 数量</td>
+</tr>
+<tr>
+<td>num_attention_heads</td>
+<td>Attention Head 数量</td>
+</tr>
+<tr>
+<td>intermediate_size</td>
+<td>FFN 中间层维度</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些参数决定了模型的结构和规模。</p>
+<p>例如：</p>
+<ul>
+<li>增大 hidden_size：每个 Token 的特征维度增加。</li>
+<li>增加 num_hidden_layers：堆叠更多 Block。</li>
+<li>增大 intermediate_size：FFN 的中间维度增加。</li>
+<li>增大 vocab_size：输出分类数量增加，Embedding 和 LM Head 通常也会变大。</li>
+</ul>
+<h2 id="s-cd44d3b8dc">十二、本课总结：GPT 究竟是什么？<a class="anchor" href="#s-cd44d3b8dc" aria-label="本节链接">#</a></h2>
+<p>完整架构可概括为：</p>
+<p><strong>GPT 是一个接收 Token ID，通过多层 Transformer 网络提取上下文特征，再通过 LM Head 预测下一个 Token 的自回归语言模型。</strong></p>
+<p>完整流程：</p>
+<div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">文本
+ ↓
+Tokenizer
+ ↓
+Token IDs
+ ↓
+Embedding
+ ↓
+Transformer Blocks × N
+ ↓
+Final RMSNorm
+ ↓
+LM Head
+ ↓
+Logits
+ ↓
+Softmax / Sampling
+ ↓
+下一个 Token
+ ↓
+循环生成
+</code></pre></div>
+<p>前两个阶段介绍了：</p>
+<ul>
+<li>神经元、梯度、反向传播。</li>
+<li>MLP 和 MNIST。</li>
+<li>Tokenizer、Embedding。</li>
+<li>RoPE、Self-Attention、QKV。</li>
+<li>Multi-Head Attention。</li>
+<li>FFN、SwiGLU。</li>
+<li>Residual、RMSNorm。</li>
+<li>Transformer Block。</li>
+<li>GPT Decoder-only 完整架构。</li>
+</ul>
+<p>这些模块构成了 GPT 模型的基本结构。</p>
+<h2 id="s-79e5b9a67f">十三、本阶段综合测试<a class="anchor" href="#s-79e5b9a67f" aria-label="本节链接">#</a></h2>
+<p><strong>第二阶段综合测试</strong></p>
+<p>先独立作答，再核对本节参考答案。</p>
+<p><strong>1. GPT 的 Decoder-only 主要使用什么注意力机制？</strong></p>
+<ul>
+<li>双向 Self-Attention</li>
+<li>带 Causal Mask 的 Self-Attention</li>
+<li>Cross-Attention</li>
+</ul>
+<p><strong>2. 假设 hidden_size=512、vocab_size=6400，LM Head 的输出维度是多少？</strong></p>
+<ul>
+<li>512</li>
+<li>6400</li>
+<li>8</li>
+</ul>
+<p><strong>3. 输入有 4 个 Token，模型输出 Logits 的形状通常是什么？</strong></p>
+<ul>
+<li>[B,4,6400]</li>
+<li>[B,512]</li>
+<li>[B,6400,4]</li>
+</ul>
+<p><strong>4. 为什么生成时通常取 logits[:, -1, :]？</strong></p>
+<ul>
+<li>因为第一个位置不能计算</li>
+<li>因为最后一个位置负责预测当前序列后面的 Token</li>
+<li>因为前面的位置没有 Logits</li>
+</ul>
+<p><strong>5. 训练 GPT 时，为什么可以一次处理多个 Token？</strong></p>
+<ul>
+<li>因为训练不使用 Attention</li>
+<li>因为 Causal Mask 保证每个位置不看未来</li>
+<li>因为模型可以提前知道答案</li>
+</ul>
+<p><strong>6. 推理阶段生成下一个 Token 后，通常会怎样做？</strong></p>
+<ul>
+<li>直接结束</li>
+<li>把 Token 追加到序列，再继续预测</li>
+<li>重新初始化模型参数</li>
+</ul>
+<p><strong>7. LM Head 输出的 Logits 是什么？</strong></p>
+<ul>
+<li>原始分数</li>
+<li>已经归一化的概率</li>
+<li>Token ID</li>
+</ul>
+<h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
+<ol>
+<li>带 Causal Mask 的 Self-Attention。2. 6400。3. [B,4,6400]。4. 最后位置预测序列之后的 token。5. Causal Mask 保障各位置不读未来。6. 把新 token 追加并继续预测。7. 原始分数。</li>
+</ol>
+<h2 id="s-747e0a8333">第二阶段小结<a class="anchor" href="#s-747e0a8333" aria-label="本节链接">#</a></h2>
+<p>第二阶段整合了构成 GPT 模型的主要组件，形成从输入编码到自回归文本生成的完整架构。</p>
+<h2 id="s-bc7c10a5f5">下一阶段：阅读 MiniMind 模型源码<a class="anchor" href="#s-bc7c10a5f5" aria-label="本节链接">#</a></h2>
+<p>接下来不再只是学习抽象原理，而是开始接触真实项目代码。</p>
+<p>第三阶段共 11 节：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>课程</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 19 课</td>
+<td>MiniMind 项目结构、配置参数</td>
+</tr>
+<tr>
+<td>第 20 课</td>
+<td>Tokenizer 与数据编码</td>
+</tr>
+<tr>
+<td>第 21 课</td>
+<td>Embedding 层源码</td>
+</tr>
+<tr>
+<td>第 22 课</td>
+<td>RMSNorm 源码</td>
+</tr>
+<tr>
+<td>第 23 课</td>
+<td>RoPE 源码</td>
+</tr>
+<tr>
+<td>第 24 课</td>
+<td>Attention 源码</td>
+</tr>
+<tr>
+<td>第 25 课</td>
+<td>KV Cache 源码</td>
+</tr>
+<tr>
+<td>第 26 课</td>
+<td>FFN / SwiGLU 源码</td>
+</tr>
+<tr>
+<td>第 27 课</td>
+<td>Transformer Block 源码</td>
+</tr>
+<tr>
+<td>第 28 课</td>
+<td>MiniMind 完整前向传播</td>
+</tr>
+<tr>
+<td>第 29 课</td>
+<td>Logits 与下一个 Token 预测</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第 19 课：MiniMind 项目结构与配置参数。</strong></p>
+<p>第三阶段从项目目录出发，明确模型代码、训练代码、数据集及配置文件的职责，再逐步展开核心模块源码。</p>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><small>← 上一课 · 17</small>Transformer Block 完整结构</a></div><div style="text-align:right"><a href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html"><small>下一课 · 19 →</small>MiniMind 项目结构与配置参数</a></div></nav>
+  </main>
+</div>
+</body>
+</html>
