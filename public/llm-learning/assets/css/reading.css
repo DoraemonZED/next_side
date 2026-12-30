@@ -147,3 +147,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
  .content,.index{box-shadow:none}
  body{background:var(--paper)}
 }
+
+/* Small, reviewed conceptual diagrams: no global scaling of data-rich plots. */
+.lesson .figure-compact{width:var(--figure-width);max-width:100%;margin:.8em auto}
+.lesson .figure-compact img{width:100%;height:auto}
+.lesson .figure-compact figcaption{margin-top:4px;padding:4px 8px}
+/* A short lookup/example table should occupy only the space its cells need. */
+.lesson .table-compact{width:fit-content;max-width:100%;margin:.7em auto}
+.lesson .table-compact table{width:auto;max-width:100%;line-height:1.42}
+.lesson .table-compact th,.lesson .table-compact td{padding:.85mm 2.5mm}
+.lesson .reading-box-compact{width:fit-content;max-width:100%;margin:.8em auto;padding:.55em .75em}
+.lesson .reading-box-compact .table-compact{margin:.32em 0 0}

@@ -257,7 +257,7 @@
 <span class="code-line"><span class="code-token">位置4：[6400个分数]</span></span>
 </code></pre></div>
 <p>每个位置都预测它后面的 Token：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>输入位置</th>
@@ -366,7 +366,7 @@
 <p>每个位置都以它之后真实出现的 Token 为目标，这叫 <strong>Next Token Prediction（下一个 Token 预测）</strong>。</p>
 <p>训练时整段文本可以并行进入模型，因为 Causal Mask 禁止各位置读取未来。最后比较各位置的预测分布和真实标签，计算交叉熵损失（Cross Entropy Loss）。</p>
 <p>例如：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>模型输入</th>
@@ -551,7 +551,7 @@
 <p>不同版本和模型规模可能有差异。</p>
 </aside>
 <p>这些参数对应的含义：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>配置</th>

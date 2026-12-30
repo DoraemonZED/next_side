@@ -38,52 +38,34 @@
 <p>一张 28 × 28 的手写数字图片</p>
 <hr />
 <p><strong>模型输出</strong></p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>数字</th>
-<th>模型预测概率</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th><strong>7</strong></th>
+<th>8</th>
+<th>9</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0</td>
+<td>模型预测概率</td>
 <td>1%</td>
-</tr>
-<tr>
-<td>1</td>
 <td>2%</td>
-</tr>
-<tr>
-<td>2</td>
 <td>1%</td>
-</tr>
-<tr>
-<td>3</td>
 <td>2%</td>
-</tr>
-<tr>
-<td>4</td>
 <td>3%</td>
-</tr>
-<tr>
-<td>5</td>
 <td>4%</td>
-</tr>
-<tr>
-<td>6</td>
 <td>2%</td>
-</tr>
-<tr>
-<td><strong>7</strong></td>
 <td><strong>80%</strong></td>
-</tr>
-<tr>
-<td>8</td>
 <td>3%</td>
-</tr>
-<tr>
-<td>9</td>
 <td>2%</td>
 </tr>
 </tbody>
@@ -197,39 +179,29 @@
 <figure><img src="../assets/images/p03-cross-entropy.svg" alt="交叉熵 −ln(p) 与正确类别概率" /><figcaption><span class="figure-no">图 03-03</span>交叉熵 −ln(p) 与正确类别概率</figcaption></figure>
 <p>用下方表格手算不同概率对应的损失，或执行 -math.log(p) 查看结果。</p>
 <p>概率越接近 1，损失越接近 0；概率越接近 0，损失越大。</p>
-<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
+<aside class="reading-box reading-example reading-box-compact" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>看几个具体数字：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>正确类别概率</th>
-<th>Cross Entropy</th>
+<th align="right">0.99</th>
+<th align="right">0.90</th>
+<th align="right">0.80</th>
+<th align="right">0.50</th>
+<th align="right">0.20</th>
+<th align="right">0.01</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0.99</td>
-<td>0.010</td>
-</tr>
-<tr>
-<td>0.90</td>
-<td>0.105</td>
-</tr>
-<tr>
-<td>0.80</td>
-<td>0.223</td>
-</tr>
-<tr>
-<td>0.50</td>
-<td>0.693</td>
-</tr>
-<tr>
-<td>0.20</td>
-<td>1.609</td>
-</tr>
-<tr>
-<td>0.01</td>
-<td>4.605</td>
+<td>Cross Entropy</td>
+<td align="right">0.010</td>
+<td align="right">0.105</td>
+<td align="right">0.223</td>
+<td align="right">0.693</td>
+<td align="right">1.609</td>
+<td align="right">4.605</td>
 </tr>
 </tbody>
 </table></div>
@@ -379,33 +351,25 @@
 </code></pre></div>
 <p>模型最后输出的 Logits 可能对应整个词表。</p>
 <p>例如：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>Token</th>
-<th>Logit</th>
+<th align="right">很</th>
+<th align="right">好</th>
+<th align="right">糟糕</th>
+<th align="right">不错</th>
+<th align="right">炎热</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>很</td>
-<td>2.1</td>
-</tr>
-<tr>
-<td>好</td>
-<td>3.5</td>
-</tr>
-<tr>
-<td>糟糕</td>
-<td>0.5</td>
-</tr>
-<tr>
-<td>不错</td>
-<td>2.8</td>
-</tr>
-<tr>
-<td>炎热</td>
-<td>1.2</td>
+<td>Logit</td>
+<td align="right">2.1</td>
+<td align="right">3.5</td>
+<td align="right">0.5</td>
+<td align="right">2.8</td>
+<td align="right">1.2</td>
 </tr>
 </tbody>
 </table></div>
@@ -436,7 +400,7 @@
 <div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">今</span> <span class="code-token">天</span> <span class="code-token">天</span> <span class="code-token">气</span> <span class="code-token">很</span> <span class="code-token">好</span></span>
 </code></pre></div>
 <p>训练时可以构造：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>输入（前面的 Token）</th>
