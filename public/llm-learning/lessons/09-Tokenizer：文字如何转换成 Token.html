@@ -185,7 +185,7 @@ e + r
 e + s
 s + t
 </code></pre></div>
-<p>以本例中相邻字符的次数为准，<code>l + o</code> 在 <code>low</code>、<code>lower</code> 各出现一次，共 2 次；<code>o + w</code> 也是 2 次。这两项出现次数相同，例子先选前者。合并后重新统计，<code>lo + w</code> 又会出现两次。注意统计的是语料里相邻组合的出现次数，不是 Token ID 数值。</p>
+<p><code>l + o</code> 和 <code>o + w</code> 都在 <code>low</code>、<code>lower</code> 各出现一次，频数并列为 2，本例先选前者。合并后重新统计，<code>lo + w</code> 又出现两次。</p>
 <p>第三步：找到频率较高的组合，进行合并。</p>
 <p>假设先合并：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">l + o → lo
