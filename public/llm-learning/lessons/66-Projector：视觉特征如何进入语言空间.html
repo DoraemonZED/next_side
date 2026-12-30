@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-ee07aa6dad"><span class="num">01</span><span>1. Token ID 与视觉向量有什么不同？</span></a><a class="" href="#s-2cd9f271e0"><span class="num">02</span><span>2. 当前 Projector 的真实结构</span></a><a class="" href="#s-8e212e6e8f"><span class="num">03</span><span>3. LayerNorm 与 MLP 的计算</span></a><a class="" href="#s-6593ae5fb8"><span class="num">04</span><span>4. 投影器有多少参数？</span></a><a class="" href="#s-edfc50ec6c"><span class="num">05</span><span>5. 哪些部分收到梯度？</span></a><a class="" href="#s-a5c1923b67"><span class="num">06</span><span>6. 实验：离线模拟 LayerNorm 与双层 MLP</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a><a class="" href="#s-6c461266e0"><span class="num">08</span><span>7. 源码入口</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-ee07aa6dad"><span class="num">01</span><span>1. Token ID 与视觉向量有什么不同？</span></a><a class="" href="#s-2cd9f271e0"><span class="num">02</span><span>2. 当前 Projector 的真实结构</span></a><a class="" href="#s-8e212e6e8f"><span class="num">03</span><span>3. LayerNorm 与 MLP 的计算</span></a><a class="" href="#s-6593ae5fb8"><span class="num">04</span><span>4. 投影器有多少参数？</span></a><a class="" href="#s-edfc50ec6c"><span class="num">05</span><span>5. 哪些部分收到梯度？</span></a><a class="" href="#s-a5c1923b67"><span class="num">06</span><span>6. 实验：离线模拟 LayerNorm 与双层 MLP</span></a><a class="" href="#s-e67794c4f0"><span class="num">07</span><span>7. 实测：冻结语言模型，梯度仍能更新投影器</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-e1ee58d0ec"><span class="num">09</span><span>8. 源码入口</span></a></nav>
     <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a class="active" aria-current="page" href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -109,7 +109,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>2</mn><mo>×</mo><mn>768</mn><mo>+</mo><mn>2</mn><mo>×</mo><mo stretchy="false">(</mo><msup><mn>768</mn><mn>2</mn></msup><mo>+</mo><mn>768</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mtext> </mtext><mn>182</mn><mtext> </mtext><mn>720</mn></mrow><annotation encoding="application/x-tex">2\times768+2\times(768^2+768)=1\,182\,720</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">768</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">76</span><span class="mord"><span class="mord">8</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">768</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">182</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">720</span></span></span></span></span>
 <p>64 个 patch 共享这些参数，不需要为每个 patch 单独分配一份权重。若批次为 2，每批的输出为 [2,64,768]，但参数数量仍是一百多万，不随批次扩大。</p>
 <h2 id="s-edfc50ec6c">5. 哪些部分收到梯度？<a class="anchor" href="#s-edfc50ec6c" aria-label="本节链接">#</a></h2>
-<p>训练时语言模型在回答位置计算交叉熵。因果注意力把回答与图像特征联系起来，损失梯度可经过语言模型、视觉向量的替换操作、Projector 向前传播。视觉对齐的训练信号不是直接告诉它“第20个特征等于猫”，而是让图像描述和问题回答更符合样本中的目标文本。</p>
+<p>训练时语言模型在回答位置计算交叉熵。因果注意力把回答与图像特征联系起来，损失梯度可从回答位置沿语言模型、视觉向量的替换操作反向传播到 Projector。视觉对齐的训练信号不是直接告诉它“第20个特征等于猫”，而是让图像描述和问题回答更符合样本中的目标文本。</p>
 <ul>
 <li>视觉编码器：参数 requires_grad=False，且源码在 no_grad 中计算特征，作为固定输入。</li>
 <li>Projector：权重可训练，接收由语言模型反传的梯度。</li>
@@ -151,9 +151,95 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-number">2</span>*dv</span> <span class="code-token">+</span> <span class="code-token">dv*dl</span> <span class="code-token">+</span> <span class="code-token">dl</span> <span class="code-token">+</span> <span class="code-token">dl*dl</span> <span class="code-token">+</span> <span class="code-token">dl</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">1182720</span></span></span>
 </code></pre></div>
 <p>真实实现使用 nn.Sequential，PyTorch 会记录 LayerNorm、Linear、GELU 等可微操作，并由 Autograd 计算梯度。这个标准库例子不实现反向传播。</p>
+<h2 id="s-e67794c4f0">7. 实测：冻结语言模型，梯度仍能更新投影器<a class="anchor" href="#s-e67794c4f0" aria-label="本节链接">#</a></h2>
+<p>使用第64课真实视觉编码器、第46课图书馆 SFT 的文本权重（128 维、2 层），重新初始化原版 MMVisionProjector。这里复用相同的 6400 词表；固定版本两个项目的词表编号相同，image_pad 也已预留。先核验加载的缺失键只属于新增视觉模块，而不是原来的语言模型。</p>
+<p>我们只让 Projector 可训练，在一张人工红色图、一个已知正确答案上执行一次更新。这不是完整视觉训练，重点是观察梯度究竟流向哪里。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">os,torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">PIL</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Image</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_vlm</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">VLMConfig,MiniMindVLM</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">torch.manual_seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">cfg=VLMConfig(hidden_size=<span class="hljs-number">128</span>,num_hidden_layers=<span class="hljs-number">2</span>)</span></span>
+<span class="code-line"><span class="code-token">m=MiniMindVLM(cfg,vision_model_path=os.getenv(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;VISION_DIR&quot;</span>,<span class="hljs-string">&quot;model/siglip2-base-p32-256-ve&quot;</span>)).<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"><span class="code-token">m.vision_encoder.<span class="hljs-built_in">float</span>()</span></span>
+<span class="code-line"><span class="code-token">weight=os.environ[<span class="hljs-string">&quot;TEXT_WEIGHT&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">missing,unexpected=m.load_state_dict(torch.load(weight,map_location=<span class="hljs-string">&quot;cpu&quot;</span>,</span></span>
+<span class="code-line">                                   <span class="code-token">weights_only=<span class="hljs-literal">True</span>),strict=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">unexpected</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(k.startswith((<span class="hljs-string">&quot;vision_encoder.&quot;</span>,<span class="hljs-string">&quot;vision_proj.&quot;</span>))</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">k</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">missing)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.parameters():</span></span>
+<span class="code-line">    <span class="code-token">p.requires_grad_(<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.vision_proj.parameters():</span></span>
+<span class="code-line">    <span class="code-token">p.requires_grad_(<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">tok=AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>,local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">text=tok.apply_chat_template([<span class="hljs-built_in">dict</span>(role=<span class="hljs-string">&quot;user&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">content=cfg.image_special_token*<span class="hljs-number">64</span>+<span class="hljs-string">&quot;图片是什么颜色？只写一个字。&quot;</span>)],</span></span>
+<span class="code-line">    <span class="code-token">tokenize=<span class="hljs-literal">False</span>,add_generation_prompt=<span class="hljs-literal">True</span>,open_thinking=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">prefix=tok.encode(text,add_special_tokens=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">answer=tok.encode(<span class="hljs-string">&quot;红&quot;</span>,add_special_tokens=<span class="hljs-literal">False</span>)+[tok.eos_token_id]</span></span>
+<span class="code-line"><span class="code-token">ids=torch.tensor([prefix+answer])</span></span>
+<span class="code-line"><span class="code-token">labels=torch.tensor([[-<span class="hljs-number">100</span>]*<span class="hljs-built_in">len</span>(prefix)+answer])</span></span>
+<span class="code-line"><span class="code-token">img=Image.new(<span class="hljs-string">&quot;RGB&quot;</span>,(<span class="hljs-number">256</span>,<span class="hljs-number">256</span>),(<span class="hljs-number">230</span>,<span class="hljs-number">20</span>,<span class="hljs-number">20</span>))</span></span>
+<span class="code-line"><span class="code-token">pv={<span class="hljs-string">&quot;pixel_values&quot;</span>:m.image2tensor(img,m.processor)[<span class="hljs-string">&quot;pixel_values&quot;</span>][:,<span class="hljs-literal">None</span>]}</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;trainable&quot;</span>,<span class="hljs-built_in">sum</span>(p.numel()</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.parameters()</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">p.requires_grad))</span></span>
+<span class="code-line"><span class="code-token">before=m.model.embed_tokens.weight.detach().clone()</span></span>
+<span class="code-line"><span class="code-token">opt=torch.optim.AdamW(m.vision_proj.parameters(),lr=<span class="hljs-number">.001</span>)</span></span>
+<span class="code-line"><span class="code-token">out=m(ids,labels=labels,pixel_values=pv)</span></span>
+<span class="code-line"><span class="code-token">loss=out.loss</span></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">name,p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.vision_proj.named_parameters():</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(name,<span class="hljs-built_in">tuple</span>(p.shape),<span class="hljs-built_in">round</span>(p.grad.norm().item(),<span class="hljs-number">6</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.vision_encoder.parameters())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">m.model.embed_tokens.weight.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"><span class="code-token">opt.step()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">    <span class="code-token">after=m(ids,labels=labels,pixel_values=pv).loss</span></span>
+<span class="code-line">    <span class="code-token">v=m.get_image_embeddings({<span class="hljs-string">&quot;pixel_values&quot;</span>:pv[<span class="hljs-string">&quot;pixel_values&quot;</span>][:,<span class="hljs-number">0</span>]},</span></span>
+<span class="code-line">                             <span class="code-token">m.vision_encoder)</span></span>
+<span class="code-line">    <span class="code-token">z=m.vision_proj(v)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.allclose(z[:,<span class="hljs-number">0</span>],m.vision_proj(v[:,<span class="hljs-number">0</span>]),atol=<span class="hljs-number">1e-5</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;loss&quot;</span>,loss.item(),after.item())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.equal(before,m.model.embed_tokens.weight)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">after.requires_grad</span></span>
+</code></pre></div>
+<p>在 MiniMind-V 根目录运行前，将 <code>TEXT_WEIGHT</code> 设置为第46课 <code>library_sft_stronger_128.pth</code> 的真实路径，将 <code>VISION_DIR</code> 指向第64课下载的公开编码器。源码使用哪套 tokenizer 与权重须一起检查，不能任意替换。</p>
+<p>CPU 实测，共 116,480 个可训练参数；各参数梯度范数如下：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>形状</th>
+<th align="right">梯度范数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LayerNorm weight / bias</td>
+<td>[768]</td>
+<td align="right">0.6464 / 0.7606</td>
+</tr>
+<tr>
+<td>Linear 1 weight / bias</td>
+<td>[128,768] / [128]</td>
+<td align="right">30.6389 / 1.3088</td>
+</tr>
+<tr>
+<td>Linear 2 weight / bias</td>
+<td>[128,128] / [128]</td>
+<td align="right">12.7319 / 4.3192</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一红色图及答案的一步更新使 loss 从 9.2198 降到 5.3342，语言 Embedding 保持逐元素一致，整批和单个位置的投影结果一致。这个单样本训练 loss 的下降说明梯度路径有效，并不能证明模型具有未见图像的识别能力。</p>
+<p>已经冻结的语言模型 Embedding 无梯度且权重不变，而 Projector 的 LayerNorm 与两个线性层都能得到梯度。注意本次训练的 <code>m.eval()</code> 只关闭 Dropout 等训练模式行为，仍可计算梯度；只有外层 <code>torch.no_grad()</code> 才不记录梯度，所以第二次仅用于测试 loss，不可以拿来更新投影器。视觉编码器自身仍不参加反向。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
 <p>Projector 将视觉编码器输出映射到语言隐藏维度，位置数量保持不变，权重在位置间共享。冻结语言模型参数不等于切断到投影器的梯度；对齐训练仍必须保留计算图。</p>
-<h2 id="s-6c461266e0">7. 源码入口<a class="anchor" href="#s-6c461266e0" aria-label="本节链接">#</a></h2>
+<h2 id="s-e1ee58d0ec">8. 源码入口<a class="anchor" href="#s-e1ee58d0ec" aria-label="本节链接">#</a></h2>
 <ul>
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">model/model_vlm.py：MMVisionProjector、MiniMindVLM.forward</a></li>
 <li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/train_pretrain_vlm.py">trainer/train_pretrain_vlm.py：对齐训练</a></li>
