@@ -26,7 +26,8 @@
     <div class="lessonhead"><div class="serial"><span class="big">15</span><span>/ Transformer 原理</span></div>
       <h1>FFN——前馈网络、升维与降维、SwiGLU</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 15 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="15"><h2 id="s-98e4b70607">一、Attention 和 FFN 分别做什么？<a class="anchor" href="#s-98e4b70607" aria-label="本节链接">#</a></h2>
+    <article class="lesson" data-lesson="15"><p>注意力让不同 Token 之间交换信息，得到含有上下文的向量。前馈网络（Feed-Forward Network，FFN）则独立加工每个位置的特征，形成非线性表示；这是一次 Attention 完成后仍需要 FFN 的原因。</p>
+<h2 id="s-98e4b70607">一、Attention 和 FFN 分别做什么？<a class="anchor" href="#s-98e4b70607" aria-label="本节链接">#</a></h2>
 <figure><img src="../assets/images/1367df75d95e32c2686b.jpg" alt="Transformer Architecture &amp; Key Design Decisions | Amardeep Kumar" /><figcaption><span class="figure-no">图 15-01</span>Transformer Architecture &amp; Key Design Decisions | Amardeep Kumar</figcaption></figure>
 <p>观察下列句子：</p>
 <blockquote>

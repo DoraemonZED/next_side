@@ -30,7 +30,7 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>GQA 使用 8 个 Q 头、4 个 KV 头；计算时展开 KV 头不引入可训练参数。</p>
+<p>分组查询注意力（Grouped Query Attention，GQA）让同一组查询头共享键和值头，减小 KV 投影和缓存的规模。以下以 8 个 Q 头、4 个 KV 头为例，每组 2 个查询头共享一组键值；计算时展开 KV 头并不会新增可训练参数。</p>
 <h2 id="s-40d1f44e77">Q/K/V 投影与头的划分<a class="anchor" href="#s-40d1f44e77" aria-label="本节链接">#</a></h2>
 <p>打开 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/model_minimind.py#L86-L134"><code>model/model_minimind.py</code></a> 的 <code>Attention</code>。假设输入有两条序列，每条三个位置，每个位置 512 维。构造函数把模型宽度分给 8 个查询头，每头宽度 64。键和值各有 4 个头，每头同样宽。查询和键需要在相同长度的坐标上做点积，所以共享键不会把它们的单头宽度减半。</p>
 <p>| 在代码里寻找 | 形状 | 操作的含义 |

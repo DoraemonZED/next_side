@@ -27,6 +27,7 @@
       <h1>RMSNorm 源码与 Pre-Norm 数据流</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 22 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="22">
+<p>归一化控制特征向量的数值尺度。MiniMind 采用 RMSNorm（均方根归一化）与 Pre-Norm 结构，即在 Attention 或 FFN 计算之前归一化输入，而残差路径保留归一化前的状态。</p>
 <figure><img src="../assets/images/p22-rmsnorm.svg" alt="Pre-Norm 的第一条残差路径" /><figcaption><span class="figure-no">图 22-01</span>Pre-Norm 的第一条残差路径</figcaption></figure>
 <h2 id="s-d9ead45c0d">一、为什么需要归一化<a class="anchor" href="#s-d9ead45c0d" aria-label="本节链接">#</a></h2>
 <p>假设两个输入向量的特征方向近似相同，但规模分别是 [3,4] 与 [30,40]。如果直接经过多层乘法、残差相加，激活值可能越来越大或者越来越小。归一化控制特征尺度，它不改变参数本身。</p>

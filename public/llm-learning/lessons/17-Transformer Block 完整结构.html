@@ -27,7 +27,7 @@
       <h1>Transformer Block 完整结构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 17 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="17"><h2 id="s-a646641be9">一、先看完整的 Transformer Block<a class="anchor" href="#s-a646641be9" aria-label="本节链接">#</a></h2>
-<p>现代 GPT 类模型通常采用 Pre-Norm 结构。</p>
+<p>Transformer Block 将自注意力、前馈网络、归一化与残差连接组成一个可重复堆叠的模块。以 MiniMind 采用的 Pre-Norm 结构为例：每个子层先归一化输入，再进行计算并与原输入残差相加。</p>
 <figure><img src="../assets/images/818f6014643480cb02fb.jpg" alt="LLaMA Components: RMSNorm, SwiGLU, and RoPE - Interactive | Michael Brenndoerfer | Michael Brenndoerfer" /><figcaption><span class="figure-no">图 17-01</span>LLaMA Components: RMSNorm, SwiGLU, and RoPE - Interactive | Michael Brenndoerfer | Michael Brenndoerfer</figcaption></figure>
 <p>单个 Pre-Norm Block 的数据流：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">             输入 X
