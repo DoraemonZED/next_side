@@ -30,14 +30,13 @@
 <p>用小样本过拟合、有限值检查与峰值显存隔离故障。</p>
 <figure><img src="../assets/images/p40-debug.svg" alt="训练故障按数据流逐层隔离" /><figcaption><span class="figure-no">图 40-01</span>训练故障按数据流逐层隔离</figcaption></figure>
 <h2 id="s-b802b68e0a">一、第一原则：从最小可重复问题开始<a class="anchor" href="#s-b802b68e0a" aria-label="本节链接">#</a></h2>
-<p>第 39 课介绍了完整的训练流程。工程上，模型训练失败时不要先改十个超参数。像调试 Spring Boot 服务一样，把问题定位在输入数据、模型前向、Loss、梯度、优化器或硬件资源之一。先用固定4～16个样本、单进程、短序列、CPU 或单GPU复现。</p>
+<p>固定 4～16 个样本、单进程、短序列，使用 CPU 或单 GPU 复现故障。逐一排查输入、前向、Loss、梯度、优化器及硬件资源，避免同时改多个超参数。</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">数据 → Tokenizer → Dataset/labels → Forward/logits
                                   ↓
                            Loss → Backward → Step
                                   ↓
                            Checkpoint → Evaluate
 </code></pre></div>
-<p>故障分析的核心是找到第一个不符合预期的环节，而不是只看末尾错误。</p>
 <h2 id="s-0ca8543b82">二、Loss 一直不下降<a class="anchor" href="#s-0ca8543b82" aria-label="本节链接">#</a></h2>
 <p>先确认：</p>
 <ol>
@@ -124,7 +123,6 @@ opt=torch.optim.AdamW(net.parameters(),lr=<span class="hljs-number">0.03</span>)
 B. 五百步时仅一个 batch NaN。答：记录并重放该批、检查 labels/mask/精度，使用旧 checkpoint 比对。
 C. 每步显存持续增加。答：检查是否保存计算图、hook 输出未 detach、梯度保留及缓存增长。
 D. 验证异常好。答：检查训练与验证的文档重复、过于简单的任务、错误计入 padding 等。</p>
-<p>下一阶段：让只有续写能力的预训练模型学习对话和指令。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><small>← 上一课 · 39</small>实战：从零训练 MiniMind 小模型</a></div><div style="text-align:right"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><small>下一课 · 41 →</small>为什么预训练模型不一定会聊天</a></div></nav>
   </main>

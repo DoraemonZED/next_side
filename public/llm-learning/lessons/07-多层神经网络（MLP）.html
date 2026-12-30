@@ -19,7 +19,7 @@
 </div><div id="progress"></div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-36b9e3a9e9"><span class="num">01</span><span>一、从一个神经元扩展到多个神经元</span></a><a class="" href="#s-4abac2b648"><span class="num">02</span><span>二、输入层、隐藏层、输出层</span></a><a class="sub" href="#s-844a929ca9"><span>1. 输入层 Input Layer</span></a><a class="sub" href="#s-ef90ec1908"><span>2. 隐藏层 Hidden Layer</span></a><a class="sub" href="#s-59247271e7"><span>3. 输出层 Output Layer</span></a><a class="" href="#s-6b4b35af5a"><span class="num">03</span><span>三、为什么需要隐藏层？</span></a><a class="sub" href="#s-33aa88fd57"><span>1. 多层线性网络为什么不够？</span></a><a class="sub" href="#s-523d5e16b6"><span>2. 激活函数引入非线性</span></a><a class="" href="#s-7d380e99a9"><span class="num">04</span><span>四、矩阵运算：神经网络真正的计算方式</span></a><a class="sub" href="#s-a04a7d5622"><span>1. 从单个神经元到矩阵</span></a><a class="sub" href="#s-498fda7e9e"><span>2. 为什么权重矩阵是 3×2？</span></a><a class="sub" href="#s-8d019385b6"><span>3. 批量数据又是什么样的？</span></a><a class="" href="#s-e96bea7782"><span class="num">05</span><span>五、PyTorch 中的 Linear 到底是什么？</span></a><a class="sub" href="#s-34a6529375"><span>1. Linear 的内部计算</span></a><a class="sub" href="#s-880fdb2407"><span>2. 看看实际参数</span></a><a class="" href="#s-ca8e4c1993"><span class="num">06</span><span>六、Sequential：把多个神经网络层组合起来</span></a><a class="sub" href="#s-3bda421468"><span>一个容易忽略的地方</span></a><a class="" href="#s-37957f77a9"><span class="num">07</span><span>七、MLP 的完整训练过程</span></a><a class="" href="#s-faf1d51c69"><span class="num">08</span><span>八、隐藏层的升维与降维</span></a><a class="sub" href="#s-4180504b33"><span>用两个神经元真正看懂升维：并联增加宽度，不是串联增加深度</span></a><a class="" href="#s-248d7d848a"><span class="num">09</span><span>九、本节动手实验</span></a><a class="" href="#s-2f4a2500c8"><span class="num">10</span><span>十、本节知识总结</span></a><a class="" href="#s-0b20400417"><span class="num">11</span><span>十一、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a><a class="" href="#s-7c3b4e8c16"><span class="num">12</span><span>下一节：第 08 课——MNIST 手写数字识别实战</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-36b9e3a9e9"><span class="num">01</span><span>一、从一个神经元扩展到多个神经元</span></a><a class="" href="#s-4abac2b648"><span class="num">02</span><span>二、输入层、隐藏层、输出层</span></a><a class="sub" href="#s-844a929ca9"><span>1. 输入层 Input Layer</span></a><a class="sub" href="#s-ef90ec1908"><span>2. 隐藏层 Hidden Layer</span></a><a class="sub" href="#s-59247271e7"><span>3. 输出层 Output Layer</span></a><a class="" href="#s-6b4b35af5a"><span class="num">03</span><span>三、为什么需要隐藏层？</span></a><a class="sub" href="#s-33aa88fd57"><span>1. 多层线性网络为什么不够？</span></a><a class="sub" href="#s-523d5e16b6"><span>2. 激活函数引入非线性</span></a><a class="" href="#s-7d380e99a9"><span class="num">04</span><span>四、矩阵运算：神经网络真正的计算方式</span></a><a class="sub" href="#s-a04a7d5622"><span>1. 从单个神经元到矩阵</span></a><a class="sub" href="#s-498fda7e9e"><span>2. 为什么权重矩阵是 3×2？</span></a><a class="sub" href="#s-8d019385b6"><span>3. 批量数据又是什么样的？</span></a><a class="" href="#s-e96bea7782"><span class="num">05</span><span>五、PyTorch 中的 Linear 到底是什么？</span></a><a class="sub" href="#s-34a6529375"><span>1. Linear 的内部计算</span></a><a class="sub" href="#s-880fdb2407"><span>2. 看看实际参数</span></a><a class="" href="#s-ca8e4c1993"><span class="num">06</span><span>六、Sequential：把多个神经网络层组合起来</span></a><a class="sub" href="#s-7ad7609c16"><span>输出层为何不使用 Softmax？</span></a><a class="" href="#s-f7268f7893"><span class="num">07</span><span>七、隐藏层的升维与降维</span></a><a class="sub" href="#s-4180504b33"><span>用两个神经元真正看懂升维：并联增加宽度，不是串联增加深度</span></a><a class="" href="#s-bed747d5f4"><span class="num">08</span><span>八、本节动手实验</span></a><a class="" href="#s-2a381f419d"><span class="num">09</span><span>九、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
     <div class="stage-list"><div class="label">神经网络基础 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="num">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="num">02</span><span>激活函数</span></a><a href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="num">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="num">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="num">05</span><span>反向传播（Backpropagation）</span></a><a href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="num">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a class="active" aria-current="page" href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="num">07</span><span>多层神经网络（MLP）</span></a><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="num">08</span><span>MNIST 手写数字识别实战</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -27,58 +27,56 @@
       <h1>多层神经网络（MLP）</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 07 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="07">
-<p>前几课介绍了单个神经元、串联神经元及其训练过程。</p>
-<p>现在把这些神经元组合起来，就能构建真正的多层神经网络了。</p>
-<p>Transformer 中的 FFN（前馈神经网络）也采用类似的多层结构。</p>
-<p>本节学习目标：</p>
-<ol>
-<li>理解输入层、隐藏层、输出层。</li>
-<li>理解多个神经元如何并联。</li>
-<li>理解神经网络为什么需要多层。</li>
-<li>理解矩阵运算与神经网络的关系。</li>
-<li>理解 PyTorch 的 <code>Linear</code> 和 <code>Sequential</code>。</li>
-<li>自己构建一个多层神经网络。</li>
-</ol>
+<p>多层感知机（Multi-Layer Perceptron，MLP）将多个神经元组成全连接层，在层与层之间引入非线性变换。Transformer 的 FFN 也采用这一思路。</p>
 <h2 id="s-36b9e3a9e9">一、从一个神经元扩展到多个神经元<a class="anchor" href="#s-36b9e3a9e9" aria-label="本节链接">#</a></h2>
-<p>先回顾单个神经元：</p>
+<p>单个神经元的计算式为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a=f(xw+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span>
 <p>它接收一个输入，经过计算和激活函数，产生一个输出。</p>
 <p>例如：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mspace width="1em"/><mi>w</mi><mo>=</mo><mn>3</mn><mo separator="true">,</mo><mspace width="1em"/><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=2,\quad w=3,\quad b=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>
 <p>使用 ReLU：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi>R</mi><mi>e</mi><mi>L</mi><mi>U</mi><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">a=ReLU(2\times3+1)=7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.10903em;">LU</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span></span>
-<p>现在假设我们有三个神经元。</p>
-<p>它们都接收同一个输入 x，但各自拥有不同的权重和偏置。</p>
-<p><strong>三个并联神经元</strong></p>
-<p><strong>输入 x</strong></p>
-<p><strong>2</strong></p>
-<p><strong>神经元 1</strong></p>
-<p>w₁ = 1</p>
-<p>b₁ = 0</p>
-<p>输出 2</p>
-<p><strong>神经元 2</strong></p>
-<p>w₂ = 2</p>
-<p>b₂ = 1</p>
-<p>输出 5</p>
-<p><strong>神经元 3</strong></p>
-<p>w₃ = -1</p>
-<p>b₃ = 3</p>
-<p>输出 1</p>
-<p><strong>输出向量</strong></p>
-<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2,5,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span></span>
-<p>每个神经元分别计算：</p>
+<p>若三个并联神经元都接收 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，各自的参数与输出如下。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>神经元</th>
+<th align="right">权重</th>
+<th align="right">偏置</th>
+<th align="right">ReLU 输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>3</td>
+<td align="right">-1</td>
+<td align="right">3</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>输出向量为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2,5,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>。</p>
+<p>代入各自参数：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mi>R</mi><mi>e</mi><mi>L</mi><mi>U</mi><mo stretchy="false">(</mo><mi>x</mi><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a_1=ReLU(xw_1+b_1)=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.10903em;">LU</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mi>R</mi><mi>e</mi><mi>L</mi><mi>U</mi><mo stretchy="false">(</mo><mi>x</mi><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">a_2=ReLU(xw_2+b_2)=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.10903em;">LU</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span></span>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>a</mi><mn>3</mn></msub><mo>=</mo><mi>R</mi><mi>e</mi><mi>L</mi><mi>U</mi><mo stretchy="false">(</mo><mi>x</mi><msub><mi>w</mi><mn>3</mn></msub><mo>+</mo><msub><mi>b</mi><mn>3</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_3=ReLU(xw_3+b_3)=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.10903em;">LU</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>
 <p>最终输出：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">a=[2,5,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span></span>
-<p>这里有个重要概念：</p>
-<p><strong>并联神经元可以从同一个输入中学习不同的特征。</strong></p>
-<p>例如，在图像识别中，不同神经元可能逐渐学会对不同的视觉模式产生响应。</p>
-<p>但要注意，神经元并不是人为指定一个负责识别边缘、另一个负责识别颜色，而是在训练中逐渐形成不同的参数和响应模式。</p>
+<p>并联神经元通过不同参数从同一输入提取不同特征。例如在图像识别中，某些单元可能响应特定视觉模式，这些响应由数据和训练形成，并非人为分配固定语义。</p>
 <h2 id="s-4abac2b648">二、输入层、隐藏层、输出层<a class="anchor" href="#s-4abac2b648" aria-label="本节链接">#</a></h2>
-<p>现在我们把多个神经元组合成多层结构。</p>
-<p>一个典型的多层感知机（MLP）可以表示为：</p>
+<p>典型的 MLP 由输入层、一个或多个隐藏层以及输出层构成：</p>
 <figure><img src="../assets/images/cc907cb36680f6110507.jpg" alt="Feed-Forward Neural Networks Explained: A Complete Tutorial | DataCamp" /><figcaption><span class="figure-no">图 07-01</span>Feed-Forward Neural Networks Explained: A Complete Tutorial | DataCamp</figcaption></figure>
 <h3 id="s-844a929ca9">1. 输入层 Input Layer<a class="anchor" href="#s-844a929ca9" aria-label="本节链接">#</a></h3>
 <p>负责接收数据。</p>
@@ -119,21 +117,10 @@
 <p>模型认为这张图片最可能是数字 3。</p>
 <p>注意：这些数值是经过 Softmax 后的概率示例；实际训练时通常直接输出 Logits。</p>
 <h2 id="s-6b4b35af5a">三、为什么需要隐藏层？<a class="anchor" href="#s-6b4b35af5a" aria-label="本节链接">#</a></h2>
-<p>这是理解神经网络最重要的问题之一。</p>
-<p>假设我们要识别一张图片中的数字。</p>
+<p>图像识别需要对不同字体、倾斜角度、笔画粗细和形状变化作出正确判断。</p>
 <p>如果只用一个线性神经元：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y=wx+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>
-<p>它只能表示线性关系。</p>
-<p>但真实世界中的数据往往非常复杂。</p>
-<p>例如：</p>
-<ul>
-<li>一张图片中的数字可能有不同字体。</li>
-<li>数字可能倾斜。</li>
-<li>笔画可能粗细不同。</li>
-<li>同一个数字可能存在很多形状变化。</li>
-</ul>
-<p>单纯的线性变换很难充分表达这些复杂关系。</p>
-<p>所以我们引入隐藏层和激活函数。</p>
+<p>它只能表示仿射关系，难以充分表达复杂的分类边界。隐藏层与激活函数使模型能够拟合非线性关系。</p>
 <h3 id="s-33aa88fd57">1. 多层线性网络为什么不够？<a class="anchor" href="#s-33aa88fd57" aria-label="本节链接">#</a></h3>
 <p>假设第一层：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">h=W_1x+b_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
@@ -143,30 +130,21 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y=W_2(W_1x+b_1)+b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
 <p>展开：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y=W_2W_1x+W_2b_1+b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
-<p>我们可以把它重新写成：</p>
+<p>我们使用列向量记法，将两个仿射变换合并为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mi>W</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mi>x</mi><mo>+</mo><msup><mi>b</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">y=W&#x27;x+b&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8852em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span></span>
-<p>也就是说：</p>
-<p><strong>多个线性层直接叠加，最终仍然可以合并成一个线性层。</strong></p>
-<p>因此，仅仅增加神经元数量和网络层数是不够的。</p>
+<p>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">W&#x27;=W_2W_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">b&#x27;=W_2b_1+b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。多个线性层直接叠加，仍可合并为一个仿射变换；仅增加层数并不能获得非线性表达能力。</p>
 <h3 id="s-523d5e16b6">2. 激活函数引入非线性<a class="anchor" href="#s-523d5e16b6" aria-label="本节链接">#</a></h3>
 <p>解决办法是在层与层之间加入激活函数：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mi>R</mi><mi>e</mi><mi>L</mi><mi>U</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h=ReLU(W_1x+b_1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.10903em;">LU</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><mi>h</mi><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y=W_2h+b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
-<p>现在就不能简单地把两个层合并成一个线性变换了。</p>
-<p>这让神经网络可以学习更复杂的非线性关系。</p>
-<p><strong>核心结论</strong></p>
-<ul>
-<li>线性层：完成数据的加权组合和变换。</li>
-<li>激活函数：引入非线性。</li>
-<li>多层组合：逐步构建复杂的数据表示。</li>
-</ul>
+<p>ReLU 在输入为负时输出 0，否则保持原值，使网络成为分段线性函数。线性层组合特征，激活函数引入非线性，多层网络据此逐步构建更加复杂的表示。</p>
 <h2 id="s-7d380e99a9">四、矩阵运算：神经网络真正的计算方式<a class="anchor" href="#s-7d380e99a9" aria-label="本节链接">#</a></h2>
 <p>前面我们用单个神经元写公式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">z=xw+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>
 <p>但如果输入有 784 个数字，隐藏层有 256 个神经元，一个一个计算会非常麻烦。</p>
 <p>实际神经网络使用矩阵运算。</p>
 <h3 id="s-a04a7d5622">1. 从单个神经元到矩阵<a class="anchor" href="#s-a04a7d5622" aria-label="本节链接">#</a></h3>
-<p>假设输入有三个特征：</p>
+<p>以下改用行向量记法，设每条输入含三个特征：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>x</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>x</mi><mn>3</mn></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">x=[x_1,x_2,x_3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span></span></span></span></span>
 <p>隐藏层有两个神经元。</p>
 <p>第一个神经元：</p>
@@ -208,17 +186,7 @@ z_1&amp;z_2
 <p>矩阵维度：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>×</mo><mn>3</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">(</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>×</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1\times3)\times(3\times2)=(1\times2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span></span>
 <p>结果就是两个神经元的输出。</p>
-<p><strong>矩阵维度关系</strong></p>
-<p><strong>输入 X</strong></p>
-<p><strong>1 × 3</strong></p>
-<p><strong>×</strong></p>
-<p><strong>权重 W</strong></p>
-<p><strong>3 × 2</strong></p>
-<p><strong>输出 Z</strong></p>
-<p><strong>1 × 2</strong></p>
-<p>你会发现：</p>
-<p><strong>神经网络其实就是大量矩阵乘法、偏置相加和激活函数的组合。</strong></p>
-<p>这也是为什么 GPU 特别适合训练神经网络：GPU 擅长并行处理大量矩阵运算。</p>
+<p>神经网络的主要计算是矩阵乘法、偏置相加与逐元素激活；矩阵乘法可并行化，因此 GPU 适合加速训练。</p>
 <h3 id="s-8d019385b6">3. 批量数据又是什么样的？<a class="anchor" href="#s-8d019385b6" aria-label="本节链接">#</a></h3>
 <p>如果一次输入 32 张图片，每张图片有 784 个像素：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>:</mo><mo stretchy="false">[</mo><mn>32</mn><mo separator="true">,</mo><mn>784</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">X:[32,784]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">32</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">784</span><span class="mclose">]</span></span></span></span></span>
@@ -247,13 +215,7 @@ output = layer(x)
 <p>输出：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">torch.Size([1, 2])
 </code></pre></div>
-<p>为什么？</p>
-<p>因为：</p>
-<ul>
-<li>输入维度是 3。</li>
-<li>输出维度是 2。</li>
-<li>输入有 1 条样本。</li>
-</ul>
+<p>输入含 1 条样本，每条具有 3 个特征；该层输出 2 个特征。</p>
 <h3 id="s-34a6529375">1. Linear 的内部计算<a class="anchor" href="#s-34a6529375" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">3</span>, <span class="hljs-number">2</span>)
 </code></pre></div>
@@ -275,8 +237,7 @@ layer.bias.shape
 </code></pre></div>
 <p>这些参数刚初始化时通常是随机的。</p>
 <p>在训练过程中，反向传播计算它们的梯度，优化器不断更新它们。</p>
-<p>所以：</p>
-<p><strong>Linear 并不是一个固定公式，它内部的权重和偏置是需要训练的参数。</strong></p>
+<p>Linear 的计算规则固定，但权重和偏置由训练决定。</p>
 <h2 id="s-ca8e4c1993">六、Sequential：把多个神经网络层组合起来<a class="anchor" href="#s-ca8e4c1993" aria-label="本节链接">#</a></h2>
 <p>如果我们要建立一个 MNIST 分类模型：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">784
@@ -310,7 +271,7 @@ output = model(x)
 <p>输出：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">torch.Size([32, 10])
 </code></pre></div>
-<p>我们逐层分析。</p>
+<p>各层的输入输出维度及作用如下。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -356,48 +317,22 @@ output = model(x)
 <p>这里：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">torch.randn(<span class="hljs-number">32</span>, <span class="hljs-number">784</span>)
 </code></pre></div>
-<p>表示一次输入 32 条样本，每条样本有 784 个特征。</p>
-<p>最后输出：</p>
+<p>生成 32 条随机样本，每条含 784 个特征，输出形状为：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">32 × 10
 </code></pre></div>
-<p>意味着每张图片都得到 10 个分类分数。</p>
-<h3 id="s-3bda421468">一个容易忽略的地方<a class="anchor" href="#s-3bda421468" aria-label="本节链接">#</a></h3>
+<h3 id="s-7ad7609c16">输出层为何不使用 Softmax？<a class="anchor" href="#s-7ad7609c16" aria-label="本节链接">#</a></h3>
 <p>最后一层没有使用 Softmax：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">10</span>)
 </code></pre></div>
-<p>这是有意的。</p>
-<p>因为如果后面使用：</p>
+<p>因为分类训练常使用：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.CrossEntropyLoss()
 </code></pre></div>
 <p>PyTorch 会在内部完成 LogSoftmax 和 NLLLoss。</p>
 <p>所以训练分类模型时，通常直接把 Logits 交给 CrossEntropyLoss。</p>
-<h2 id="s-37957f77a9">七、MLP 的完整训练过程<a class="anchor" href="#s-37957f77a9" aria-label="本节链接">#</a></h2>
-<p>现在我们把前面所有知识连接起来。</p>
-<p>一个 MLP 的训练过程：</p>
-<p><strong>输入数据 X</strong></p>
-<p>例如 32 张图片，每张 784 个像素</p>
-<p><strong>Linear + Activation</strong></p>
-<p>多层矩阵运算与非线性变换</p>
-<p><strong>输出 Logits</strong></p>
-<p>每张图片得到 10 个分数</p>
-<p><strong>CrossEntropyLoss</strong></p>
-<p>和真实数字标签比较</p>
-<p><strong>loss.backward()</strong></p>
-<p>计算所有层的梯度</p>
-<p><strong>optimizer.step()</strong></p>
-<p>更新所有层的权重和偏置</p>
-<p>不断重复训练，让预测越来越准确。</p>
-<p>注意，MLP 和单个神经元的训练原理完全相同。</p>
-<p>只是：</p>
-<ul>
-<li>参数更多了。</li>
-<li>矩阵运算更多了。</li>
-<li>计算图更复杂了。</li>
-<li>反向传播需要计算更多参数的梯度。</li>
-</ul>
-<p>底层原理没有变。</p>
-<h2 id="s-faf1d51c69">八、隐藏层的升维与降维<a class="anchor" href="#s-faf1d51c69" aria-label="本节链接">#</a></h2>
-<p>这个概念在后面学习 Transformer 时非常重要。</p>
+<p>训练时，将前文的分类器接入训练循环：</p>
+<p>输入批量数据（例如 32 张图片）依次经过 Linear 和激活函数，输出每张图片对应的 10 个 Logits。CrossEntropyLoss 将预测与真实类别比较；<code>optimizer.zero_grad()</code> 清除前一步梯度，<code>loss.backward()</code> 计算各层参数梯度，<code>optimizer.step()</code> 更新权重与偏置。这与单个神经元遵循同样的链式法则，只是计算图与参数规模更大。</p>
+<h2 id="s-f7268f7893">七、隐藏层的升维与降维<a class="anchor" href="#s-f7268f7893" aria-label="本节链接">#</a></h2>
+<p>特征宽度由每层输出神经元的数量决定。</p>
 <p>假设输入有 128 个特征：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">512</span>)
 </code></pre></div>
@@ -409,12 +344,7 @@ output = model(x)
 <p>又从 512 维变回 128 维。</p>
 <p>这就是降维。</p>
 <figure><img src="../assets/images/7b5ac7a5449b932bb696.jpg" alt="Deep Learning with Tabnet. TabNet is a deep learning architecture… | by Anil Yildiz | Medium" /><figcaption><span class="figure-no">图 07-02</span>Deep Learning with Tabnet. TabNet is a deep learning architecture… | by Anil Yildiz | Medium</figcaption></figure>
-<p>为什么要升维？</p>
-<p>可以先用一个直观的理解：</p>
-<p>输入的 128 个特征可能混合着很多不同的信息。升到 512 维后，模型有更大的表示空间，可以通过不同的权重组合和激活函数，学习更丰富的特征表达。</p>
-<p>但是要注意：</p>
-<p><strong>升维不是凭空创造真实信息，而是给模型更多可学习的表示空间。</strong></p>
-<p>降维则把变换后的表示重新投影到原来的维度。</p>
+<p>升维让不同神经元以各自的权重组合和非线性变换提取更多候选特征，但不会凭空创造新的独立信息源；降维则将变换后的表示投影到目标维度。</p>
 <p>这也是 Transformer 中 FFN 的核心思路之一：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mi>F</mi><mi>N</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><mo>⋅</mo><mi>G</mi><mi>E</mi><mi>L</mi><mi>U</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">FFN(x)=W_2\cdot GELU(W_1x+b_1)+b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">FFN</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">GE</span><span class="mord mathnormal" style="margin-right:0.10903em;">LU</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
 <p>其中：</p>
@@ -423,7 +353,6 @@ output = model(x)
 <li>GELU：非线性变换。</li>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">W_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>：降维。</li>
 </ul>
-<p>后面第二阶段会深入讲 FFN、SwiGLU 和 Transformer Block。</p>
 <h3 id="s-4180504b33">用两个神经元真正看懂升维：并联增加宽度，不是串联增加深度<a class="anchor" href="#s-4180504b33" aria-label="本节链接">#</a></h3>
 <p>第 2 课的串联例子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>1</mn><mo>→</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\to1\to1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 有两层，每层只有 1 个输出，维度一直为 1。若将两个神经元安排在同一个隐藏层，它们分别接收同一个标量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 并各自输出一个数，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1\to2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>：这一层完成升维。</p>
 <p>设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mi mathvariant="normal">ReLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a_1=\operatorname{ReLU}(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">ReLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">ReLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a_2=\operatorname{ReLU}(-x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">ReLU</span></span><span class="mopen">(</span><span class="mord">−</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span>，然后输出层把二者相加：</p>
@@ -475,9 +404,8 @@ y=a_1+a_2=|x|</annotation></semantics></math></span><span class="katex-html" ari
     <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(h) == <span class="hljs-number">2</span> <span class="hljs-keyword">and</span> y == <span class="hljs-built_in">abs</span>(x)
 </code></pre></div>
 <p>因此“维度”在这里指<strong>每个样本（或 Token）的特征坐标数</strong>，与样本数量、Token 数量、串联层数都不是同一个概念。</p>
-<h2 id="s-248d7d848a">九、本节动手实验<a class="anchor" href="#s-248d7d848a" aria-label="本节链接">#</a></h2>
-<p>这一节先不急着做完整 MNIST，先自己建立一个多层网络，观察每层输出的形状。</p>
-<p>下面这段代码可以直接运行：</p>
+<h2 id="s-bed747d5f4">八、本节动手实验<a class="anchor" href="#s-bed747d5f4" aria-label="本节链接">#</a></h2>
+<p>运行以下网络，逐层打印输出形状，并解释每次变化的原因。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
 
@@ -517,64 +445,7 @@ Linear torch.Size([5, 3])
 <li>为什么 ReLU 不会改变维度？</li>
 <li>为什么最后输出是 <code>[5, 3]</code>？</li>
 </ol>
-<p>这四个问题概括了 MLP 基本数据流中需要掌握的要点。</p>
-<h2 id="s-2f4a2500c8">十、本节知识总结<a class="anchor" href="#s-2f4a2500c8" aria-label="本节链接">#</a></h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>知识点</th>
-<th>核心理解</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>输入层</td>
-<td>接收原始特征</td>
-</tr>
-<tr>
-<td>隐藏层</td>
-<td>学习特征表示</td>
-</tr>
-<tr>
-<td>输出层</td>
-<td>输出预测结果</td>
-</tr>
-<tr>
-<td>并联神经元</td>
-<td>多个神经元分别计算不同的变换</td>
-</tr>
-<tr>
-<td>非线性</td>
-<td>让多层网络能够表达复杂关系</td>
-</tr>
-<tr>
-<td>矩阵运算</td>
-<td>批量、高效地计算神经元输出</td>
-</tr>
-<tr>
-<td>Linear</td>
-<td>可训练的线性变换层</td>
-</tr>
-<tr>
-<td>Sequential</td>
-<td>按顺序组合网络层</td>
-</tr>
-<tr>
-<td>升维</td>
-<td>扩大特征表示空间</td>
-</tr>
-<tr>
-<td>降维</td>
-<td>将表示投影到目标维度</td>
-</tr>
-</tbody>
-</table></div>
-<p>本课要点：</p>
-<p><strong>一个神经网络，本质上就是多个可训练的线性变换与非线性函数组成的计算图。</strong></p>
-<p>训练时，反向传播计算这些层的参数梯度，优化器更新它们。</p>
-<h2 id="s-0b20400417">十一、知识检查<a class="anchor" href="#s-0b20400417" aria-label="本节链接">#</a></h2>
-<p><strong>第 07 课小测</strong></p>
-<p>先独立作答，再核对本节参考答案。</p>
+<h2 id="s-2a381f419d">九、知识检查<a class="anchor" href="#s-2a381f419d" aria-label="本节链接">#</a></h2>
 <p><strong>1. 一个输入有 4 个特征，经过 nn.Linear(4, 8)，输出维度是多少？</strong></p>
 <ul>
 <li>4</li>
@@ -613,22 +484,13 @@ Linear torch.Size([5, 3])
 </ul>
 <h3 id="s-70b5eddbac">参考答案与解析<a class="anchor" href="#s-70b5eddbac" aria-label="本节链接">#</a></h3>
 <ol>
-<li>8。2. 合并为一个仿射变换。3. [32,256]。4. 引入非线性。5. 先升维再降维。6. 反向传播计算梯度、优化器更新参数。</li>
+<li>8。</li>
+<li>合并为一个仿射变换。</li>
+<li>[32,256]。</li>
+<li>引入非线性。</li>
+<li>先升维再降维。</li>
+<li>反向传播计算梯度、优化器更新参数。</li>
 </ol>
-<h2 id="s-7c3b4e8c16">下一节：第 08 课——MNIST 手写数字识别实战<a class="anchor" href="#s-7c3b4e8c16" aria-label="本节链接">#</a></h2>
-<p>这是第一阶段的综合实战。</p>
-<p>实战使用 PyTorch，可在 CPU 上运行，也可选用支持 CUDA 的 NVIDIA GPU 加速：</p>
-<ul>
-<li>下载 MNIST 数据集。</li>
-<li>理解图片数据如何变成 Tensor。</li>
-<li>构建 MLP 分类模型。</li>
-<li>使用 CrossEntropyLoss。</li>
-<li>使用 AdamW 训练模型。</li>
-<li>观察 Loss 和准确率。</li>
-<li>保存模型并加载模型进行预测。</li>
-<li>最后亲自输入一张手写数字图片，让模型识别。</li>
-</ul>
-<p>该实战是第一阶段的综合练习。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><small>← 上一课 · 06</small>梯度下降与优化器（Gradient Descent &amp; Optimizers）</a></div><div style="text-align:right"><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><small>下一课 · 08 →</small>MNIST 手写数字识别实战</a></div></nav>
   </main>

@@ -31,15 +31,15 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>某次训练只有七条样本，日志却只有三个批次。你把加载进程从零调到四，日志依然只有三个批次。接着你想从第二批恢复训练，发现程序又把第一条样本读了一遍。究竟谁负责决定样本顺序，谁负责把数据拼起来？</p>
+<p>七条样本组成三个批次；增加加载进程数并不改变批次数。断点恢复也应跳过已完成的批次，而非随意跳过记录。</p>
 <h2 id="s-45cc161349">沿着一次取数请求走<a class="anchor" href="#s-45cc161349" aria-label="本节链接">#</a></h2>
-<p>把每条样本想成一对等长整数向量。给定编号 4，<code>PretrainDataset</code> 会取出第 5 条记录并完成分词、补齐和标签制作。它并不知道自己今天是第几个被读到的。当前批次还有谁参与、下一批从哪个编号开始，这些问题由上游的采样过程决定。</p>
+<p><code>PretrainDataset</code> 接收索引（如 4 对应第 5 条记录），完成分词、补齐和标签制作；采样器决定调用顺序及批次成员。</p>
 <p>看看 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L151-L161"><code>trainer/train_pretrain.py</code></a>。在单进程训练中，每轮开始时先根据种子生成一次随机排列。排列只是一串整数，生成它时无需把所有样本都堆进显存。程序将索引序列交给 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L158-L183"><code>trainer/trainer_utils.py</code></a> 里的 <code>SkipBatchSampler</code>。该对象负责按给定大小分组，还能在需要恢复时跳过已经完成的整批。</p>
 <figure><img src="../assets/images/expanded-23.svg" alt="一个批次三条记录　·　相同位置沿批次轴对齐。排列样本编号，每三个分一组，逐条读取样本，叠成两张表" /><figcaption><span class="figure-no">图 32-01</span>一个批次三条记录　·　相同位置沿批次轴对齐。排列样本编号，每三个分一组，逐条读取样本，叠成两张表</figcaption></figure>
 <p><em>图：采样对象先确定本批有哪些记录，数据集按编号制作样本，加载器将输入和标签分别堆叠。</em></p>
-<p>举个具体例子。七个编号的顺序暂定为 [4,1,6,0,2,5,3]。每批三个，第一组读第 4、1、6 号，第二组读第 0、2、5 号，最后只剩第 3 号。这个版本的采样器会交付最后一小批。若把「跳过一批」误写为「跳过第一个编号」，就会把剩下的记录重新组合，得到与原来不同的训练历史。</p>
+<p>给定七条样本排列 [4,1,6,0,2,5,3]，每批三条，分组为 [4,1,6]、[0,2,5]、[3]。当前采样器保留尾批；跳过一个索引而不是一个批次会改变后续组合。</p>
 <h2 id="s-d3b3637f85">把两条样本放到同一张纸上<a class="anchor" href="#s-d3b3637f85" aria-label="本节链接">#</a></h2>
-<p>上一课每条样本的最大长度为 8。为了便于画表，先把本课的长度改为 6。假设第一条正文有三枚，第二条有两枚。分别经过数据集后，都已经带上开头、结束和补位。</p>
+<p>第 31 课最大长度为 8，本例改用 6；两条正文分别含三枚、两枚，已添加首尾标记和补位。</p>
 <p>| 内容 | 位置 0 | 位置 1 | 位置 2 | 位置 3 | 位置 4 | 位置 5 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 第一条输入 | 1 | 6 | 5 | 7 | 2 | 0 |
@@ -80,7 +80,7 @@ resumed = <span class="hljs-built_in">list</span>(batches(order, <span class="hl
 <h2 id="s-bc73689934">调整加载进程之前，先定位真正的等待<a class="anchor" href="#s-bc73689934" aria-label="本节链接">#</a></h2>
 <p>在真实的 <code>DataLoader</code> 中，<code>num_workers=0</code> 便于单进程调试，格式错误通常能直接追到出错的样本。增大这个数后，多个工作进程可以准备接下来要用的数据。它们不会把一个模型变成多个模型，也不会直接改变每批的目标条数。</p>
 <p>测量时，先排除第一个批次里可能发生的文件读取、缓存构建和进程启动。随后分别记录取下一批所等待的时间、设备传输时间和模型计算时间。若模型计算已经占去了绝大多数时间，继续提高读取并发未必有收益。反过来，若取数等待很长，先检查分词、磁盘访问与重复解析。</p>
-<p>多设备训练时，当前项目还会使用分布式采样器给不同进程分配样本。此时应按各进程实际收到的编号数量计算本地批次，遇到不能均分的训练集，还要留意为对齐进程而出现的重复项。先把单进程的七条记录跑清楚，再尝试多个进程，是查清这些细节的好办法。</p>
+<p>多设备训练使用分布式采样器分配记录。按各进程实际收到的编号数量计算本地批次数；数据不能均分时，注意为对齐进程而重复的样本。</p>
 <h2 id="s-7c8c16a140">用编号检查恢复逻辑<a class="anchor" href="#s-7c8c16a140" aria-label="本节链接">#</a></h2>
 <h3 id="s-8e84ae1f14">十三条记录，每批五条，跳过两批后还读到几条？<a class="anchor" href="#s-8e84ae1f14" aria-label="本节链接">#</a></h3>
 <p>先得到 5、5、3 三组。前两组共十条已经处理，因此剩下的是一批三条。若代码总按固定批大小创建张量，尾批就可能形状不匹配。</p>
@@ -91,7 +91,6 @@ resumed = <span class="hljs-built_in">list</span>(batches(order, <span class="hl
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>用 <code>DataLoader(ds,batch_size=2,shuffle=False,num_workers=0)</code> 取第一批，打印 <code>type(batch)</code> 和每项的 <code>.shape</code>、<code>.dtype</code>。在 Windows 上先关闭多进程，等逻辑正确后再增加 worker；多进程入口用 <code>if __name__ == '__main__':</code> 保护。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py#L151-L161">trainer/train_pretrain.py　行 151–161</a></p>

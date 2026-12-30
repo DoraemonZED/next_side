@@ -31,7 +31,7 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>这次亲手回答一个问题。只给一套随机初始化的网络几十句短文，它能否在见过的句型上降低下一枚词元的预测误差？我们用一份自己生成的观察记录，从空白网络开始，跑通训练、保存、重新载入和留出集评估。</p>
+<p>本实验随机初始化网络，用自生成的观察记录验证下一词元预测、权重保存、重新载入和留出集评估。</p>
 <h2 id="s-f0f02d7bf4">把目标缩小到能查清每一步<a class="anchor" href="#s-f0f02d7bf4" aria-label="本节链接">#</a></h2>
 <p>本实验沿用仓库自带的分词器，随机初始化语言模型的全部可训练权重。固定分词规则能把实验变量集中在网络上。为了在普通电脑上也能尝试，我们把宽度从前几课的 512 降到 128，层数从八层降为两层。注意力仍用 8 个查询头、4 个键值头，每头宽度 16。前馈中间宽度按配置计算为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo stretchy="false">⌈</mo><mn>128</mn><mi>π</mi><mi mathvariant="normal">/</mi><mn>64</mn><mo stretchy="false">⌉</mo><mo>=</mo><mn>448</mn></mrow><annotation encoding="application/x-tex">64\lceil128\pi/64\rceil=448</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">64</span><span class="mopen">⌈</span><span class="mord">128</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mord">/64</span><span class="mclose">⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">448</span></span></span></span>。</p>
 <p>按第 19 课的账单，单层注意力投影有 49,152 个权重，前馈有 172,032 个，两组主干和两组头内归一化共 288 个。再加入共享词表、两层计算块和末尾归一化，得到以下独立参数量。</p>
@@ -119,7 +119,7 @@ python train_pretrain.py --device cpu --num_workers 0 --hidden_size 128 --num_hi
 </code></pre></div>
 <p><code>--from_weight none</code> 让初始化工具跳过已有模型权重，<code>--from_resume 0</code> 关闭旧进度恢复。每轮 56 条、每批 4 条，得到 14 个微批。两批累积一次，三轮共 42 个微批，计划更新 21 次。预热比例为 0.1，按源码取整后覆盖前四个微批。若第一轮分母不是 14，先核对输入路径和行数。</p>
 <h2 id="s-a8cbe9ede3">文件写出来之后再做一次独立验证<a class="anchor" href="#s-a8cbe9ede3" aria-label="本节链接">#</a></h2>
-<p>正常完成后回到根目录，先检查普通权重和恢复文件均存在，再把这一轮的普通权重交给先前的评估程序。只加载由本次实验自行产生的文件。</p>
+<p>训练完成后回到根目录，检查普通权重和恢复文件，再用原评估程序加载本次实验自行产生的权重。</p>
 <div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash"><span class="hljs-built_in">cd</span> ..
 python -c <span class="hljs-string">&quot;from pathlib import Path; print(Path(&#x27;out/weather_lab_128.pth&#x27;).is_file(), Path(&#x27;checkpoints/weather_lab_128_resume.pth&#x27;).is_file())&quot;</span>
 python check_weather.py out/weather_lab_128.pth
@@ -132,11 +132,10 @@ python check_weather.py out/weather_lab_128.pth
 <h3 id="s-b6667939f9">只把批大小改为 8，计划更新多少次？<a class="anchor" href="#s-b6667939f9" aria-label="本节链接">#</a></h3>
 <p>每轮有七个微批，前六批组成三组，最后一批在轮末再提交一次。三轮共十二次。最后一组仍按配置除以二，比较实验时也要记录这个变化。</p>
 <h3 id="s-3001149964">验证损失下降后，能否直接把模型当成天气助手？<a class="anchor" href="#s-3001149964" aria-label="本节链接">#</a></h3>
-<p>这些样本只教过短句的延续，没有真实天气观测输入，也没有指令与回复配对。要做助手还要解决任务数据、对话模板和回答监督等问题，这正是下一阶段开始讨论的内容。</p>
+<p>不能。这些样本只有短句续写，没有真实天气观测输入或指令与回复配对；助手需要任务数据、对话模板及回答监督。</p>
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>先按本章 CPU 小规模方案建立可复现基线；在配有兼容 NVIDIA GPU 的环境，可选用 CUDA 加速，通过 <code>python -c &quot;import torch; print(torch.cuda.is_available())&quot;</code> 验证。初次实验宜采用小模型和小 batch，结合显存使用情况逐步扩大配置；训练前记录仓库提交、参数与数据哈希。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py">trainer/train_pretrain.py</a></p>

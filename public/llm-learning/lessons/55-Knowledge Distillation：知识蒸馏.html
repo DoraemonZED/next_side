@@ -31,7 +31,7 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>老师和学生都把“周六九点开门”里的时间答成了 9。若只看正确率，学生似乎已经没有什么可学。再看一次两者给其他候选的概率，老师把“九”排在第二，把“闭馆”排得很远。学生却给后两者相同的分数。能否把老师对这些候选之间差别的判断也传给学生？</p>
+<p>知识蒸馏不仅比较最终预测，还让学生学习教师的候选概率分布。即使两个模型的第一名相同，其他候选的概率关系仍可提供监督信息。</p>
 <h2 id="s-7cf2e73c16">一个正确编号之外的信息<a class="anchor" href="#s-7cf2e73c16" aria-label="本节链接">#</a></h2>
 <p>在普通监督训练中，假设当前位置的正确编号对应“9”，交叉熵只读取模型分给这个编号的概率。两位学生都给了 0.8，那么无论剩余的 0.2 怎么分，单看这个位置的损失都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-\ln0.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.8</span></span></span></span>。我们给出两位学生在一个三词元小词表上的预测。</p>
 <p>| 模型 | 9 | 九 | 闭馆 |
@@ -92,11 +92,10 @@ alpha = <span class="hljs-number">0.5</span>
 <h3 id="s-d151bff8c3">把教师的每个分数都加上 10，会改变软标签吗？<a class="anchor" href="#s-d151bff8c3" aria-label="本节链接">#</a></h3>
 <p>代入温度公式，分子和分母都会多出相同因子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mn>10</mn><mi mathvariant="normal">/</mi><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">e^{10/T}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.888em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10/</span><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span></span></span></span></span>。它们相互抵消，教师分布没有变化。这也是实验里先减去最大分数仍能得到同一结果的原因。</p>
 <h3 id="s-38ee3bf2ef">学生层数只有教师的一半，为什么还能比较输出？<a class="anchor" href="#s-38ee3bf2ef" aria-label="本节链接">#</a></h3>
-<p>先看两个网络最后一层的形状。只要使用相同的词元序列、对齐的位置和相同的候选编号，最终每行仍然描述同一个下一词元分布。不同的中间层数和宽度会影响计算能力，却不妨碍本课的输出蒸馏。</p>
+<p>只要使用相同词元序列、对齐位置和相同候选编号，输出分布即可直接比较。学生与教师的中间层数、宽度可以不同。</p>
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>同样的三类 teacher logits 使用温度1和2做 softmax，温度高时分布更平滑。注意 KL 的方向与 <code>F.kl_div</code> 参数；教师 logits 要 detach，标注交叉熵可以与蒸馏项组合。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_distillation.py">trainer/train_distillation.py</a></li>
 </ul>

@@ -84,7 +84,7 @@ grouped=torch.stack([quant_sym(row,<span class="hljs-number">4</span>)[<span cla
 <li>再测试 int8、int4 的量化变体，各自保存新文件。核对文件 hash、大小。</li>
 <li>比较验证集 NLL/PPL（推理引擎若能提供所需概率）、任务准确率、第一 token 时间、decode tokens/s、峰值显存与输出格式。上下文长度和硬件一致。</li>
 </ol>
-<p>可以保存如下实验表，填写实测：
+<p>实验记录表（待测）：
 | 模型 | 文件大小 | 峰值显存 | TTFT | tokens/s | 质量 |
 |---|---|---|---|---|---|
 | BF16 reference | 待测 | 待测 | 待测 | 待测 | 待测 |
@@ -98,7 +98,6 @@ grouped=torch.stack([quant_sym(row,<span class="hljs-number">4</span>)[<span cla
 <li>量化是训练参数还是存储编码？基本部署量化多是对已有参数重新编码与近似；QAT 等可以在训练时模拟误差。</li>
 <li>模型文件10GB，运行显存一定10GB吗？不一定，KV cache、临时激活、CPU/GPU offloading、内核和 allocator 都有影响。</li>
 </ol>
-<p>下一课：理解 Ollama 如何配合兼容模型格式、模板和 API 完成本地推理。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><small>← 上一课 · 59</small>Temperature、Top-K、Top-P 与生成控制</a></div><div style="text-align:right"><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><small>下一课 · 61 →</small>Ollama 与本地模型推理</a></div></nav>
   </main>

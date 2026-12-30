@@ -103,7 +103,7 @@ loss.backward()
 <span class="hljs-keyword">for</span> answer <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;7&quot;</span>,<span class="hljs-string">&quot;7，因为加法&quot;</span>,<span class="hljs-string">&quot;6&quot;</span>,<span class="hljs-string">&quot;7 或 8&quot;</span>,<span class="hljs-string">&quot;输入7但答案6&quot;</span>]:
     <span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(answer),reward(answer))
 </code></pre></div>
-<p>上面的评分器只适用于本课极小的格式约束任务，不是通用数学正确性判断。实际训练前应该写对抗样例：重复字符、格式投机、含多个互相矛盾的答案、空答等，防止模型善于讨好评分器而不是解决任务。</p>
+<p>该评分器只覆盖示例的格式约束，不适用于通用数学判题。训练前测试重复字符、格式投机、冲突答案和空答，防止奖励投机。</p>
 <h2 id="s-e61e32a8c4">六、对应 MiniMind 源码<a class="anchor" href="#s-e61e32a8c4" aria-label="本节链接">#</a></h2>
 <p>阅读固定提交 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_grpo.py">trainer/train_grpo.py</a>，定位：</p>
 <ol>
@@ -123,7 +123,6 @@ loss.backward()
 <li>RL 需要先有能生成一定质量答案的策略吗？通常先从有语言能力的基础模型/SFT模型开始，这样探索才有足够的有效信号。</li>
 <li>为什么正优势并不等于绝对正确？它只代表相对本组更高奖励；评分器错误时可能强化错误行为。</li>
 </ul>
-<p>下一课：不用自己生成很多探索答案，而是向更强教师模型学习概率或示范。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="53-PPO%EF%BC%9A%E7%AD%96%E7%95%A5%E3%80%81%E4%BB%B7%E5%80%BC%E7%BD%91%E7%BB%9C%E4%B8%8E%E4%BC%98%E5%8A%BF%E4%BC%B0%E8%AE%A1.html"><small>← 上一课 · 53</small>PPO：策略、价值网络与优势估计</a></div><div style="text-align:right"><a href="55-Knowledge%20Distillation%EF%BC%9A%E7%9F%A5%E8%AF%86%E8%92%B8%E9%A6%8F.html"><small>下一课 · 55 →</small>Knowledge Distillation：知识蒸馏</a></div></nav>
   </main>

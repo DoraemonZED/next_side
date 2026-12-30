@@ -31,7 +31,7 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>昨天训练在第 600 批中断，今天重新载入权重，下一行日志却写着第 1 批，学习率也回到了起点。权重明明读进去了，程序为什么不知道自己已经跑了多远？</p>
+<p>训练在第 600 批中断后，仅载入权重可能使批号和学习率重新从起点开始。断点续训还需要训练进度与优化器等状态。</p>
 <h2 id="s-bc9b5a166a">学习率是一条需要时间坐标的曲线<a class="anchor" href="#s-bc9b5a166a" aria-label="本节链接">#</a></h2>
 <p>先看 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L57-L63"><code>trainer/trainer_utils.py</code></a> 的 <code>get_lr</code>。函数接收当前进度、计划总步数、基准学习率和预热比例。它没有在函数内部记住上一次的调用。要让中断前后的曲线连得上，需要把同一份训练计划和正确的时间坐标重新交给它。</p>
 <p>第 33 课区分过微批和参数更新。这里的时间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 由「已经完整走过的轮数乘以每轮微批数，再加本轮已读的微批数」得到，从 1 开始。假设每轮有 50 个微批，一共两轮，第 2 轮的第 10 个微批就是全局第 60 步。即使采用梯度累积，函数仍在每个微批执行前计算一次。</p>
@@ -78,7 +78,7 @@ remaining = [rate(i, total) <span class="hljs-keyword">for</span> i <span class=
 <p>设每四批更新一次，却在第六批保存。第五和第六批的梯度已经累积到参数的梯度缓冲中，尚未提交给优化器。当前保存逻辑没有单独写入这些梯度。恢复后若直接从第七批开始，就只剩第七和第八批的贡献。</p>
 <p>为了让实验更容易复现，可以把保存间隔设为累积步数的整数倍。保持原来的随机种子、数据快照和批大小。源码会根据轮数重设种子并跳过之前的批次，但这仍不等于保存了所有随机过程的完整状态。涉及随机增强、随机丢弃或者硬件变化时，不能预先承诺逐位相同。</p>
 <p>再检查保存目录中的实验身份。当前入口允许用参数改写普通权重目录，调用断点助手时却另行指定了相对路径。改变一个目录并不会自动把另一类文件搬过去。若同时在同一个仓库跑两个实验，即使权重输出目录彼此独立，相同的保存前缀仍可能使它们共用一个恢复文件。</p>
-<p>建议每次记录提交号、启动目录、完整命令、每轮批次总数和最近一次已经完成更新的批号。在真正中断长任务之前，用小数据跑一次保存、加载和继续更新。若你从来没有打开过恢复文件，就很难判断它是不是下一轮真正需要的那一份。</p>
+<p>记录提交号、启动目录、完整命令、每轮批次总数与最近已更新批号；在长任务开始前用小规模实验验证保存、加载和继续更新。</p>
 <h2 id="s-532b9d0031">看懂第一条恢复日志<a class="anchor" href="#s-532b9d0031" aria-label="本节链接">#</a></h2>
 <p>恢复第 2 轮第 10 批时，内部轮号为 1。跳过十批后加载器还剩四十批，调用训练函数时会把跳过的十批加回原本的每轮长度。因此第一条新进度应指向本轮第 11 批，对应全局第 61 步。把日志间隔临时设为 1，再验证学习率是否符合刚才的计算。</p>
 <h3 id="s-b725cfcede">累积四批，保存间隔为十批，第一次保存是否恰好对齐更新？<a class="anchor" href="#s-b725cfcede" aria-label="本节链接">#</a></h3>
@@ -90,7 +90,6 @@ remaining = [rate(i, total) <span class="hljs-keyword">for</span> i <span class=
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>训练一次连续10步，再训练前5步后保存、加载并跑5步；固定 RNG、样本顺序和调度，比较末尾状态。仅保存网络参数无法保证完全复现；必须核对优化器动量、调度器计数、梯度缩放器和采样器状态。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/trainer_utils.py#L57-L63">trainer/trainer_utils.py　行 57–63</a></p>

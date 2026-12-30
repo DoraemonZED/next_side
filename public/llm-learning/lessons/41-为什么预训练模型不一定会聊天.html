@@ -31,9 +31,9 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>在终端里输入“请只写数字。图书馆周六几点开门？公告写着周六九点开门。”模型先写出“周日几点开门？”，又接着编了三道题。换个问法，输入“公告说周六九点开门，所以开门时间是”，它却能补出“九点”。同一份权重，为什么能读懂公告，却不肯按要求只写一个 9？</p>
+<p>同一预训练模型可能在“图书馆周六几点开门？”后继续出题，却能将“公告说周六九点开门，所以开门时间是”补全为“九点”。能续写事实不等于能按要求仅输出数字 9。</p>
 <h2 id="s-9ba76a3ba6">先把读者和作者分清楚<a class="anchor" href="#s-9ba76a3ba6" aria-label="本节链接">#</a></h2>
-<p>设想从一本练习册里抽掉最后半页。上半页全是题目，接下来很可能还是一道题。若给你的是一本带解析的习题集，题后印着“答”，接下来最合理的内容就变成了解答。你对开门时间的判断没有改变，改变的是你对作者接下来准备写什么的判断。</p>
+<p>题目页的常见后续是新题目，解析页的常见后续是解答。模型需要根据角色和上下文推断应遵循哪种文体。</p>
 <p>预训练时，我们把大量文本切成序列，让每个位置预测它后面的词元。训练集里可能同时有试卷、论坛、公告和问答。它们都能出现“几点开门”这几个字，问号后面却有不同的写法。若没有明确的角色线索，模型还要根据上下文推测自己正在续写哪一种文体。</p>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py"><code>dataset/lm_dataset.py</code></a> 的 <code>PretrainDataset</code> 里，每条记录提供一段 <code>text</code>。程序把文本编码，加上起止标记，再把填充处的标签改成忽略值。模型所面对的训练目标，既有回答的第一个字，也有问题的第一个字，甚至包括练习题的编号。它学会继续出题，恰好可以降低一部分训练损失。</p>
 <figure><img src="../assets/images/expanded-29.svg" alt="同一事实能支持两种续写任务。公告和问题，判断当前角色，给续写打分，选出下一词元" /><figcaption><span class="figure-no">图 41-01</span>同一事实能支持两种续写任务。公告和问题，判断当前角色，给续写打分，选出下一词元</figcaption></figure>
@@ -74,7 +74,7 @@ choices = [<span class="hljs-string">&quot;问&quot;</span>, <span class="hljs-s
 <p>准备四份只差一个数字的公告，开门时间分别是七、八、九、十点。每份各写两个前缀，一个停在“因此开门时间为”，另一个明确要求“请只返回阿拉伯数字”。固定生成设置，记录原始输出，包括模型有没有替用户追加下一轮提问。把“事实正确”“格式正确”“及时结束”分成三列，允许同一回答只通过其中两列。</p>
 <p>例如目标是 9，“九点开门”事实正确，格式不合格。“8”格式正确，事实错误。“9”之后又出现“用户问”则暴露出停止边界的问题。若模型只在一个固定数字上准确，换掉公告也无动于衷，就需要检查材料利用能力，单纯强化简短作答可能只会让它更干脆地答错。</p>
 <p>还要注意 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/eval_llm.py"><code>eval_llm.py</code></a> 会根据权重名前缀选择输入格式。名字包含 <code>pretrain</code> 时，它会将起始标记和问题拼起来，走对话分支时则会使用聊天模板。直接拿这两个入口的差距评价最终体验是有意义的。若想知道变化中有多少来自权重，就要把相同的一串输入编号分别送进两个模型，并固定解码方法。</p>
-<p>监督微调要提供的大量示范，正是怎样从用户的材料、要求和角色走到合适的回复。下一课我们把公告改写成可以核验的训练记录，让时间、输出格式和停止位置各有明确的依据。</p>
+<p>监督微调用示范明确用户材料、要求、角色与正确回复之间的对应关系。</p>
 <h2 id="s-dd3fc0e428">小测验<a class="anchor" href="#s-dd3fc0e428" aria-label="本节链接">#</a></h2>
 <h3 id="s-22ea6bd891">十二条记录里再加入四条直接写数字的示例，不分角色时首选会变吗？<a class="anchor" href="#s-22ea6bd891" aria-label="本节链接">#</a></h3>
 <p>重新计数后，“问”有 6 次，“答”有 3 次，数字有 7 次。总数为 16，数字的经验概率变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">7/16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/16</span></span></span></span>，超过了“问”的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi mathvariant="normal">/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">6/16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6/16</span></span></span></span>。首选改变了，但这个预测器仍然看不到公告，新答案未必符合事实。</p>
@@ -85,7 +85,6 @@ choices = [<span class="hljs-string">&quot;问&quot;</span>, <span class="hljs-s
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>同一个提示“把3和4相加”分别用裸文本续写与 chat template 输入，对比输出；不仅记录答案是否为7，也记录是否自问自答、重复提示、正常结束。两种输入分布不同。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py#L61-L123">dataset/lm_dataset.py　行 61–123</a></p>

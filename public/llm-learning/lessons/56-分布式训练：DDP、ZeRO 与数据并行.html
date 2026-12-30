@@ -30,7 +30,7 @@
 <p>理解多 GPU 训练的梯度同步、分片、通信与 global batch。</p>
 <figure><img src="../assets/images/p56-ddp.svg" alt="DDP：完整模型副本，各自处理不同数据" /><figcaption><span class="figure-no">图 56-01</span>DDP：完整模型副本，各自处理不同数据</figcaption></figure>
 <h2 id="s-b41124123e">一、单卡训练的瓶颈<a class="anchor" href="#s-b41124123e" aria-label="本节链接">#</a></h2>
-<p>第37课用小 batch、混合精度等方式在单卡上节省显存。如果要增加吞吐或训练更大模型，我们需要多GPU或多机。先区分两个目标：</p>
+<p>小 batch 和混合精度用于减少单卡显存占用。多 GPU 或多机训练通常有两个目标：</p>
 <ul>
 <li>同一个模型在多张卡上同时处理不同数据（提高吞吐）。</li>
 <li>一张卡放不下模型或状态，需要把模型/状态拆开（降低单卡容量需求）。</li>
@@ -104,7 +104,7 @@ loss.backward()
 <p>在同一虚拟环境运行：</p>
 <div class="code-box"><div class="code-label"><span>bash</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-bash">torchrun --standalone --nproc_per_node=2 ddp_demo.py
 </code></pre></div>
-<p>预期每个 rank 都打印 gradient≈10、weight≈1。如果 torchrun 不在 PATH，可用 <code>python -m torch.distributed.run --standalone --nproc_per_node=2 ddp_demo.py</code>。若平台不提供 distributed 支持，请先只运行本课单进程手算；不需为本课更换电脑。</p>
+<p>预期每个 rank 打印 gradient≈10、weight≈1。若 torchrun 不在 PATH，可用 <code>python -m torch.distributed.run --standalone --nproc_per_node=2 ddp_demo.py</code>；平台不支持 distributed 时先完成单进程手算。</p>
 <p>真正多GPU训练常用 CUDA+NCCL（平台支持条件不同；Windows 不能假定原生 NCCL 可用，通常需核对 WSL/Linux 与驱动）。根据实际硬件选择，不依赖猜测。</p>
 <h2 id="s-419815b6b2">五、为什么 DDP 不一定省显存？<a class="anchor" href="#s-419815b6b2" aria-label="本节链接">#</a></h2>
 <p>每张卡有完整模型副本与普通优化器状态，即使全局 batch 增大，单卡仍要装下一个副本。大模型通常进一步采用：
@@ -127,7 +127,6 @@ loss.backward()
 <li>多卡一定快四倍吗？不一定，通信、数据加载、负载不平衡等都会影响效率。</li>
 <li>单卡先调到能正确学习为何更重要？多卡会增加通信复杂度，不能修正标签、Loss 和模型的逻辑错误。</li>
 </ol>
-<p>下一阶段：不再更新参数，研究模型怎样高效生成内容并部署服务。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="55-Knowledge%20Distillation%EF%BC%9A%E7%9F%A5%E8%AF%86%E8%92%B8%E9%A6%8F.html"><small>← 上一课 · 55</small>Knowledge Distillation：知识蒸馏</a></div><div style="text-align:right"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><small>下一课 · 57 →</small>自回归生成：逐 Token 预测</a></div></nav>
   </main>

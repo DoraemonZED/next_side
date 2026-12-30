@@ -19,7 +19,7 @@
 </div><div id="progress"></div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-730811f78d"><span class="num">01</span><span>一、先理解梯度下降到底在做什么</span></a><a class="sub" href="#s-49e47434e9"><span>1. 把 Loss 看成一座山</span></a><a class="sub" href="#s-3801e90bbb"><span>2. 梯度告诉我们往哪个方向走</span></a><a class="sub" href="#s-490cc88921"><span>3. 梯度下降公式</span></a><a class="" href="#s-7f3a522c09"><span class="num">02</span><span>二、学习率 Learning Rate</span></a><a class="sub" href="#s-dcc757c126"><span>1. 学习率太小</span></a><a class="sub" href="#s-d94a51a016"><span>2. 学习率合适</span></a><a class="sub" href="#s-d21c309717"><span>3. 学习率太大</span></a><a class="" href="#s-c0d8663e5c"><span class="num">03</span><span>三、Batch、Mini-Batch、Epoch、Step 是什么？</span></a><a class="sub" href="#s-9afc34731f"><span>1. Batch：批次</span></a><a class="sub" href="#s-5f349acd2f"><span>2. Epoch：训练轮次</span></a><a class="sub" href="#s-ad65fadc99"><span>3. Step：训练步骤</span></a><a class="sub" href="#s-b4ae953a1e"><span>4. Batch Size 越大越好吗？</span></a><a class="" href="#s-b8acb0b371"><span class="num">04</span><span>四、SGD：随机梯度下降</span></a><a class="sub" href="#s-75318e24c1"><span>1. Batch Gradient Descent：批量梯度下降</span></a><a class="sub" href="#s-e7df6f218e"><span>2. Stochastic Gradient Descent：随机梯度下降</span></a><a class="sub" href="#s-648d131570"><span>3. Mini-Batch Gradient Descent：小批量梯度下降</span></a><a class="sub" href="#s-9631bcc65d"><span>4. 为什么 Mini-Batch 通常更实用？</span></a><a class="" href="#s-d6cf2557e1"><span class="num">05</span><span>五、Momentum：动量优化</span></a><a class="sub" href="#s-4f57abd374"><span>1. Momentum 的核心思想</span></a><a class="sub" href="#s-605e3f251f"><span>2. 用数字感受一下</span></a><a class="sub" href="#s-553672fe2e"><span>3. PyTorch 使用</span></a><a class="" href="#s-4dc4477385"><span class="num">06</span><span>六、Adam：现在非常常见的优化器</span></a><a class="sub" href="#s-372cda00f0"><span>1. 为什么需要 Adam？</span></a><a class="sub" href="#s-4dc97fa23c"><span>2. Adam 的计算过程</span></a><a class="sub" href="#s-8e90fec67a"><span>3. Adam 和 SGD 有什么区别？</span></a><a class="sub" href="#s-c80de6f5b8"><span>4. PyTorch 使用 Adam</span></a><a class="sub" href="#s-429fb9753e"><span>5. AdamW 又是什么？</span></a><a class="" href="#s-591780eb80"><span class="num">07</span><span>七、学习率为什么还需要动态调整？</span></a><a class="sub" href="#s-a6082aa324"><span>1. Learning Rate Scheduler</span></a><a class="sub" href="#s-a78e9d1b68"><span>2. Warmup 是什么？</span></a><a class="sub" href="#s-cfa691411f"><span>3. Cosine Learning Rate</span></a><a class="" href="#s-9a51c132b9"><span class="num">08</span><span>八、动手实践：用 PyTorch 训练一个简单模型</span></a><a class="sub" href="#s-ace29bdac5"><span>1. 完整训练代码</span></a><a class="sub" href="#s-09d8daf1a4"><span>2. 把训练代码和原理对应起来</span></a><a class="" href="#s-799bf696e8"><span class="num">09</span><span>九、补充：为什么训练不一定能找到全局最低点？</span></a><a class="" href="#s-2f4a2500c8"><span class="num">10</span><span>十、本节知识总结</span></a><a class="" href="#s-0b20400417"><span class="num">11</span><span>十一、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a><a class="" href="#s-eaaba13720"><span class="num">12</span><span>下一节预告</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="sub" href="#s-49e47434e9"><span>1. 把 Loss 看成一座山</span></a><a class="sub" href="#s-3801e90bbb"><span>2. 梯度告诉我们往哪个方向走</span></a><a class="sub" href="#s-490cc88921"><span>3. 梯度下降公式</span></a><a class="" href="#s-7f3a522c09"><span class="num">01</span><span>二、学习率 Learning Rate</span></a><a class="sub" href="#s-dcc757c126"><span>1. 学习率太小</span></a><a class="sub" href="#s-d94a51a016"><span>2. 学习率合适</span></a><a class="sub" href="#s-d21c309717"><span>3. 学习率太大</span></a><a class="" href="#s-c0d8663e5c"><span class="num">02</span><span>三、Batch、Mini-Batch、Epoch、Step 是什么？</span></a><a class="sub" href="#s-9afc34731f"><span>1. Batch：批次</span></a><a class="sub" href="#s-5f349acd2f"><span>2. Epoch：训练轮次</span></a><a class="sub" href="#s-ad65fadc99"><span>3. Step：训练步骤</span></a><a class="sub" href="#s-b4ae953a1e"><span>4. Batch Size 越大越好吗？</span></a><a class="" href="#s-b8acb0b371"><span class="num">03</span><span>四、SGD：随机梯度下降</span></a><a class="sub" href="#s-75318e24c1"><span>1. Batch Gradient Descent：批量梯度下降</span></a><a class="sub" href="#s-e7df6f218e"><span>2. Stochastic Gradient Descent：随机梯度下降</span></a><a class="sub" href="#s-648d131570"><span>3. Mini-Batch Gradient Descent：小批量梯度下降</span></a><a class="sub" href="#s-9631bcc65d"><span>4. 为什么 Mini-Batch 通常更实用？</span></a><a class="" href="#s-d6cf2557e1"><span class="num">04</span><span>五、Momentum：动量优化</span></a><a class="sub" href="#s-4f57abd374"><span>1. Momentum 的核心思想</span></a><a class="sub" href="#s-605e3f251f"><span>2. 用数字感受一下</span></a><a class="sub" href="#s-553672fe2e"><span>3. PyTorch 使用</span></a><a class="" href="#s-4dc4477385"><span class="num">05</span><span>六、Adam：现在非常常见的优化器</span></a><a class="sub" href="#s-372cda00f0"><span>1. 为什么需要 Adam？</span></a><a class="sub" href="#s-4dc97fa23c"><span>2. Adam 的计算过程</span></a><a class="sub" href="#s-8e90fec67a"><span>3. Adam 和 SGD 有什么区别？</span></a><a class="sub" href="#s-c80de6f5b8"><span>4. PyTorch 使用 Adam</span></a><a class="sub" href="#s-429fb9753e"><span>5. AdamW 又是什么？</span></a><a class="" href="#s-591780eb80"><span class="num">06</span><span>七、学习率为什么还需要动态调整？</span></a><a class="sub" href="#s-a6082aa324"><span>1. Learning Rate Scheduler</span></a><a class="sub" href="#s-a78e9d1b68"><span>2. Warmup 是什么？</span></a><a class="sub" href="#s-cfa691411f"><span>3. Cosine Learning Rate</span></a><a class="" href="#s-9a51c132b9"><span class="num">07</span><span>八、动手实践：用 PyTorch 训练一个简单模型</span></a><a class="sub" href="#s-ace29bdac5"><span>1. 完整训练代码</span></a><a class="sub" href="#s-09d8daf1a4"><span>2. 把训练代码和原理对应起来</span></a><a class="" href="#s-799bf696e8"><span class="num">08</span><span>九、补充：为什么训练不一定能找到全局最低点？</span></a><a class="" href="#s-2f4a2500c8"><span class="num">09</span><span>十、本节知识总结</span></a><a class="" href="#s-0b20400417"><span class="num">10</span><span>十一、知识检查</span></a><a class="sub" href="#s-70b5eddbac"><span>参考答案与解析</span></a></nav>
     <div class="stage-list"><div class="label">神经网络基础 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="num">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="num">02</span><span>激活函数</span></a><a href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="num">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="num">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="num">05</span><span>反向传播（Backpropagation）</span></a><a class="active" aria-current="page" href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="num">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="num">07</span><span>多层神经网络（MLP）</span></a><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="num">08</span><span>MNIST 手写数字识别实战</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -27,47 +27,27 @@
       <h1>梯度下降与优化器（Gradient Descent &amp; Optimizers）</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 06 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="06">
-<p>上一节我们学会了反向传播：给定一个 Loss，计算出每个参数的梯度。</p>
-<p>但还有一个问题：</p>
-<p><strong>算出梯度之后，究竟应该怎么修改参数？每次修改多少？</strong></p>
-<p>这就是本节要解决的问题。</p>
-<p>本节分为六部分：</p>
-<ol>
-<li>梯度下降的基本原理</li>
-<li>学习率 Learning Rate</li>
-<li>Batch、Mini-Batch、Epoch、Step</li>
-<li>SGD 随机梯度下降</li>
-<li>Momentum 动量优化</li>
-<li>Adam 优化器与 PyTorch 实战</li>
-</ol>
-<h2 id="s-730811f78d"><strong>一、先理解梯度下降到底在做什么</strong><a class="anchor" href="#s-730811f78d" aria-label="本节链接">#</a></h2>
+<p>反向传播计算损失对各参数的梯度；优化器利用梯度及其历史状态决定每一步如何更新参数。本课从普通梯度下降出发，比较不同采样方式、优化器及学习率调度。## <strong>一、先理解梯度下降到底在做什么</strong></p>
 <p>先回忆一下前面学过的神经元：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\hat y=xw+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>
-<p>我们希望模型预测结果尽可能接近真实值，因此定义损失函数：</p>
+<p>定义单样本平方损失：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac12(\hat y-y)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
 <p>假设：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mspace width="1em"/><mi>y</mi><mo>=</mo><mn>3</mn><mo separator="true">,</mo><mspace width="1em"/><mi>b</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=2,\quad y=3,\quad b=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></span>
 <p>那么：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mn>2</mn><mi>w</mi><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac12(2w-3)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
 <p>现在，模型只有一个参数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>。</p>
-<p>我们的目标是找到一个合适的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>，让 Loss 尽可能小。</p>
+<p>优化目标是寻找使损失较低的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>。</p>
 <h3 id="s-49e47434e9"><strong>1. 把 Loss 看成一座山</strong><a class="anchor" href="#s-49e47434e9" aria-label="本节链接">#</a></h3>
-<p>可以把 Loss 想象成一座山的高度。</p>
-<ul>
-<li>山顶：Loss 很大。</li>
-<li>山谷：Loss 很小。</li>
-<li>我们希望找到最低点。</li>
-</ul>
+<p>将参数作为横坐标、损失作为高度，优化的目标是找到较低的损失区域。</p>
 <figure><img src="../assets/images/9fd872894c50c892c3c6.jpg" alt="Chapter 12 Gradient Boosting | Hands-On Machine Learning with R" /><figcaption><span class="figure-no">图 06-01</span>Chapter 12 Gradient Boosting | Hands-On Machine Learning with R</figcaption></figure>
-<p><a href="https://bradleyboehmke.github.io/HOML/gbm.html?utm_source=chatgpt.com">bradleyboehmke.github.io</a></p>
+<p><a href="https://bradleyboehmke.github.io/HOML/gbm.html">bradleyboehmke.github.io</a></p>
 <p>假设当前参数是：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">w=0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span></span>
 <p>预测结果：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mn>2</mn><mo>×</mo><mn>0.5</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\hat y=2\times0.5=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>
 <p>损失：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">L=\frac12(1-3)^2=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span>
-<p>显然预测得不够准确。</p>
-<p>我们想调整 w，让 Loss 下降。</p>
 <h3 id="s-3801e90bbb"><strong>2. 梯度告诉我们往哪个方向走</strong><a class="anchor" href="#s-3801e90bbb" aria-label="本节链接">#</a></h3>
 <p>先对 Loss 求 w 的导数：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mn>2</mn><mi>w</mi><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac12(2w-3)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
@@ -77,9 +57,7 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>L</mi></mrow><mrow><mi>d</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\frac{dL}{dw}=2(1-3)=-4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4</span></span></span></span></span>
 <p>得到梯度：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>g</mi><mi>r</mi><mi>a</mi><mi>d</mi><mi>i</mi><mi>e</mi><mi>n</mi><mi>t</mi><mo>=</mo><mo>−</mo><mn>4</mn></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">\boxed{gradient=-4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.5689em;vertical-align:-0.5344em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0344em;"><span style="top:-3.5689em;"><span class="pstrut" style="height:3.5689em;"></span><span class="boxpad"><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mord mathnormal">a</span><span class="mord mathnormal">d</span><span class="mord mathnormal">i</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">4</span></span></span></span></span><span style="top:-3.0344em;"><span class="pstrut" style="height:3.5689em;"></span><span class="stretchy fbox" style="height:1.5689em;border-style:solid;border-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.5344em;"><span></span></span></span></span></span></span></span></span></span>
-<p>梯度是负数，说明在当前这个位置，如果 w 增大一点，Loss 就会下降。</p>
-<p>所以我们应该增大 w。</p>
-<p>这就是梯度的方向信息。</p>
+<p>梯度为负，表明在当前位置小幅增大 w 可降低损失。</p>
 <h3 id="s-490cc88921"><strong>3. 梯度下降公式</strong><a class="anchor" href="#s-490cc88921" aria-label="本节链接">#</a></h3>
 <p>核心公式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>w</mi><mi mathvariant="normal">_</mi><mtext>new</mtext><mo>=</mo><mi>w</mi><mi mathvariant="normal">_</mi><mtext>old</mtext><mo>−</mo><mi>η</mi><mfrac><mrow><mi>d</mi><mi>L</mi></mrow><mrow><mi>d</mi><mi>w</mi></mrow></mfrac></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">\boxed{w\_{\text{new}}=w\_{\text{old}}-\eta\frac{dL}{dw}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.7374em;vertical-align:-1.026em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7114em;"><span style="top:-4.7374em;"><span class="pstrut" style="height:4.7374em;"></span><span class="boxpad"><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord text"><span class="mord">new</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord text"><span class="mord">old</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><span style="top:-3.7114em;"><span class="pstrut" style="height:4.7374em;"></span><span class="stretchy fbox" style="height:2.7374em;border-style:solid;border-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.026em;"><span></span></span></span></span></span></span></span></span></span>
@@ -111,8 +89,7 @@
 </tbody>
 </table></div>
 <p>为什么公式中是减号？</p>
-<p>因为梯度指向 Loss 增长最快的方向，而我们希望 Loss 下降，所以要沿着梯度的反方向移动。</p>
-<p>这就是 Gradient Descent（梯度下降）。</p>
+<p>梯度指向局部增长最快的方向，减去梯度即可沿局部下降方向更新。</p>
 <h2 id="s-7f3a522c09"><strong>二、学习率 Learning Rate</strong><a class="anchor" href="#s-7f3a522c09" aria-label="本节链接">#</a></h2>
 <p>现在我们知道：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mi mathvariant="normal">_</mi><mtext>new</mtext><mo>=</mo><mi>w</mi><mi mathvariant="normal">_</mi><mtext>old</mtext><mo>−</mo><mi>η</mi><mi>g</mi><mi>r</mi><mi>a</mi><mi>d</mi><mi>i</mi><mi>e</mi><mi>n</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">w\_{\text{new}}=w\_{\text{old}}-\eta gradient</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7406em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord text"><span class="mord">new</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord text"><span class="mord">old</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mord mathnormal">a</span><span class="mord mathnormal">d</span><span class="mord mathnormal">i</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal">t</span></span></span></span></span>
@@ -127,20 +104,17 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\eta=0.01</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.01</span></span></span></span></span>
 <p>更新：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.5</mn><mo>−</mo><mn>0.01</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.54</mn></mrow><annotation encoding="application/x-tex">w=0.5-0.01\times(-4)=0.54</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.01</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.54</span></span></span></span></span>
-<p>只从 0.5 变成 0.54。</p>
-<p>虽然方向正确，但是每次只移动一点点，可能需要很多轮才能收敛。</p>
+<p>w 仅从 0.5 增至 0.54；更新幅度过小会拖慢收敛。</p>
 <h3 id="s-d94a51a016"><strong>2. 学习率合适</strong><a class="anchor" href="#s-d94a51a016" aria-label="本节链接">#</a></h3>
 <p>假设：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\eta=0.1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.1</span></span></span></span></span>
 <p>更新：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.5</mn><mo>−</mo><mn>0.1</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">w=0.5-0.1\times(-4)=0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9</span></span></span></span></span>
-<p>这次移动得更明显。</p>
 <p>新的预测：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mn>2</mn><mo>×</mo><mn>0.9</mn><mo>=</mo><mn>1.8</mn></mrow><annotation encoding="application/x-tex">\hat y=2\times0.9=1.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.8</span></span></span></span></span>
 <p>新的损失：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mn>1.8</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>0.72</mn></mrow><annotation encoding="application/x-tex">L=\frac12(1.8-3)^2=0.72</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord">1.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.72</span></span></span></span></span>
-<p>原来是 2，现在变成 0.72。</p>
-<p>Loss 明显下降了。</p>
+<p>损失由 2 降至 0.72。</p>
 <h3 id="s-d21c309717"><strong>3. 学习率太大</strong><a class="anchor" href="#s-d21c309717" aria-label="本节链接">#</a></h3>
 <p>假设：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\eta=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span>
@@ -150,8 +124,7 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\hat y=9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span></span>
 <p>新的损失：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mn>9</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">L=\frac12(9-3)^2=18</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">18</span></span></span></span></span>
-<p>原来的 Loss 是 2，现在变成 18。</p>
-<p>不仅没有变好，反而变得更差了。</p>
+<p>损失由 2 升至 18：虽然更新方向原本正确，但步长过大越过低损失区域。</p>
 <p><strong>学习率对训练的影响</strong></p>
 <p>太小</p>
 <p><strong>收敛很慢</strong></p>
@@ -162,8 +135,7 @@
 <p>太大</p>
 <p><strong>震荡甚至发散</strong></p>
 <p>可能越过最低点，甚至越走越远。</p>
-<p>大模型训练中，学习率是非常重要的超参数。</p>
-<p>常见数量级可能是：</p>
+<p>学习率属于超参数，常见试验起点包括：</p>
 <ul>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>e</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1e-3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>：0.001</li>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>e</mi><mo>−</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1e-4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>：0.0001</li>
@@ -171,28 +143,20 @@
 </ul>
 <p>注意，这些只是常见起点，不代表所有模型都适用。</p>
 <h2 id="s-c0d8663e5c"><strong>三、Batch、Mini-Batch、Epoch、Step 是什么？</strong><a class="anchor" href="#s-c0d8663e5c" aria-label="本节链接">#</a></h2>
-<p>这几个词在训练大模型时经常出现，必须分清楚。</p>
-<p>先假设我们有一个训练数据集：</p>
-<p>纯文本</p>
-<p><code>1000 条训练样本</code></p>
-<p>例如训练 MNIST 手写数字识别，有 1000 张图片。</p>
+<p>以下以 1000 条训练样本为例（例如 1000 张 MNIST 图像）。</p>
 <h3 id="s-9afc34731f"><strong>1. Batch：批次</strong><a class="anchor" href="#s-9afc34731f" aria-label="本节链接">#</a></h3>
-<p>Batch 可以理解为一次拿出来参与训练的一批数据。</p>
+<p>Batch 是一次参与计算的样本集合；Batch Size 是该集合的样本数量。</p>
 <p>如果一次把 1000 条数据全部拿出来训练：</p>
-<p>纯文本</p>
 <p><code>Batch = 1000</code></p>
 <p>如果每次拿 100 条：</p>
-<p>纯文本</p>
 <p><code>Batch = 100</code></p>
 <h3 id="s-5f349acd2f"><strong>2. Epoch：训练轮次</strong><a class="anchor" href="#s-5f349acd2f" aria-label="本节链接">#</a></h3>
 <p>一个 Epoch 表示模型完整看过一次训练数据集。</p>
 <p>例如：</p>
-<p>纯文本</p>
 <p><code>训练集：1000 条数据 Batch Size：100</code></p>
 <p>那么一个 Epoch 需要：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1000</mn><mo>÷</mo><mn>100</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">1000\div100=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span></span>
-<p>也就是 10 个 Batch。</p>
-<p>完成这 10 个 Batch，模型就完整看过一遍训练集。</p>
+<p>每批 100 条，共 10 个批次，覆盖整个训练集。</p>
 <h3 id="s-ad65fadc99"><strong>3. Step：训练步骤</strong><a class="anchor" href="#s-ad65fadc99" aria-label="本节链接">#</a></h3>
 <p>每处理一个 Batch，通常就进行一次：</p>
 <ol>
@@ -258,9 +222,7 @@
 <p>Batch 10</p>
 <p>100 条</p>
 <p>10 个 Batch = 1 个 Epoch</p>
-<p>这里容易出现一个误区：</p>
-<p><strong>一个 Epoch 不等于一次参数更新。</strong></p>
-<p>如果一个 Epoch 有 10 个 Batch，那么通常会更新参数 10 次。</p>
+<p>一个 Epoch 不等于一次参数更新：每批更新一次时，10 个批次对应 10 次更新；梯度累积等策略会改变实际更新次数。</p>
 <h3 id="s-b4ae953a1e"><strong>4. Batch Size 越大越好吗？</strong><a class="anchor" href="#s-b4ae953a1e" aria-label="本节链接">#</a></h3>
 <p>不一定。</p>
 <div class="table-wrap"><table>
@@ -294,15 +256,13 @@
 <p>实际训练中，通常使用 Mini-Batch。</p>
 <p>大模型训练还会涉及梯度累积（Gradient Accumulation），后面在预训练阶段再详细讲。</p>
 <h2 id="s-b8acb0b371"><strong>四、SGD：随机梯度下降</strong><a class="anchor" href="#s-b8acb0b371" aria-label="本节链接">#</a></h2>
-<p>前面讲的梯度下降公式是：</p>
+<p>不同梯度下降方式采用相同的更新形式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mi mathvariant="normal">_</mi><mtext>new</mtext><mo>=</mo><mi>w</mi><mi mathvariant="normal">_</mi><mtext>old</mtext><mo>−</mo><mi>η</mi><mi>a</mi><mi>b</mi><mi>l</mi><mi>a</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">w\_{\text{new}}=w\_{\text{old}}-\eta
 abla L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7406em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord text"><span class="mord">new</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0044em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord text"><span class="mord">old</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mord mathnormal">ab</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mord mathnormal">a</span><span class="mord mathnormal">L</span></span></span></span></span>
-<p>但这里的 Loss 究竟是使用多少条数据算出来的？</p>
-<p>这就引出了不同的梯度下降方式。</p>
+<p>区别在于每次估计损失与梯度所使用的样本数量。</p>
 <h3 id="s-75318e24c1"><strong>1. Batch Gradient Descent：批量梯度下降</strong><a class="anchor" href="#s-75318e24c1" aria-label="本节链接">#</a></h3>
 <p>每次使用整个训练集计算 Loss 和梯度。</p>
 <p>例如训练集有 1000 条数据：</p>
-<p>纯文本</p>
 <p><code>1000 条数据 ↓ 全部参与前向传播 ↓ 计算平均 Loss ↓ 反向传播 ↓ 更新参数一次</code></p>
 <p>特点：</p>
 <ul>
@@ -313,7 +273,6 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <h3 id="s-e7df6f218e"><strong>2. Stochastic Gradient Descent：随机梯度下降</strong><a class="anchor" href="#s-e7df6f218e" aria-label="本节链接">#</a></h3>
 <p>SGD 严格来说是每次随机取一条训练样本计算梯度，然后更新参数。</p>
 <p>例如：</p>
-<p>纯文本</p>
 <p><code>第 1 条数据 → 计算梯度 → 更新参数 第 2 条数据 → 计算梯度 → 更新参数 第 3 条数据 → 计算梯度 → 更新参数 ...</code></p>
 <p>它的特点：</p>
 <ul>
@@ -324,7 +283,6 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <h3 id="s-648d131570"><strong>3. Mini-Batch Gradient Descent：小批量梯度下降</strong><a class="anchor" href="#s-648d131570" aria-label="本节链接">#</a></h3>
 <p>实际深度学习中最常见的是 Mini-Batch。</p>
 <p>例如 Batch Size = 32：</p>
-<p>纯文本</p>
 <p><code>32 条数据 ↓ 计算平均 Loss ↓ 计算平均梯度 ↓ 更新参数</code></p>
 <p>从概念上可以这样区分：</p>
 <div class="table-wrap"><table>
@@ -357,16 +315,14 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <p>每个 Epoch 有 100 次参数更新。</p>
 <p>它在计算效率、显存使用和梯度稳定性之间取得了比较好的平衡。</p>
 <h2 id="s-d6cf2557e1"><strong>五、Momentum：动量优化</strong><a class="anchor" href="#s-d6cf2557e1" aria-label="本节链接">#</a></h2>
-<p>现在我们已经知道 SGD 如何更新参数。</p>
-<p>但是普通 SGD 有一个问题：</p>
-<p><strong>如果梯度方向不断变化，参数可能在下降过程中来回震荡。</strong></p>
+<p>普通 SGD 仅依赖当前梯度；当梯度方向反复改变时，更新可能产生震荡。</p>
 <p>想象一个小球从山坡上滚下来：</p>
 <ul>
 <li>普通 SGD：每次只根据当前位置的坡度决定下一步方向。</li>
 <li>Momentum：除了看当前坡度，还考虑之前积累的运动趋势。</li>
 </ul>
 <figure><img src="../assets/images/eab92082d17ecda75684.jpg" alt="Neural Network Optimizers Made Simple - Core algorithms and why they are needed | Ketan Doshi Blog" /><figcaption><span class="figure-no">图 06-02</span>Neural Network Optimizers Made Simple - Core algorithms and why they are needed | Ketan Doshi Blog</figcaption></figure>
-<p><a href="https://ketanhdoshi.github.io/Optimizer-Techniques/?utm_source=chatgpt.com">ketanhdoshi.github.io</a></p>
+<p><a href="https://ketanhdoshi.github.io/Optimizer-Techniques/">ketanhdoshi.github.io</a></p>
 <h3 id="s-4f57abd374"><strong>1. Momentum 的核心思想</strong><a class="anchor" href="#s-4f57abd374" aria-label="本节链接">#</a></h3>
 <p>普通 SGD：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mi mathvariant="normal">_</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mo>=</mo><mi>w</mi><mi mathvariant="normal">_</mi><mi>t</mi><mo>−</mo><mi>η</mi><mi>g</mi><mi mathvariant="normal">_</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">w\_{t+1}=w\_t-\eta g\_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord"><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9251em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9251em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mord" style="margin-right:0.02778em;">_</span><span class="mord mathnormal">t</span></span></span></span></span>
@@ -382,8 +338,7 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>：动量系数，常见值是 0.9。</li>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span></span></span></span>：学习率。</li>
 </ul>
-<p>你可以把它理解为：</p>
-<p>当前梯度 + 之前积累的运动趋势 = 新的更新方向。</p>
+<p>动量将当前梯度与之前的累积趋势结合，得到更新方向。</p>
 <h3 id="s-605e3f251f"><strong>2. 用数字感受一下</strong><a class="anchor" href="#s-605e3f251f" aria-label="本节链接">#</a></h3>
 <p>假设：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\beta=0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9</span></span></span></span></span>
@@ -397,11 +352,8 @@ abla L</annotation></semantics></math></span><span class="katex-html" aria-hidde
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>v</mi><mi mathvariant="normal">_</mi><mn>2</mn><mo>=</mo><mn>0.9</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>3.8</mn></mrow><annotation encoding="application/x-tex">v\_2=0.9\times2+2=3.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord">_2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.8</span></span></span></span></span>
 <p>第三步：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>v</mi><mi mathvariant="normal">_</mi><mn>3</mn><mo>=</mo><mn>0.9</mn><mo>×</mo><mn>3.8</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5.42</mn></mrow><annotation encoding="application/x-tex">v\_3=0.9\times3.8+2=5.42</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9544em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord">_3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5.42</span></span></span></span></span>
-<p>你会发现，虽然当前梯度一直是 2，但速度逐渐积累起来了。</p>
-<p>如果梯度方向持续一致，Momentum 就会加速沿着这个方向前进。</p>
-<p>如果梯度方向突然改变，之前的速度也会影响更新，从而减少一些震荡。</p>
+<p>梯度始终为 2 时，动量会逐步累积，使同方向更新加快；若当前梯度突然反向，历史动量的作用可缓冲方向变化。</p>
 <h3 id="s-553672fe2e"><strong>3. PyTorch 使用</strong><a class="anchor" href="#s-553672fe2e" aria-label="本节链接">#</a></h3>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">import torch
 
 model = torch.nn.Linear(10, 2)
@@ -413,15 +365,11 @@ optimizer = torch.optim.SGD(
 )
 </code></pre></div>
 <p>只需要设置：</p>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">momentum=0.9
 </code></pre></div>
-<p>PyTorch 就会帮我们维护动量状态。</p>
+<p>PyTorch 优化器会维护每个参数的动量缓冲区。</p>
 <h2 id="s-4dc4477385"><strong>六、Adam：现在非常常见的优化器</strong><a class="anchor" href="#s-4dc4477385" aria-label="本节链接">#</a></h2>
-<p>终于来到大模型训练中非常重要的一个优化器：Adam。</p>
-<p>Adam 的全称是：</p>
-<p><strong>Adaptive Moment Estimation（自适应矩估计）</strong></p>
-<p>它结合了两种思想：</p>
+<p>Adam（Adaptive Moment Estimation，自适应矩估计）结合两类统计信息：</p>
 <ol>
 <li>Momentum：利用过去的梯度方向。</li>
 <li>Adaptive Learning Rate：根据梯度历史调整每个参数的更新幅度。</li>
@@ -497,8 +445,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p>这里不用急着背所有公式。</p>
-<p>先记住：</p>
+<p>各步骤的功能：</p>
 <ul>
 <li>一阶矩：看梯度的平均趋势。</li>
 <li>二阶矩：看梯度的大小尺度。</li>
@@ -538,7 +485,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tbody>
 </table></div>
 <h3 id="s-c80de6f5b8"><strong>4. PyTorch 使用 Adam</strong><a class="anchor" href="#s-c80de6f5b8" aria-label="本节链接">#</a></h3>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer = torch.optim.Adam(
     model.parameters(),
     lr=0.001
@@ -547,7 +493,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>实际使用时，Adam 不需要自己手写上面的公式，PyTorch 会自动维护一阶矩、二阶矩和偏差修正。</p>
 <h3 id="s-429fb9753e"><strong>5. AdamW 又是什么？</strong><a class="anchor" href="#s-429fb9753e" aria-label="本节链接">#</a></h3>
 <p>在 Transformer 和大语言模型训练中，你还会经常看到：</p>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer = torch.optim.AdamW(
     model.parameters(),
     lr=0.0001,
@@ -561,18 +506,12 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>Adam：使用自适应梯度更新。</li>
 <li>AdamW：在 Adam 更新之外，使用解耦的权重衰减。</li>
 </ul>
-<p>后面阅读 MiniMind 训练代码时，我们会专门分析它为什么选择 AdamW，以及 <code>weight_decay</code> 如何影响训练。</p>
+<p>MiniMind 使用 AdamW 时，可通过 <code>weight_decay</code> 控制独立于梯度自适应缩放的权重衰减。</p>
 <h2 id="s-591780eb80"><strong>七、学习率为什么还需要动态调整？</strong><a class="anchor" href="#s-591780eb80" aria-label="本节链接">#</a></h2>
-<p>前面讲过，学习率决定每次更新的步子有多大。</p>
-<p>那么问题来了：</p>
-<p>训练刚开始时，参数距离合适的位置可能很远；训练到后期时，参数可能已经接近比较好的位置。</p>
-<p>这两个阶段是否应该使用相同的学习率？</p>
-<p>通常不应该。</p>
-<p><strong>常见做法是：前期学习率较大，后期逐渐减小。</strong></p>
+<p>训练早期通常需要探索较大范围，后期则希望减小更新幅度以稳定收敛；调度器可按训练进度调整学习率。</p>
 <h3 id="s-a6082aa324"><strong>1. Learning Rate Scheduler</strong><a class="anchor" href="#s-a6082aa324" aria-label="本节链接">#</a></h3>
 <p>学习率调度器就是用来动态调整学习率的。</p>
 <p>例如：</p>
-<p>纯文本</p>
 <p><code>训练开始：0.001 训练中期：0.0005 训练后期：0.0001</code></p>
 <p>常见策略有：</p>
 <div class="table-wrap"><table>
@@ -606,28 +545,12 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>例如最终学习率是：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\eta=0.001</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.001</span></span></span></span></span>
 <p>训练刚开始不直接使用 0.001，而是逐渐增加：</p>
-<p>示意学习率变化，并非真实训练配置。</p>
-<ul>
-<li>0: 学习率 0</li>
-<li>1: 学习率 0</li>
-<li>2: 学习率 0</li>
-<li>3: 学习率 0</li>
-<li>4: 学习率 0</li>
-<li>5: 学习率 0</li>
-<li>6: 学习率 0</li>
-<li>7: 学习率 0</li>
-<li>8: 学习率 0</li>
-<li>9: 学习率 0</li>
-<li>10: 学习率 0</li>
-</ul>
-<p>为什么要 Warmup？</p>
-<p>因为训练初期模型参数通常是随机初始化的，梯度可能不稳定。如果一开始就使用较大的学习率，参数可能发生剧烈变化。</p>
-<p>Warmup 让训练逐渐进入正常状态。</p>
+<p>例如线性 warmup 持续 10 步：第 0 步为 0，第 1 步为 0.0001，第 5 步为 0.0005，第 10 步达到 0.001。此处只说明调度规律，实际训练应根据总步数与稳定性确定 warmup 长度。</p>
+<p>模型初始化阶段的梯度和优化器统计量可能不稳定，warmup 用小步长过渡到目标学习率，减少过猛更新的风险。</p>
 <h3 id="s-cfa691411f"><strong>3. Cosine Learning Rate</strong><a class="anchor" href="#s-cfa691411f" aria-label="本节链接">#</a></h3>
 <p>余弦学习率衰减也是大模型训练中常见的策略。</p>
 <p>它的特点是学习率逐渐下降，曲线形状类似余弦函数。</p>
 <p>例如：</p>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
     optimizer,
     T_max=1000,
@@ -639,10 +562,9 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><code>T_max=1000</code>：调度周期长度。</li>
 <li><code>eta_min=1e-5</code>：最低学习率。</li>
 </ul>
-<p>实际使用时，<code>scheduler.step()</code> 应该按照调度策略，在对应的训练步或 Epoch 后调用。后面训练 MiniMind 时，我们会把 Warmup 和 Cosine 组合起来。</p>
+<p><code>scheduler.step()</code> 应按策略对应的训练步或 Epoch 调用；可将 warmup 与余弦衰减组合为先升后降的学习率曲线。</p>
 <h2 id="s-9a51c132b9"><strong>八、动手实践：用 PyTorch 训练一个简单模型</strong><a class="anchor" href="#s-9a51c132b9" aria-label="本节链接">#</a></h2>
-<p>现在把本节学到的东西组合起来。</p>
-<p>我们用一个非常简单的线性模型拟合数据：</p>
+<p>以下使用线性模型拟合数据，演示批次、损失、反向传播和优化器的协作：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">y=2x+3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span>
 <p>训练数据：</p>
 <div class="table-wrap"><table>
@@ -680,7 +602,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>我们希望它通过训练学到：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>≈</mo><mn>2</mn><mo separator="true">,</mo><mspace width="1em"/><mi>b</mi><mo>≈</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">w\approx2,\quad b\approx3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span>
 <h3 id="s-ace29bdac5"><strong>1. 完整训练代码</strong><a class="anchor" href="#s-ace29bdac5" aria-label="本节链接">#</a></h3>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">import torch
 from torch import nn
 from torch.utils.data import TensorDataset, DataLoader
@@ -755,7 +676,6 @@ test_x = torch.tensor([[6.0]])
 print(&quot;预测 y:&quot;, model(test_x).item())
 </code></pre></div>
 <p>训练完成后，参数应该逐渐接近：</p>
-<p>纯文本</p>
 <p><code>w ≈ 2 b ≈ 3</code></p>
 <p>输入：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">x=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span></span>
@@ -801,7 +721,6 @@ print(&quot;预测 y:&quot;, model(test_x).item())
 </tbody>
 </table></div>
 <p>这几行尤其重要：</p>
-<p>Python</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">optimizer.zero_grad()
 
 loss.backward()
@@ -810,7 +729,6 @@ optimizer.step()
 </code></pre></div>
 <p>它们就是一个标准的训练更新过程：</p>
 <p><strong>清空梯度 → 计算梯度 → 更新参数。</strong></p>
-<p>后面训练 MNIST、MiniMind，都会看到类似结构。</p>
 <h2 id="s-799bf696e8"><strong>九、补充：为什么训练不一定能找到全局最低点？</strong><a class="anchor" href="#s-799bf696e8" aria-label="本节链接">#</a></h2>
 <p>前面把 Loss 想象成一座山，但真实神经网络的 Loss 曲面远比一个简单的碗复杂。</p>
 <p>可能存在：</p>
@@ -822,7 +740,7 @@ optimizer.step()
 <li>梯度消失：梯度逐层变小，前面的层很难获得有效更新。</li>
 </ul>
 <figure><img src="../assets/images/21328b421acefff310de.jpg" alt="入门 | 一文简述深度学习优化方法——梯度下降|梯度下降|深度学习|最小值_新浪科技_新浪网" /><figcaption><span class="figure-no">图 06-03</span>入门 | 一文简述深度学习优化方法——梯度下降|梯度下降|深度学习|最小值_新浪科技_新浪网</figcaption></figure>
-<p><a href="https://tech.sina.com.cn/roll/2018-07-15/doc-ihfhfwmv8903127.shtml?utm_source=chatgpt.com">tech.sina.com.cn</a></p>
+<p><a href="https://tech.sina.com.cn/roll/2018-07-15/doc-ihfhfwmv8903127.shtml">tech.sina.com.cn</a></p>
 <p>这也是为什么深度学习不仅需要梯度下降，还需要：</p>
 <ul>
 <li>合理的学习率。</li>
@@ -831,7 +749,6 @@ optimizer.step()
 <li>残差连接。</li>
 <li>梯度裁剪等训练技巧。</li>
 </ul>
-<p>这些知识后面学习 Transformer 和 MiniMind 时都会再次遇到。</p>
 <h2 id="s-2f4a2500c8"><strong>十、本节知识总结</strong><a class="anchor" href="#s-2f4a2500c8" aria-label="本节链接">#</a></h2>
 <p>本课核心概念：</p>
 <div class="table-wrap"><table>
@@ -888,13 +805,6 @@ optimizer.step()
 </tr>
 </tbody>
 </table></div>
-<p>特别记住这条训练主线：</p>
-<p><strong>准备一个 Batch 数据</strong></p>
-<p><strong>前向传播，得到预测结果</strong></p>
-<p><strong>计算 Loss</strong></p>
-<p><strong>反向传播，得到梯度</strong></p>
-<p><strong>优化器更新参数</strong></p>
-<p>重复 Step，直到完成所有 Epoch</p>
 <h2 id="s-0b20400417"><strong>十一、知识检查</strong><a class="anchor" href="#s-0b20400417" aria-label="本节链接">#</a></h2>
 <p>以下 6 道题检验对训练过程的理解。</p>
 <p><strong>第 06 课小测</strong></p>
@@ -927,17 +837,6 @@ optimizer.step()
 <ol>
 <li>0.9。2. 10 Step。3. 第一项（本课用单样本 SGD 与 mini-batch 对照）。4. 利用过去梯度积累更新趋势。5. 使用一阶矩、二阶矩调整更新。6. 训练初期逐渐提高学习率，减少突变。</li>
 </ol>
-<h2 id="s-eaaba13720"><strong>下一节预告</strong><a class="anchor" href="#s-eaaba13720" aria-label="本节链接">#</a></h2>
-<p><strong>第 07 课：多层神经网络（MLP）</strong></p>
-<p>我们将把前面学过的神经元、激活函数、Loss、反向传播和优化器组合起来，真正理解一个多层网络：</p>
-<ul>
-<li>输入层、隐藏层、输出层分别做什么？</li>
-<li>多个神经元如何并联？</li>
-<li>为什么隐藏层需要升维？</li>
-<li>神经网络的矩阵运算是怎么回事？</li>
-<li>PyTorch 中 <code>Linear</code>、<code>Sequential</code> 背后到底做了什么？</li>
-</ul>
-<p>第 08 课通过 MNIST 手写数字识别实战综合运用上述知识。</p>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><small>← 上一课 · 05</small>反向传播（Backpropagation）</a></div><div style="text-align:right"><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><small>下一课 · 07 →</small>多层神经网络（MLP）</a></div></nav>
   </main>

@@ -31,11 +31,11 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>本课以预训练权重为起点，设计图书馆前台问答实验。前台关心的是，给出当天公告后，模型能否区分开门和闭馆时间，能否在材料缺失时说“未知”，会不会回答完又替读者问下一题。我们把这三项写成验收条件，再安排一次小规模微调。</p>
+<p>本实验从预训练权重微调单轮图书馆公告问答，检验三个独立行为：区分开门与闭馆时间、材料缺失时输出“未知”、答完及时停止。</p>
 <h2 id="s-0b46ead8f6">把实验范围缩到能逐条检查<a class="anchor" href="#s-0b46ead8f6" aria-label="本节链接">#</a></h2>
 <p>选用 512 维、8 层、稠密结构的 MiniMind。假设预训练权重保存在仓库的 <code>out/pretrain_512.pth</code>，分词器就在 <code>model</code> 目录。若你训练的是别的宽度、层数或专家结构，下面所有命令都要与它一致。还要核对词表来自同一次实验，即使矩阵行数相同，不同分词器对同一行编号的解释也可能不同。</p>
 <p><strong>接着第 39 课做</strong>天气实验产出的文件是 <code>out/weather_lab_128.pth</code>。只有这份权重时，微调命令改用 <code>--from_weight weather_lab --hidden_size 128 --num_hidden_layers 2</code>，保留输出前缀 <code>library_sft</code>。相应地检查 <code>out/library_sft_128.pth</code>，推理命令也改为 128 维、2 层，仍用 <code>--weight library_sft</code>。这条路线能检查数据和训练流程。只见过几十条天气短句的模型很难学会通用对话，验收时要把跑通程序与答对新问题分开记录。</p>
-<p>训练任务只包含单轮公告问答。每份公告可以问开门，也可以问闭馆。给一部分公告故意留空开门时间。模型如果想靠记住最常见的数字过关，就会在不同公告上出错。这个小项目能检查从数据到对话的完整过程，训练一个通用聊天助手还需要覆盖更多话题、轮次与表达方式的数据。</p>
+<p>每份公告派生开门、闭馆两道题，部分公告故意缺少开门时间，以检验是否根据材料而非记忆常见数字作答。通用聊天训练仍需覆盖更多话题、轮次与表达。</p>
 <figure><img src="../assets/images/expanded-34.svg" alt="分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收" /><figcaption><span class="figure-no">图 46-01</span>分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收</figcaption></figure>
 <p><em>图：训练材料使用四个馆名。留出另外的馆名和改写后的句式，评估时再第一次交给模型。</em></p>
 <h2 id="s-97aebd7ecf">生成一个可以重建的小数据集<a class="anchor" href="#s-97aebd7ecf" aria-label="本节链接">#</a></h2>
@@ -108,7 +108,7 @@ python train_full_sft.py --hidden_size 512 --num_hidden_layers 8 --use_moe 0 --f
 <h2 id="s-a1e5bfaf62">分清能运行、能记住和能迁移<a class="anchor" href="#s-a1e5bfaf62" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/eval_llm.py"><code>eval_llm.py</code></a> 默认会采样，流式显示还会跳过特殊标记。看到一行正确文字，无法证明模型主动产生了结束编号。可以临时在生成后检查新增编号，记录是否出现 <code>eos_token_id</code>，或只是触及长度上限。要稳定复测，给同一批提示使用贪心生成，并让不同权重读取相同的模板前缀。</p>
 <p>若训练样例都答错，先确认权重前缀和输入模板，再缩小到几条样例验证能否学会。训练样例答对，换成“营业到”就失败，说明数据表达方式太窄。补入更多问法时保留另一批未见公告，避免用反复修改过的验收题充当最后成绩。两轮训练的目的在于获得第一份可比较的记录，效果要由实际输出决定。</p>
-<p>最后再试一道故意刁难模型的问题。把“未说明写未知”放到句首，把含有闭馆时间的公告放到句末，仍旧只问开门时间。若答案从“未知”变成了离提示末尾最近的数字，就记录这个位置变化。下次补数据时，可把材料在前和要求在前的样本配成一组。</p>
+<p>将“未说明写未知”移到句首，含闭馆时间的公告移到句末，仍只问开门时间。若模型改答最近出现的数字，记录位置敏感性；补充数据时配对两种材料与要求的顺序。</p>
 <h2 id="s-bc811c8bd5">复盘<a class="anchor" href="#s-bc811c8bd5" aria-label="本节链接">#</a></h2>
 <h3 id="s-cf7534f29f">只回答对了前三条，可以宣称真实正确率为 75% 吗？<a class="anchor" href="#s-cf7534f29f" aria-label="本节链接">#</a></h3>
 <p>四条样题的准确率确实是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span></span></span></span>。但前两条高度相关，而且馆名、时间和句式覆盖很窄。应保留原始分数和失败类别，再单独抽取更多独立公告评估，不能把小样本比例直接推广到全部读者问题。</p>
@@ -119,7 +119,6 @@ python train_full_sft.py --hidden_size 512 --num_hidden_layers 8 --use_moe 0 --f
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>先用第39课的128维天气模型，只验证训练、保存、加载、模板和 EOS 的流程；要评价真正的聊天能力必须使用具备更丰富预训练数据的基础模型。两种结果分开记录，不以流程成功代替泛化成功。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_full_sft.py">trainer/train_full_sft.py</a></p>

@@ -31,9 +31,9 @@
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
-<p>同一条消息，在训练时写成“用户问，助手答”，上线后改成“问，答”。人眼几乎不受影响，模型却开始把提问原样复述出来。怎样确认推理时递给它的最后一个词元，正好对应训练时即将开始作答的位置？</p>
+<p>训练使用“用户问，助手答”，推理改为“问，答”，可能改变角色和输出分布。核对推理末尾词元是否与训练时开始作答的位置一致。</p>
 <h2 id="s-ed19fb91aa">模型收到的是一条有顺序的序列<a class="anchor" href="#s-ed19fb91aa" aria-label="本节链接">#</a></h2>
-<p>我们在程序里用列表表达对话，第一条写规则，第二条摆出公告，第三条是回答。模型的输入张量里没有一列叫 <code>role</code>。这些角色信息要先变成一段可以编码的文本，和消息内容一同进入注意力层。负责完成这项转换的规则叫作聊天模板。</p>
+<p>对话通常由规则、用户材料和助手回答构成消息列表；模型输入没有独立 <code>role</code> 列，聊天模板将角色与正文渲染成可编码的有序文本。</p>
 <p>打开 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer_config.json"><code>model/tokenizer_config.json</code></a>，先看 <code>bos_token</code> 和 <code>eos_token</code>。本版本把 <code>&lt;|im_start|&gt;</code> 用作消息开始，把 <code>&lt;|im_end|&gt;</code> 用作消息结束。角色名紧接着开始标记，随后有换行，接着才是正文。一条对话里可以出现多组起止标记。不要因为字段名里有“开始”，就误以为整段只能出现一次。</p>
 <p>对不带工具和额外内容的简单消息，完整模板的渲染结果可以长成下面这样。为了看清空行，这里把换行显示成 <code>\n</code>，每个物理行代表一条消息。</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">&lt;|im_start|&gt;system\n只依据公告回答。&lt;|im_end|&gt;\n
@@ -94,7 +94,7 @@ t = encode([user, answer], <span class="hljs-literal">False</span>)
 <span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(tok.decode(t[<span class="hljs-built_in">len</span>(p):], skip_special_tokens=<span class="hljs-literal">False</span>)))
 </code></pre></div>
 <p>在 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py"><code>dataset/lm_dataset.py</code></a> 里还要往下追一步。<code>SFTDataset</code> 对普通消息可能随机补入系统提示，模板后处理又会以约八成概率移除固定的空标签片段。于是同一份原始材料经过两次取样，序列长度可能不同。比较训练和推理时，应固定样本、控制随机分支，并在模板后处理结束后再比较。<code>eval_llm.py</code> 的 <code>open_thinking</code> 开关也会改变助手头部的结尾。</p>
-<p>把这条检查保存为回归用例。每次更换分词器，先用不含工具的固定问答核对一轮，再试一条有历史的对话。后一条尤其能暴露历史助手答案缺少结束标记的问题。</p>
+<p>将模板对齐检查保存为回归用例；更换分词器时分别验证单轮及有历史对话，后者可发现历史助手答案缺少结束标记。</p>
 <p>例如第二轮只问“那几点闭馆”，单看最后一条，连哪一家馆都无法确定。回看渲染结果时，应能依次找到上一轮公告、上一轮的答复和本轮的追问。若前两段都不在，缺失的是历史消息，换一种结束标记也无法让模型补回公告。</p>
 <h2 id="s-607333d943">边界检查<a class="anchor" href="#s-607333d943" aria-label="本节链接">#</a></h2>
 <h3 id="s-b349d9918c">用户的上一轮提问已结束，当前问题也已结束，为什么仍需要助手起始部分？<a class="anchor" href="#s-b349d9918c" aria-label="本节链接">#</a></h3>
@@ -106,7 +106,6 @@ t = encode([user, answer], <span class="hljs-literal">False</span>)
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>对同一组 messages 执行 <code>apply_chat_template(messages, tokenize=False, add_generation_prompt=False)</code> 与 <code>True</code>，并打印末尾可见差别。不要重复拼接 assistant header 或重复插 EOS；推理前缀必须与训练中的角色边界一致。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
-<p>项目链接固定到同一次提交。文中的演算和练习为教学示例，运行条件见各代码块。</p>
 <ul>
 <li>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/tokenizer_config.json">model/tokenizer_config.json</a></p>
