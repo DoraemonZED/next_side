@@ -28,7 +28,7 @@
     </div>
     <article class="lesson" data-lesson="38"><p>训练损失持续下降，并不说明模型遇到从未见过的文本时也能预测准确。怎样用独立验证集衡量这种差异，并避免长短不同的样本使评估结果失真？</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>按有效词元评估语言模型并分析过拟合。</p>
+<p>按实际参与损失计算的词元评估模型，判断训练误差降低时是否发生过拟合。</p>
 <h2 id="s-01e3d37e42">一、训练损失低，模型就一定好吗？<a class="anchor" href="#s-01e3d37e42" aria-label="本节链接">#</a></h2>
 <p>预训练数据中见过的句子可能被模型直接记住。我们需要为训练集和验证集分别记录指标，以判断模型是否在未训练过的文本上也表现较好。验证集不参与梯度更新，也不能在每次评估后把失败样本全部塞回同一验证集再宣称泛化。</p>
 <p>回到第一、二课的六个房价观测点。现在故意把 x=3 的训练价格从 3.8 改成 6，模拟一条噪声记录；另外保留 x=2.5、3.5 两套房屋及其真实价格 3.5、5 作为独立验证数据。因为是教学模拟，假设真实规律为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo>+</mo><mi mathvariant="normal">ReLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=1+x+\operatorname{ReLU}(x-3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">ReLU</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span>。</p>
@@ -55,7 +55,7 @@ loss_sum=<span class="hljs-built_in">sum</span>(n*l <span class="hljs-keyword">f
 count=<span class="hljs-built_in">sum</span>(n <span class="hljs-keyword">for</span> n,_ <span class="hljs-keyword">in</span> batches)
 <span class="hljs-built_in">print</span>(loss_sum/count,math.exp(loss_sum/count))
 </code></pre></div>
-<p>本质是 CrossEntropyLoss 的平均分母必须一致。SFT、padding、截断后的 batch 有效监督目标数都可能不同。</p>
+<p>CrossEntropyLoss 求均值时，应以所有未忽略的目标词元数量为分母。SFT、padding 和截断都可能让各批有效目标数不同。</p>
 <h2 id="s-83cfdd2a71">四、代码：验证一次语言模型<a class="anchor" href="#s-83cfdd2a71" aria-label="本节链接">#</a></h2>
 <p>以下函数使用常见 CausalLM 输出接口，假设 loader 产出未平移的 ids 和 labels，模型内部根据当前位置预测下一位置。具体项目若 Dataset 已平移标签，必须改为对应方案，不可双重平移。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> math

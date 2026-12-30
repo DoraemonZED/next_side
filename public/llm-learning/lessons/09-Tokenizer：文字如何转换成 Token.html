@@ -27,7 +27,7 @@
       <h1>Tokenizer：文字如何转换成 Token</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 09 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="09">
-<p>与图像一样，文本进入神经网络前也必须数字化。Tokenizer（分词器）将字符串切分成模型词表中的 Token（词元），并映射为整数 ID，再由 Embedding 转换成向量。</p>
+<p>神经网络处理的是数字，不能直接对汉字做矩阵运算。Tokenizer（分词器）先将文本切成模型词表里已有的小片段，这些片段叫 Token（词元），再给出各片段的整数编号 ID。接下来由 Embedding 将编号换成向量。</p>
 <figure><img src="../assets/images/p09-tokenizer-flow.svg" alt="Token 化流程：字符串、片段、词元编号" /><figcaption><span class="figure-no">图 09-01</span>Token 化流程：字符串、片段、词元编号</figcaption></figure>
 <h2 id="s-611888efe0">一、Tokenizer 到底做什么？<a class="anchor" href="#s-611888efe0" aria-label="本节链接">#</a></h2>
 <p>例如输入文本经过如下编码流程：</p>
@@ -45,9 +45,9 @@
 <p><strong>向量 Tensor</strong></p>
 <p><code>[0.12, -0.35, …]</code>（向量的部分坐标，仅为示例）</p>
 <p>进入 Transformer 网络</p>
-<p>Tokenizer 的编码过程包括切分和查词表；解码则根据 ID 与词表、解码规则恢复文本。</p>
+<p>编码时，Tokenizer 先切分文本，再到词表中找到各片段对应的编号。解码则反过来，根据编号查询词表并按解码规则还原文本。</p>
 <h2 id="s-5b80ec6fea">二、Token 到底是什么？<a class="anchor" href="#s-5b80ec6fea" aria-label="本节链接">#</a></h2>
-<p>Token 是词表定义的基本文本单元，不一定等于一个汉字、英文单词或标点。</p>
+<p>Token 是模型词表中的一个条目。它可以是单个汉字，也可以是几个字、一个英文单词、单词的一部分或标点符号，具体取决于词表。</p>
 <p>一个 Token 可能是：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -98,8 +98,7 @@
 <p>也可能切成其他组合。</p>
 <p>这取决于模型使用的 Tokenizer 和它训练出来的词表。</p>
 <h3 id="s-f0a47727f0">词表（Vocabulary）是什么？<a class="anchor" href="#s-f0a47727f0" aria-label="本节链接">#</a></h3>
-<p>Vocabulary 是 Token 与 ID 的映射表，示例：</p>
-<p>假设我们有一个极其简单的词表：</p>
+<p>词表（Vocabulary）就像一张编号表，规定每个 Token 对应哪个整数。假设有下面这个简化词表：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -140,7 +139,7 @@
 <p>就可以转换为：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
 </code></pre></div>
-<p>这个词表大小（Vocab Size）为 6。ID 只是离散编号，不能用数值的大小比较 Token 的语义或重要性。</p>
+<p>表里有 6 个条目，所以词表大小（Vocab Size）为 6。ID 只是编号：编号较大的 Token 并不比编号较小的更重要，相邻编号的词也不一定含义相近。</p>
 <h2 id="s-cb79fba4a9">三、为什么不直接按单词切分？<a class="anchor" href="#s-cb79fba4a9" aria-label="本节链接">#</a></h2>
 <p>假设我们直接使用完整单词作为词表。</p>
 <p>训练语料中有：</p>
@@ -154,7 +153,7 @@
 </code></pre></div>
 <p>如果词表里没有「深度」，就可能出现未知词问题。</p>
 <p>这就是纯粹的词级分词面临的一个问题。</p>
-<p>解决方案之一就是：<strong>子词算法（Subword Tokenization）</strong>。</p>
+<p>一种办法是允许把一个陌生单词拆成几个认识的片段。<strong>子词算法（Subword Tokenization）</strong> 就是利用这样的片段来切分文本。</p>
 <p>目前很多大语言模型采用子词或字节级别的 Tokenizer。</p>
 <p>常见算法包括：</p>
 <ul>
@@ -163,9 +162,7 @@
 <li>Unigram</li>
 </ul>
 <h2 id="s-8b41e66819">四、BPE 是怎么工作的？<a class="anchor" href="#s-8b41e66819" aria-label="本节链接">#</a></h2>
-<p>BPE 的核心思想是反复合并语料中频繁相邻的符号，逐渐形成更大的 Token。</p>
-<p>举个简化例子。</p>
-<p>假设训练语料是：</p>
+<p>BPE 先把训练文本拆成小片段，再反复寻找经常挨在一起出现的两个片段，把它们合成一个新的 Token。下面用简化训练语料演示合并过程：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">low
 lower
 newest
@@ -197,7 +194,7 @@ s + t
 <p>就可能变成一个完整 Token。</p>
 <p>继续合并，词表逐渐扩大。</p>
 <figure><img src="../assets/images/p09-bpe-merge.svg" alt="BPE 合并示意：优先合并频繁相邻片段" /><figcaption><span class="figure-no">图 09-02</span>BPE 合并示意：优先合并频繁相邻片段</figcaption></figure>
-<p>实际 BPE 还包括预分词、字节处理、合并规则排序及并列频次的处理。合并只发生在预分词规则允许的边界内。</p>
+<p>实际实现还会用预分词规则确定哪些片段能够合并，决定如何处理字节，记录合并规则的先后顺序，并处理多个组合出现次数相同的情况。合并不能跨过预分词禁止的边界。</p>
 <h3 id="s-16ccd3b3a6">BPE 有什么好处？<a class="anchor" href="#s-16ccd3b3a6" aria-label="本节链接">#</a></h3>
 <ol>
 <li>常见词可以作为一个 Token，减少 Token 数量。</li>
@@ -240,11 +237,11 @@ s + t
 </tr>
 </tbody>
 </table></div>
-<p>自回归语言模型预测的是下一个 Token，而不是固定数量的汉字或完整单词。</p>
+<p>语言模型每次预测的是下一个 Token，而不是固定预测一个汉字或整个单词。这种把已生成的 Token 作为后续输入、一步步预测的方式叫自回归。</p>
 <p>例如模型收到：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">今天天气
 </code></pre></div>
-<p>它先计算词表中每个 Token 的预测分数，再选择或采样下一个 Token；所选 ID 可能解码成单字、多字子词或其他片段。</p>
+<p>它先给词表中的每个 Token 打分，再按分数选出或随机采样一个 Token。这个编号解码出来可能是一个字、几个字组成的子词，也可能是其他文本片段。</p>
 <h2 id="s-f7afcc12cf">六、特殊 Token 是什么？<a class="anchor" href="#s-f7afcc12cf" aria-label="本节链接">#</a></h2>
 <p>除了普通文本 Token，模型还会有一些特殊 Token。</p>
 <div class="table-wrap"><table>
@@ -315,7 +312,7 @@ s + t
   [0.45,  0.17, 0.62, ...]
 ]
 </code></pre></div>
-<p>Tokenizer 仅定义离散编码与分词规则，不负责学习浮点语义向量；Embedding 的向量参数由模型训练更新。</p>
+<p>Tokenizer 负责决定文本如何切分、每个片段用哪个编号。Embedding 才负责把编号换成由小数组成的向量，这些向量中的参数会随着模型训练改变。</p>
 <h2 id="s-dbb332b5a2">八、Python 实战：自己训练一个 BPE Tokenizer<a class="anchor" href="#s-dbb332b5a2" aria-label="本节链接">#</a></h2>
 <p>本实验直接训练小型 Tokenizer，无需下载完整大模型。</p>
 <p>这样能真正看到 Tokenizer 是怎么建立词表、切分文本的。</p>
@@ -416,7 +413,7 @@ result = loaded_tokenizer.encode(<span class="hljs-string">&quot;机器学习&qu
 <span class="hljs-built_in">print</span>(result.tokens)
 <span class="hljs-built_in">print</span>(result.ids)
 </code></pre></div>
-<p>Tokenizer 与模型权重必须匹配：Embedding 的每一行和输出分类头的每个类别都对应训练时的 Token ID。即使新 Tokenizer 的词表大小相同，交换 ID 映射也会改变模型收到的向量及输出含义。</p>
+<p>模型训练时已经按原 Tokenizer 的编号安排了 Embedding 的每一行，输出分类头也按同一套编号给 Token 打分。即使换来的 Tokenizer 词表大小一样，只要词与编号的对应关系改变，模型就可能读到别的词的向量，输出的编号也会被解释成别的文本。所以 Tokenizer 必须与模型权重配套使用。</p>
 <h2 id="s-619be28f82">九、知识小测<a class="anchor" href="#s-619be28f82" aria-label="本节链接">#</a></h2>
 <ol>
 <li>Token ID 是模型预测概率吗？</li>

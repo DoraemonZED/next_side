@@ -27,9 +27,9 @@
       <h1>KV Cache 源码：从 Prefill 到 Decode</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 25 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="25">
-<p>自回归模型每生成一个词元，下一步就多一个历史位置。假设已经处理完三个词元，再追加一个词元时，前三个位置的键和值是否必须全部重算？因果注意力使已完成的历史计算可以复用，形成 KV Cache（键值缓存）。</p>
+<p>模型已经处理完三个词元，再追加第四个时，因果注意力保证前三个位置的计算结果不受第四个影响。因此可以保存旧的 K、V，避免重复计算。这就是 KV Cache（键值缓存），模型每处理一个新词元，缓存就增加一个位置。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>在真实模型中定位缓存的生成、保存、读取和拼接位置；验证带缓存的增量 forward 与完整前缀 forward 的结果一致。</p>
+<p>在 MiniMind 中找到键值缓存在哪里创建、保存、读取和拼接，验证使用缓存和重算完整前缀的结果是否一致。</p>
 <h2 id="s-d6e87dc011">一、为什么模型无需每次重算历史 K、V？<a class="anchor" href="#s-d6e87dc011" aria-label="本节链接">#</a></h2>
 <p>单个查询的 Attention 计算：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Attn</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>q</mi><mi>t</mi></msub><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>q</mi><mi>t</mi></msub><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Attn}(q_t,K,V)=\operatorname{softmax}\left(\frac{q_tK^T}{\sqrt{d_h}}\right)V.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">Attn</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4684em;vertical-align:-0.95em;"></span><span class="mop"><span class="mord mathrm">softmax</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5183em;"><span style="top:-2.2528em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
@@ -45,7 +45,7 @@ s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mord">.</span></span></span></span></span>
 <p>Decoder-only 的因果 mask 保证位置 i 无法读取位置 i+1 及其之后的内容。推理模式下，当在相同前缀后追加词元，之前所有位置的隐藏状态和每层已经计算的键值保持一致（忽略正常浮点误差）。不需要重算旧 K、V。</p>
-<p>但旧查询 q_i 已经完成自己的工作，新的 q_t 依然必须与整个历史的 K 比较，并聚合对应 V。这就是为什么保存 K、V 而不是保存 Q 或上一轮 Softmax 分数。</p>
+<p>旧查询 q_i 已经算完输出；新查询 q_t 仍需要与历史 K 做点积，再按注意力权重加权求和对应的 V。这就是为什么保存 K、V 而不是保存 Q 或上一轮 Softmax 分数。</p>
 <figure><img src="../assets/images/p25-kv-cache-source.svg" alt="MiniMind KV Cache：每层保留紧凑的历史 K、V，再拼接当前词元" /><figcaption><span class="figure-no">图 25-01</span>MiniMind KV Cache：每层保留紧凑的历史 K、V，再拼接当前词元</figcaption></figure>
 <h2 id="s-d12d05b08e">二、分清当前长度与累计长度<a class="anchor" href="#s-d12d05b08e" aria-label="本节链接">#</a></h2>
 <p>假设 B=1、前缀长度3、8个Q头、4个KV头、每头64维。</p>
@@ -85,19 +85,19 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p>首次调用称 prefill，后续输入新词元的过程称 decode。每一层有自己的 K、V，不能把第一层缓存交给第二层使用。GQA 在调用 repeat_kv 扩展头数之前保存紧凑缓存；若先扩展再保存，虽然可能还能计算，但浪费内存。</p>
+<p>首次调用称 prefill，后续每次传入新词元的过程称 decode。每一层有自己的 K、V，不能把第一层缓存交给第二层使用。GQA 在调用 repeat_kv 扩展头数之前保存紧凑缓存；若展开后再保存，可能仍能正确计算，但缓存会占用更多内存。</p>
 <h2 id="s-3a54c52a7a">三、逐段定位 MiniMind 源码<a class="anchor" href="#s-3a54c52a7a" aria-label="本节链接">#</a></h2>
 <p>参考固定提交的 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/model_minimind.py#L86-L134">model/model_minimind.py</a> 和 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/model/model_minimind.py#L201-L258">MiniMindModel 的前向代码</a>，先核对本机 Git 提交。</p>
 <ol>
 <li>MiniMindModel.forward 收到 input_ids、past_key_values、use_cache；计算当前长度及缓存已处理的位置数 start_pos。</li>
-<li>主干根据 start_pos 截取 RoPE 的 cos、sin。这很关键：已经缓存3个位置时，新位置是3，不是0。</li>
+<li>主干根据 start_pos 截取 RoPE 的 cos、sin。例如已经缓存3个位置时，新词元从位置3开始编号，而不是0。</li>
 <li>当前层用自己的投影矩阵生成当前段的 Q、K、V，并对 Q、K 施加归一化/位置旋转。</li>
 <li>若已有缓存，在时间轴（这里是 dim=1）拼接 old_k 与 current_k、old_v 与 current_v。</li>
 <li>把紧凑 K、V 保存为新的 past_kv；为注意力计算按需要调用 repeat_kv，再执行因果 attention。</li>
 <li>Block 返回隐藏状态及本层的新缓存；主干把所有层缓存收集为列表，外层 CausalLM 返回 logits 与 past_key_values。</li>
 <li>下一轮只输入新词元，并传回上一轮返回的缓存。</li>
 </ol>
-<p>教学伪代码只突出前后顺序：</p>
+<p>下面的教学伪代码展示缓存操作顺序：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-comment"># 概念示意，变量和实际接口以源码为准。</span>
 q, k, v = project(current_hidden)
 q, k = apply_rope(q, k, start_pos)
@@ -109,7 +109,7 @@ new_cache = (k, v) <span class="hljs-keyword">if</span> use_cache <span class="h
 <span class="hljs-comment"># GQA：只在实际 attention 计算时展开 K/V 头</span>
 out = attention(q, repeat_kv(k), repeat_kv(v), mask)
 </code></pre></div>
-<p>因果 mask 需要围绕序列中的绝对位置建立。若旧缓存长3，本次追加2个位置，则第一个新查询允许访问前4个键，第二个允许访问全部5个键。不能将整个 2×5 分数矩阵简单当成普通的 2×2 上三角。</p>
+<p>构造因果 mask 时，需要用查询与键在整个序列中的位置，而不是只用本次输入中的编号。若旧缓存长3，本次追加2个位置，则第一个新查询允许访问前4个键，第二个允许访问全部5个键。不能将整个 2×5 分数矩阵简单当成普通的 2×2 上三角。</p>
 <h2 id="s-45b9b9e15f">四、实战：比较完整前缀与增量调用<a class="anchor" href="#s-45b9b9e15f" aria-label="本节链接">#</a></h2>
 <p>从固定提交仓库根目录运行下面脚本，无需训练权重，CPU即可。随机初始化模型用于验证结构及缓存逻辑，不用它判断生成语言质量。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
@@ -137,7 +137,7 @@ diff = (cached.logits[:, -<span class="hljs-number">1</span>] - full.logits[:, -
 torch.testing.assert_close(cached.logits[:, -<span class="hljs-number">1</span>], full.logits[:, -<span class="hljs-number">1</span>],
                            atol=<span class="hljs-number">1e-5</span>, rtol=<span class="hljs-number">1e-4</span>)
 </code></pre></div>
-<p>若所用 PyTorch 内核或当前配置不同，可能存在小浮点差异；检查 eval()、相同模型权重、因果遮挡、位置切片、cache 元组布局及 dtype。一旦差异明显，用第24课的 Attention 断点逐层比较。实际模型可能提供不同 cache API，先打印签名和输出而不是随意改动源代码。</p>
+<p>不同 PyTorch 内核或配置可能带来微小浮点误差。若差异明显，先检查 eval()、模型权重是否相同、因果遮挡、位置切片、cache 元组布局和 dtype，再用第24课的 Attention 断点逐层比较。不同版本的 cache API 可能不同，先打印函数签名和输出，不要直接修改源码。</p>
 <h2 id="s-19717650de">五、源码实验：多 token 追加的遮挡<a class="anchor" href="#s-19717650de" aria-label="本节链接">#</a></h2>
 <p>把 new_ids 改为 [[45,56]]，同时比较 cached.logits 与 full.logits 的最后两行，缓存长度应为5。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">with</span> torch.no_grad():
@@ -147,7 +147,7 @@ torch.testing.assert_close(cached.logits[:, -<span class="hljs-number">1</span>]
     torch.testing.assert_close(cached2.logits, full2.logits[:, -<span class="hljs-number">2</span>:, :],
                                atol=<span class="hljs-number">1e-5</span>, rtol=<span class="hljs-number">1e-4</span>)
 </code></pre></div>
-<p>这里 a 是初始 prefix 缓存，不能复用已包含 token 45 的 cached 缓存又输入 45，避免重复计算位置。观察分数形状 [B,8,2,5]，并检查第一条新查询看不见第二条新词元。这种实验很适合发现只有单步 decode 时未必暴露的 mask bug。</p>
+<p>这里 a 是初始 prefix 缓存，不能复用已包含 token 45 的 cached 缓存又输入 45，避免重复计算位置。观察分数形状 [B,8,2,5]，并检查第一条新查询看不见第二条新词元。单步 decode 没有第二个新词元，因而查不出新词元之间遮挡错误；这项实验可以发现该问题。</p>
 <h2 id="s-4188c13d4d">六、知识检查<a class="anchor" href="#s-4188c13d4d" aria-label="本节链接">#</a></h2>
 <ol>
 <li>为什么缓存 K/V 不缓存 Q？旧查询已算过自己的输出；新查询只需要历史键和值。</li>

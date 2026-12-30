@@ -19,7 +19,7 @@
 </div><div id="progress"></div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-874e52d701"><span class="num">02</span><span>一、为什么需要量化</span></a><a class="" href="#s-b190be62d9"><span class="num">03</span><span>二、对称线性量化：手算一次</span></a><a class="" href="#s-9338405640"><span class="num">04</span><span>三、为什么分组量化通常更有效？</span></a><a class="" href="#s-e90953e6ac"><span class="num">05</span><span>四、权重量化、激活量化、KV cache 量化是三个事情</span></a><a class="" href="#s-44e174cf57"><span class="num">06</span><span>五、.pth、safetensors、GGUF 是文件而不是模型架构</span></a><a class="" href="#s-3af753628a"><span class="num">07</span><span>六、部署之前的量化评估方案</span></a><a class="" href="#s-300e05fc8f"><span class="num">08</span><span>七、复习</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-874e52d701"><span class="num">02</span><span>一、为什么需要量化</span></a><a class="" href="#s-b190be62d9"><span class="num">03</span><span>二、对称线性量化：手算一次</span></a><a class="" href="#s-9338405640"><span class="num">04</span><span>三、为什么分组量化通常更有效？</span></a><a class="" href="#s-e90953e6ac"><span class="num">05</span><span>四、权重量化、激活量化与 KV Cache 量化</span></a><a class="" href="#s-44e174cf57"><span class="num">06</span><span>五、.pth、safetensors、GGUF 是文件而不是模型架构</span></a><a class="" href="#s-3af753628a"><span class="num">07</span><span>六、部署之前的量化评估方案</span></a><a class="" href="#s-300e05fc8f"><span class="num">08</span><span>七、复习</span></a></nav>
     <div class="stage-list"><div class="label">推理与部署 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">57</span><span>自回归生成：逐 Token 预测</span></a><a href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="num">58</span><span>KV Cache：缓存机制与推理加速</span></a><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="num">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a class="active" aria-current="page" href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="num">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="num">61</span><span>Ollama 与本地模型推理</span></a><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="num">62</span><span>vLLM 与高性能推理</span></a><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="num">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -28,10 +28,10 @@
     </div>
     <article class="lesson" data-lesson="60"><p>训练好的模型需要把大量权重搬到推理设备。如果原始权重太大，能否用更少的位数表示同一批参数？关键在于压缩内存，同时测量近似造成的预测误差。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>理解量化标尺、误差与工具格式，不把文件大小当运行显存。</p>
+<p>理解量化刻度、误差和模型文件格式，区分文件体积与实际运行时的显存占用。</p>
 <h2 id="s-874e52d701">一、为什么需要量化<a class="anchor" href="#s-874e52d701" aria-label="本节链接">#</a></h2>
 <p>推理时不需要反向传播和 Adam 状态，但仍需要把模型权重、KV cache 与临时激活存入设备内存。一款8B参数模型若只按 BF16 权重算，需要约16GB（十进制）。用 Int8 理想权重存储约8GB，Int4约4GB，实际文件还包含量化尺度、分组元数据、未量化层与其他信息。</p>
-<p>量化不是简单把所有浮点数取整，而是为一定范围的数值约定一套映射，实现有限离散值的近似。</p>
+<p>直接把浮点权重四舍五入成整数会丢失许多小数信息。量化先规定原始数值和整数编号之间的对应关系，再用有限的编码近似原始权重。</p>
 <figure><img src="../assets/images/p60-quantize.svg" alt="对称线性量化：浮点到离散刻度，再恢复近似" /><figcaption><span class="figure-no">图 60-01</span>对称线性量化：浮点到离散刻度，再恢复近似</figcaption></figure>
 <h2 id="s-b190be62d9">二、对称线性量化：手算一次<a class="anchor" href="#s-b190be62d9" aria-label="本节链接">#</a></h2>
 <p>使用有符号的 8 bit 对称量化，取整数范围 [-127,127]，权重为 [-1.0,-0.3,0.25,0.8]。选择：</p>
@@ -66,13 +66,13 @@ grouped=torch.stack([quant_sym(row,<span class="hljs-number">4</span>)[<span cla
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;errors&quot;</span>, (whole-a).<span class="hljs-built_in">abs</span>().mean(),(grouped-a).<span class="hljs-built_in">abs</span>().mean())
 </code></pre></div>
 <p>真实模型还要考虑激活 outlier、校准语料、层敏感性。不同算法使用不同方法选择保留哪些层的高精度或估计量化误差。</p>
-<h2 id="s-e90953e6ac">四、权重量化、激活量化、KV cache 量化是三个事情<a class="anchor" href="#s-e90953e6ac" aria-label="本节链接">#</a></h2>
+<h2 id="s-e90953e6ac">四、权重量化、激活量化与 KV Cache 量化<a class="anchor" href="#s-e90953e6ac" aria-label="本节链接">#</a></h2>
 <ul>
 <li>Weight only：只压缩权重存储，矩阵乘可能在计算时反量化到高精度或使用专门低精度 kernel。</li>
 <li>Weight and activation：权重和激活都量化，对内核和校准要求不同。</li>
 <li>KV cache quantization：减少上下文和并发导致的缓存显存，与权重不是同一部分。</li>
 </ul>
-<p>低 bit 一定更快吗？不一定。硬件是否有量化计算内核、反量化开销、模型大小、并发、prefill/decode 带宽瓶颈都有关。必须测量而不是只比较文件大小。</p>
+<p>位数降低不一定让生成更快。如果硬件没有高效的量化内核，读出低位权重后又要反量化，节省的内存带宽可能被额外计算抵消。模型大小、并发量、prefill 与 decode 阶段的带宽都影响速度，因此需要实际测量，不能只比较文件大小。</p>
 <h2 id="s-44e174cf57">五、.pth、safetensors、GGUF 是文件而不是模型架构<a class="anchor" href="#s-44e174cf57" aria-label="本节链接">#</a></h2>
 <p>PyTorch .pth 通常是参数字典或检查点；safetensors 是张量序列化格式；GGUF 是常用于 llama.cpp 等推理生态的权重和元数据容器。格式转换必须让目标引擎理解该模型结构、权重命名、tokenizer、RoPE 配置与模板。GGUF 本身没有固定某一种量化类型，不是每个 GGUF 都是4bit。</p>
 <p>MiniMind 的已有转换与兼容脚本以 <a href="https://github.com/jingyaogong/minimind/tree/6c774d858ac7069e89c45c9968420438df8d0bb8">固定提交仓库</a> 为准；先查 <code>git ls-files | grep -Ei 'convert|gguf|quant'</code>。不能简单地把后缀从 .pth 改成 .gguf 就交给推理引擎。</p>

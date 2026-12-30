@@ -26,9 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">47</span><span>/ SFT 监督微调</span></div>
       <h1>SFT 效果评估、灾难性遗忘与数据混合</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 47 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="47"><p>上一课完成了监督微调。如果模型能正确回答训练中出现过的图书馆问题，却答错只改了一个时间的陌生问题，就可能只是记住答案。怎样同时检查新任务的效果和原有通用能力？</p>
+    <article class="lesson" data-lesson="47"><p>上一课完成了监督微调。假设模型把训练中出现过的图书馆问题都回答正确，但只改一个开门时间，它就答错了。这可能说明模型记住了答案，却没学会按公告回答。评估时除了检查新任务，还要看看模型原本的能力有没有下降。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>保留独立评测并观察领域能力和通用能力的平衡。</p>
+<p>保留独立测试数据，检查微调后模型是否学会特定任务，以及原有通用能力是否下降。</p>
 <h2 id="s-4af7633d98">一、训练跑通与效果合格是两个验收条件<a class="anchor" href="#s-4af7633d98" aria-label="本节链接">#</a></h2>
 <p>SFT 成功结束并保存权重，不代表模型能正确回答新问题。挑选少量成功对话不能区分泛化、记忆与随机采样；训练前应确定独立评估题，并统一推理模板和生成配置，比较基础模型与微调模型。</p>
 <p>从任务正确性、格式与指令遵循、泛化与稳定性三个维度评估。仅要求数字时，输出正确数字并附解释可能语义正确，但格式不合格。</p>
@@ -72,9 +72,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>保持第1与第2题作为最小对照，只有一个字段变化。如果模型两个都回答8，可能是在背答案或取最常见值。最后一条通用任务用于发现 SFT 对基础能力的负面影响，但严谨测试需要更多任务与独立样本。</p>
+<p>只改动第1、第2题中的开门时间，其他条件保持不变，这就是最小对照。如果模型两个都回答8，可能是在背答案或取最常见值。最后一条通用任务用于发现 SFT 对基础能力的负面影响，但严谨测试需要更多任务与独立样本。</p>
 <h2 id="s-232cd96f1d">三、计算指标，而不是只看演示<a class="anchor" href="#s-232cd96f1d" aria-label="本节链接">#</a></h2>
-<p>设 test_rows 中提供 expected，并要求只答数字或“未知”。生成结果先保留原始文本，评分时仅删除开头和结尾空白；不要自动删去解释后再把格式算成合格。</p>
+<p>test_rows 中的 expected 是期望答案，只允许数字或“未知”。保存模型输出的原始文本，评分时只去掉前后空白。如果模型多写了解释，不能把解释删掉后再算它格式合格。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">rows</span>):
     total=<span class="hljs-built_in">len</span>(rows)
     exact=<span class="hljs-built_in">sum</span>(r[<span class="hljs-string">&quot;prediction&quot;</span>].strip()==r[<span class="hljs-string">&quot;expected&quot;</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows)
@@ -103,7 +103,7 @@ rows=[{<span class="hljs-string">&quot;prediction&quot;</span>:<span class="hljs
 </ul>
 <h2 id="s-356e379a3b">五、数据混合比例的计算<a class="anchor" href="#s-356e379a3b" aria-label="本节链接">#</a></h2>
 <p>假设本轮抽取1000条数据：领域700、通用300。若领域样本平均有效回答10 tokens，通用平均80 tokens，那么有效监督量分别约7000和24000，领域在样本数上占70%，在监督 token 数上却仅约22.6%。</p>
-<p>因此数据比例可以按样本条数或有效 token 数选择，目标不同，不应只凭条数判断“某类监督占比”。以 token 均值计算 loss 时尤其关注这个差异。还可以针对不同数据类型设权重，但必须把权重写进实验配置，并用独立验证对比。</p>
+<p>按条数看，领域样本占大多数；按参与计算损失的 token 数看，领域监督却不到四分之一。特别是 loss 按 token 求平均时，要按有效 token 数检查各类数据的占比。也可以给不同类型的数据设置权重，不过要记录具体权重，并用独立验证集比较结果。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">groups=[(<span class="hljs-string">&quot;domain&quot;</span>,<span class="hljs-number">700</span>,<span class="hljs-number">10</span>),(<span class="hljs-string">&quot;general&quot;</span>,<span class="hljs-number">300</span>,<span class="hljs-number">80</span>)]
 tokens=<span class="hljs-built_in">sum</span>(n*t <span class="hljs-keyword">for</span> _,n,t <span class="hljs-keyword">in</span> groups)
 <span class="hljs-keyword">for</span> name,n,t <span class="hljs-keyword">in</span> groups:

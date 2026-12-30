@@ -38,12 +38,12 @@
   [0.51, 0.16, ...]
 ]
 </code></pre></div>
-<p>但向量查表本身不编码位置，同一 Token 无论出现在哪个位置都得到相同的初始向量。</p>
+<p>但查表时只看 Token 的编号。同一个 Token 不管出现在句首还是句末，都取出相同的初始向量。</p>
 <p>例如：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我喜欢你
 你喜欢我
 </code></pre></div>
-<p>假设上述两个句子切分为相同的 Token 集合但顺序不同，位置编码可以帮助模型区分它们。</p>
+<p>如果这两个句子切分后包含相同的 Token，只是排列顺序不同，那么仅凭这些 Token 的初始向量很难区分两者。位置编码帮助模型知道它们在序列中的位置。</p>
 <h2 id="s-aef4c487d8">一、为什么 Transformer 需要位置编码？<a class="anchor" href="#s-aef4c487d8" aria-label="本节链接">#</a></h2>
 <p>考虑两个顺序不同的序列：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 2, 3]
@@ -51,7 +51,7 @@
 <p>和：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[3, 2, 1]
 </code></pre></div>
-<p>没有位置编码和掩码的自注意力具有置换等变性：输入顺序重新排列，输出也随之重新排列，内容匹配本身不携带独立的位置关系。</p>
+<p>如果自注意力既没有位置编码，也没有掩码，那么交换输入中两个向量的位置，输出中对应的向量也只是跟着交换。这种输入排列变化、输出排列随之变化的性质叫置换等变性。仅按内容匹配，模型无法单独知道 Token 的原始位置关系。</p>
 <p>假设三个 Token 的 Embedding 分别是：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我   → A
 喜欢 → B
@@ -63,7 +63,7 @@
 <p>交换位置后：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[C, B, A]
 </code></pre></div>
-<p>若只按向量内容匹配，A 在首位、C 在末位这一事实不会直接进入匹配分数。因果掩码可以限制可见位置，但不等于给 Q、K 提供显式的距离或位置表示，因此 Decoder 通常仍引入位置编码。</p>
+<p>只根据向量内容计算匹配分数，A 是第一个、C 是最后一个这件事就不会直接进入计算。因果掩码可以限制当前位置能看到哪些 Token，却没有直接告诉 Q、K 两个位置隔了多远。因此 Decoder 通常还需要位置编码。</p>
 <figure><img src="../assets/images/p11-position.svg" alt="同样的词元，不同的排列顺序" /><figcaption><span class="figure-no">图 11-01</span>同样的词元，不同的排列顺序</figcaption></figure>
 <h2 id="s-a0f06dae06">二、加性位置编码<a class="anchor" href="#s-a0f06dae06" aria-label="本节链接">#</a></h2>
 <p>假设我们有三个 Token：</p>
@@ -104,10 +104,10 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 第 2 个 Token = Embedding + 位置 2
 第 3 个 Token = Embedding + 位置 3
 </code></pre></div>
-<p>相加要求位置向量与 Token 向量的维度相同，后续注意力便可同时利用内容与位置。</p>
+<p>位置向量和 Token 向量必须一样长，才能逐项相加。新的向量包含内容和位置两种信息，注意力计算便可以同时利用它们。</p>
 <h2 id="s-5e46ffe959">三、经典方案：Sinusoidal Positional Encoding<a class="anchor" href="#s-5e46ffe959" aria-label="本节链接">#</a></h2>
 <p>Transformer 最初论文《Attention Is All You Need》使用了正弦、余弦函数构造位置编码。</p>
-<p>Sinusoidal Positional Encoding（正弦位置编码）利用不同频率的正弦、余弦函数构造位置向量，不必训练每个位置对应的独立参数。</p>
+<p>Sinusoidal Positional Encoding（正弦位置编码）直接用正弦和余弦函数计算每个位置的向量。不同特征使用不同的频率，因此无需为每一个位置单独训练一组参数。</p>
 <p>公式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">PE(pos,2i)=
 \sin\left(
@@ -147,7 +147,7 @@ M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="
 </tr>
 </tbody>
 </table></div>
-<p>每组正弦、余弦函数相差四分之一周期，低索引维度频率较高，高索引维度频率较低。多个频率组合可在不同尺度上提供位置特征。</p>
+<p>正弦与余弦曲线相差四分之一周期。靠前的维度使用较高频率，位置稍变，数值就变得较快；靠后的维度频率较低，数值变化较慢。把不同频率的结果组合起来，就能让位置向量同时包含反映短距离和长距离变化的信息。</p>
 <figure><img src="../assets/images/p11-frequencies.svg" alt="不同频率的正弦曲线提供位置特征" /><figcaption><span class="figure-no">图 11-02</span>不同频率的正弦曲线提供位置特征</figcaption></figure>
 <h3 id="s-0185973c7f">Python 实验：生成位置编码矩阵<a class="anchor" href="#s-0185973c7f" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
@@ -193,7 +193,7 @@ plt.show()
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">[<span class="hljs-number">100</span>, <span class="hljs-number">64</span>]
 </code></pre></div>
 <h2 id="s-c82c137968">四、现代大模型常用：RoPE 旋转位置编码<a class="anchor" href="#s-c82c137968" aria-label="本节链接">#</a></h2>
-<p>RoPE（Rotary Position Embedding，旋转位置编码）常用于 Decoder-only Transformer。传统方案将位置向量加至输入 Embedding；RoPE 则在每层 Attention 中旋转 Query 与 Key，使点积显式依赖相对位置，通常不直接旋转 Value。</p>
+<p>前一种方法把位置向量加到输入 Embedding 上。RoPE（Rotary Position Embedding，旋转位置编码）换了一种做法：在每层 Attention 计算时，按照 Token 所在位置旋转 Query 和 Key。这样，两者的点积会受到相对位置的影响，Value 通常不直接参与旋转。RoPE 常用于 Decoder-only Transformer。</p>
 <h3 id="s-e62deb5d18">1. 什么叫旋转？<a class="anchor" href="#s-e62deb5d18" aria-label="本节链接">#</a></h3>
 <p>二维向量的坐标为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span></span>
@@ -245,10 +245,10 @@ y
 0.5\\
 0.866
 \end{bmatrix}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord">6</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7241em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.5</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.866</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span></span></span></span></span>
-<p>同一向量位于不同位置时产生不同的旋转结果；此处 30° 仅用于演示。</p>
+<p>同一个向量，在位置 0、1、2 分别朝向不同的方向。这里每移动一个位置就增加 30°，只是方便观察的例子。</p>
 <figure><img src="../assets/images/p11-rope-positions.svg" alt="同一向量在不同位置旋转不同角度" /><figcaption><span class="figure-no">图 11-04</span>同一向量在不同位置旋转不同角度</figcaption></figure>
 <h3 id="s-1267b93207">3. 为什么 RoPE 要作用于 Q 和 K？<a class="anchor" href="#s-1267b93207" aria-label="本节链接">#</a></h3>
-<p>注意力通过 Query 与 Key 的内积计算匹配分数，因而 RoPE 在此步骤引入位置关系：</p>
+<p>注意力用 Query 与 Key 的内积给两个 Token 的匹配程度打分。RoPE 就是在计算这个分数之前旋转两者，把位置信息带入计算：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo stretchy="false">(</mo><mi>Q</mi><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi>S</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>m</mi><mi>a</mi><mi>x</mi><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">Attention(Q,K,V)
 =
 Softmax\left(
@@ -292,7 +292,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 q^TR(3\theta)k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1413em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1413em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord">3</span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></span>
 <p>旋转后的内积含有相对位置差：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>5</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">5-2=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span>
-<p>内积同时依赖向量内容和它们的位置差。固定 q 与 k 时，整体平移两个位置不会改变该内积，这是 RoPE 的重要性质。</p>
+<p>旋转后算内积，不仅要看 q 与 k 原来的数值，还要看两者相隔几个位置。在 q 与 k 不变的前提下，如果两个 Token 一起向后移动同样的距离，它们之间的位置差没变，内积也没变。这是 RoPE 的重要性质。</p>
 <h3 id="s-a457129d3f">4. 为什么要多个旋转频率？<a class="anchor" href="#s-a457129d3f" aria-label="本节链接">#</a></h3>
 <p>刚才我们只演示了二维向量。</p>
 <p>真实 Transformer 的 Head Dimension 通常远大于 2。</p>
@@ -305,14 +305,13 @@ q^TR(3\theta)k</annotation></semantics></math></span><span class="katex-html" ar
 [x4, x5]
 [x6, x7]
 </code></pre></div>
-<p>每一组使用不同的旋转频率。</p>
-<p>这样模型就能同时获得不同尺度的位置变化信息。</p>
+<p>每组有自己的旋转频率。有的组在位置变化一点时就旋转较大的角度，有的组变化较慢，所以模型能够从不同组中获得不同距离尺度的位置变化信息。</p>
 <p>它的核心公式可以写成：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><msup><mn>10000</mn><mrow><mo>−</mo><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\theta_i=10000^{-2i/d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord">1000</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">2</span><span class="mord mathnormal mtight">i</span><span class="mord mtight">/</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span></span>
 <p>对于位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">pos</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal">os</span></span></span></span>，旋转角度：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo>⋅</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\alpha_{pos,i}=pos\cdot\theta_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">os</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal">os</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
 <p>每一组二维向量都根据自己的角度旋转。</p>
-<p>真实模型也可能调整基频、频率缩放方式等参数，例如不同版本的 RoPE 变体。</p>
+<p>不同的实际模型还可能改变基频（决定各组的旋转速度）和频率缩放方式，形成不同版本的 RoPE。</p>
 <h2 id="s-9aac7e64cb">五、RoPE 的 Python 实验<a class="anchor" href="#s-9aac7e64cb" aria-label="本节链接">#</a></h2>
 <p>下面的二维实验验证旋转矩阵如何随位置索引改变。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
@@ -350,7 +349,7 @@ theta = math.pi / <span class="hljs-number">6</span>  <span class="hljs-comment"
 位置 3: [0.0, 1.0]
 </code></pre></div>
 <p>这里我们让每个位置多旋转 30 度。</p>
-<p>实际 RoPE 为不同的二维组分配不同频率；代码中的 30° 是单组示意。上述正弦编码实验使用偶数 d_model=64，因为正弦、余弦列需要成对匹配。</p>
+<p>真正的 RoPE 会给每组二维向量分配不同的频率，代码中的 30° 只演示一组。前面的正弦位置编码实验使用偶数 d_model=64，因为每两列要分别计算一列正弦和一列余弦。</p>
 <h3 id="s-984f92c1a3">再看一下 RoPE 的输入输出形状<a class="anchor" href="#s-984f92c1a3" aria-label="本节链接">#</a></h3>
 <p>假设：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">q.shape = [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">8</span>]
@@ -404,7 +403,7 @@ k_rotated.shape = [<span class="hljs-number">2</span>, <span class="hljs-number"
 </tr>
 </tbody>
 </table></div>
-<p>注意：RoPE 也依赖位置索引，并不是完全不使用绝对位置。它通过位置相关的旋转，让注意力内积体现相对位置信息。</p>
+<p>RoPE 计算各个向量的旋转角度时，仍会使用它所在的绝对位置编号。但计算两个向量的内积后，角度差取决于两个位置的相对距离。</p>
 <h2 id="s-2b0b0a0c6a">七、RoPE 在注意力代码中的位置<a class="anchor" href="#s-2b0b0a0c6a" aria-label="本节链接">#</a></h2>
 <p>以下伪代码展示实现顺序（并非 MiniMind 原始代码）：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-comment"># 伪代码：展示核心思路，并非 MiniMind 原始实现</span>

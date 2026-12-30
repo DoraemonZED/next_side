@@ -27,7 +27,7 @@
       <h1>MNIST 手写数字识别实战</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 08 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="08">
-<p>前面已经分别理解了神经元、损失、反向传播、优化器和多层网络。现在将它们连成一个完整任务：给定一张此前未见过的手写数字图片，训练出的 MLP 能否判断它属于 0～9 中的哪一类？本课完成数据加载、训练、测试及模型保存与独立推理。</p>
+<p>本课用 MNIST 数据训练一个 MLP，目标是让它识别未见过的手写数字。我们将加载图片及其真实标签，计算损失，用反向传播与优化器更新参数，然后测试识别准确率。最后保存模型，在另一个程序中直接加载它进行预测。</p>
 <figure><img src="../assets/images/p08-mnist-steps.svg" alt="手写数字识别：从像素到类别" /><figcaption><span class="figure-no">图 08-01</span>手写数字识别：从像素到类别</figcaption></figure>
 <h2 id="s-2984e014ca">一、MNIST 是什么？<a class="anchor" href="#s-2984e014ca" aria-label="本节链接">#</a></h2>
 <p>MNIST 是一个经典的手写数字识别数据集。</p>
@@ -61,8 +61,8 @@ M347 1759 V0 H263 V1759 v1800 v1759 h84z"/></svg></span></span></span><span clas
 <li>1 表示白色。</li>
 <li>0～1 之间表示不同灰度。</li>
 </ul>
-<p>模型的原始输入是像素亮度，而数字 7 等类别由标签提供。</p>
-<p>房价回归用一个面积数值预测一个连续价格；MNIST 把 784 个像素作为输入，学习十个类别的分数，再由概率分布选择类别。两者都在逼近输入与输出之间的关系，只是输入结构、输出形式和损失函数不同。</p>
+<p>模型读入的是这些像素亮度，而不是人眼看到的数字。图片真实写的是 7 还是别的数字，由训练数据中的标签告诉模型。</p>
+<p>房价回归输入一个面积数值，输出一个可以连续变化的价格。MNIST 输入 784 个像素，输出十个类别分数，再根据概率分布选择类别。两种任务都让模型从数据中学习输入和输出的关系，但输入的内容、预测的结果以及计算误差的损失函数不同。</p>
 <h2 id="s-c2a3551a3c">二、准备 Python 环境<a class="anchor" href="#s-c2a3551a3c" aria-label="本节链接">#</a></h2>
 <p>实验需要 Python 和 PyTorch，可在 CPU 上运行。环境配置命令以 Windows PowerShell 为示例；如使用 NVIDIA GPU，还需安装相应驱动及支持 CUDA 的 PyTorch。</p>
 <p>建议新建一个目录：</p>
@@ -180,7 +180,7 @@ test_loader = DataLoader(
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.1307</mn></mrow><annotation encoding="application/x-tex">\mu=0.1307</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.1307</span></span></span></span>：MNIST 图片的平均像素值。</li>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0.3081</mn></mrow><annotation encoding="application/x-tex">\sigma=0.3081</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.3081</span></span></span></span>：MNIST 图片像素值的标准差。</li>
 </ul>
-<p>标准化将输入调整到接近零均值、单位方差的数值范围，通常有助于优化稳定性。</p>
+<p>先减去平均值，再除以标准差，整个训练集的像素数值就会接近均值为 0、方差为 1。这样能避免输入数值尺度不合适，通常让模型训练更稳定。</p>
 <p>注意：标准化之后，像素值不再是 0～1，而是可能出现负数。</p>
 <h3 id="s-2e18eff9c4">3. DataLoader 做了什么？<a class="anchor" href="#s-2e18eff9c4" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">batch_size=<span class="hljs-number">64</span>
@@ -243,7 +243,7 @@ plt.show()
 </code></pre></div>
 <p>这样 Matplotlib 就能直接显示。</p>
 <h2 id="s-86b72f1972">五、构建 MLP 分类器<a class="anchor" href="#s-86b72f1972" aria-label="本节链接">#</a></h2>
-<p>采用两层 ReLU 隐藏层，最终由线性分类头得到十类 Logits。</p>
+<p>这个网络有两层带 ReLU 的隐藏层，最后用一个线性层输出十个类别的原始分数（Logits）。负责产生类别分数的最后一层也称为分类头。</p>
 <figure><img src="../assets/images/p08-mlp-architecture.svg" alt="MNIST MLP 的张量维度" /><figcaption><span class="figure-no">图 08-03</span>MNIST MLP 的张量维度</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
@@ -337,7 +337,7 @@ output[1] → 数字 1 的分数
 ...
 output[9] → 数字 9 的分数
 </code></pre></div>
-<p>上面索引指单个样本的十个 Logits；在批量输出中应使用 output[i, j] 访问第 i 个样本的第 j 类。Logits 可以是负数，不是概率。</p>
+<p>上一组索引针对单张图片。如果一次送入多张图片，输出就是一个二维矩阵，使用 output[i, j] 取第 i 张图片的第 j 个类别分数。Logits 只是原始分数，可以为负数，并不是概率。</p>
 <p>我们可以通过：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">probabilities = torch.softmax(output, dim=<span class="hljs-number">1</span>)
 </code></pre></div>
@@ -354,7 +354,7 @@ output[9] → 数字 9 的分数
 <p>因为分类输出需要保留任意大小的分数，包括负数。</p>
 <p>后面的 CrossEntropyLoss 会处理 Logits，不需要我们在模型最后添加 Softmax 或 ReLU。</p>
 <h2 id="s-4d5ad0c5ca">六、计算模型参数量<a class="anchor" href="#s-4d5ad0c5ca" aria-label="本节链接">#</a></h2>
-<p>每个全连接层的参数量为输入维度乘输出维度，再加输出维度个偏置。</p>
+<p>全连接层中的每个神经元都连接所有输入，所以权重数量是输入维度乘输出维度。另外，每个输出神经元有一个偏置，也要计入参数量。</p>
 <p>模型结构：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">784 → 256 → 128 → 10
 </code></pre></div>
@@ -388,7 +388,7 @@ total_params = <span class="hljs-built_in">sum</span>(
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">参数量: 235146
 </code></pre></div>
 <h2 id="s-fa3aa630d1">七、正式开始训练<a class="anchor" href="#s-fa3aa630d1" aria-label="本节链接">#</a></h2>
-<p>训练 5 个 Epoch，使用 AdamW 优化模型参数，以交叉熵衡量分类误差。</p>
+<p>本次训练共进行 5 个 Epoch，即把训练集完整遍历 5 次。每个批次用交叉熵衡量预测与标签的误差，再使用 AdamW 更新模型参数。</p>
 <p>训练代码：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
@@ -479,7 +479,7 @@ Epoch [3/5], Loss: 0.07
 Epoch [4/5], Loss: 0.05
 Epoch [5/5], Loss: 0.04
 </code></pre></div>
-<p>这些是示意值，不是实测记录；随机初始化、运行环境、数据顺序均会改变结果。此例对批次平均而非对样本严格加权平均，末批长度不同时二者稍有差异。</p>
+<p>这些数值是示意，不是实测记录。随机初始化、运行环境和数据顺序都可能影响结果。代码将各批次的平均损失再求平均；假如最后一批比前几批少，这种方式与按所有样本严格求平均会略有不同。</p>
 <p>重点是观察整体趋势，而不是要求每轮都严格下降。</p>
 <h2 id="s-a06e0187c8">八、测试模型准确率<a class="anchor" href="#s-a06e0187c8" aria-label="本节链接">#</a></h2>
 <p>Loss 下降并不代表模型一定识别准确。</p>
@@ -573,7 +573,7 @@ model.<span class="hljs-built_in">eval</span>()
 <p>保存参数时：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model.state_dict()
 </code></pre></div>
-<p>包含模型参数以及持久化缓冲区；本例只有权重和偏置。</p>
+<p>保存的是模型参数和需要随模型一起保存的缓冲值（持久化缓冲区）。本例只有权重和偏置。</p>
 <p>加载时必须先创建相同结构的模型：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MNISTModel()
 </code></pre></div>
@@ -584,7 +584,7 @@ model.<span class="hljs-built_in">eval</span>()
 <li>模型参数：训练过程中学到的权重和偏置。</li>
 </ul>
 <h2 id="s-d060a3e313">十、让模型识别一张图片<a class="anchor" href="#s-d060a3e313" aria-label="本节链接">#</a></h2>
-<p>先从测试集拿一张图片，比较真实标签、预测类别与置信度。预测置信度是 Softmax 概率，不代表模型准确率。</p>
+<p>先从测试集取一张图片，比较它的真实标签、预测类别与置信度。这里的置信度是模型给预测类别的 Softmax 概率，表示模型自己有多确信，并不代表它实际预测正确的比例。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">images, labels = <span class="hljs-built_in">next</span>(<span class="hljs-built_in">iter</span>(test_loader))
 
 image = images[<span class="hljs-number">0</span>]
@@ -655,7 +655,7 @@ model.<span class="hljs-built_in">eval</span>()
 </code></pre></div>
 <p>注意：真实手写图片还可能需要居中、裁剪和调整笔画大小。这里只做了基础预处理，不能保证所有图片都能得到很好的识别结果。</p>
 <h2 id="s-7af5d35976">十一、这次实战和 MiniMind 有什么关系？<a class="anchor" href="#s-7af5d35976" aria-label="本节链接">#</a></h2>
-<p>MNIST 与大语言模型共享前向传播、交叉熵、反向传播及参数更新机制，但输入表示、网络结构、类别空间与训练目标不同。</p>
+<p>MNIST 和大语言模型的输入不同：前者读入图片像素，后者读入 Token 对应的向量。网络结构、要预测的类别和训练目标也不同。不过训练都经过前向计算、交叉熵损失、反向传播以及参数更新。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>

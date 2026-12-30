@@ -19,16 +19,16 @@
 </div><div id="progress"></div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-ed19fb91aa"><span class="num">02</span><span>模型收到的是一条有顺序的序列</span></a><a class="" href="#s-05cea288ea"><span class="num">03</span><span>先找到两个序列分开的那一格</span></a><a class="" href="#s-aef2c83fc4"><span class="num">04</span><span>写一个最小渲染器，亲手制造一次错位</span></a><a class="" href="#s-bd56191561"><span class="num">05</span><span>让本地分词器给出可检查的证据</span></a><a class="" href="#s-607333d943"><span class="num">06</span><span>边界检查</span></a><a class="sub" href="#s-b349d9918c"><span>用户的上一轮提问已结束，当前问题也已结束，为什么仍需要助手起始部分？</span></a><a class="sub" href="#s-372eab625c"><span>完整序列有 27 个词元，助手正文从下标 21 开始。只想让模型自己写正文，应该保留多少个输入词元？</span></a><a class="sub" href="#s-4bc50dd16b"><span>完整对话在屏幕上看起来相同，分词后的长度却多了一个，应先检查哪里？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-ed19fb91aa"><span class="num">02</span><span>模型收到的是一条有顺序的序列</span></a><a class="" href="#s-05cea288ea"><span class="num">03</span><span>训练序列与推理前缀从哪里开始不同？</span></a><a class="" href="#s-aef2c83fc4"><span class="num">04</span><span>用简化模板演示角色与前缀错位</span></a><a class="" href="#s-bd56191561"><span class="num">05</span><span>用真实分词器检查对话模板输出</span></a><a class="" href="#s-607333d943"><span class="num">06</span><span>边界检查</span></a><a class="sub" href="#s-b349d9918c"><span>用户的上一轮提问已结束，当前问题也已结束，为什么仍需要助手起始部分？</span></a><a class="sub" href="#s-372eab625c"><span>完整序列有 27 个词元，助手正文从下标 21 开始。只想让模型自己写正文，应该保留多少个输入词元？</span></a><a class="sub" href="#s-4bc50dd16b"><span>完整对话在屏幕上看起来相同，分词后的长度却多了一个，应先检查哪里？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a class="active" aria-current="page" href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
   </details></aside>
   <main class="content">
     <div class="lessonhead"><div class="serial"><span class="big">43</span><span>/ SFT 监督微调</span></div>
       <h1>Chat Template 与对话格式源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 43 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="43"><p>训练使用“用户问，助手答”，推理改为“问，答”，可能改变角色和输出分布。核对推理末尾词元是否与训练时开始作答的位置一致。</p>
+    <article class="lesson" data-lesson="43"><p>训练时模型看到的是带有“用户”和“助手”角色标记的对话。如果调用模型时换了格式，它可能不再按预期回答。需要检查推理输入的末尾是否正好对应训练时助手开始作答的位置。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>使用同一模板训练与推理，检查角色和生成前缀。</p>
+<p>让训练和推理使用同一对话模板，核对角色标记与模型开始生成的位置。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -43,11 +43,11 @@
 <p>最后一条里有一对空标签，来自这份模板的默认渲染规则。即使编辑只填了一个数字，编码之前也可能出现这些额外字符。<strong>原始消息、模板文本、实际输入编号</strong>是三个可以分别打印和核对的对象。</p>
 <figure><img src="../assets/images/expanded-31.svg" alt="训练与推理共享同一段回答前缀　·　简化示意。消息列表，模板安排边界，分词器编码，最后位置预测" /><figcaption><span class="figure-no">图 43-01</span>训练与推理共享同一段回答前缀　·　简化示意。消息列表，模板安排边界，分词器编码，最后位置预测</figcaption></figure>
 <p><em>图：训练时完整答案已经在序列里。推理时只送到回答之前，再让模型产生第一个新词元。</em></p>
-<h2 id="s-05cea288ea">先找到两个序列分开的那一格<a class="anchor" href="#s-05cea288ea" aria-label="本节链接">#</a></h2>
+<h2 id="s-05cea288ea">训练序列与推理前缀从哪里开始不同？<a class="anchor" href="#s-05cea288ea" aria-label="本节链接">#</a></h2>
 <p>把上述三条消息一起交给 <code>apply_chat_template</code>，<code>add_generation_prompt=False</code>，适合生成带答案的训练文本。推理时应当拿走最后一条完整回答，只提供前两条，再令 <code>add_generation_prompt=True</code>。模板会补上助手的起始部分，让序列停在可以开始写内容的位置。若把答案也交进去，你测到的可能是让模型接着别人已经给出的解答再写一轮。</p>
 <p>暂时用单字母代替若干完整编号，令 U、A 为用户和助手的头部，E 为结束，N 为换行，Q 为问题，X 为答案。省略系统消息与空标签后，训练序列是 <code>U Q E N A X E N</code>。推理前缀是 <code>U Q E N A</code>，长度为 5，最后一格下标是 4。训练时第 4 格的输出学习预测第 5 格的 X。推理时读取的也是第 4 格的输出。这个对齐关系要落实到分词后的编号。</p>
 <p>假如助手头部后本来带一个换行，却在推理端被 <code>strip()</code> 顺手删掉，最后一格可能就从换行移到了角色名。模型此时很可能先预测换行。如果你只允许生成一个词元，屏幕上就会像什么也没输出。这个例子也解释了为什么排查格式问题时要用 <code>repr</code> 看原始字符串。</p>
-<h2 id="s-aef2c83fc4">写一个最小渲染器，亲手制造一次错位<a class="anchor" href="#s-aef2c83fc4" aria-label="本节链接">#</a></h2>
+<h2 id="s-aef2c83fc4">用简化模板演示角色与前缀错位<a class="anchor" href="#s-aef2c83fc4" aria-label="本节链接">#</a></h2>
 <p>以下程序仅覆盖本课的普通文本消息。它保留默认的空标签，刻意不实现工具调用等额外分支。观察两个字符串第一次不同的位置，比只比较字符串总长度更有帮助。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">start, end = <span class="hljs-string">&quot;&lt;|im_start|&gt;&quot;</span>, <span class="hljs-string">&quot;&lt;|im_end|&gt;&quot;</span>
 empty = <span class="hljs-string">&quot;&lt;think&gt;\n\n&lt;/think&gt;\n\n&quot;</span>
@@ -74,8 +74,8 @@ bad = prompt.rstrip(<span class="hljs-string">&quot;\n&quot;</span>)
     <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;下一个字符&quot;</span>, <span class="hljs-built_in">repr</span>(train[<span class="hljs-built_in">len</span>(text)]))
 <span class="hljs-keyword">assert</span> train[<span class="hljs-built_in">len</span>(bad)] == <span class="hljs-string">&quot;\n&quot;</span>
 </code></pre></div>
-<p>两段前缀都能通过 <code>train.startswith(text)</code>，但第一段后面就是 9，第二段后面还有换行。检查“是不是开头的一部分”还不够，必须确认<strong>下一个要预测的目标</strong>。本实验按字符切片，实际词元可能覆盖多个字符，分开的字符串分别编码再拼接也可能与整段编码不同。</p>
-<h2 id="s-bd56191561">让本地分词器给出可检查的证据<a class="anchor" href="#s-bd56191561" aria-label="本节链接">#</a></h2>
+<p>两段前缀都满足 <code>train.startswith(text)</code>，但第一段之后是 9，第二段之后还有换行。所以不能只检查提示是不是完整文本的开头，还要确认<strong>下一个要预测的目标</strong>。本例按字符切片；真实词元可能包含多个字符，分别编码两个字符串再拼接，结果也可能与整段编码不同。</p>
+<h2 id="s-bd56191561">用真实分词器检查对话模板输出<a class="anchor" href="#s-bd56191561" aria-label="本节链接">#</a></h2>
 <p>在已安装项目依赖的仓库根目录运行下例。它选择模板保留空标签的分支，对完整序列和提示分别编码。若断言失败，先输出分歧附近的编号和解码结果，检查版本、空白字符及是否重复添加了特殊词元。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">from</span> transformers <span class="hljs-keyword">import</span> AutoTokenizer
 tok = AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>, local_files_only=<span class="hljs-literal">True</span>)

@@ -27,7 +27,7 @@
       <h1>MiniMind 项目结构与配置参数</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 19 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="19">
-<p>已经了解了语言模型从文本输入到词表预测的基本结构。接下来需要把这些公式对应到可运行的代码：模型架构在哪里定义，训练数据怎样进入模型，参数又在哪里保存？MiniMind 提供了可在较小规模上验证这些过程的完整项目。</p>
+<p>前面学过语言模型怎样从文本算出词表分数。本课阅读 MiniMind 的代码：找到模型结构、训练数据和权重保存的位置，用小型模型验证计算过程。</p>
 <h2 id="s-cc3752bf4b">一、MiniMind 是什么？<a class="anchor" href="#s-cc3752bf4b" aria-label="本节链接">#</a></h2>
 <p>MiniMind 是开源小型语言模型及训练项目，提供模型权重和架构定义、数据处理、预训练、SFT、推理部署的完整实现。</p>
 <p>官方项目地址：</p>
@@ -51,9 +51,9 @@
        ↓
 微调与推理
 </code></pre></div>
-<p>这套流程与大型商业语言模型的基础训练原理是相通的，只是在模型规模、数据质量、分布式训练、架构细节和工程复杂度方面存在巨大差异。</p>
+<p>大型商业语言模型也遵循这样的基本训练流程，但模型规模、数据质量、分布式训练、架构细节和工程复杂度差别很大。</p>
 <h2 id="s-fcb0a8879b">二、下载 MiniMind 源码<a class="anchor" href="#s-fcb0a8879b" aria-label="本节链接">#</a></h2>
-<p>以下环境配置以 MiniMind 官方仓库为参考。上游仓库持续迭代，应区分教学示例与所用版本的实际源码；部分模型参数可能与前文示例不同。</p>
+<p>以下环境参考 MiniMind 官方仓库。仓库仍在更新，你下载的版本可能与教学示例不同，部分模型参数也可能不同。</p>
 <p>以下终端命令以 Windows PowerShell 为例。实验可使用 CPU；使用 NVIDIA GPU 时需安装兼容驱动与支持 CUDA 的 PyTorch。</p>
 <h3 id="s-48306cd190">1. 克隆项目<a class="anchor" href="#s-48306cd190" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>powershell</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-powershell">git clone https://github.com/jingyaogong/minimind.git
@@ -165,9 +165,8 @@ pip install <span class="hljs-literal">-r</span> requirements.txt
 <h2 id="s-1846b3f60c">四、整个项目是如何协作的？<a class="anchor" href="#s-1846b3f60c" aria-label="本节链接">#</a></h2>
 <p>以预训练为例：</p>
 <figure><img src="../assets/images/concept-19-project-training.svg" alt="预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重" /><figcaption><span class="figure-no">图 19-01</span>预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重</figcaption></figure>
-<p>第一课的简化训练循环对应项目中的共同结构：Config 定义模型规模，Dataset 提供输入和标签，Model 前向计算，Trainer 计算 Loss、反传并更新参数，最终保存 .pth 权重。</p>
-<p>训练程序首先读取配置，根据配置创建神经网络，然后加载数据，最后进入训练循环。</p>
-<p>核心逻辑可以抽象成下面几行代码：</p>
+<p>训练程序先读取 Config（模型配置），创建 Model（神经网络），再从 Dataset（数据集）加载输入和标签。进入训练循环后，模型执行前向传播，Trainer 计算 Loss、反向传播、更新参数，最后保存 .pth 权重。这与第一课的简化训练循环对应。</p>
+<p>下面是简化训练循环：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">config = MiniMindConfig()
 
 model = MiniMindForCausalLM(config)
@@ -269,7 +268,7 @@ config = MiniMindConfig(
     use_moe=<span class="hljs-literal">False</span>
 )
 </code></pre></div>
-<p>这里还没有创建真正的神经网络权重，只是创建了一个配置对象。</p>
+<p>执行上面的代码只得到配置对象，还没有分配网络权重。</p>
 <p>当你执行：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MiniMindForCausalLM(config)
 </code></pre></div>
@@ -406,8 +405,8 @@ Block 8 输出：  [1, 5, 1024]
     <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)
 ]
 </code></pre></div>
-<p>普通 List 虽然可以保存对象，但 PyTorch 不会因此自动注册里面的子模块。</p>
-<p>这会影响：</p>
+<p>普通 Python List 能保存 Block 对象，但 PyTorch 不会自动把其中的 Block 认作模型的一部分。</p>
+<p>因此下列操作可能遗漏这些 Block：</p>
 <ul>
 <li><code>model.parameters()</code> 获取参数。</li>
 <li><code>model.to(&quot;cuda&quot;)</code> 移动模型。</li>
@@ -420,7 +419,7 @@ Block 8 输出：  [1, 5, 1024]
     x = layer(x)
 </code></pre></div>
 <p>这里是简化的数据流示例，真实 MiniMind Block 还需要位置编码、缓存等参数。</p>
-<p>所以增加 <code>num_hidden_layers</code>，实际上就是增加网络的串联深度。</p>
+<p>调大 <code>num_hidden_layers</code> 后，模型会依次执行更多 Block，网络就更深。</p>
 <h2 id="s-48ff24d511">九、num_attention_heads 和 num_key_value_heads<a class="anchor" href="#s-48ff24d511" aria-label="本节链接">#</a></h2>
 <p>标准 Multi-Head Attention (MHA)：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">num_attention_heads = <span class="hljs-number">8</span>
@@ -441,7 +440,7 @@ V：4 个 Head
 <figure><img src="../assets/images/7656775206ece0cdcf22.svg" alt="本课示意图 4" /><figcaption><span class="figure-no">图 19-04</span>本课示意图 4</figcaption></figure>
 <p>KV 方块代表一组 K Head 和 V Head。</p>
 <h3 id="s-00a116d91b">为什么要这么做？<a class="anchor" href="#s-00a116d91b" aria-label="本节链接">#</a></h3>
-<p>主要是为了减少 K、V 投影参数，以及推理时 KV Cache 的显存占用。</p>
+<p>K、V 头变少，投影矩阵就更小；推理时每个历史词元需要保存的 K、V 也更少。</p>
 <p>假设：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
 num_attention_heads = <span class="hljs-number">8</span>
@@ -551,7 +550,7 @@ lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-numb
 <p>教学等价写法：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">lm_head.weight = embedding.weight
 </code></pre></div>
-<p>两个模块使用同一个参数对象，而不是各自维护一个独立矩阵。</p>
+<p>两个模块指向同一个参数对象，内存中不再各自保存一份独立权重。</p>
 <figure><img src="../assets/images/f161be13ec717e8f1ae6.svg" alt="本课示意图 5" /><figcaption><span class="figure-no">图 19-05</span>本课示意图 5</figcaption></figure>
 <p>如果不共享：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>512</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>6553600</mn></mrow><annotation encoding="application/x-tex">6400\times512\times2=6553600</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6553600</span></span></span></span></span>
@@ -564,7 +563,7 @@ lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-numb
 <p>用于控制 RoPE 的不同旋转频率。</p>
 <p>频率计算的基本形式：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>ω</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msup><mi>θ</mi><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mfrac></mrow><annotation encoding="application/x-tex">\omega_i=\frac{1}{\theta^{2i/d}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0254em;vertical-align:-0.704em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.296em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.814em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">i</span><span class="mord mtight">/</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.704em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
-<p>它不是通过反向传播学习的普通权重，而是控制位置编码计算的配置参数。</p>
+<p>训练不会用反向传播更新这个值；它是计算位置编码时使用的配置。</p>
 <h3 id="s-482a2ac421">4. max_position_embeddings<a class="anchor" href="#s-482a2ac421" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">max_position_embeddings = <span class="hljs-number">32768</span>
 </code></pre></div>
@@ -739,7 +738,7 @@ tie_word_embeddings = <span class="hljs-literal">True</span>
 </tbody>
 </table></div>
 <p>基准 FP32 权重约 114.5 MiB、FP16/BF16 约 57.3 MiB。</p>
-<p>下面这个 Python 小函数仅适用于本课假设的无偏置 Dense 架构及两组主干 Norm、Q/K head Norm、末端 Norm 布局。可修改参数、重新打印估算值；请以实际源码为准。</p>
+<p>下面的 Python 函数只计算本课的无偏置 Dense 模型：每层有两个主干 Norm 和 Q/K 的 head Norm，主干末尾还有一个 Norm。修改配置后重新运行即可估算参数量，再与实际源码核对。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">count</span>(<span class="hljs-params">v=<span class="hljs-number">6400</span>, c=<span class="hljs-number">512</span>, blocks=<span class="hljs-number">8</span>, hq=<span class="hljs-number">8</span>, hkv=<span class="hljs-number">4</span>, inner=<span class="hljs-number">1664</span>, tied=<span class="hljs-literal">True</span></span>):
     <span class="hljs-keyword">assert</span> c % hq == <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> hq % hkv == <span class="hljs-number">0</span>
     d = c // hq
@@ -850,7 +849,7 @@ next_token = logits[:, -<span class="hljs-number">1</span>, :].argmax(dim=-<span
 <p>本实验只执行了模型构造：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">model = MiniMindForCausalLM(config)
 </code></pre></div>
-<p>未加载训练权重、未执行训练，参数处于随机初始化状态。已有模块：</p>
+<p>本实验既没有加载训练好的权重，也没有更新参数。因此权重仍是随机值，但网络结构已经完整，包含：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding
 Attention
 RoPE
@@ -907,7 +906,7 @@ torch.Size([512, 1664])
     [ 0.0082,  0.0012,  0.0312, ...]
 ])
 </code></pre></div>
-<p>这些浮点数就是我们第一课学习的神经元权重 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>，只不过现在它们以大型矩阵的形式存在。</p>
+<p>矩阵里的每个浮点数对应第一课中的神经元权重 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>。区别在于这里有许多输入和输出，权重排成了矩阵。</p>
 <p>大模型训练，就是通过 Loss、反向传播和优化器，不断调整这些可训练参数。</p>
 <h3 id="s-f4e51e97e6">验证 Embedding 权重共享<a class="anchor" href="#s-f4e51e97e6" aria-label="本节链接">#</a></h3>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">embedding_weight = model.model.embed_tokens.weight
@@ -1031,7 +1030,7 @@ model = MiniMindForCausalLM(config)
 
 output = model(input_ids)
 </code></pre></div>
-<p>上述三行分别配置结构、实例化参数、执行前向计算。实际工程用前文完整可运行示例核验。</p>
+<p>第一行决定结构，第二行创建网络和参数，第三行执行前向计算。运行前面的完整示例，核对实际结构。</p>
 <h2 id="s-ea31a69b02">十八、知识小测<a class="anchor" href="#s-ea31a69b02" aria-label="本节链接">#</a></h2>
 <p><strong>第 19 课自测</strong></p>
 <p>先独立作答，再核对本节参考答案。</p>

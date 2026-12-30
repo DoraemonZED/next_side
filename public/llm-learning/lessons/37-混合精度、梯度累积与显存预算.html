@@ -28,7 +28,7 @@
     </div>
     <article class="lesson" data-lesson="37"><p>模型权重可以成功加载，却可能在第一次反向传播时耗尽显存。训练为什么比推理需要更多内存？在不改变训练目标的前提下，混合精度与梯度累积怎样降低峰值显存？</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>理解 FP32、FP16、BF16 及如何在有限显存上训练。</p>
+<p>理解 FP32、FP16、BF16 的区别，以及显存有限时怎样继续训练。</p>
 <h2 id="s-7a6950a2de">一、为什么模型可以加载却不一定能训练<a class="anchor" href="#s-7a6950a2de" aria-label="本节链接">#</a></h2>
 <p>第19课的模型约30M参数。若只保存 FP32 权重，约30,025,216×4 字节≈114.5 MiB。但真正训练还需要梯度、AdamW 的一阶和二阶状态、前向激活、临时矩阵、框架与 CUDA 分配器空间。即便权重本身放得下，训练仍可能 OOM。</p>
 <p>在典型全部 FP32 的 AdamW 情形，仅参数、梯度、两个动量就粗略需要16字节/参数，大约458 MiB。不含激活、工作区和可能另存的 master weights。激活通常随 batch、序列长度、层数变化，普通注意力分数还随长度平方增长。</p>
@@ -76,7 +76,7 @@
 </code></pre></div>
 <p>这一实验可在CPU运行。你会看到同一个数学值，因格式不同得到不同的存储值。</p>
 <h2 id="s-f02fd0ce83">三、AMP（Automatic Mixed Precision）是什么<a class="anchor" href="#s-f02fd0ce83" aria-label="本节链接">#</a></h2>
-<p>自动混合精度不会把所有运算强制改成某种 dtype。它根据操作类型，选择适合的低精度或保留较高精度。矩阵乘通常适合低精度加速，而归一化、Loss 等操作需要关注数值稳定性。FP16 训练通常配合 gradient scaling，先放大 Loss，使很小的梯度在反向传播中不容易下溢，然后在参数更新前恢复正确的梯度尺度。如果发现 inf/NaN，scaler 可以跳过不安全更新并调整 scale。</p>
+<p>自动混合精度（AMP）根据运算类型选择数据精度，并非将所有运算强制转为同一种 dtype。矩阵乘法通常可以用低精度加速；归一化和 Loss 等计算要注意数值稳定性。FP16 的小梯度容易下溢，因此常先放大 Loss（gradient scaling），反向传播后、更新前再把梯度恢复到原尺度。如果发现 inf/NaN，scaler 可跳过本次更新、调整缩放倍数。</p>
 <figure><img src="../assets/images/p37-amp-cycle.svg" alt="FP16 AMP 梯度处理顺序" /><figcaption><span class="figure-no">图 37-01</span>FP16 AMP 梯度处理顺序</figcaption></figure>
 <p>PyTorch <a href="https://pytorch.org/docs/stable/amp.html">AMP 官方说明</a>。版本不同，GradScaler 构造签名可能变化；以下按常见 torch.amp API 编写。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
@@ -133,7 +133,7 @@ model.zero_grad()
 python <span class="hljs-literal">-c</span> <span class="hljs-string">&quot;import torch; print(torch.cuda.is_available(), torch.version.cuda)&quot;</span>
 </code></pre></div>
 <p>不要先猜显卡支持 BF16。确认可用后执行 <code>torch.cuda.is_bf16_supported()</code>。再用 <code>torch.cuda.reset_peak_memory_stats()</code> 与 <code>torch.cuda.max_memory_allocated()</code> 做小实验，记录激活峰值；allocated 与 reserved 的含义不同。</p>
-<p>遇到 OOM 优先依次缩小 microbatch、max_seq_len、模型宽度/深度；在相近有效 batch 下考虑 accumulation。Gradient checkpointing 则是删除部分中间激活，反向传播重新计算，牺牲时间换显存，不等同于第36课的磁盘 checkpoint。</p>
+<p>遇到 OOM，先依次缩小 microbatch、max_seq_len、模型宽度或深度；需要维持相近有效 batch 时，可以用梯度累积（accumulation）。梯度检查点（gradient checkpointing）指不保留部分前向激活，反向传播时再算一次，用额外计算时间换显存。它与第36课保存到磁盘的 checkpoint 不同。</p>
 <p>对照 MiniMind <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/trainer/train_pretrain.py">train_pretrain.py</a>，找 autocast、scaler、accumulation_steps、grad_clip 的使用位置，记下当前版本的实际参数。</p>
 <h2 id="s-973de69c5f">六、检查题<a class="anchor" href="#s-973de69c5f" aria-label="本节链接">#</a></h2>
 <ul>

@@ -26,9 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">40</span><span>/ 从零预训练</span></div>
       <h1>训练故障定位：Loss、NaN、OOM 与性能</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 40 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="40"><p>预训练代码可以正常运行却不一定正常学习：如果损失不降、计算出现非有限值或显存不足，应先确定故障发生在哪个计算环节，而不是随机调整超参数。</p>
+    <article class="lesson" data-lesson="40"><p>有时训练代码没有报错，但损失一直不降；有时损失突然变成 NaN，或者 GPU 显存耗尽。遇到这些问题，先用一次能够重复的短训练找出出错的步骤，不要同时尝试修改一堆训练设置。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>用小样本过拟合、有限值检查与峰值显存隔离故障。</p>
+<p>用小数据集测试模型能否学会样本，检查数值是否有限并测量峰值显存，从而定位训练故障。</p>
 <h2 id="s-b802b68e0a">一、第一原则：从最小可重复问题开始<a class="anchor" href="#s-b802b68e0a" aria-label="本节链接">#</a></h2>
 <p>固定 4～16 个样本、单进程、短序列，使用 CPU 或单 GPU 复现故障。逐一排查输入、前向、Loss、梯度、优化器及硬件资源，避免同时改多个超参数。</p>
 <figure><img src="../assets/images/p40-debug.svg" alt="训练故障按数据流逐层隔离" /><figcaption><span class="figure-no">图 40-01</span>训练故障按数据流逐层隔离</figcaption></figure>
@@ -109,7 +109,7 @@ opt=torch.optim.AdamW(net.parameters(),lr=<span class="hljs-number">0.03</span>)
     <span class="hljs-keyword">return</span> time.perf_counter()-t
 <span class="hljs-comment"># 在真实训练循环中分别包装一次数据读取、前向、反向与优化器</span>
 </code></pre></div>
-<p>GPU 操作通常异步，没 synchronize 时简单计时可能低估实际耗时。先预热数轮再记录稳定值，分别统计有效 tokens/s 与显存。Windows DataLoader 先从 num_workers=0 验证，再谨慎增加 worker；不要盲目提高数量。</p>
+<p>GPU 操作通常是异步的；CPU 发出任务后可能马上继续执行。如果计时时没有 synchronize，就可能只测到发出任务的时间，低估 GPU 的实际耗时。先预热数轮，再记录稳定的有效 tokens/s 与显存。Windows DataLoader 从 num_workers=0 验证开始，确认取数是瓶颈后才增加 worker。</p>
 <h2 id="s-e0f650df92">六、记录实验而不是只保留最后一次运行<a class="anchor" href="#s-e0f650df92" aria-label="本节链接">#</a></h2>
 <p>建议每次记录：</p>
 <ul>

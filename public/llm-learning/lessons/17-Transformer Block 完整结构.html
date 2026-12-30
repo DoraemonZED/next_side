@@ -26,9 +26,9 @@
     <div class="lessonhead"><div class="serial"><span class="big">17</span><span>/ Transformer 原理</span></div>
       <h1>Transformer Block 完整结构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 17 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="17"><p>前几课已经分别研究了注意力、前馈网络、位置编码、残差连接和归一化。现在沿同一个输入向量追踪这些组件的先后顺序：哪一步让词元交换信息，哪一步独立加工特征，原输入又从哪里绕过子层？</p>
+    <article class="lesson" data-lesson="17"><p>这一课把注意力、前馈网络、位置编码、残差连接和归一化连成一个完整模块。以一段输入为例，跟踪它的张量形状和每一步计算：先交换 Token 间的信息，再独立处理各个 Token 的特征，并在两次计算中保留原输入的直接路径。</p>
 <h2 id="s-a646641be9">一、先看完整的 Transformer Block<a class="anchor" href="#s-a646641be9" aria-label="本节链接">#</a></h2>
-<p>Transformer Block 将自注意力、前馈网络、归一化与残差连接组成一个可重复堆叠的模块。以 MiniMind 采用的 Pre-Norm 结构为例：每个子层先归一化输入，再进行计算并与原输入残差相加。</p>
+<p>把自注意力、前馈网络，以及它们各自的归一化、残差连接组成一个可重复堆叠的模块，称为 Transformer Block。MiniMind 采用 Pre-Norm：先归一化一份输入供子层计算，再把计算结果加回归一化之前的原值。</p>
 <figure><img src="../assets/images/818f6014643480cb02fb.jpg" alt="LLaMA Components: RMSNorm, SwiGLU, and RoPE - Interactive | Michael Brenndoerfer | Michael Brenndoerfer" /><figcaption><span class="figure-no">图 17-01</span>LLaMA Components: RMSNorm, SwiGLU, and RoPE - Interactive | Michael Brenndoerfer | Michael Brenndoerfer</figcaption></figure>
 <p>单个 Pre-Norm Block 的数据流：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">             输入 X
@@ -56,7 +56,7 @@
                          ↓
                         输出
 </code></pre></div>
-<p>可以看出，一个 Block 有两次主要的信息处理：</p>
+<p>图中一个 Block 包含两次主要计算：</p>
 <ol>
 <li>Attention：跨 Token 信息交互。</li>
 <li>FFN：对每个 Token 的特征进行加工。</li>
@@ -87,8 +87,7 @@ hidden_size = <span class="hljs-number">512</span>
 <li>3：三个 Token。</li>
 <li>512：每个 Token 512 维。</li>
 </ul>
-<p>可以把它理解为一个三行、512 列的矩阵。</p>
-<p>每一行代表一个 Token 的特征向量。</p>
+<p>只有一个句子时，去掉最外层批次维度，就是三行、512 列的矩阵，每行对应一个 Token 的特征向量。</p>
 <p><strong>Embedding 输出 X</strong></p>
 <p>示意：每一行是一个 Token 的 512 维向量</p>
 <p><strong>我</strong></p>
@@ -97,8 +96,7 @@ hidden_size = <span class="hljs-number">512</span>
 <p>512 维（这里只画出一小部分）</p>
 <p><strong>苹果</strong></p>
 <p>512 维（这里只画出一小部分）</p>
-<p>注意：在使用 RoPE 的模型中，通常不会像传统 Positional Encoding 那样直接把位置向量加到 Embedding 上。</p>
-<p>位置信息会在后面的 Attention 阶段处理。</p>
+<p>传统 Positional Encoding 可以将表示位置的向量加到 Embedding 上，但 RoPE 通常不这样做。它会在后续注意力阶段旋转 Q、K 向量，使位置参与匹配。</p>
 <h2 id="s-ba48bd7a07">三、第一步：RMSNorm<a class="anchor" href="#s-ba48bd7a07" aria-label="本节链接">#</a></h2>
 <p>进入 Attention 之前，先进行归一化：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>X</mi><mrow><mi>n</mi><mi>o</mi><mi>r</mi><mi>m</mi></mrow></msub><mo>=</mo><mi>R</mi><mi>M</mi><mi>S</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_{norm}=RMSNorm(X)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">or</span><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">RMSN</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">)</span></span></span></span></span>
@@ -109,9 +107,8 @@ hidden_size = <span class="hljs-number">512</span>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">X_norm.shape = [1, 3, 512]
 </code></pre></div>
 <p>形状没有变化。</p>
-<p>它只是对每个 Token 的 512 维特征进行归一化。</p>
-<p>为什么不直接使用原始 X？</p>
-<p>因为归一化有助于稳定网络中间激活的数值范围，让深层模型更容易训练。</p>
+<p>它分别读取每个 Token 的 512 个特征值，计算均方根并调整其尺度，而不交换 Token 之间的信息。</p>
+<p>在 Attention 前先调整 X 的尺度，有助于避免传入子层的特征值过大或过小，从而稳定深层网络训练。</p>
 <p>注意，这里是 Pre-Norm：</p>
 <p><strong>先 Norm，再 Attention。</strong></p>
 <h2 id="s-6ae4ce8f9f">四、第二步：进入 Self-Attention<a class="anchor" href="#s-6ae4ce8f9f" aria-label="本节链接">#</a></h2>
@@ -146,7 +143,7 @@ V: [1, 3, 512]
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>Q</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>R</mi><mi>o</mi><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Q&#x27;=RoPE(Q)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9963em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.05764em;">PE</span><span class="mopen">(</span><span class="mord mathnormal">Q</span><span class="mclose">)</span></span></span></span></span>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>K</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>R</mi><mi>o</mi><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>K</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">K&#x27;=RoPE(K)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.05764em;">PE</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mclose">)</span></span></span></span></span>
 <p>V 不进行 RoPE 旋转。</p>
-<p>这样 Q、K 在计算匹配分数时，就能体现 Token 的位置信息。</p>
+<p>经过旋转后的 Q、K 再参与点积，匹配分数就会受到 Token 相对位置的影响。</p>
 <p><strong>RoPE 的位置</strong></p>
 <p>Q、K、V 投影</p>
 <p><strong>Q</strong></p>
@@ -186,7 +183,7 @@ c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0839em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span></span>
 <p>所以：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo>=</mo><mi>S</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>m</mi><mi>a</mi><mi>x</mi><mrow><mo fence="true">(</mo><mfrac><mrow><msup><mi>Q</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><msup><mi>K</mi><mrow><mo mathvariant="normal">′</mo><mi>T</mi></mrow></msup></mrow><mn>8</mn></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">Attention=Softmax\left(\frac{Q&#x27;K&#x27;^T}{8}\right)V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal">tt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4684em;vertical-align:-0.95em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mord mathnormal">t</span><span class="mord mathnormal">ma</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5183em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span></span></span></span></span>
-<p>GPT 是自回归模型，因此还需要 Causal Mask，阻止当前位置看到未来 Token。</p>
+<p>GPT 必须根据已出现的 Token 预测下一个 Token。因此，注意力计算要使用 Causal Mask（因果掩码），禁止当前位置读取序列中还处于未来的位置。</p>
 <p>例如三个 Token：</p>
 <p><strong>因果注意力矩阵示意</strong></p>
 <p>绿色表示允许关注，灰色表示禁止关注未来 Token。</p>
@@ -216,7 +213,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>也就是：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x = x + attention(norm1(x))
 </code></pre></div>
-<p>残差将 Attention 聚合后的上下文特征加入原始残差流，而不完全替换输入。</p>
+<p>原始 X 沿直接路径保留下来，Attention 汇总的上下文向量加入 X，生成新的残差状态供下一子层使用。</p>
 <p>注意两个张量都是：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 3, 512]
 </code></pre></div>
@@ -227,7 +224,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>形状仍然是：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[1, 3, 512]
 </code></pre></div>
-<p>这里的 RMSNorm 通常有自己独立的一组可学习参数，不会与 Attention 前面的 RMSNorm 共用参数。</p>
+<p>两次 RMSNorm 的计算方式相同，但通常各自持有一组可学习参数，因为两个子层需要的特征尺度可能不同。</p>
 <h2 id="s-49d88a9c6e">七、第五步：进入 FFN（SwiGLU）<a class="anchor" href="#s-49d88a9c6e" aria-label="本节链接">#</a></h2>
 <p>MiniMind 使用 SwiGLU FFN：</p>
 <p>公式：</p>
@@ -258,7 +255,7 @@ down_proj
 <p>最终 FFN 输出重新回到 512 维。</p>
 <p>注意 FFN 是对三个 Token 分别处理的，不会在这个过程中直接交换 Token 之间的信息。</p>
 <h2 id="s-a72f2aa1d0">八、第六步：第二次残差连接<a class="anchor" href="#s-a72f2aa1d0" aria-label="本节链接">#</a></h2>
-<p>将 FFN 输出加回第二次 RMSNorm 之前的残差状态，而不是加回归一化后的 FFN 输入：</p>
+<p>第二次归一化只给 FFN 准备输入。FFN 算完之后，应将结果加到归一化之前的残差状态上，而不是加到 FFN 实际接收的归一化向量上：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>X</mi><mn>2</mn></msub><mo>=</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>F</mi><mi>F</mi><mi>N</mi><mo stretchy="false">(</mo><mi>R</mi><mi>M</mi><mi>S</mi><mi>N</mi><mi>o</mi><mi>r</mi><mi>m</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">\boxed{
 X_2=X_1+FFN(RMSNorm(X_1))
 }</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.68em;vertical-align:-0.59em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.09em;"><span style="top:-3.68em;"><span class="pstrut" style="height:3.68em;"></span><span class="boxpad"><span class="mord"><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">FFN</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">RMSN</span><span class="mord mathnormal" style="margin-right:0.02778em;">or</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">))</span></span></span></span></span><span style="top:-3.09em;"><span class="pstrut" style="height:3.68em;"></span><span class="stretchy fbox" style="height:1.68em;border-style:solid;border-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.59em;"><span></span></span></span></span></span></span></span></span></span>
@@ -282,7 +279,7 @@ X_2=X_1+FFN(RMSNorm(X_1))
 <p><strong>第二次残差：X₁ + FFN 输出</strong></p>
 <p><strong>Transformer Block 输出</strong></p>
 <h2 id="s-fd6002e9b6-15">[1, 3, 512]<a class="anchor" href="#s-fd6002e9b6-15" aria-label="本节链接">#</a></h2>
-<p>输入与输出保持同一形状，因此前一个 Block 的输出可直接作为后一个 Block 的输入。</p>
+<p>每个 Block 算完之后，Token 数和每个 Token 的维度都没变，所以下一个 Block 可以直接接收前一个的输出。</p>
 <h2 id="s-1225a778eb">十、为什么要堆叠很多个 Transformer Block？<a class="anchor" href="#s-1225a778eb" aria-label="本节链接">#</a></h2>
 <p>假设一个模型有 8 层 Transformer Block：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">Embedding
@@ -312,7 +309,7 @@ Transformer Block 8
 <li>中间的 Block 继续组合、转换特征。</li>
 <li>后面的 Block 进一步形成适合预测下一个 Token 的表示。</li>
 </ul>
-<p>但不要把它理解为固定的分工。不同层学习什么，取决于训练过程。</p>
+<p>以上是便于理解多层加工的示意，不代表训练前就指定了每层职责；每层实际学习到的特征取决于训练。</p>
 <h3 id="s-9b6674178c">多层 Block 的参数是否共享？<a class="anchor" href="#s-9b6674178c" aria-label="本节链接">#</a></h3>
 <p>通常不共享。</p>
 <p>例如：</p>
@@ -323,8 +320,7 @@ Block 3：WQ3、WK3、WV3、WFFN3
 <p>每层有自己独立的参数。</p>
 <p>因此模型层数越多，通常参数量也越大。</p>
 <h2 id="s-3ce13137bb">十一、动手实现一个完整 Transformer Block<a class="anchor" href="#s-3ce13137bb" aria-label="本节链接">#</a></h2>
-<p>教学版 Pre-Norm Block 使用之前实现的两个子模块：</p>
-<p>这里使用前面课程实现的 <code>MultiHeadAttention</code> 和 <code>SwiGLUFFN</code>。</p>
+<p>教学版 Pre-Norm Block 把前面课程实现的 <code>MultiHeadAttention</code> 和 <code>SwiGLUFFN</code> 与归一化、残差连接起来。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">import</span> torch.nn <span class="hljs-keyword">as</span> nn
 

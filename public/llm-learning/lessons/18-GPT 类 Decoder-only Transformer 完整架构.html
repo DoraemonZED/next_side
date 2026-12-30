@@ -26,7 +26,7 @@
     <div class="lessonhead"><div class="serial"><span class="big">18</span><span>/ Transformer 原理</span></div>
       <h1>GPT 类 Decoder-only Transformer 完整架构</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 18 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
-    <article class="lesson" data-lesson="18"><p>一个 Transformer Block 可以更新序列中每个位置的隐藏向量，但尚未产生具体的文字。输入文本如何进入多个 Block，最后一个位置的向量又怎样变成下一个词元的候选分数？Decoder-only GPT 将词嵌入、采用因果注意力的 Block 和词表输出投影串联起来，实现逐词元预测。</p>
+    <article class="lesson" data-lesson="18"><p>一个 Transformer Block 的输出仍是一组隐藏向量，并不是文字。GPT 要真正生成内容，需把文本转成 Token ID，再查词嵌入矩阵、依次经过多个使用因果注意力的 Block，最后通过输出线性层得到词表中的候选分数。每次从这些分数选出下一个 Token，这便是 Decoder-only GPT 的生成过程。</p>
 <h2 id="s-685acac5fa">一、GPT 的完整架构<a class="anchor" href="#s-685acac5fa" aria-label="本节链接">#</a></h2>
 <figure><img src="../assets/images/564267e5a6022a05356e.jpg" alt="The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium" /><figcaption><span class="figure-no">图 18-01</span>The Rise of LLMs: From GPT to Modern Innovations | by LM Po | Medium</figcaption></figure>
 <p><a href="https://medium.com/%40lmpo/decoder-only-transformer-models-a-comprehensive-overview-c54dc3286d71">medium.com</a></p>
@@ -78,7 +78,7 @@
      ↓
     输出文本
 </code></pre></div>
-<p>GPT 主干由 Embedding、堆叠的 Transformer Block、最终归一化和输出层构成。</p>
+<p>图中间的 Embedding、多个 Transformer Block、最终归一化及输出层，都是模型内部的一次前向计算；Token 的选择以及下一轮生成发生在其输出之后。</p>
 <h2 id="s-e92556178d">二、为什么 GPT 叫 Decoder-only？<a class="anchor" href="#s-e92556178d" aria-label="本节链接">#</a></h2>
 <p>对比三种 Transformer 架构：</p>
 <figure><img src="../assets/images/1531a933bf816bd87bec.jpg" alt="Transformer图解 - 李理的博客" /><figcaption><span class="figure-no">图 18-02</span>Transformer图解 - 李理的博客</figcaption></figure>
@@ -88,11 +88,11 @@
 <figure><img src="../assets/images/e7ac5ca0c1a1d78c7cd0.jpg" alt="【深度学习】Attention is All You Need : Transformer模型 | 细语呢喃" /><figcaption><span class="figure-no">图 18-03</span>【深度学习】Attention is All You Need : Transformer模型 | 细语呢喃</figcaption></figure>
 <p><strong>2. Encoder-Decoder</strong></p>
 <p>代表：T5。</p>
-<p>Encoder 理解输入，Decoder 根据输入生成输出，常用于翻译、文本转换等任务。</p>
+<p>Encoder 先把完整输入编码成上下文表示，Decoder 再使用这些表示生成目标文本，常用于翻译、文本转换等任务。</p>
 <figure><img src="../assets/images/5d8542a2ee3f0628c366.jpg" alt="&quot;Comparing BERT, GPT, T5, and XLNet Architectures&quot; | AI Tutorial | Next Electronics" /><figcaption><span class="figure-no">图 18-04</span>&quot;Comparing BERT, GPT, T5, and XLNet Architectures&quot; | AI Tutorial | Next Electronics</figcaption></figure>
 <p><strong>3. Decoder-only</strong></p>
 <p>代表：GPT、LLaMA。</p>
-<p>使用带因果掩码的 Self-Attention，只根据前面的 Token 预测下一个 Token。</p>
+<p>用带因果掩码的 Self-Attention，每个位置只能读取当前和此前已出现的 Token，再预测下一个 Token。</p>
 <h3 id="s-07b6e3c376">Decoder-only 为什么能生成文本？<a class="anchor" href="#s-07b6e3c376" aria-label="本节链接">#</a></h3>
 <p>假设输入：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
@@ -100,9 +100,9 @@
 <p>模型需要预测：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">苹果
 </code></pre></div>
-<p>它不能提前看到答案，只能根据已经出现的 Token 预测下一个 Token。</p>
+<p>模型不知道后面正确的文字是什么，只能根据目前的输入给下一个 Token 评分。</p>
 <p>这就是自回归（Autoregressive）。</p>
-<p>GPT 每次预测一个 Token，再把预测出来的 Token 接到输入后面，继续预测。</p>
+<p>每轮选出的 Token 会追加到序列末尾，供下一轮再次预测。这种依赖此前输出的逐步生成方式就是自回归生成。</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
    ↓ 预测
 我 喜欢 苹果
@@ -180,15 +180,13 @@ Block 8
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">输入：[1,4,512]
 输出：[1,4,512]
 </code></pre></div>
-<p>它和 Block 内部的 RMSNorm 不同。</p>
-<p>Block 内部通常有两次 RMSNorm，而模型末尾还有一个 Final RMSNorm。</p>
-<p>它的作用是对最终隐藏状态再做一次归一化，为输出预测提供更稳定的特征表示。</p>
+<p>Block 内部通常有两次 RMSNorm，模型末尾又单独设置一个 Final RMSNorm。经过所有 Block 后，隐藏向量的尺度仍可能变化。Final RMSNorm 先把它归一化，再交给输出层产生预测分数。</p>
 <h2 id="s-92d0c6fbce">六、LM Head：隐藏向量如何变成词表分数？<a class="anchor" href="#s-92d0c6fbce" aria-label="本节链接">#</a></h2>
 <p>之前我们学习 MNIST 时，模型最后一层是：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">nn.Linear(<span class="hljs-number">128</span>, <span class="hljs-number">10</span>)
 </code></pre></div>
 <p>因为 MNIST 只有 10 个类别。</p>
-<p>GPT 也需要一个输出层，只不过它的分类数量不是 10，而是整个词表大小。</p>
+<p>MNIST 给 10 个数字类别评分；GPT 的输出层改为给词表中所有 Token 评分，输出维度就是词表大小。</p>
 <p>假设：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">hidden_size = <span class="hljs-number">512</span>
 vocab_size = <span class="hljs-number">6400</span>
@@ -203,7 +201,7 @@ vocab_size = <span class="hljs-number">6400</span>
        ↓ LM Head
 Logits：[1,4,6400]
 </code></pre></div>
-<p>每个位置的 6400 个分数与 6400 个词表 Token 一一对应。</p>
+<p>如果一个序列有多个位置，每个位置都会获得 6400 个分数，分别代表词表的 6400 个 Token 作为它下一个 Token 的预测分数。</p>
 <p>例如：</p>
 <p><strong>最后一个位置的预测分数（示意）</strong></p>
 <p><strong>苹果</strong></p>
@@ -217,8 +215,7 @@ Logits：[1,4,6400]
 <p><strong>汽车</strong></p>
 <p>-0.5</p>
 <p>这里只展示 6400 个 Token 中的 5 个，数值是虚构的 Logits。</p>
-<p>Logits 是原始分数，不是概率。</p>
-<p>分数越高，代表模型越倾向于预测这个 Token。</p>
+<p>输出层给出的原始分数称为 Logits。它们可以为负数，也不必加起来等于 1。分数越高，通常表示模型越倾向于选择对应 Token。</p>
 <h3 id="s-8b3106e4b7">1. Logits 如何转换成概率？<a class="anchor" href="#s-8b3106e4b7" aria-label="本节链接">#</a></h3>
 <p>使用 Softmax：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">P_i=\frac{e^{z_i}}{\sum_j e^{z_j}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4632em;vertical-align:-1.1218em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3414em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6065em;"><span style="top:-3.0051em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.044em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.044em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1218em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
@@ -274,11 +271,10 @@ Logits：[1,4,6400]
 </tr>
 </tbody>
 </table></div>
-<p>如果我们正在进行正常的文本生成，已经输入了完整的：</p>
+<p>生成时，模型已经收到如下完整序列：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢 苹果 手机
 </code></pre></div>
-<p>那么当前最需要的是：</p>
-<p><strong>最后一个位置的输出，因为它负责预测接下来出现的 Token。</strong></p>
+<p>前面位置的下一个 Token 都已存在于输入中。要继续生成，应取最后一个位置的输出，预测这段序列之后的 Token。</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">last_logits = logits[:, -<span class="hljs-number">1</span>, :]
 </code></pre></div>
 <p>形状：</p>
@@ -340,7 +336,7 @@ Logits：[1,4,6400]
 <p>直到达到停止条件。</p>
 </li>
 </ol>
-<p>注意：上面是概念上的完整流程。真实推理一般会使用 KV Cache，避免每次都重新计算所有历史 Token。这个我们后面专门学习。</p>
+<p>按完整序列重算容易理解，但会反复生成历史 Token 的 K、V。真实推理一般会暂存这些向量（KV Cache），以减少重复计算，详见第 25 课。</p>
 <h2 id="s-57fc31a526">九、训练和推理有什么区别？<a class="anchor" href="#s-57fc31a526" aria-label="本节链接">#</a></h2>
 <h3 id="s-c7c753b55e">训练阶段<a class="anchor" href="#s-c7c753b55e" aria-label="本节链接">#</a></h3>
 <p>假设训练文本：</p>
@@ -352,9 +348,7 @@ Logits：[1,4,6400]
 <p>训练标签：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">喜欢 苹果 手机
 </code></pre></div>
-<p>这就是 Next Token Prediction。</p>
-<p>模型一次性处理整个序列，通过 Causal Mask 保证每个位置不能看到未来 Token。</p>
-<p>然后计算预测结果与真实标签之间的 Cross Entropy Loss。</p>
+<p>每个位置都以它之后真实出现的 Token 为目标，这叫 Next Token Prediction（下一个 Token 预测）。训练时整段文本可以并行进入模型，因为 Causal Mask 禁止各位置读取未来。最后比较各位置的预测分布和真实标签，计算交叉熵损失（Cross Entropy Loss）。</p>
 <p>例如：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -378,7 +372,7 @@ Logits：[1,4,6400]
 </tr>
 </tbody>
 </table></div>
-<p>训练过程中，所有位置都可以贡献 Loss。</p>
+<p>训练时不只使用最后一个位置，有有效真实标签的所有位置都可以参与损失计算。</p>
 <h3 id="s-61bba4537c">推理阶段<a class="anchor" href="#s-61bba4537c" aria-label="本节链接">#</a></h3>
 <p>用户输入：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">我 喜欢
@@ -392,7 +386,7 @@ Logits：[1,4,6400]
 <p>预测：</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">手机
 </code></pre></div>
-<p>推理阶段没有真实标签，因此不会计算训练 Loss，也不会进行反向传播和参数更新。</p>
+<p>普通文本推理只有输入与模型自己的预测，没有用于训练的正确标签，因此无需计算训练损失、反向传播或更新权重。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -561,7 +555,7 @@ logits = model(input_ids)
 </tr>
 </tbody>
 </table></div>
-<p>这些参数决定了模型的结构和规模。</p>
+<p>这些配置分别决定每个向量的尺寸、Block 的数量、注意力头的划分和词表输出层的大小。</p>
 <p>例如：</p>
 <ul>
 <li>增大 hidden_size：每个 Token 的特征维度增加。</li>
