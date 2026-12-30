@@ -1,7 +1,9 @@
 import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
+import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
 import { markdownHeadings } from '@/lib/markdownHeadings'
 
 interface BlogMarkdownProps {
@@ -32,8 +34,12 @@ export function BlogMarkdown({ content, category, postId }: BlogMarkdownProps) {
   return (
     <div className="article-markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[[rehypeHighlight, { detect: true, subset: ['bash', 'css', 'html', 'java', 'javascript', 'json', 'sql', 'typescript'] }]]}
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[
+          // Render math code nodes before syntax highlighting; KaTeX supplies accessible MathML.
+          [rehypeKatex, { output: 'htmlAndMathml', trust: false, maxExpand: 1000, maxSize: 20 }],
+          [rehypeHighlight, { detect: true, subset: ['bash', 'css', 'html', 'java', 'javascript', 'json', 'sql', 'typescript'] }],
+        ]}
         components={{
           a: ({ href, children, ...props }) => (
             <a href={typeof href === 'string' ? assetUrl(href, category, postId) : href} {...(typeof href === 'string' && href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} {...props}>

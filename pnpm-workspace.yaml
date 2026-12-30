@@ -1,3 +1,7 @@
 allowBuilds:
   better-sqlite3: true
   sharp: true
+
+# KaTeX needs inline style positioning; 1.0.0 loses it in native ESM.
+overrides:
+  'hast-util-to-jsx-runtime>style-to-js': 1.1.21

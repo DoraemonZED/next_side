@@ -313,6 +313,18 @@
 .article-markdown .hljs-number, .article-markdown .hljs-symbol, .article-markdown .hljs-bullet { color: var(--warning) !important; }
 .article-markdown .hljs-comment, .article-markdown .hljs-quote { color: var(--muted-foreground) !important; font-style: italic; }
 
+/* Long display equations scroll locally rather than overflowing the article. */
+.article-markdown .katex-display {
+  margin: 1.4em 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-block: .25em;
+}
+.article-markdown .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+
 .article-markdown blockquote {
   margin: 1.65em 0 !important;
   padding: .95rem 1.15rem !important;
