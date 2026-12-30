@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-c3757e8afc"><span class="num">02</span><span>怎样写清指令、输入和参考答案？</span></a><a class="" href="#s-d1f2dcb92d"><span class="num">03</span><span>MiniMind 的 SFT 数据格式</span></a><a class="" href="#s-2768d4a5e5"><span class="num">04</span><span>从四条原始记录生成并检查三条对话</span></a><a class="" href="#s-250ebcf87d"><span class="num">05</span><span>怎样划分训练集和验证集？</span></a><a class="" href="#s-49faec3e36"><span class="num">06</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-c3757e8afc"><span class="num">02</span><span>怎样写清指令、输入和参考答案？</span></a><a class="" href="#s-d1f2dcb92d"><span class="num">03</span><span>MiniMind 的 SFT 数据格式</span></a><a class="" href="#s-2768d4a5e5"><span class="num">04</span><span>从四条原始记录生成并检查三条对话</span></a><a class="" href="#s-250ebcf87d"><span class="num">05</span><span>怎样划分训练集和验证集？</span></a><a class="" href="#s-9188ee602e"><span class="num">06</span><span>将单轮扩展成多轮，并交给真实 SFTDataset 检查</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a class="active" aria-current="page" href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -98,6 +98,94 @@
 <p>组合数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>10</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>10</mn><mo>×</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">\binom{10}{2}=10\times9/2=45</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span></span></span></span>，分母 2 是因为抽到甲、乙与乙、甲是同一个验证集。</p>
 <p>先完整留出一份公告做验证，其余四份用来生成训练题，训练八条、验证两条。条数与随机抽题相同，但这次验证考查的是从未见过的公告。如果多个来源转载的是同一公告，也要按正文去重并放在同一集合中。来源标识另存为清单，训练文件只保存项目所需的对话字段。</p>
 <p>最后抽查材料不足的题占多少。如果一百道题里有九十五道都能直接找到数字，始终返回某个时间的模型可能看起来表现不错。单独报告缺失题上的正确率，才能知道它什么时候会承认材料没有给出答案。</p>
+<h2 id="s-9188ee602e">将单轮扩展成多轮，并交给真实 SFTDataset 检查<a class="anchor" href="#s-9188ee602e" aria-label="本节链接">#</a></h2>
+<p>单条正确问答并不说明模型会处理追问。比如同一个读者先询问开门、再问“那几点闭馆？”，第二次提问的材料和指代来自历史消息。训练数据应当保留完整的时间顺序，而不能把第二问另拆成没有上下文的单轮。</p>
+<p>对每份公告制作两类示范：明确任务的单轮问答，以及带追问的多轮问答。把同一个公告的所有派生记录放在同一个集合，并对更换时间、删除开门信息的反事实样本重新核对答案。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>原公告（简化）</th>
+<th>首次答案</th>
+<th>追问闭馆</th>
+<th>归属组</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>北馆9:00开门，17:00闭馆</td>
+<td>9</td>
+<td>17</td>
+<td>train/A</td>
+</tr>
+<tr>
+<td>南馆10:00开门，16:00闭馆</td>
+<td>10</td>
+<td>16</td>
+<td>train/B</td>
+</tr>
+<tr>
+<td>东馆只公布18:00闭馆</td>
+<td>未知</td>
+<td>18</td>
+<td>valid/C</td>
+</tr>
+</tbody>
+</table></div>
+<p>下面生成独立临时 JSONL，使用 MiniMind 固定版本的 SFTDataset 真正读入。显式 system 规则避免源代码随机添加 system 的分支；源代码的空思考标签处理仍按自身逻辑执行。这里的样本只说明格式及上下文关系，第43、44课再专门追踪模板和标签位置。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json,</span> <span class="code-token">random</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tempfile</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">TemporaryDirectory</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">dataset.lm_dataset</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">SFTDataset</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">docs</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;A&quot;</span>,<span class="hljs-string">&quot;北馆周六9点开门，17点闭馆。&quot;</span>,<span class="hljs-string">&quot;9&quot;</span>,<span class="hljs-string">&quot;17&quot;</span>,<span class="hljs-string">&quot;train&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;B&quot;</span>,<span class="hljs-string">&quot;南馆周六10点开门，16点闭馆。&quot;</span>,<span class="hljs-string">&quot;10&quot;</span>,<span class="hljs-string">&quot;16&quot;</span>,<span class="hljs-string">&quot;train&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;C&quot;</span>,<span class="hljs-string">&quot;东馆周六18点闭馆。&quot;</span>,<span class="hljs-string">&quot;未知&quot;</span>,<span class="hljs-string">&quot;18&quot;</span>,<span class="hljs-string">&quot;valid&quot;</span>),</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">make_record</span>(<span class="hljs-params">text,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">opened,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">closed,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">multi</span>):</span></span>
+<span class="code-line">    <span class="code-token">messages</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;system&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&quot;依据公告回答，只写整点数字，缺失写未知。&quot;</span>},</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&quot;公告：&quot;</span>+text+<span class="hljs-string">&quot;\n周六几点开门？&quot;</span>},</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;assistant&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:opened}</span></span>
+<span class="code-line">    <span class="code-token">]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">multi:</span></span>
+<span class="code-line">        <span class="code-token">messages</span> <span class="code-token">+=</span> <span class="code-token">[</span></span>
+<span class="code-line">            <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&quot;那几点闭馆？&quot;</span>},</span></span>
+<span class="code-line">            <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;assistant&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:closed}</span></span>
+<span class="code-line">        <span class="code-token">]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">{<span class="hljs-string">&quot;conversations&quot;</span>:messages}</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">parts</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;train&quot;</span>:[],</span> <span class="code-token"><span class="hljs-string">&quot;valid&quot;</span>:[]}</span></span>
+<span class="code-line"><span class="code-token">sources</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;train&quot;</span>:<span class="hljs-built_in">set</span>(),</span> <span class="code-token"><span class="hljs-string">&quot;valid&quot;</span>:<span class="hljs-built_in">set</span>()}</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">doc_id,</span> <span class="code-token">text,</span> <span class="code-token">opened,</span> <span class="code-token">closed,</span> <span class="code-token">split</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">docs:</span></span>
+<span class="code-line">    <span class="code-token">sources[split].add(doc_id)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">multi</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-literal">False</span>,<span class="hljs-literal">True</span>):</span></span>
+<span class="code-line">        <span class="code-token">item</span> <span class="code-token">=</span> <span class="code-token">make_record(text,</span> <span class="code-token">opened,</span> <span class="code-token">closed,</span> <span class="code-token">multi)</span></span>
+<span class="code-line">        <span class="code-token">roles</span> <span class="code-token">=</span> <span class="code-token">[m[<span class="hljs-string">&quot;role&quot;</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">m</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">item[<span class="hljs-string">&quot;conversations&quot;</span>]]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">roles</span> <span class="code-token">==</span> <span class="code-token">([<span class="hljs-string">&quot;system&quot;</span>,<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;assistant&quot;</span>,<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;assistant&quot;</span>]</span></span>
+<span class="code-line">                         <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">multi</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token">[<span class="hljs-string">&quot;system&quot;</span>,<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;assistant&quot;</span>])</span></span>
+<span class="code-line">        <span class="code-token">parts[split].append(item)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">sources[<span class="hljs-string">&quot;train&quot;</span>]</span> <span class="code-token">&amp;</span> <span class="code-token">sources[<span class="hljs-string">&quot;valid&quot;</span>]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">random.seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">TemporaryDirectory()</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">tmp:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">split,</span> <span class="code-token">items</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">parts.items():</span></span>
+<span class="code-line">        <span class="code-token">p</span> <span class="code-token">=</span> <span class="code-token">Path(tmp)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-string">f&quot;sft_</span><span class="hljs-string"><span class="hljs-subst">{split}</span></span><span class="hljs-string">.jsonl&quot;</span></span></span>
+<span class="code-line">        <span class="code-token">p.write_text(<span class="hljs-string">&quot;&quot;</span>.join(json.dumps(m,</span> <span class="code-token">ensure_ascii=<span class="hljs-literal">False</span>)+<span class="hljs-string">&quot;\n&quot;</span></span></span>
+<span class="code-line">                             <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">m</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">items),</span> <span class="code-token">encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)</span></span>
+<span class="code-line">        <span class="code-token">ds</span> <span class="code-token">=</span> <span class="code-token">SFTDataset(<span class="hljs-built_in">str</span>(p),</span> <span class="code-token">tok,</span> <span class="code-token">max_length=<span class="hljs-number">128</span>)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(split,</span> <span class="code-token"><span class="hljs-built_in">len</span>(ds))</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(ds)):</span></span>
+<span class="code-line">            <span class="code-token">x,</span> <span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token">ds[i]</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">x.shape</span> <span class="code-token">==</span> <span class="code-token">y.shape</span> <span class="code-token">==</span> <span class="code-token">(<span class="hljs-number">128</span>,)</span></span>
+<span class="code-line">            <span class="code-token">target</span> <span class="code-token">=</span> <span class="code-token">y[<span class="hljs-number">1</span>:][y[<span class="hljs-number">1</span>:]</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span>]</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(target)</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-built_in">print</span>(i,</span> <span class="code-token"><span class="hljs-string">&quot;target:&quot;</span>,</span> <span class="code-token">tok.decode(target.tolist(),</span></span>
+<span class="code-line">                                            <span class="code-token">skip_special_tokens=<span class="hljs-literal">True</span>))</span></span>
+</code></pre></div>
+<p>固定提交实测训练集4条、验证集2条；监督解码中单轮出现一个正确回答，多轮出现首次回答和追问答案，不会把公告正文或用户问题直接当成回答标签。固定版本的模板还可能加入空思考标记及结束符，预处理会概率性移除空思考标记，因此第二条的解码中可能同时看到两个空的 <code>&lt;think&gt;</code> 区块；这不代表模型已经学会了反思。这条真实数据读取的检验还能发现角色不对、模板特殊标记无法对齐、截断过多导致没有监督等问题。生产数据仍需检查隐私、授权、事实一致性及标注质量；通过 JSON 格式和非空监督检查只是必要条件，不代表回答一定正确。</p>
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>写三类样本：明确问题、给定材料问答、材料缺失时拒绝猜测。保留单轮与多轮，并将同一任务模板的一组改写放入同一 split，避免验证集只测记忆。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>

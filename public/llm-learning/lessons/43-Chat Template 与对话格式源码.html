@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-ed19fb91aa"><span class="num">02</span><span>模型收到的是一条有顺序的序列</span></a><a class="" href="#s-05cea288ea"><span class="num">03</span><span>训练序列与推理前缀从哪里开始不同？</span></a><a class="" href="#s-aef2c83fc4"><span class="num">04</span><span>用简化模板演示角色与前缀错位</span></a><a class="" href="#s-bd56191561"><span class="num">05</span><span>用真实分词器检查对话模板输出</span></a><a class="" href="#s-49faec3e36"><span class="num">06</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-ed19fb91aa"><span class="num">02</span><span>模型收到的是一条有顺序的序列</span></a><a class="" href="#s-05cea288ea"><span class="num">03</span><span>训练序列与推理前缀从哪里开始不同？</span></a><a class="" href="#s-aef2c83fc4"><span class="num">04</span><span>用简化模板演示角色与前缀错位</span></a><a class="" href="#s-bd56191561"><span class="num">05</span><span>用真实分词器检查对话模板输出</span></a><a class="" href="#s-6fd4bc5547"><span class="num">06</span><span>同一模板怎样表示思考和工具调用？</span></a><a class="sub" href="#s-2222cc87f1"><span>open_thinking 改变的是生成起点</span></a><a class="sub" href="#s-2d28eb5ebf"><span>工具调用和工具返回也只是序列</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a class="active" aria-current="page" href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -107,6 +107,69 @@
 <p>将模板对齐检查保存为回归用例；更换分词器时分别验证单轮及有历史对话，后者可发现历史助手答案缺少结束标记。</p>
 </aside>
 <p>例如第二轮只问“那几点闭馆”，单看最后一条，连哪一家馆都无法确定。回看渲染结果时，应能依次找到上一轮公告、上一轮的答复和本轮的追问。若前两段都不在，缺失的是历史消息，换一种结束标记也无法让模型补回公告。</p>
+<h2 id="s-6fd4bc5547">同一模板怎样表示思考和工具调用？<a class="anchor" href="#s-6fd4bc5547" aria-label="本节链接">#</a></h2>
+<p>固定提交的模板并不只是把 user / assistant 两个角色拼起来。它还有 open_thinking、reasoning_content、tools、tool_calls 等分支。它们最终都变成模型可见的 Token 序列，而不是改变 Transformer 层结构。</p>
+<h3 id="s-2222cc87f1">open_thinking 改变的是生成起点<a class="anchor" href="#s-2222cc87f1" aria-label="本节链接">#</a></h3>
+<p>模板在推理时设置 add_generation_prompt=True，会补 assistant 头部。两个分支的尾部实际不同：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>开关</th>
+<th>推理前缀的尾部（省略换行）</th>
+<th>接下来模型要生成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>open_thinking=False</td>
+<td>assistant → think空区块并关闭</td>
+<td>回答正文</td>
+</tr>
+<tr>
+<td>open_thinking=True</td>
+<td>assistant → think打开标记</td>
+<td>思考区块的内容及其后续标记</td>
+</tr>
+</tbody>
+</table></div>
+<p>关闭思考并不意味着模型不做任何神经网络计算，只是不给它在可见序列里先生成思考内容的指示。打开思考只改变条件前缀，模型是否正确推理、是否能自我反思，取决于训练的数据、奖励和模型能力；模板开关本身没有验证逻辑。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">messages</span> <span class="code-token">=</span> <span class="code-token">[{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&quot;公告：周六9点开门。几点开门？&quot;</span>}]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">switch</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-literal">False</span>,</span> <span class="code-token"><span class="hljs-literal">True</span>):</span></span>
+<span class="code-line">    <span class="code-token">s</span> <span class="code-token">=</span> <span class="code-token">tok.apply_chat_template(messages,</span> <span class="code-token">tokenize=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">        <span class="code-token">add_generation_prompt=<span class="hljs-literal">True</span>,</span> <span class="code-token">open_thinking=switch)</span></span>
+<span class="code-line">    <span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token">tok(s,</span> <span class="code-token">add_special_tokens=<span class="hljs-literal">False</span>).input_ids</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(switch,</span> <span class="code-token"><span class="hljs-built_in">repr</span>(s[-<span class="hljs-number">40</span>:]),</span> <span class="code-token">ids[-<span class="hljs-number">8</span>:])</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">s.endswith(<span class="hljs-string">&quot;&lt;think&gt;\n&quot;</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">switch</span></span>
+<span class="code-line">                      <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-string">&quot;&lt;think&gt;\n\n&lt;/think&gt;\n\n&quot;</span>)</span></span>
+</code></pre></div>
+<p>训练样本如果有 reasoning_content，模板会把它放入思考区块；否则也可从含思考结束标记的正文解析。空思考区块可能在数据集预处理时被移除，第42课已观察过实际结果。若修改了推理格式，务必与对应训练模板核对。</p>
+<h3 id="s-2d28eb5ebf">工具调用和工具返回也只是序列<a class="anchor" href="#s-2d28eb5ebf" aria-label="本节链接">#</a></h3>
+<p>假设订单助手需要一个查询营业时间的工具。模型必须先获得工具名称、参数及描述，然后生成函数调用的结构化文本；外部程序负责校验、执行、把结果回传。<strong>模型本身不能因为输出了一段 JSON 就自动运行 API。</strong></p>
+<p>以下示例只渲染模板，不访问真实业务系统。工具声明放在 tools 参数里，历史工具调用放在 assistant.tool_calls，执行结果放在 role=tool 的消息里。固定 MiniMind 模板将工具结果包在 tool_response 中，并作为用户式消息边界写入序列。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">tools</span> <span class="code-token">=</span> <span class="code-token">[{<span class="hljs-string">&quot;type&quot;</span>:<span class="hljs-string">&quot;function&quot;</span>,<span class="hljs-string">&quot;function&quot;</span>:{</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;name&quot;</span>:<span class="hljs-string">&quot;lookup_hours&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;description&quot;</span>:<span class="hljs-string">&quot;根据馆名查询开门时间&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;parameters&quot;</span>:{<span class="hljs-string">&quot;type&quot;</span>:<span class="hljs-string">&quot;object&quot;</span>,<span class="hljs-string">&quot;properties&quot;</span>:{</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;name&quot;</span>:{<span class="hljs-string">&quot;type&quot;</span>:<span class="hljs-string">&quot;string&quot;</span>}},<span class="hljs-string">&quot;required&quot;</span>:[<span class="hljs-string">&quot;name&quot;</span>]}}}]</span></span>
+<span class="code-line"><span class="code-token">history</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&quot;北馆几点开门？&quot;</span>},</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;assistant&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&quot;&quot;</span>,<span class="hljs-string">&quot;tool_calls&quot;</span>:[</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;function&quot;</span>:{<span class="hljs-string">&quot;name&quot;</span>:<span class="hljs-string">&quot;lookup_hours&quot;</span>,</span></span>
+<span class="code-line">                     <span class="code-token"><span class="hljs-string">&quot;arguments&quot;</span>:{<span class="hljs-string">&quot;name&quot;</span>:<span class="hljs-string">&quot;北馆&quot;</span>}}}]},</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;tool&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:<span class="hljs-string">&#x27;{&quot;open&quot;:9}&#x27;</span>}</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token">prompt</span> <span class="code-token">=</span> <span class="code-token">tok.apply_chat_template(history,</span> <span class="code-token">tools=tools,</span></span>
+<span class="code-line">    <span class="code-token">tokenize=<span class="hljs-literal">False</span>,</span> <span class="code-token">add_generation_prompt=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">    <span class="code-token">open_thinking=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&quot;&lt;tools&gt;&quot;</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">prompt</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&#x27;&lt;tool_call&gt;\n{&quot;name&quot;:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">&quot;lookup_hours&quot;&#x27;</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">prompt</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&#x27;&lt;tool_response&gt;\n{&quot;open&quot;:9}&#x27;</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">prompt</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(prompt)</span></span>
+</code></pre></div>
+<p>这个示例说明实际模型输入中先有工具声明、历史调用和对应返回，最后回到 assistant 的生成起点。如果工具还没有执行，却直接插入模型自己猜测的返回文本，后续回答就可能依据不真实的数据。第78–79课会从这个序列接口继续实现工具循环和执行边界。</p>
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>对同一组 messages 执行 <code>apply_chat_template(messages, tokenize=False, add_generation_prompt=False)</code> 与 <code>True</code>，并打印末尾可见差别。不要重复拼接 assistant header 或重复插 EOS；推理前缀必须与训练中的角色边界一致。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>

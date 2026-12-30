@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-0b46ead8f6"><span class="num">02</span><span>微调实验的任务与验收条件</span></a><a class="" href="#s-97aebd7ecf"><span class="num">03</span><span>生成可复现的问答数据集</span></a><a class="" href="#s-dc57e7de3b"><span class="num">04</span><span>在启动训练前检查每一条监督</span></a><a class="" href="#s-7f41081a1b"><span class="num">05</span><span>训练并重新加载微调权重</span></a><a class="" href="#s-a1e5bfaf62"><span class="num">06</span><span>检查模型能否回答陌生问题</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-0b46ead8f6"><span class="num">02</span><span>微调实验的任务与验收条件</span></a><a class="" href="#s-97aebd7ecf"><span class="num">03</span><span>生成可复现的问答数据集</span></a><a class="" href="#s-dc57e7de3b"><span class="num">04</span><span>在启动训练前检查每一条监督</span></a><a class="" href="#s-7f41081a1b"><span class="num">05</span><span>训练并重新加载微调权重</span></a><a class="" href="#s-b4d9ca57f4"><span class="num">06</span><span>实测：两组官方 SFT 训练，为什么只有损失下降还不够？</span></a><a class="sub" href="#s-6eaddac915"><span>用相同的陌生公告、编码与生成策略实测</span></a><a class="" href="#s-a1e5bfaf62"><span class="num">07</span><span>检查模型能否回答陌生问题</span></a><a class="" href="#s-49faec3e36"><span class="num">08</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">SFT 监督微调 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="num">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="num">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="num">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="num">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="num">45</span><span>SFT 监督微调原理与训练</span></a><a class="active" aria-current="page" href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="num">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -35,9 +35,9 @@
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
 <h2 id="s-0b46ead8f6">微调实验的任务与验收条件<a class="anchor" href="#s-0b46ead8f6" aria-label="本节链接">#</a></h2>
-<p>本实验使用 512 维、8 层、稠密结构的 MiniMind，假定预训练权重位于 <code>out/pretrain_512.pth</code>，分词器位于 <code>model</code> 目录。如果之前训练的宽度、层数或专家结构不同，必须同步修改下文命令。分词器也应来自同一次实验；即使词表矩阵行数相同，不同分词器的相同编号也可能代表不同词元。</p>
+<p>如果你已经完成 512 维、8 层、稠密结构的 MiniMind 预训练，假定预训练权重位于 <code>out/pretrain_512.pth</code>，分词器位于 <code>model</code> 目录。如果之前训练的宽度、层数或专家结构不同，必须同步修改下文命令。分词器也应来自同一次实验；即使词表矩阵行数相同，不同分词器的相同编号也可能代表不同词元。</p>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
-<p><strong>接着第 39 课做</strong>天气实验产出的文件是 <code>out/weather_lab_128.pth</code>。只有这份权重时，微调命令改用 <code>--from_weight weather_lab --hidden_size 128 --num_hidden_layers 2</code>，保留输出前缀 <code>library_sft</code>。相应地检查 <code>out/library_sft_128.pth</code>，推理命令也改为 128 维、2 层，仍用 <code>--weight library_sft</code>。这条路线能检查数据和训练流程。只见过几十条天气短句的模型很难学会通用对话，验收时要把跑通程序与答对新问题分开记录。</p>
+<p><strong>本课实测路线接着第39课做。</strong> 天气实验产出的文件是 <code>out/weather_lab_128.pth</code>。只有这份权重时，微调命令改用 <code>--from_weight weather_lab --hidden_size 128 --num_hidden_layers 2</code>，保留输出前缀 <code>library_sft</code>。相应地检查 <code>out/library_sft_128.pth</code>，推理命令也改为 128 维、2 层，仍用 <code>--weight library_sft</code>。这条路线能检查数据和训练流程。只见过几十条天气短句的模型很难学会通用对话，验收时要把跑通程序与答对新问题分开记录。</p>
 </aside>
 <p>每份公告派生开门、闭馆两道题，部分公告故意缺少开门时间，以检验是否根据材料而非记忆常见数字作答。通用聊天训练仍需覆盖更多话题、轮次与表达。</p>
 <figure><img src="../assets/images/expanded-34.svg" alt="分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收" /><figcaption><span class="figure-no">图 46-01</span>分别检查记忆、换问法与新材料。96 条示范，核对训练样本，更新并保存，陌生公告验收</figcaption></figure>
@@ -109,6 +109,148 @@
 | 新馆周六 9 点开门，18 点闭馆。周六几点开门？ | 9 | 只改一个事实 |
 | 湖畔馆周六 17 点闭馆。周六几点开门？ | 未知 | 拒绝拿闭馆时间填空 |
 | 湖畔馆星期六营业到 16 点。几点闭馆？ | 16 | 换一种表达 |</p>
+<h2 id="s-b4d9ca57f4">实测：两组官方 SFT 训练，为什么只有损失下降还不够？<a class="anchor" href="#s-b4d9ca57f4" aria-label="本节链接">#</a></h2>
+<p>为了能完整复现，我们实际使用第39课训练好的 128 维、2 层天气模型，从同一份 <code>weather_lab_128.pth</code> 开始。按上文真实 SFTDataset 检查96条问答，将 max_length 从256调整为128；所有记录仍然含有效回答和 EOS，单条监督目标数实测为3至9，包含随机保留的空思考区块。</p>
+<p>先使用教材起步学习率及训练次数运行，再另取名字，尝试更强的训练预算作为对照。两个模型均从同一基座出发，不在第一份微调权重上继续训练。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">trainer</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">train_full_sft.py</span> <span class="code-token">--device</span> <span class="code-token">cpu</span> <span class="code-token">--hidden_size</span> <span class="code-token">128</span> <span class="code-token">--num_hidden_layers</span> <span class="code-token">2</span> <span class="code-token">--use_moe</span> <span class="code-token">0</span> <span class="code-token">--from_weight</span> <span class="code-token">weather_lab</span> <span class="code-token">--data_path</span> <span class="code-token">../dataset/library_sft.jsonl</span> <span class="code-token">--max_seq_len</span> <span class="code-token">128</span> <span class="code-token">--batch_size</span> <span class="code-token">4</span> <span class="code-token">--accumulation_steps</span> <span class="code-token">1</span> <span class="code-token">--epochs</span> <span class="code-token">2</span> <span class="code-token">--learning_rate</span> <span class="code-token">0.00001</span> <span class="code-token">--num_workers</span> <span class="code-token">0</span> <span class="code-token">--log_interval</span> <span class="code-token">4</span> <span class="code-token">--save_interval</span> <span class="code-token">24</span> <span class="code-token">--save_weight</span> <span class="code-token">library_sft</span> <span class="code-token">--from_resume</span> <span class="code-token">0</span> <span class="code-token">--seed</span> <span class="code-token">42</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">train_full_sft.py</span> <span class="code-token">--device</span> <span class="code-token">cpu</span> <span class="code-token">--hidden_size</span> <span class="code-token">128</span> <span class="code-token">--num_hidden_layers</span> <span class="code-token">2</span> <span class="code-token">--use_moe</span> <span class="code-token">0</span> <span class="code-token">--from_weight</span> <span class="code-token">weather_lab</span> <span class="code-token">--data_path</span> <span class="code-token">../dataset/library_sft.jsonl</span> <span class="code-token">--max_seq_len</span> <span class="code-token">128</span> <span class="code-token">--batch_size</span> <span class="code-token">8</span> <span class="code-token">--accumulation_steps</span> <span class="code-token">1</span> <span class="code-token">--epochs</span> <span class="code-token">12</span> <span class="code-token">--learning_rate</span> <span class="code-token">0.001</span> <span class="code-token">--num_workers</span> <span class="code-token">0</span> <span class="code-token">--log_interval</span> <span class="code-token">12</span> <span class="code-token">--save_interval</span> <span class="code-token">24</span> <span class="code-token">--save_weight</span> <span class="code-token">library_sft_stronger</span> <span class="code-token">--from_resume</span> <span class="code-token">0</span> <span class="code-token">--seed</span> <span class="code-token">42</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">..</span></span>
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>CPU实测方案</th>
+<th align="right">更新次数</th>
+<th align="right">最后一个微批的损失</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起步（2轮、LR 1e−5）</td>
+<td align="right">48</td>
+<td align="right">7.9650</td>
+</tr>
+<tr>
+<td>更大训练预算（12轮、LR 1e−3）</td>
+<td align="right">144</td>
+<td align="right">0.3521</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个实验都真实保存并重新加载成功；因为这两组同时改变了批大小、训练轮次和学习率，它们只是对照<strong>两套教学配置</strong>，不能据此断言单独提高学习率就可以达到相同效果。更不能拿最后一个微批的 loss 判断模型已具备理解能力。</p>
+<h3 id="s-6eaddac915">用相同的陌生公告、编码与生成策略实测<a class="anchor" href="#s-6eaddac915" aria-label="本节链接">#</a></h3>
+<p>选择上表4条陌生测试题及1条已经看过的训练题。对于三份权重，使用同一个经过编码的验证批次计算 NLL，并用同一聊天模板的逐题前缀、贪心生成比较实际输出。EOS 单独记录，防止把空回答和正常结束混为一谈。将以下程序保存为 <code>check_sft_result.py</code>，在根目录运行。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json,</span> <span class="code-token">random,</span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tempfile</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">TemporaryDirectory</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">dataset.lm_dataset</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">SFTDataset</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindConfig,</span> <span class="code-token">MiniMindForCausalLM</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">cfg</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(hidden_size=<span class="hljs-number">128</span>,</span> <span class="code-token">num_hidden_layers=<span class="hljs-number">2</span>)</span></span>
+<span class="code-line"><span class="code-token">cases</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;train&quot;</span>,<span class="hljs-string">&quot;公告：北馆周六7点开门，16点闭馆。\n周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;7&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;unseen&quot;</span>,<span class="hljs-string">&quot;公告：新馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">8</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门，18</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。\n周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;8&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;unseen&quot;</span>,<span class="hljs-string">&quot;公告：新馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">9</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门，18</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。\n周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;9&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;unseen&quot;</span>,<span class="hljs-string">&quot;公告：湖畔馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">17</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。\n周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;未知&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;unseen&quot;</span>,<span class="hljs-string">&quot;公告：湖畔馆星期六营业到</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">16</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点。\n几点闭馆？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;16&quot;</span>)]</span></span>
+<span class="code-line"><span class="code-token">random.seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">TemporaryDirectory()</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">tmp:</span></span>
+<span class="code-line">    <span class="code-token">path</span> <span class="code-token">=</span> <span class="code-token">Path(tmp)/<span class="hljs-string">&quot;valid.jsonl&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">path.write_text(<span class="hljs-string">&quot;&quot;</span>.join(json.dumps({<span class="hljs-string">&quot;conversations&quot;</span>:[</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:s},{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;assistant&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:y}]},</span></span>
+<span class="code-line">        <span class="code-token">ensure_ascii=<span class="hljs-literal">False</span>)+<span class="hljs-string">&quot;\n&quot;</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">kind,s,y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">cases</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">kind==<span class="hljs-string">&quot;unseen&quot;</span>),</span></span>
+<span class="code-line">        <span class="code-token">encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">ds</span> <span class="code-token">=</span> <span class="code-token">SFTDataset(<span class="hljs-built_in">str</span>(path),</span> <span class="code-token">tok,</span> <span class="code-token">max_length=<span class="hljs-number">128</span>)</span></span>
+<span class="code-line">    <span class="code-token">pair</span> <span class="code-token">=</span> <span class="code-token">[ds[i]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(ds))]</span></span>
+<span class="code-line">    <span class="code-token">xs</span> <span class="code-token">=</span> <span class="code-token">torch.stack([a</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">a,b</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">pair])</span></span>
+<span class="code-line">    <span class="code-token">ys</span> <span class="code-token">=</span> <span class="code-token">torch.stack([b</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">a,b</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">pair])</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;fixed</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">valid</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">tokens&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">int</span>((ys[:,<span class="hljs-number">1</span>:]!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>()))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">weight</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-string">&quot;weather_lab&quot;</span>,<span class="hljs-string">&quot;library_sft&quot;</span>,<span class="hljs-string">&quot;library_sft_stronger&quot;</span>):</span></span>
+<span class="code-line">    <span class="code-token">m</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(cfg).<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line">    <span class="code-token">m.load_state_dict(torch.load(<span class="hljs-string">f&quot;out/</span><span class="hljs-string"><span class="hljs-subst">{weight}</span></span><span class="hljs-string">_128.pth&quot;</span>,</span></span>
+<span class="code-line">                   <span class="code-token">map_location=<span class="hljs-string">&quot;cpu&quot;</span>,weights_only=<span class="hljs-literal">True</span>),</span> <span class="code-token">strict=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(weight,</span> <span class="code-token"><span class="hljs-string">&quot;valid</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">NLL&quot;</span>,</span> <span class="code-token">m(xs,</span> <span class="code-token">labels=ys).loss.item())</span></span>
+<span class="code-line">    <span class="code-token">exact</span> <span class="code-token">=</span> <span class="code-token">eos_count</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">kind,s,y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">cases:</span></span>
+<span class="code-line">        <span class="code-token">text</span> <span class="code-token">=</span> <span class="code-token">tok.apply_chat_template([{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:s}],</span></span>
+<span class="code-line">            <span class="code-token">tokenize=<span class="hljs-literal">False</span>,add_generation_prompt=<span class="hljs-literal">True</span>,open_thinking=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line">        <span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([tok.encode(text,add_special_tokens=<span class="hljs-literal">False</span>)])</span></span>
+<span class="code-line">        <span class="code-token">g</span> <span class="code-token">=</span> <span class="code-token">m.generate(x,do_sample=<span class="hljs-literal">False</span>,max_new_tokens=<span class="hljs-number">32</span>,</span></span>
+<span class="code-line">                       <span class="code-token">eos_token_id=tok.eos_token_id)</span></span>
+<span class="code-line">        <span class="code-token">new</span> <span class="code-token">=</span> <span class="code-token">g[<span class="hljs-number">0</span>,x.shape[<span class="hljs-number">1</span>]:]</span></span>
+<span class="code-line">        <span class="code-token">eos</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">bool</span>((new==tok.eos_token_id).<span class="hljs-built_in">any</span>())</span></span>
+<span class="code-line">        <span class="code-token">raw</span> <span class="code-token">=</span> <span class="code-token">tok.decode(new.tolist(),skip_special_tokens=<span class="hljs-literal">True</span>).strip()</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(kind,<span class="hljs-built_in">repr</span>(y),<span class="hljs-built_in">repr</span>(raw),<span class="hljs-string">&quot;EOS&quot;</span>,eos)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">kind==<span class="hljs-string">&quot;unseen&quot;</span>:</span></span>
+<span class="code-line">            <span class="code-token">exact</span> <span class="code-token">+=</span> <span class="code-token">raw</span> <span class="code-token">==</span> <span class="code-token">y</span></span>
+<span class="code-line">            <span class="code-token">eos_count</span> <span class="code-token">+=</span> <span class="code-token">eos</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;exact&quot;</span>,exact,<span class="hljs-string">&quot;EOS&quot;</span>,eos_count,<span class="hljs-string">&quot;out</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">of</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">4&quot;</span>)</span></span>
+</code></pre></div>
+<p>固定验证批次共24个有效目标。CPU 真实结果：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>权重</th>
+<th align="right">验证 NLL</th>
+<th align="right">陌生题准确输出</th>
+<th align="right">陌生题出现EOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>天气预训练</td>
+<td align="right">8.6227</td>
+<td align="right">0/4</td>
+<td align="right">0/4</td>
+</tr>
+<tr>
+<td>起步 SFT</td>
+<td align="right">8.0092</td>
+<td align="right">0/4</td>
+<td align="right">4/4</td>
+</tr>
+<tr>
+<td>更大预算 SFT</td>
+<td align="right">0.6908</td>
+<td align="right">1/4</td>
+<td align="right">4/4</td>
+</tr>
+</tbody>
+</table></div>
+<p>基座不断生成重复天气片段与标点；起步 SFT 的四个输出实际上都是空字符串，模型直接生成 EOS。更大预算 SFT 已能在一条见过的训练题中输出正确的 7，并且四个未见问题都输出符合格式的短答案，但问题事实仍不可靠：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>陌生题期望</th>
+<th>更大预算的真实生成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>未知</td>
+</tr>
+<tr>
+<td>9</td>
+<td>未知</td>
+</tr>
+<tr>
+<td>未知</td>
+<td>7</td>
+</tr>
+<tr>
+<td>16</td>
+<td>16</td>
+</tr>
+</tbody>
+</table></div>
+<p>这是一个很重要的失败案例：即便 SFT 已明显降低损失、学会数字/未知的回答格式和停止行为，也不等于学会根据材料提取事实。这个基座只经过56条天气句子的微型预训练，本次实验证明训练管线能跑通和短答格式可以学到，<strong>并没有获得可靠的对话模型</strong>。</p>
+<p>对于真实目标，建议从能力足够的基础模型或更充分的预训练语料开始，而不是只增加这96条重复结构的训练轮次。然后使用独立验证集分别检查材料利用、格式、结束行为以及原有语言能力；不要将这四条诊断题重复训练后再报告为新题成绩。</p>
 <h2 id="s-a1e5bfaf62">检查模型能否回答陌生问题<a class="anchor" href="#s-a1e5bfaf62" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/eval_llm.py"><code>eval_llm.py</code></a> 默认会采样，流式显示还会跳过特殊标记。看到一行正确文字，无法证明模型主动产生了结束编号。可以临时在生成后检查新增编号，记录是否出现 <code>eos_token_id</code>，或只是触及长度上限。要稳定复测，给同一批提示使用贪心生成，并让不同权重读取相同的模板前缀。</p>
 <p>按实际结果选择下一步：</p>
