@@ -110,6 +110,9 @@ M347 1759 V0 H263 V1759 v2400 v1759 h84z"/></svg></span></span></span><span clas
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">[0.8, 0.1, 0.6]
 </code></pre></div>
 <p>各坐标共同构成分布式表示，不能预设某个坐标固定表示情感、动物等单一概念。较高维度提供更多可学习参数和表达空间，同时增加计算与存储开销，效果并非随宽度无限提升。</p>
+<p>例如在一个教学词表中，「猫」「键盘」「狗」的编号分别为 1、2、90。编号靠近不代表语义相似；它们可以在训练后的向量空间呈现完全不同的位置关系。</p>
+<figure><img src="../assets/images/concept-10-embedding-space.svg" alt="人为构造的二维表示：编号相近的词元不一定在特征空间相近" /><figcaption><span class="figure-no">图 10-02</span>人为构造的二维表示：编号相近的词元不一定在特征空间相近</figcaption></figure>
+<p>图中坐标只是示意。真实 Embedding 的维度通常远高于 2，相似程度也取决于所使用的表示、距离度量和上下文，不能把图上的位置理解成固定的语义坐标。</p>
 <h3 id="s-57720f63ad">用 MNIST 做个类比<a class="anchor" href="#s-57720f63ad" aria-label="本节链接">#</a></h3>
 <p>MNIST 将像素构成的数值向量经线性层投影，而语言模型的 Embedding 根据 ID 直接查表。</p>
 <div class="code-box"><div class="code-label"><span>text</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-text">784 个像素

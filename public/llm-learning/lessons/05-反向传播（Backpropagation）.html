@@ -52,6 +52,7 @@
 </tbody>
 </table></div>
 <p>注意：反向传播不是重新计算一次预测，而是利用前向计算建立的依赖关系，逐层计算梯度。</p>
+<p>第二课只训练非线性模型的输出层时，两个 ReLU 特征是固定的；若还要让转折位置随数据学习，就必须调整其上游权重、偏置。最终损失怎样影响这些原本不直接产生预测的参数？这正是计算图和链式法则解决的问题。</p>
 <h2 id="s-ed1a0303e2"><strong>二、什么是计算图？</strong><a class="anchor" href="#s-ed1a0303e2" aria-label="本节链接">#</a></h2>
 <p>先看一个简单的计算：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">z=xw+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>

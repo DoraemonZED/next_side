@@ -27,6 +27,7 @@
       <h1>Next Token Prediction 与 Cross Entropy</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 34 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="34"><p>两次预测都将正确词元排第一，但其概率分别为 90% 和 40%。准确率相同，交叉熵不同；它利用概率而非只看对错。</p>
+<p>回想第一课的拟合：回归学习输出数值，语言模型学习的是在给定前缀条件下各个候选词元的概率分布。训练数据提供实际出现的下一词元；交叉熵用于提高模型分配给这些真实目标的概率，而不是让预测的词元编号与真实编号的数值差尽量小。</p>
 <h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
 <p>对齐 logits 与 labels，手算交叉熵与忽略位置。</p>
 <blockquote>

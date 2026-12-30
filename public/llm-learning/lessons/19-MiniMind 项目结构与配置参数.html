@@ -164,19 +164,8 @@ pip install <span class="hljs-literal">-r</span> requirements.txt
 <p>职责上类比 Spring Boot：<code>model/</code> 是核心业务模块，<code>trainer/</code> 组织训练流程，<code>dataset/</code> 处理数据。</p>
 <h2 id="s-1846b3f60c">四、整个项目是如何协作的？<a class="anchor" href="#s-1846b3f60c" aria-label="本节链接">#</a></h2>
 <p>以预训练为例：</p>
-<p><strong>train_pretrain.py</strong></p>
-<p>训练程序入口</p>
-<figure><img src="../assets/images/db560fe40e78ee6f565c.svg" alt="本课示意图 1" /><figcaption><span class="figure-no">图 19-01</span>本课示意图 1</figcaption></figure>
-<p><strong>Config</strong></p>
-<p>模型配置</p>
-<p><strong>Model</strong></p>
-<p>神经网络</p>
-<p><strong>Dataset</strong></p>
-<p>训练数据</p>
-<figure><img src="../assets/images/be5cc351b1807f1c0ec2.svg" alt="本课示意图 2" /><figcaption><span class="figure-no">图 19-02</span>本课示意图 2</figcaption></figure>
-<p><strong>Training Loop</strong></p>
-<p>前向传播 → Loss → 反向传播 → 参数更新</p>
-<p><strong>模型权重 .pth</strong></p>
+<figure><img src="../assets/images/concept-19-project-training.svg" alt="预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重" /><figcaption><span class="figure-no">图 19-01</span>预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重</figcaption></figure>
+<p>第一课的简化训练循环对应项目中的共同结构：Config 定义模型规模，Dataset 提供输入和标签，Model 前向计算，Trainer 计算 Loss、反传并更新参数，最终保存 .pth 权重。</p>
 <p>训练程序首先读取配置，根据配置创建神经网络，然后加载数据，最后进入训练循环。</p>
 <p>核心逻辑可以抽象成下面几行代码：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">config = MiniMindConfig()
@@ -260,7 +249,7 @@ optimizer = torch.optim.AdamW(model.parameters())
 </tbody>
 </table></div>
 <h3 id="s-6208e73a4d">类之间的关系<a class="anchor" href="#s-6208e73a4d" aria-label="本节链接">#</a></h3>
-<figure><img src="../assets/images/c007ac928bf7e2f4e7ca.svg" alt="本课示意图 3" /><figcaption><span class="figure-no">图 19-03</span>本课示意图 3</figcaption></figure>
+<figure><img src="../assets/images/c007ac928bf7e2f4e7ca.svg" alt="本课示意图 2" /><figcaption><span class="figure-no">图 19-02</span>本课示意图 2</figcaption></figure>
 <p>主要类的包含关系，省略了部分归一化、缓存及 MoE 组件。</p>
 <p>区分两个类：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">MiniMindModel
@@ -398,7 +387,7 @@ Block 8 输出：  [1, 5, 1024]
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1024</mn><mo>×</mo><mn>1024</mn><mo>=</mo><mn>1048576</mn></mrow><annotation encoding="application/x-tex">1024\times1024=1048576</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1024</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1024</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1048576</span></span></span></span></span>
 <p>参数量变成原来的 4 倍。</p>
 <p><strong>单个方形投影矩阵的参数量</strong></p>
-<figure><img src="../assets/images/8290293580fc3cfc3edd.svg" alt="本课示意图 4" /><figcaption><span class="figure-no">图 19-04</span>本课示意图 4</figcaption></figure>
+<figure><img src="../assets/images/8290293580fc3cfc3edd.svg" alt="本课示意图 3" /><figcaption><span class="figure-no">图 19-03</span>本课示意图 3</figcaption></figure>
 <p>这也是为什么增大模型宽度会显著增加训练成本。</p>
 <h2 id="s-34d4d9c040">八、num_hidden_layers：模型深度<a class="anchor" href="#s-34d4d9c040" aria-label="本节链接">#</a></h2>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">num_hidden_layers = <span class="hljs-number">8</span>
@@ -449,7 +438,7 @@ K：4 个 Head
 V：4 个 Head
 </code></pre></div>
 <p>每两个 Q Head 共享一组 K、V Head。</p>
-<figure><img src="../assets/images/7656775206ece0cdcf22.svg" alt="本课示意图 5" /><figcaption><span class="figure-no">图 19-05</span>本课示意图 5</figcaption></figure>
+<figure><img src="../assets/images/7656775206ece0cdcf22.svg" alt="本课示意图 4" /><figcaption><span class="figure-no">图 19-04</span>本课示意图 4</figcaption></figure>
 <p>KV 方块代表一组 K Head 和 V Head。</p>
 <h3 id="s-00a116d91b">为什么要这么做？<a class="anchor" href="#s-00a116d91b" aria-label="本节链接">#</a></h3>
 <p>主要是为了减少 K、V 投影参数，以及推理时 KV Cache 的显存占用。</p>
@@ -563,7 +552,7 @@ lm_head = nn.Linear(<span class="hljs-number">512</span>, <span class="hljs-numb
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">lm_head.weight = embedding.weight
 </code></pre></div>
 <p>两个模块使用同一个参数对象，而不是各自维护一个独立矩阵。</p>
-<figure><img src="../assets/images/f161be13ec717e8f1ae6.svg" alt="本课示意图 6" /><figcaption><span class="figure-no">图 19-06</span>本课示意图 6</figcaption></figure>
+<figure><img src="../assets/images/f161be13ec717e8f1ae6.svg" alt="本课示意图 5" /><figcaption><span class="figure-no">图 19-05</span>本课示意图 5</figcaption></figure>
 <p>如果不共享：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>512</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>6553600</mn></mrow><annotation encoding="application/x-tex">6400\times512\times2=6553600</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6553600</span></span></span></span></span>
 <p>如果共享：</p>
@@ -638,7 +627,7 @@ tie_word_embeddings = <span class="hljs-literal">True</span>
 <p>这是基于上述明确配置的估算，不是所有 MiniMind 版本的固定参数量。</p>
 <p>模型参数构成</p>
 <p><strong>30.03M</strong></p>
-<figure><img src="../assets/images/5cdb49ac4e18b81ea0f9.svg" alt="本课示意图 7" /><figcaption><span class="figure-no">图 19-07</span>本课示意图 7</figcaption></figure>
+<figure><img src="../assets/images/5cdb49ac4e18b81ea0f9.svg" alt="本课示意图 6" /><figcaption><span class="figure-no">图 19-06</span>本课示意图 6</figcaption></figure>
 <p>FFN</p>
 <p>68.1%</p>
 <p>Attention 投影</p>

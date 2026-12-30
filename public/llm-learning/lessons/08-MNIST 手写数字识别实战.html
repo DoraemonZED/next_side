@@ -62,6 +62,7 @@ M347 1759 V0 H263 V1759 v1800 v1759 h84z"/></svg></span></span></span><span clas
 <li>0～1 之间表示不同灰度。</li>
 </ul>
 <p>模型的原始输入是像素亮度，而数字 7 等类别由标签提供。</p>
+<p>房价回归用一个面积数值预测一个连续价格；MNIST 把 784 个像素作为输入，学习十个类别的分数，再由概率分布选择类别。两者都在逼近输入与输出之间的关系，只是输入结构、输出形式和损失函数不同。</p>
 <h2 id="s-c2a3551a3c">二、准备 Python 环境<a class="anchor" href="#s-c2a3551a3c" aria-label="本节链接">#</a></h2>
 <p>实验需要 Python 和 PyTorch，可在 CPU 上运行。环境配置命令以 Windows PowerShell 为示例；如使用 NVIDIA GPU，还需安装相应驱动及支持 CUDA 的 PyTorch。</p>
 <p>建议新建一个目录：</p>

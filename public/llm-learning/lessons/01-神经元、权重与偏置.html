@@ -19,7 +19,7 @@
 </div><div id="progress"></div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-83a2242107"><span class="num">01</span><span>1. 一个神经元的结构</span></a><a class="" href="#s-63ab29d78a"><span class="num">02</span><span>2. 实际计算一次</span></a><a class="" href="#s-dfb803e718"><span class="num">03</span><span>3. 损失函数：量化预测误差</span></a><a class="" href="#s-6c56267f3b"><span class="num">04</span><span>4. 求导：找到参数应该调整的方向</span></a><a class="" href="#s-b76ac09727"><span class="num">05</span><span>5. 梯度下降：调整参数</span></a><a class="" href="#s-b7bd8d4e7f"><span class="num">06</span><span>6. 实验：用 Python 实现</span></a><a class="" href="#s-55daf16d75"><span class="num">07</span><span>7. 课后思考题</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-83a2242107"><span class="num">01</span><span>1. 一个神经元的结构</span></a><a class="" href="#s-63ab29d78a"><span class="num">02</span><span>2. 实际计算一次</span></a><a class="" href="#s-dfb803e718"><span class="num">03</span><span>3. 损失函数：量化预测误差</span></a><a class="" href="#s-6c56267f3b"><span class="num">04</span><span>4. 求导：找到参数应该调整的方向</span></a><a class="" href="#s-b76ac09727"><span class="num">05</span><span>5. 梯度下降：调整参数</span></a><a class="" href="#s-b7bd8d4e7f"><span class="num">06</span><span>6. 实验：用 Python 实现</span></a><a class="sub" href="#s-a6111d5438"><span>从一个样本扩展到六个样本</span></a><a class="" href="#s-55daf16d75"><span class="num">07</span><span>7. 课后思考题</span></a></nav>
     <div class="stage-list"><div class="label">神经网络基础 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a class="active" aria-current="page" href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="num">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="num">02</span><span>激活函数</span></a><a href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="num">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="num">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="num">05</span><span>反向传播（Backpropagation）</span></a><a href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="num">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="num">07</span><span>多层神经网络（MLP）</span></a><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="num">08</span><span>MNIST 手写数字识别实战</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -27,11 +27,38 @@
       <h1>神经元、权重与偏置</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 01 / 63 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="01">
-<p>自回归大语言模型生成文本时，根据已有的词元（Token）预测下一个词元，再把生成结果加入上下文继续预测。这个预测过程由多层神经网络共同完成，各层利用可训练的参数进行数值计算。要理解模型如何从数据学会预测，可以先把问题缩小到一个神经元。</p>
-<p>假设要根据房屋面积预测房价。可以人工指定每平方米的价格，也可以先定义一个含有待定参数的计算式，再用已有的面积与成交价数据学习这些参数，让预测逐渐接近真实价格。一个神经元便可以构成最简单的预测模型。</p>
+<p>许多学习问题都可以写成输入与输出之间的映射。例如根据房屋面积预测房价、根据像素识别数字、根据前面的文字预测下一个词元（Token）。最后一种正是自回归大语言模型的基础：它输出候选词元的概率分布，根据分布生成一个词元，再将其加入上下文继续预测。</p>
+<p>如果知道输入与输出之间的准确规律，可以直接编写函数；但实际数据的关系往往复杂，也可能受未知因素和噪声影响。我们通常只知道一些输入和对应的观察结果。机器学习的思路是选择一种带有待定参数的函数形式，用数据调整参数，使它尽可能逼近要学习的关系，这就是<strong>函数逼近（Function Approximation）</strong>。</p>
+<p>以房价为例，设输入 x 表示面积（50 平方米为一个单位），输出 y 表示成交价（100 万元为一个单位）。以下六组是模拟教学数据，不代表实际市场：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="right">x（面积单位）</th>
+<th align="right">1</th>
+<th align="right">2</th>
+<th align="right">3</th>
+<th align="right">4</th>
+<th align="right">5</th>
+<th align="right">6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">y（价格单位）</td>
+<td align="right">2.1</td>
+<td align="right">3.0</td>
+<td align="right">3.8</td>
+<td align="right">6.1</td>
+<td align="right">7.9</td>
+<td align="right">10.1</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/concept-01-scatter.svg" alt="六个观测样本与未训练的初始直线；x=2 处预测误差为 1.9" /><figcaption><span class="figure-no">图 01-01</span>六个观测样本与未训练的初始直线；x=2 处预测误差为 1.9</figcaption></figure>
+<p>每个点代表一条样本。虽然这些点不完全在同一条直线上，但面积增大时，价格整体上升。先试着用最简单的直线模型来描述这种趋势：调整斜率和截距，让直线整体更接近数据。一个神经元就足以实现这个最小模型。</p>
 <h2 id="s-83a2242107">1. 一个神经元的结构<a class="anchor" href="#s-83a2242107" aria-label="本节链接">#</a></h2>
 <p>设输入 x 为房屋面积，输出为预测房价。最简单的做法是让面积乘以一个系数，再加上一个常数；这个系数和常数分别叫权重和偏置。更一般的神经元还可以用激活函数变换计算结果。</p>
-<figure><img src="../assets/images/lesson-01-1.svg" alt="计算单个神经元的输入、权重、偏置与输出" /><figcaption><span class="figure-no">图 01-01</span>计算单个神经元的输入、权重、偏置与输出</figcaption></figure>
+<figure><img src="../assets/images/lesson-01-1.svg" alt="计算单个神经元的输入、权重、偏置与输出" /><figcaption><span class="figure-no">图 01-02</span>计算单个神经元的输入、权重、偏置与输出</figcaption></figure>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat y=f(xw+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span>
 <p>各符号的含义：</p>
 <div class="table-wrap"><table>
@@ -72,7 +99,7 @@
 </table></div>
 <p>训练时更新的是权重 w 和偏置 b；输入 x 由样本提供，并不是模型参数。</p>
 <h2 id="s-63ab29d78a">2. 实际计算一次<a class="anchor" href="#s-63ab29d78a" aria-label="本节链接">#</a></h2>
-<p>为便于手算，将面积与房价换成简化的数值单位，例如 50 平方米记作 1 个面积单位，100 万元记作 1 个价格单位。现有一套 100 平方米、成交价 300 万元的教学样本，先任意给权重与偏置设定初值：</p>
+<p>先取图中的第二个样本（x=2，y=3.0，即 100 平方米、成交价 300 万元）。图中初始直线的权重与偏置是任意指定的，还没有从数据中学习：</p>
 <div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">x = <span class="hljs-number">2.0</span>
 w = <span class="hljs-number">0.5</span>
 b = <span class="hljs-number">0.1</span>
@@ -144,8 +171,9 @@ b = <span class="hljs-number">0.1</span>
 </tbody>
 </table></div>
 <p>目标值为 3.0。一次参数更新使预测更接近标注值。将上述步骤连起来，就是神经网络的基本训练循环。</p>
-<figure><img src="../assets/images/p01-learning-flow.svg" alt="神经网络训练的最小流程" /><figcaption><span class="figure-no">图 01-02</span>神经网络训练的最小流程</figcaption></figure>
+<figure><img src="../assets/images/p01-learning-flow.svg" alt="神经网络训练的最小流程" /><figcaption><span class="figure-no">图 01-03</span>神经网络训练的最小流程</figcaption></figure>
 <p>训练使用许多不同样本反复执行这个循环。这里只用一个样本验证更新过程；它不足以唯一确定权重与偏置，也不能检验对新房屋的预测能力。</p>
+<p>对于直线模型，改变 w 相当于改变斜率，改变 b 相当于上下移动直线；训练的实质是寻找合适的参数，而不是修改 Python 中的计算规则。</p>
 <hr />
 <h2 id="s-b7bd8d4e7f">6. 实验：用 Python 实现<a class="anchor" href="#s-b7bd8d4e7f" aria-label="本节链接">#</a></h2>
 <p>以下使用纯 Python 实现前向计算、梯度和参数更新。</p>
@@ -181,6 +209,27 @@ lr = <span class="hljs-number">0.1</span>
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;最终参数:&quot;</span>, w, b)
 </code></pre></div>
 <p>在此例给定的学习率下，损失随迭代降低，预测趋近 3。</p>
+<h3 id="s-a6111d5438">从一个样本扩展到六个样本<a class="anchor" href="#s-a6111d5438" aria-label="本节链接">#</a></h3>
+<p>上面的单样本实验用于理解每一步。要拟合开头的六个点，应同时考虑它们各自的误差。定义平均的半平方损失，再将六条样本的梯度取平均：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false">(</mo><mi>w</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac{1}{2n}\sum_{i=1}^n(wx_i+b-y_i)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.9291em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
+<p>下面不用深度学习框架，只把单样本的计算推广为一批样本。每次先用旧参数计算所有误差，再统一更新两个参数。</p>
+<div class="code-box"><div class="code-label"><span>python</span><button class="copy-code" type="button">复制代码</button></div><pre><code class="language-python">xs = [<span class="hljs-number">1.</span>, <span class="hljs-number">2.</span>, <span class="hljs-number">3.</span>, <span class="hljs-number">4.</span>, <span class="hljs-number">5.</span>, <span class="hljs-number">6.</span>]
+ys = [<span class="hljs-number">2.1</span>, <span class="hljs-number">3.</span>, <span class="hljs-number">3.8</span>, <span class="hljs-number">6.1</span>, <span class="hljs-number">7.9</span>, <span class="hljs-number">10.1</span>]
+w, b, lr = <span class="hljs-number">0.5</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.04</span>
+
+<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2000</span>):
+    errors = [w * x + b - y <span class="hljs-keyword">for</span> x, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(xs, ys)]
+    dw = <span class="hljs-built_in">sum</span>(e * x <span class="hljs-keyword">for</span> e, x <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(errors, xs)) / <span class="hljs-built_in">len</span>(xs)
+    db = <span class="hljs-built_in">sum</span>(errors) / <span class="hljs-built_in">len</span>(xs)
+    w -= lr * dw
+    b -= lr * db
+
+mse = <span class="hljs-built_in">sum</span>((w*x+b-y)**<span class="hljs-number">2</span> <span class="hljs-keyword">for</span> x, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(xs, ys)) / <span class="hljs-built_in">len</span>(xs)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;w=<span class="hljs-subst">{w:<span class="hljs-number">.3</span>f}</span>, b=<span class="hljs-subst">{b:<span class="hljs-number">.3</span>f}</span>, MSE=<span class="hljs-subst">{mse:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre></div>
+<p>实际运行这段纯 Python 代码可得到 <code>w=1.629, b=-0.200, MSE=0.261</code>。MSE 是均方误差（不带 1/2 系数），第 3 课会完整讨论。</p>
+<figure><img src="../assets/images/concept-01-line-fit.svg" alt="同一批样本：训练前的直线与训练后拟合得到的直线" /><figcaption><span class="figure-no">图 01-04</span>同一批样本：训练前的直线与训练后拟合得到的直线</figcaption></figure>
+<p>训练确实让直线更接近六个数据点，却没有消除所有误差。部分误差来自观测噪声，部分来自模型只能表示直线的限制。如果数据的规律明显发生转折，改变 w、b 仍然只能得到另一条直线；这是下一课需要解决的问题。</p>
 <hr />
 <h2 id="s-55daf16d75">7. 课后思考题<a class="anchor" href="#s-55daf16d75" aria-label="本节链接">#</a></h2>
 <p>先独立作答，再核对参考答案。</p>
