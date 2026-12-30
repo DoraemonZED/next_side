@@ -174,7 +174,10 @@ def export(source, output):
                 for key, value in element.attrib.items():
                     if key.rsplit("}", 1)[-1] == "href" and not value.startswith("#"):
                         raise ValueError(f"Unexpected external SVG reference: {asset}")
-        target = output / asset
+        # Next.js trailingSlash redirects extensionless static paths; keep the
+        # license bytes public under a .txt filename rather than a redirect loop.
+        public_name = asset + ".txt" if asset == "assets/vendor/katex/LICENSE" else asset
+        target = output / public_name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
 
