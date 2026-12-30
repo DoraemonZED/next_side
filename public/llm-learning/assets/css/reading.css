@@ -158,3 +158,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .lesson .table-compact th,.lesson .table-compact td{padding:.85mm 2.5mm}
 .lesson .reading-box-compact{width:fit-content;max-width:100%;margin:.8em auto;padding:.55em .75em}
 .lesson .reading-box-compact .table-compact{margin:.32em 0 0}
+
+/* Tables are centered like equations and sized to their actual contents.
+   Deliberately wide/data-rich layouts can still use the whole paper column. */
+.lesson .table-wrap table{width:auto;max-width:100%;margin-inline:auto}
+.lesson .table-wide table{width:100%}

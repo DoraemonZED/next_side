@@ -46,7 +46,7 @@ y=W_d h.</annotation></semantics></math></span><span class="katex-html" aria-hid
 <p>第二个中间特征恰好被门控制为0。SiLU 的门不是0或1的硬开关，它是连续值，可以为负或大于1，因此不应把它理解成严格概率。两条分支分别算出特征值和门控值；相乘时，门控值决定特征是被缩小、放大还是变号。</p>
 <h2 id="s-7545a295d3">三、MiniMind 的张量形状与参数计算<a class="anchor" href="#s-7545a295d3" aria-label="本节链接">#</a></h2>
 <p>设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>512</mn><mo separator="true">,</mo><mi>I</mi><mo>=</mo><mn>1664</mn></mrow><annotation encoding="application/x-tex">C=512,I=1664</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">512</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1664</span></span></span></span>，输入 [2,4,512]。</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>步骤</th>

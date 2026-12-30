@@ -32,7 +32,7 @@
 <p>如果已经知道房价与面积的准确关系，直接写出计算公式即可。实际价格还受其他未知因素影响；手头通常只有一组面积和成交价。机器学习的做法是先选定一个函数，留下尚未确定的参数，再用样本逐步调整参数，使函数的输出尽量接近已知结果。这种做法称为<strong>函数逼近（Function Approximation）</strong>。</p>
 </section>
 <p>以房价为例，设输入 x 表示面积（50 平方米为一个单位），输出 y 表示成交价（100 万元为一个单位）。以下六组是模拟教学数据，不代表实际市场：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-wide"><table>
 <thead>
 <tr>
 <th align="right">x（面积单位）</th>
@@ -63,7 +63,7 @@
 <figure class="figure-compact" style="--figure-width:110mm"><img src="../assets/images/lesson-01-1.svg" alt="计算单个神经元的输入、权重、偏置与输出" /><figcaption><span class="figure-no">图 01-02</span>计算单个神经元的输入、权重、偏置与输出</figcaption></figure>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>w</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat y=f(xw+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span>
 <p>各符号的含义：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>符号</th>
@@ -128,7 +128,7 @@
 <p>以平方函数为例：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">y=x^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
 <p>当 x=2 时，y=4。让 x 略微增大，观察 y 的变化。Δx、Δy 分别表示输入和输出的改变量，Δy/Δx 是平均变化率。</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>新 x</th>
@@ -204,7 +204,7 @@
 <p>两个偏导数均为负，说明在当前位置，小幅增大任一参数可降低损失。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>可以直接用原损失公式验证。固定其他量，只让一个参数增加 0.001：</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>参数变化</th>
@@ -241,7 +241,7 @@
 <p>再预测一次：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mn>2</mn><mo>×</mo><mn>0.88</mn><mo>+</mo><mn>0.29</mn><mo>=</mo><mn>2.05</mn></mrow><annotation encoding="application/x-tex">\hat y=2\times0.88+0.29=2.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.29</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.05</span></span></span></span></span>
 <p><strong>一次更新前后的预测与损失</strong></p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>时刻</th>

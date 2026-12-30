@@ -32,7 +32,7 @@
 </section>
 <h2 id="s-9bbe864f31"><strong>一、先理解前向传播和反向传播</strong><a class="anchor" href="#s-9bbe864f31" aria-label="本节链接">#</a></h2>
 <p>两层串联网络的前向计算从输入 x 开始：第一层算出 z₁=xw₁+b₁，得到隐藏输出 h；第二层再计算 z₂=hw₂+b₂，最终得到预测值和损失。反向传播从 Loss 开始，先求 w₂、b₂ 的梯度，再根据前后层的依赖向 w₁、b₁ 传递。</p>
-<div class="table-wrap"><table>
+<div class="table-wrap table-compact"><table>
 <thead>
 <tr>
 <th>过程</th>
