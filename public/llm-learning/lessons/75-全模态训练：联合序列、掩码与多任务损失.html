@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-b8794f6e79"><span class="num">02</span><span>一、同一个回答为什么有九条序列？</span></a><a class="" href="#s-406e20c847"><span class="num">03</span><span>二、从 Parquet 到模型标签</span></a><a class="sub" href="#s-37f2ff6e91"><span>1. 文字标签</span></a><a class="sub" href="#s-4e5d438376"><span>2. 音频标签与延迟</span></a><a class="sub" href="#s-70816db85d"><span>3. 只移动一次</span></a><a class="" href="#s-a78daada06"><span class="num">04</span><span>三、从两种损失到一次反向传播</span></a><a class="" href="#s-47b1811294"><span class="num">05</span><span>四、标准库实验：复现移位与停止加权</span></a><a class="" href="#s-db9b40f0a7"><span class="num">06</span><span>五、哪些参数真正更新？</span></a><a class="" href="#s-6467506495"><span class="num">07</span><span>六、为什么训练顺序先语音输出、再语音输入、最后图像？</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-b8794f6e79"><span class="num">01</span><span>一、同一个回答为什么有九条序列？</span></a><a class="" href="#s-406e20c847"><span class="num">02</span><span>二、从 Parquet 到模型标签</span></a><a class="sub" href="#s-37f2ff6e91"><span>1. 文字标签</span></a><a class="sub" href="#s-4e5d438376"><span>2. 音频标签与延迟</span></a><a class="sub" href="#s-70816db85d"><span>3. 只移动一次</span></a><a class="" href="#s-a78daada06"><span class="num">03</span><span>三、从两种损失到一次反向传播</span></a><a class="" href="#s-47b1811294"><span class="num">04</span><span>四、标准库实验：复现移位与停止加权</span></a><a class="" href="#s-5b987f8f97"><span class="num">05</span><span>五、实测真实 OmniDataset 与联合反向传播</span></a><a class="" href="#s-2022ff0038"><span class="num">06</span><span>六、哪些参数真正更新？</span></a><a class="" href="#s-65eda20f9c"><span class="num">07</span><span>七、为什么训练顺序先语音输出、再语音输入、最后图像？</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a class="active" aria-current="page" href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -30,10 +30,8 @@
 <section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>模型既要答对“现在几点”，又要把答复说出来。文字正确、语音清楚、及时停止，是三个不同的学习目标。MiniMind-O 如何让文字与八路语音编码共享时间轴，却只在正确的位置计算损失？</p>
 </section>
-<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>读懂 OmniDataset 构造的九路输入与标签、Talker 的八个预测头，以及训练脚本如何在不同数据阶段更新参数。</p>
 <blockquote>
-<p>源码固定为 <a href="https://github.com/jingyaogong/minimind-o/tree/b5d1bc11ece8de17404cbc034c3e09718d0fecdf">MiniMind-O b5d1bc11ece8</a>。示例的张量和损失用于手算核验，不代表已运行正式训练。</p>
+<p>源码固定为 <a href="https://github.com/jingyaogong/minimind-o/tree/b5d1bc11ece8de17404cbc034c3e09718d0fecdf">MiniMind-O b5d1bc11ece8</a>。本课除了手算，也实际读取自制混合数据及运行真实模型的一次更新；未运行官方大规模训练。</p>
 </blockquote>
 <h2 id="s-b8794f6e79">一、同一个回答为什么有九条序列？<a class="anchor" href="#s-b8794f6e79" aria-label="本节链接">#</a></h2>
 <p>文字表达回答的语义；语音还需要音色、韵律和发音等信息。Mimi 把每帧声音表达为八个离散编号，不是八个字，也不是八段同时播放的音频。Thinker 预测文字，Talker 读取 Thinker 中间层状态和已有 codec 编号，生成八个预测分布。训练时把两类序列放在相同的模型时间轴上。</p>
@@ -239,7 +237,163 @@ L_i=\frac{\sum_t m_{i,t}w_{i,t}\ell_{i,t}}{\sum_t m_{i,t}+\varepsilon}.</annotat
 <span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;joint</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">loss:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(audio_loss</span> <span class="code-token">+</span> <span class="code-token">text_loss,</span> <span class="code-token"><span class="hljs-number">6</span>))</span></span>
 </code></pre></div>
 <p>预期 audio input shape 为 8×15，有效音频标签 24 个，audio loss 约 2.466667，文字损失约 0.458145，联合损失约 2.924812。把 N 减小，末尾通道的 STOP 可能被截掉；这时允许缺失的标签应在统计里暴露出来，而不是把它当作完整声音数据。</p>
-<h2 id="s-db9b40f0a7">五、哪些参数真正更新？<a class="anchor" href="#s-db9b40f0a7" aria-label="本节链接">#</a></h2>
+<h2 id="s-5b987f8f97">五、实测真实 OmniDataset 与联合反向传播<a class="anchor" href="#s-5b987f8f97" aria-label="本节链接">#</a></h2>
+<p>第74课已经得到真实 Mimi codes。现在用同一个合成语音答复与对应文字，构造一条文字提问 T2A、一条语音提问 A2A，再加一条仅图文回答 I2T。语音文件都是本人合成的普通语句，无需下载任何真实用户对话。三个任务的数据放在一个 Parquet；每条回答代码在数据文件中按时间优先展平，正是原版读取器要求的布局。</p>
+<p>模型目录已准备第64、72、74课三个公开编码器。在 MiniMind-O 根目录放入第74课的 <code>codec-speech.aiff</code>，再准备短的语音问题及第68课红色矩形 PNG（也可使用自己的相应图文材料）。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">macOS</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">仅写音频文件；问题与回答的文字须一致</span></span></span>
+<span class="code-line"><span class="code-token">say</span> <span class="code-token">-o</span> <span class="code-token">codec-question.aiff</span> <span class="code-token"><span class="hljs-string">&quot;When</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">does</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">the</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">library</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">open?&quot;</span></span></span>
+</code></pre></div>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">io,json</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch,soundfile</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">sf,librosa</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">pyarrow</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">pa</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">pyarrow.parquet</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">pq</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MimiModel</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">codec=MimiModel.from_pretrained(<span class="hljs-string">&quot;model/mimi&quot;</span>,</span></span>
+<span class="code-line">              <span class="code-token">local_files_only=<span class="hljs-literal">True</span>).<span class="hljs-built_in">float</span>().<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"><span class="code-token">w,sr=sf.read(<span class="hljs-string">&quot;codec-speech.aiff&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">w.ndim&gt;<span class="hljs-number">1</span>:w=w.mean(<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"><span class="code-token">w=librosa.resample(w.astype(<span class="hljs-string">&quot;float32&quot;</span>),orig_sr=sr,target_sr=<span class="hljs-number">24000</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.inference_mode():</span></span>
+<span class="code-line">    <span class="code-token">codes=codec.encode(torch.tensor(w)[<span class="hljs-literal">None</span>,<span class="hljs-literal">None</span>,:],</span></span>
+<span class="code-line">                       <span class="code-token">num_quantizers=<span class="hljs-number">8</span>).audio_codes</span></span>
+<span class="code-line"><span class="code-token">flat=codes[<span class="hljs-number">0</span>].transpose(<span class="hljs-number">0</span>,<span class="hljs-number">1</span>).reshape(-<span class="hljs-number">1</span>).tolist()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(flat)%<span class="hljs-number">8</span>==<span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(<span class="hljs-number">0</span>&lt;=c&lt;<span class="hljs-number">2048</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">c</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">flat)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">dialog</span>(<span class="hljs-params">q,a</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">json.dumps([<span class="hljs-built_in">dict</span>(role=<span class="hljs-string">&quot;user&quot;</span>,content=q),</span></span>
+<span class="code-line">                       <span class="code-token"><span class="hljs-built_in">dict</span>(role=<span class="hljs-string">&quot;assistant&quot;</span>,content=a)],ensure_ascii=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">q=<span class="hljs-string">&quot;When</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">does</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">the</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">library</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">open?&quot;</span></span></span>
+<span class="code-line"><span class="code-token">a=<span class="hljs-string">&quot;The</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">library</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">opens</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">at</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">seven.&quot;</span></span></span>
+<span class="code-line"><span class="code-token">speech=Path(<span class="hljs-string">&quot;codec-question.aiff&quot;</span>).read_bytes()</span></span>
+<span class="code-line"><span class="code-token">rows=[</span></span>
+<span class="code-line"> <span class="code-token"><span class="hljs-built_in">dict</span>(conversations=dialog(q,a),question_audios=[],</span></span>
+<span class="code-line">      <span class="code-token">answer_audios=[flat],image_bytes=[]),</span></span>
+<span class="code-line"> <span class="code-token"><span class="hljs-built_in">dict</span>(conversations=dialog(q,a),question_audios=[speech],</span></span>
+<span class="code-line">      <span class="code-token">answer_audios=[flat],image_bytes=[]),</span></span>
+<span class="code-line"> <span class="code-token"><span class="hljs-built_in">dict</span>(conversations=dialog(<span class="hljs-string">&quot;&lt;image&gt;\n矩形是什么颜色？&quot;</span>,<span class="hljs-string">&quot;红&quot;</span>),</span></span>
+<span class="code-line">      <span class="code-token">question_audios=[],answer_audios=[],image_bytes=[Path(<span class="hljs-string">&quot;color-red.png&quot;</span>).read_bytes()])]</span></span>
+<span class="code-line"><span class="code-token">dest=Path(<span class="hljs-string">&quot;dataset/study_omni.parquet&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">dest.exists()</span></span>
+<span class="code-line"><span class="code-token">pq.write_table(pa.Table.from_pylist(rows),dest)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;real</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">codec</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">frames&quot;</span>,codes.shape[-<span class="hljs-number">1</span>],<span class="hljs-string">&quot;rows&quot;</span>,<span class="hljs-built_in">len</span>(rows))</span></span>
+</code></pre></div>
+<p>下面使用真实 OmniDataset、官方 omni_collate_fn、原版小型模型（Thinker128维两层、Talker128维一层，随机初始化主体）及与训练入口相同的损失计算。首先关闭 scheduled_sampling，便于精确检查标签；然后执行一次更新并检查两个投影器的梯度。原版数据增强可能只保留文字、不注入语音；本次固定种子42确实得到零音频占位，但仍有音频特征。改用已验证种子1取得真实语音占位，用于检查声学梯度路径。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch,random,numpy</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">np</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch.nn.functional</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">F</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">dataset.omni_dataset</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">OmniDataset</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">trainer.train_sft_omni</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">omni_collate_fn</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_omni</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindOmni,OmniConfig</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">torch.manual_seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">cfg=OmniConfig(hidden_size=<span class="hljs-number">128</span>,num_hidden_layers=<span class="hljs-number">2</span>,</span></span>
+<span class="code-line">    <span class="code-token">talker_hidden_size=<span class="hljs-number">128</span>,num_talker_hidden_layers=<span class="hljs-number">1</span>,</span></span>
+<span class="code-line">    <span class="code-token">max_position_embeddings=<span class="hljs-number">256</span>)</span></span>
+<span class="code-line"><span class="code-token">m=MiniMindOmni(cfg).<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"><span class="code-token">m.vision_encoder.<span class="hljs-built_in">float</span>()</span></span>
+<span class="code-line"><span class="code-token">tok=AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>,local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">ds=OmniDataset(<span class="hljs-string">&quot;dataset/study_omni.parquet&quot;</span>,tok,</span></span>
+<span class="code-line">    <span class="code-token">audio_processor=m.audio_processor,vision_processor=m.vision_processor,</span></span>
+<span class="code-line">    <span class="code-token">max_length=<span class="hljs-number">160</span>,scheduled_sampling=<span class="hljs-number">0</span>)</span></span>
+<span class="code-line"><span class="code-token">random.seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">np.random.seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">int</span>((ds[<span class="hljs-number">1</span>][<span class="hljs-number">0</span>][<span class="hljs-number">8</span>]==<span class="hljs-number">16</span>).<span class="hljs-built_in">sum</span>())==<span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token">rows=[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>):</span></span>
+<span class="code-line">    <span class="code-token">seed=<span class="hljs-number">1</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">i==<span class="hljs-number">1</span></span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-number">42</span></span></span>
+<span class="code-line">    <span class="code-token">random.seed(seed)</span></span>
+<span class="code-line">    <span class="code-token">np.random.seed(seed)</span></span>
+<span class="code-line">    <span class="code-token">row=ds[i]</span></span>
+<span class="code-line">    <span class="code-token">x,y,z,_,n,_,_=row</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(i,x.shape,<span class="hljs-string">&quot;text&quot;</span>,<span class="hljs-built_in">int</span>((y!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>()),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-string">&quot;audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">per</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">stream&quot;</span>,(z!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>(<span class="hljs-number">1</span>).tolist(),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-string">&quot;stops&quot;</span>,<span class="hljs-built_in">int</span>((z==<span class="hljs-number">2050</span>).<span class="hljs-built_in">sum</span>()),<span class="hljs-string">&quot;audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">markers&quot;</span>,</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-built_in">int</span>((x[<span class="hljs-number">8</span>]==<span class="hljs-number">16</span>).<span class="hljs-built_in">sum</span>()),<span class="hljs-string">&quot;image</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">markers&quot;</span>,<span class="hljs-built_in">int</span>((x[<span class="hljs-number">8</span>]==<span class="hljs-number">12</span>).<span class="hljs-built_in">sum</span>()))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">i==<span class="hljs-number">2</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">(z!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">any</span>()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">(z==<span class="hljs-number">2050</span>).<span class="hljs-built_in">sum</span>()==<span class="hljs-number">8</span></span></span>
+<span class="code-line">        <span class="code-token">start=[<span class="hljs-built_in">int</span>(torch.nonzero(layer!=-<span class="hljs-number">100</span>)[<span class="hljs-number">0</span>])</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">layer</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">z]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">start==<span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(start[<span class="hljs-number">0</span>],start[<span class="hljs-number">0</span>]+<span class="hljs-number">8</span>))</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;first</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">label</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">positions&quot;</span>,start)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">i==<span class="hljs-number">1</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">int</span>((x[<span class="hljs-number">8</span>]==<span class="hljs-number">16</span>).<span class="hljs-built_in">sum</span>())==n</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">n&gt;<span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token">rows.append(row)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">x,y,z,aud,lens,px,spk=omni_collate_fn(rows)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">losses</span>():</span></span>
+<span class="code-line">    <span class="code-token">res=m(x,audio_inputs=aud,audio_lens=lens,</span></span>
+<span class="code-line">          <span class="code-token">pixel_values=px,spk_emb=spk)</span></span>
+<span class="code-line">    <span class="code-token">raw=F.cross_entropy(res.logits.flatten(<span class="hljs-number">0</span>,<span class="hljs-number">1</span>),y.flatten(),</span></span>
+<span class="code-line">                        <span class="code-token">reduction=<span class="hljs-string">&quot;none&quot;</span>,ignore_index=-<span class="hljs-number">100</span>)</span></span>
+<span class="code-line">    <span class="code-token">valid=y.flatten()!=-<span class="hljs-number">100</span></span></span>
+<span class="code-line">    <span class="code-token">text=raw[valid].<span class="hljs-built_in">sum</span>()/(valid.<span class="hljs-built_in">sum</span>()+<span class="hljs-number">1e-9</span>)</span></span>
+<span class="code-line">    <span class="code-token">audio=[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,logits</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(res.audio_logits):</span></span>
+<span class="code-line">        <span class="code-token">target=z[:,i].flatten()</span></span>
+<span class="code-line">        <span class="code-token">valid=target!=-<span class="hljs-number">100</span></span></span>
+<span class="code-line">        <span class="code-token">raw=F.cross_entropy(logits.flatten(<span class="hljs-number">0</span>,<span class="hljs-number">1</span>),target,</span></span>
+<span class="code-line">                            <span class="code-token">reduction=<span class="hljs-string">&quot;none&quot;</span>,ignore_index=-<span class="hljs-number">100</span>)</span></span>
+<span class="code-line">        <span class="code-token">audio.append((raw*valid*(<span class="hljs-number">1</span>+<span class="hljs-number">9</span>*(target==<span class="hljs-number">2050</span>))).<span class="hljs-built_in">sum</span>()/</span></span>
+<span class="code-line">                     <span class="code-token">(valid.<span class="hljs-built_in">sum</span>()+<span class="hljs-number">1e-9</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">text,<span class="hljs-built_in">sum</span>(audio)/<span class="hljs-number">8</span>,res.aux_loss</span></span>
+<span class="code-line"><span class="code-token">opt=torch.optim.AdamW(m.parameters(),lr=<span class="hljs-number">.001</span>)</span></span>
+<span class="code-line"><span class="code-token">t,a,aux=losses()</span></span>
+<span class="code-line"><span class="code-token">(t+a+aux).backward()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;batch&quot;</span>,x.shape,<span class="hljs-string">&quot;text/audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">valid&quot;</span>,<span class="hljs-built_in">int</span>((y!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>()),</span></span>
+<span class="code-line">      <span class="code-token"><span class="hljs-built_in">int</span>((z!=-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>()),<span class="hljs-string">&quot;text/audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">loss&quot;</span>,t.item(),a.item())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;projector</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">gradients&quot;</span>,</span></span>
+<span class="code-line">      <span class="code-token">m.audio_proj.mlp[<span class="hljs-number">1</span>].weight.grad.norm().item(),</span></span>
+<span class="code-line">      <span class="code-token">m.vision_proj.mlp[<span class="hljs-number">1</span>].weight.grad.norm().item())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">m.audio_proj.mlp[<span class="hljs-number">1</span>].weight.grad.norm()&gt;<span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">m.vision_proj.mlp[<span class="hljs-number">1</span>].weight.grad.norm()&gt;<span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.audio_encoder.parameters())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">m.vision_encoder.parameters())</span></span>
+<span class="code-line"><span class="code-token">opt.step()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">    <span class="code-token">t2,a2,_=losses()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;updated&quot;</span>,t2.item(),a2.item())</span></span>
+</code></pre></div>
+<p>真实 CPU 结果（30个实际 codec 帧，每路另有一个 STOP）：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>样本</th>
+<th align="right">文本目标</th>
+<th align="right">每路音频目标</th>
+<th align="right">STOP 总数</th>
+<th>音频/图像占位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2A</td>
+<td align="right">18</td>
+<td align="right">31</td>
+<td align="right">8</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>A2A</td>
+<td align="right">12</td>
+<td align="right">31</td>
+<td align="right">8</td>
+<td>24 / 0</td>
+</tr>
+<tr>
+<td>I2T</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td>0 / 64</td>
+</tr>
+</tbody>
+</table></div>
+<p>T2A 八路音频的第一个标签在移位后的位置24–31；A2A 对应44–51。合起来是 [3,9,159] 的输入、33个文本目标、496个音频目标。随机主体的文本与音频损失从8.7739和10.5119降到7.9040和9.4895。语音、视觉投影第一线性层梯度范数0.5561与0.5040；冻结的音频和视觉编码器没有梯度。在之前种子42使A2A只使用文本的对照中，音频投影梯度恰好为0，视觉投影仍为0.5040，说明不能因为样本包含音频字节就断言音频路径收到训练信号。</p>
+<p>这一步不是把模型训练成语音助手；它证明真实音频监督、文本监督、图像路径和语音输入可以通过实际九路序列及联合损失进入同一次反向传播。正式训练必须长期观察各目标、停止率和行为验收。</p>
+<h2 id="s-2022ff0038">六、哪些参数真正更新？<a class="anchor" href="#s-2022ff0038" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/train_sft_omni.py">trainer/train_sft_omni.py</a> 的 <code>train_epoch</code> 调用模型，计算两类损失，并沿用第 35–37 课的混合精度、梯度裁剪和 AdamW 流程。</p>
 <ul>
 <li>SenseVoice 与 SigLIP2 加载时禁用梯度，并在特征提取时使用 no_grad。Mimi code 已预先生成，训练流程不会更新 Mimi。</li>
@@ -249,7 +403,7 @@ L_i=\frac{\sum_t m_{i,t}w_{i,t}\ell_{i,t}}{\sum_t m_{i,t}+\varepsilon}.</annotat
 <li><code>--freeze_backbone all</code> 或 <code>last1</code>：作用于 <code>model.model</code> 主干，后者重新开启最后一层。不能仅凭参数名认定外部投影或单独的头也被冻结；以实际 <code>requires_grad</code> 和参数列表为准。</li>
 </ul>
 <p>普通权重保存时会排除 audio_encoder 开头的键，另外生成恢复用 checkpoint。实际运行必须确保单独准备外部编码器文件。恢复 optimizer 状态要和原参数配置、数据及训练计划对应。</p>
-<h2 id="s-6467506495">六、为什么训练顺序先语音输出、再语音输入、最后图像？<a class="anchor" href="#s-6467506495" aria-label="本节链接">#</a></h2>
+<h2 id="s-65eda20f9c">七、为什么训练顺序先语音输出、再语音输入、最后图像？<a class="anchor" href="#s-65eda20f9c" aria-label="本节链接">#</a></h2>
 <p><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/train.sh">trainer/train.sh</a> 给出了两套路线。</p>
 <div class="table-wrap"><table>
 <thead>

@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-b9135ad91f"><span class="num">01</span><span>一、声音进入电脑：采样率与波形</span></a><a class="sub" href="#s-cfb6c4035c"><span>输入模型为何统一到 16 kHz？</span></a><a class="" href="#s-67cfcdc8af"><span class="num">02</span><span>二、时域与频域：同一种信号的两种视角</span></a><a class="" href="#s-004b73367a"><span class="num">03</span><span>三、语音在时间上不断变化：分帧和窗函数</span></a><a class="" href="#s-ebdd10a76b"><span class="num">04</span><span>四、为什么 Audio Encoder 通常不直接使用每个频谱 bin</span></a><a class="" href="#s-e5639b9e20"><span class="num">05</span><span>五、MiniMind-O 的音频处理源码</span></a><a class="" href="#s-fa3c50dc93"><span class="num">06</span><span>六、动手验证：用纯 Python 查看合成波形的频率</span></a><a class="" href="#s-4f576ea487"><span class="num">07</span><span>七、真实模型接入的检查点</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-95c11765af"><span class="num">09</span><span>源码与参考</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-b9135ad91f"><span class="num">01</span><span>一、声音进入电脑：采样率与波形</span></a><a class="sub" href="#s-cfb6c4035c"><span>输入模型为何统一到 16 kHz？</span></a><a class="" href="#s-67cfcdc8af"><span class="num">02</span><span>二、时域与频域：同一种信号的两种视角</span></a><a class="" href="#s-004b73367a"><span class="num">03</span><span>三、语音在时间上不断变化：分帧和窗函数</span></a><a class="" href="#s-ebdd10a76b"><span class="num">04</span><span>四、为什么 Audio Encoder 通常不直接使用每个频谱 bin</span></a><a class="" href="#s-e5639b9e20"><span class="num">05</span><span>五、MiniMind-O 的音频处理源码</span></a><a class="" href="#s-fa3c50dc93"><span class="num">06</span><span>六、动手验证：用纯 Python 查看合成波形的频率</span></a><a class="" href="#s-fb220f883b"><span class="num">07</span><span>七、实测 SenseVoice：波形 → 560维帧 → 512维声学特征</span></a><a class="" href="#s-c4a9117eb0"><span class="num">08</span><span>八、真实模型接入的检查点</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">09</span><span>小结</span></a><a class="" href="#s-95c11765af"><span class="num">10</span><span>源码与参考</span></a></nav>
     <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a class="active" aria-current="page" href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -114,7 +114,7 @@
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>t</mi><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>F</mi><mrow><mi>m</mi><mo separator="true">,</mo><mi>k</mi></mrow></msub><mi mathvariant="normal">∣</mi><mi>X</mi><mo stretchy="false">[</mo><mi>t</mi><mo separator="true">,</mo><mi>k</mi><mo stretchy="false">]</mo><msup><mi mathvariant="normal">∣</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E[t,m]=\sum_{k}F_{m,k}|X[t,k]|^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mopen">[</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">m</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3521em;vertical-align:-1.3021em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8479em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3021em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mopen">[</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mclose">]</span><span class="mord"><span class="mord">∣</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>
 <p>其中 t 是时间帧，m 是滤波器编号，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>m</mi><mo separator="true">,</mo><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">F_{m,k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 是滤波器对频率 bin k 的权重。</p>
 <p>通常再取对数压缩能量动态范围，例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>E</mi><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log(E+\epsilon)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">)</span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 防止对零取对数。最后得到 <code>[T,F]</code> 形式的连续特征序列，而不是文字 token ID。</p>
-<p>不要把 LFR 的输出维度直接理解为 Mel 滤波器数。例如该仓库代码用 560 维 fbank 作为无音频样本的占位形状，也在数据处理注释中写出 <code>(T,560)</code>；但这不意味着它就是 560 个独立 Mel 滤波器。真实细节由下载的 SenseVoice frontend 配置决定，本教材不臆造这些参数。</p>
+<p>不要把 LFR 的输出维度直接理解为 Mel 滤波器数。例如该仓库代码用 560 维 fbank 作为无音频样本的占位形状，也在数据处理注释中写出 <code>(T,560)</code>；但这不意味着它就是 560 个独立 Mel 滤波器。真实细节以下载的 SenseVoice frontend 配置为准。固定作者版本 config.yaml 实际注明 80 个 Mel 滤波器、LFR m=7、n=6；相邻7帧拼接成为 80×7=560维，再每隔6帧取一个向量。因此相邻 LFR 特征的中心通常约相差 60 ms，而不是声波采样间隔。边界补齐会影响实际帧数。</p>
 <h2 id="s-e5639b9e20">五、MiniMind-O 的音频处理源码<a class="anchor" href="#s-e5639b9e20" aria-label="本节链接">#</a></h2>
 <p>在 <code>SenseVoiceAudioProcessor.__call__</code> 中，传入波形变为带 batch 维度的张量，frontend 返回特征与有效长度。根据有效长度生成 <code>attention_mask</code>。</p>
 <p>随后 <code>MiniMindOmni.encode_audio_inputs</code>：</p>
@@ -183,7 +183,97 @@
 <span class="code-line"><span class="code-token">dominant</span> <span class="code-token">frequencies:</span> <span class="code-token">[400.0,</span> <span class="code-token">1000.0]</span></span>
 </code></pre></div>
 <p>试着把窗长改为 800、重新计算对应的频率 bin，并保持帧移不变（同步调整断言）。观察频率间隔变为 20 Hz，能解释分辨率与窗长的关系。</p>
-<h2 id="s-4f576ea487">七、真实模型接入的检查点<a class="anchor" href="#s-4f576ea487" aria-label="本节链接">#</a></h2>
+<h2 id="s-fb220f883b">七、实测 SenseVoice：波形 → 560维帧 → 512维声学特征<a class="anchor" href="#s-fb220f883b" aria-label="本节链接">#</a></h2>
+<p>本课使用作者公开的 <a href="https://huggingface.co/jingyaogong/SenseVoiceSmall/tree/964f07d8f0e48309a5f37770ac9b5ed2cdca6b91">SenseVoiceSmall 固定权重</a>，放在 <code>model/SenseVoiceSmall</code> 或环境变量 <code>SENSEVOICE_DIR</code> 指定的已下载目录。依赖采用 FunASR 1.3.1、torchaudio/torch 2.6.0、librosa 0.11.0、soundfile 0.13.1，与仓库要求一致。</p>
+<p>配置中的帧长 25 ms、帧移 10 ms，窗类型为 Hamming（而不是前面的教学 Hann 窗）；80维 Mel 特征经 7 帧拼接、每 6 帧下采样，输出560维。可以直接从真实代码取得最终张量，而不用猜测输出有多少帧。</p>
+<p>下面生成两段无音乐含义的测试信号（单一频率、不同长度），把 24 kHz 双声道波形写入临时 WAV，再用原版 <code>OmniDataset.process_audio</code> 读取和重采样。用真实 SenseVoice 编码后，检查无音频样本怎样混合到同一 batch。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">os,tempfile</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">numpy</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">np</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch,soundfile</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">sf</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_omni</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">OmniConfig,MiniMindOmni</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">dataset.omni_dataset</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">OmniDataset</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">torch.manual_seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">m=MiniMindOmni(OmniConfig(hidden_size=<span class="hljs-number">128</span>,num_hidden_layers=<span class="hljs-number">2</span>,</span></span>
+<span class="code-line">    <span class="code-token">talker_hidden_size=<span class="hljs-number">128</span>,num_talker_hidden_layers=<span class="hljs-number">1</span>,</span></span>
+<span class="code-line">    <span class="code-token">max_position_embeddings=<span class="hljs-number">256</span>),</span></span>
+<span class="code-line">    <span class="code-token">audio_encoder_path=os.getenv(<span class="hljs-string">&quot;SENSEVOICE_DIR&quot;</span>,<span class="hljs-string">&quot;model/SenseVoiceSmall&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">vision_model_path=<span class="hljs-literal">None</span>).<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">m.audio_encoder</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">feats=[];lengths=[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">tempfile.TemporaryDirectory()</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">tmp:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">seconds</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">.5</span>,<span class="hljs-number">1.</span>,<span class="hljs-number">2.</span>):</span></span>
+<span class="code-line">        <span class="code-token">sr=<span class="hljs-number">24000</span></span></span>
+<span class="code-line">        <span class="code-token">t=np.arange(<span class="hljs-built_in">int</span>(sr*seconds))/sr</span></span>
+<span class="code-line">        <span class="code-token">mono=<span class="hljs-number">.2</span>*np.sin(<span class="hljs-number">2</span>*np.pi*<span class="hljs-number">400</span>*t)</span></span>
+<span class="code-line">        <span class="code-token">stereo=np.stack([mono,mono*<span class="hljs-number">.8</span>],axis=<span class="hljs-number">1</span>)</span></span>
+<span class="code-line">        <span class="code-token">path=Path(tmp)/<span class="hljs-string">f&quot;</span><span class="hljs-string"><span class="hljs-subst">{seconds}</span></span><span class="hljs-string">.wav&quot;</span></span></span>
+<span class="code-line">        <span class="code-token">sf.write(path,stereo,sr,subtype=<span class="hljs-string">&quot;FLOAT&quot;</span>)</span></span>
+<span class="code-line">        <span class="code-token">fb,n=OmniDataset.process_audio(path,m.audio_processor)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;duration&quot;</span>,seconds,<span class="hljs-string">&quot;source&quot;</span>,stereo.shape,</span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-string">&quot;fbank&quot;</span>,fb.shape,<span class="hljs-string">&quot;valid&quot;</span>,n)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.inference_mode():</span></span>
+<span class="code-line">            <span class="code-token">raw,_=m.audio_encoder(fb[<span class="hljs-literal">None</span>],torch.tensor([n]))</span></span>
+<span class="code-line">            <span class="code-token">projected=m.encode_audio_inputs(fb[<span class="hljs-literal">None</span>],torch.tensor([n]))[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;raw&quot;</span>,raw.shape,<span class="hljs-string">&quot;projected&quot;</span>,projected.shape)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">fb.shape[<span class="hljs-number">1</span>]==<span class="hljs-number">560</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">raw.shape[-<span class="hljs-number">1</span>]==<span class="hljs-number">512</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">projected.shape==(n,<span class="hljs-number">128</span>)</span></span>
+<span class="code-line">        <span class="code-token">feats.append(fb);lengths.append(n)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模拟两个有音频样本和一个无音频样本的统一batch</span></span></span>
+<span class="code-line"><span class="code-token">T=<span class="hljs-built_in">max</span>(lengths)</span></span>
+<span class="code-line"><span class="code-token">batch=torch.zeros(<span class="hljs-number">3</span>,T,<span class="hljs-number">560</span>)</span></span>
+<span class="code-line"><span class="code-token">batch[<span class="hljs-number">0</span>,:lengths[<span class="hljs-number">0</span>]]=feats[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line"><span class="code-token">batch[<span class="hljs-number">2</span>,:lengths[<span class="hljs-number">2</span>]]=feats[<span class="hljs-number">2</span>]</span></span>
+<span class="code-line"><span class="code-token">lens=torch.tensor([lengths[<span class="hljs-number">0</span>],<span class="hljs-number">0</span>,lengths[<span class="hljs-number">2</span>]])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.inference_mode():</span></span>
+<span class="code-line">    <span class="code-token">projected=m.encode_audio_inputs(batch,lens)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">projected[<span class="hljs-number">1</span>]</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">projected[<span class="hljs-number">0</span>].shape[<span class="hljs-number">0</span>]==lengths[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">projected[<span class="hljs-number">2</span>].shape[<span class="hljs-number">0</span>]==lengths[<span class="hljs-number">2</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;batch</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">output&quot;</span>,[<span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">f</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-built_in">tuple</span>(f.shape)</span></span>
+<span class="code-line">                      <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">f</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">projected])</span></span>
+</code></pre></div>
+<p>真实 CPU 结果：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th align="right">音频秒数</th>
+<th>24 kHz 文件形状</th>
+<th>LFR 后 fbank</th>
+<th>Encoder 输出</th>
+<th>投影后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">0.5</td>
+<td>[12000,2]</td>
+<td>[8,560]</td>
+<td>[1,8,512]</td>
+<td>[8,128]</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>[24000,2]</td>
+<td>[17,560]</td>
+<td>[1,17,512]</td>
+<td>[17,128]</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>[48000,2]</td>
+<td>[33,560]</td>
+<td>[1,33,512]</td>
+<td>[33,128]</td>
+</tr>
+</tbody>
+</table></div>
+<p>混合 batch 中三行的实际结果为 [(8,128), None, (33,128)]。没有音频的样本不会虚构一段有意义的声学向量；最后一行长度也不被第一行的短音频决定。注意源文件是双声道，转换之后进入真实前端的是单声道16 kHz。</p>
+<p>使用临时文件避免修改任何已有语音；另外对同样长的真人说话波形处理时，各步的尺寸由其实际时长、采样及边界规则决定。这个实验只验证数学测试波形通过真实语音前端及编码器的通路，不涉及能正确识别语音语义的能力。</p>
+<h2 id="s-c4a9117eb0">八、真实模型接入的检查点<a class="anchor" href="#s-c4a9117eb0" aria-label="本节链接">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
