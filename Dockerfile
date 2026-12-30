@@ -17,7 +17,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Git does not preserve empty directories. Keep public available for the
 # runner-stage COPY even when no static assets are tracked.
-RUN mkdir -p blog game db public && pnpm build
+# Build workers otherwise race while initializing the fresh builder-only SQLite.
+# These flags only apply to this command, never to the standalone runner.
+RUN mkdir -p blog game db public && NEXT_BUILD_SINGLE_WORKER=1 BLOG_AUTO_SYNC_ENABLED=0 pnpm build
 
 # Stage 2: Runner
 FROM node:24-alpine AS runner

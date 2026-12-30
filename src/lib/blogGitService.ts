@@ -8,7 +8,18 @@ import { runtimeDataDirectory } from '@/lib/runtimePaths';
 const execFileAsync = promisify(execFile);
 const BLOG_ROOT = runtimeDataDirectory('blog');
 
-class BlogGitError extends Error {}
+type BlogGitFailure = 'repository-missing' | 'credentials-missing' | 'origin-mismatch' | 'branch-mismatch' | 'dirty-worktree' | 'not-fast-forward' | 'git-operation';
+
+class BlogGitError extends Error {
+  constructor(message: string, readonly reason: BlogGitFailure = 'git-operation') {
+    super(message);
+  }
+}
+
+// The background job reports only these fixed reasons, never Git stderr/credentials.
+export function blogGitFailureReason(error: unknown): BlogGitFailure | null {
+  return error instanceof BlogGitError ? error.reason : null;
+}
 
 function errorDetail(error: unknown): string {
   if (error && typeof error === 'object') {
@@ -34,7 +45,7 @@ async function hasRepository(): Promise<boolean> {
 
 async function withCredentials<T>(work: (env: NodeJS.ProcessEnv) => Promise<T>): Promise<T> {
   const { username, token } = config();
-  if (!username || !token) throw new BlogGitError('缺少 GITHUB_PAT 配置');
+  if (!username || !token) throw new BlogGitError('缺少 GITHUB_PAT 配置', 'credentials-missing');
 
   const directory = await mkdtemp(path.join(os.tmpdir(), 'blog-git-'));
   const askPass = path.join(directory, 'askpass');
@@ -48,10 +59,10 @@ async function withCredentials<T>(work: (env: NodeJS.ProcessEnv) => Promise<T>):
 }
 
 async function git(args: string[]): Promise<string> {
-  if (!(await hasRepository())) throw new BlogGitError('博客 Git 仓库尚未初始化');
+  if (!(await hasRepository())) throw new BlogGitError('博客 Git 仓库尚未初始化', 'repository-missing');
   return withCredentials(async (env) => {
     try {
-      const { stdout } = await execFileAsync('git', args, { cwd: BLOG_ROOT, env, maxBuffer: 1024 * 1024 });
+      const { stdout } = await execFileAsync('git', args, { cwd: BLOG_ROOT, env, maxBuffer: 1024 * 1024, timeout: 120_000 });
       return stdout;
     } catch (error) {
       const detail = errorDetail(error);
@@ -67,17 +78,66 @@ async function commitIfNeeded(): Promise<boolean> {
   return true;
 }
 
-async function pullBeforeWrite(): Promise<boolean> {
+function normalizedOrigin(value: string): string {
+  const origin = value.trim().replace(/\/+$/, '');
+  // GitHub's HTTPS .git suffix and repository-owner casing are equivalent.
+  return /^https:\/\/github\.com\/[^/]+\/[^/]+$/i.test(origin)
+    ? origin.replace(/\.git$/i, '').toLowerCase()
+    : origin;
+}
+
+async function requireCleanWorktree(): Promise<void> {
+  if ((await git(['status', '--porcelain', '--untracked-files=all'])).trim()) {
+    throw new BlogGitError('博客存在未同步的本地改动，无法确认最新版本', 'dirty-worktree');
+  }
+}
+
+/** Automatic pulls additionally verify the configured origin and checked-out branch. */
+async function pullBeforeWrite(options: { automatic?: boolean } = {}): Promise<boolean> {
   const { branch } = config();
-  if (!(await hasRepository())) return false;
-  if ((await git(['status', '--porcelain', '--untracked-files=all'])).trim()) throw new BlogGitError('博客存在未同步的本地改动，无法确认最新版本');
+  if (!(await hasRepository())) {
+    if (options.automatic) throw new BlogGitError('博客 Git 仓库尚未初始化', 'repository-missing');
+    return false;
+  }
+  await requireCleanWorktree();
+
+  if (options.automatic) {
+    const remote = await git(['remote', 'get-url', 'origin']);
+    const expected = process.env.BLOG_REPO?.trim();
+    if (!expected || normalizedOrigin(remote) !== normalizedOrigin(expected)) {
+      throw new BlogGitError('博客 origin 与 BLOG_REPO 不一致', 'origin-mismatch');
+    }
+    let checkedOutBranch = '';
+    try { checkedOutBranch = (await git(['symbolic-ref', '--quiet', '--short', 'HEAD'])).trim(); } catch { /* Detached HEAD is not an automatic sync target. */ }
+    if (checkedOutBranch !== branch) throw new BlogGitError('博客当前分支与 BLOG_GIT_BRANCH 不一致', 'branch-mismatch');
+  }
+
   const before = (await git(['rev-parse', 'HEAD'])).trim();
   await git(['fetch', 'origin', branch]);
+  let mergeTarget = `origin/${branch}`;
+
+  if (options.automatic) {
+    // A person might edit the mounted directory during a network operation.
+    await requireCleanWorktree();
+    if ((await git(['rev-parse', 'HEAD'])).trim() !== before) {
+      throw new BlogGitError('检查远端时本地博客提交已改变', 'not-fast-forward');
+    }
+    const target = (await git(['rev-parse', `origin/${branch}`])).trim();
+    if (before === target) return false;
+    mergeTarget = target; // Merge the exact commit just checked, not a moving ref.
+    try {
+      // Unlike an ordinary merge, skip a local branch that is ahead or divergent.
+      await git(['merge-base', '--is-ancestor', before, target]);
+    } catch {
+      throw new BlogGitError('博客本地分支领先远端或出现分叉，拒绝自动更新', 'not-fast-forward');
+    }
+  }
+
   try {
-    await git(['merge', '--ff-only', `origin/${branch}`]);
+    await git(['merge', '--ff-only', mergeTarget]);
     return before !== (await git(['rev-parse', 'HEAD'])).trim();
   } catch (error) {
-    throw new BlogGitError(`博客仓库无法快进到远程版本：${error instanceof Error ? error.message : '未知错误'}`);
+    throw new BlogGitError(`博客仓库无法快进到远程版本：${error instanceof Error ? error.message : '未知错误'}`, 'not-fast-forward');
   }
 }
 
