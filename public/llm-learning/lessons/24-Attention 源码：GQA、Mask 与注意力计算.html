@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-40d1f44e77"><span class="num">01</span><span>Q/K/V 投影与头的划分</span></a><a class="" href="#s-da4618134c"><span class="num">02</span><span>Q/K RMSNorm 与 RoPE</span></a><a class="" href="#s-2f43376cfb"><span class="num">03</span><span>四份键怎样供八份查询使用</span></a><a class="" href="#s-048629383c"><span class="num">04</span><span>因果 Mask 的计算与验证</span></a><a class="sub" href="#s-1325d74e7f"><span>调试时为什么看不到分数表</span></a><a class="sub" href="#s-c108dfb05d"><span>输入扰动检查</span></a><a class="" href="#s-49faec3e36"><span class="num">05</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">06</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-40d1f44e77"><span class="num">01</span><span>Q/K/V 投影与头的划分</span></a><a class="" href="#s-da4618134c"><span class="num">02</span><span>Q/K RMSNorm 与 RoPE</span></a><a class="" href="#s-2f43376cfb"><span class="num">03</span><span>四份键怎样供八份查询使用</span></a><a class="" href="#s-048629383c"><span class="num">04</span><span>因果 Mask 的计算与验证</span></a><a class="sub" href="#s-1325d74e7f"><span>调试时为什么看不到分数表</span></a><a class="sub" href="#s-c108dfb05d"><span>输入扰动检查</span></a><a class="" href="#s-8006109cc1"><span class="num">05</span><span>一次真实 GQA 前向：从三行输入算到最后的四维输出</span></a><a class="" href="#s-49faec3e36"><span class="num">06</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">MiniMind 源码阅读 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html"><span class="num">19</span><span>MiniMind 项目结构与配置参数</span></a><a href="20-MiniMind%20Tokenizer%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%96%E7%A0%81%E6%BA%90%E7%A0%81.html"><span class="num">20</span><span>MiniMind Tokenizer 与数据编码源码</span></a><a href="21-Embedding%20%E4%B8%8E%20LM%20Head%20%E6%9D%83%E9%87%8D%E5%85%B1%E4%BA%AB.html"><span class="num">21</span><span>Embedding 与 LM Head 权重共享</span></a><a href="22-RMSNorm%20%E6%BA%90%E7%A0%81%E4%B8%8E%20Pre-Norm%20%E6%95%B0%E6%8D%AE%E6%B5%81.html"><span class="num">22</span><span>RMSNorm 源码与 Pre-Norm 数据流</span></a><a href="23-RoPE%20%E6%BA%90%E7%A0%81%EF%BC%9A%E9%A2%91%E7%8E%87%E3%80%81%E6%97%8B%E8%BD%AC%E4%B8%8E%E7%9B%B8%E5%AF%B9%E4%BD%8D%E7%BD%AE.html"><span class="num">23</span><span>RoPE 源码：频率、旋转与相对位置</span></a><a class="active" aria-current="page" href="24-Attention%20%E6%BA%90%E7%A0%81%EF%BC%9AGQA%E3%80%81Mask%20%E4%B8%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97.html"><span class="num">24</span><span>Attention 源码：GQA、Mask 与注意力计算</span></a><a href="25-KV%20Cache%20%E6%BA%90%E7%A0%81%EF%BC%9A%E4%BB%8E%20Prefill%20%E5%88%B0%20Decode.html"><span class="num">25</span><span>KV Cache 源码：从 Prefill 到 Decode</span></a><a href="26-FFN%20%E6%BA%90%E7%A0%81%EF%BC%9ASwiGLU%20%E4%B8%8E%E9%97%A8%E6%8E%A7%E5%8D%87%E9%99%8D%E7%BB%B4.html"><span class="num">26</span><span>FFN 源码：SwiGLU 与门控升降维</span></a><a href="27-Transformer%20Block%20%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90.html"><span class="num">27</span><span>Transformer Block 源码分析</span></a><a href="28-%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%95%B4%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%9AForward.html"><span class="num">28</span><span>模型完整前向传播：Forward</span></a><a href="29-Logits%20%E4%B8%8E%E4%B8%8B%E4%B8%80%E4%B8%AA%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">29</span><span>Logits 与下一个 Token 预测</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -119,6 +119,121 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>比较前两个位置的输出。因果遮挡正确时，未来编号的改变不应显著改变前两行结果。</li>
 </ol>
 <p><strong>不能只比较最后一行</strong>：第三个位置本来就能读取全部三个词元，这样无法检查前面位置有没有看到未来信息。</p>
+<h2 id="s-8006109cc1">一次真实 GQA 前向：从三行输入算到最后的四维输出<a class="anchor" href="#s-8006109cc1" aria-label="本节链接">#</a></h2>
+<p>前面的实验单独观察了 Softmax。现在把第19–23课的结构知识连起来，用原版 MiniMind 的 Attention 完整算一遍。模型被缩小到 C=4、Q头=2、KV头=1、头宽D=2，输入三个词元的隐藏向量。为了便于复算，手动设置四个投影权重：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">X=\begin{bmatrix}1&amp;0&amp;0&amp;1\\1&amp;1&amp;1&amp;0\\0&amp;1&amp;1&amp;1\end{bmatrix}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.6em;vertical-align:-1.55em;"></span><span class="minner"><span class="mopen"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.05em;"><span class="pstrut" style="height:5.6em;"></span><span style="width:0.667em;height:3.600em;"><svg xmlns="http://www.w3.org/2000/svg" width="0.667em" height="3.600em" viewBox="0 0 667 3600"><path d="M403 1759 V84 H666 V0 H319 V1759 v0 v1759 h347 v-84
+H403z M403 1759 V0 H319 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span></span><span class="mclose"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.05em;"><span class="pstrut" style="height:5.6em;"></span><span style="width:0.667em;height:3.600em;"><svg xmlns="http://www.w3.org/2000/svg" width="0.667em" height="3.600em" viewBox="0 0 667 3600"><path d="M347 1759 V0 H0 V84 H263 V1759 v0 v1759 H0 v84 H347z
+M347 1759 V0 H263 V1759 v0 v1759 h84z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">.</span></span></span></span></span>
+<p>Q 投影和 O 投影取单位矩阵（不改变数字）；K 读取输入的前两个坐标，V 读取后两个坐标。并不是实际模型会用这样的权重：训练后的投影由数据学得，这里只是把过程变得可手算。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>形状（省略 batch 轴）</th>
+<th>实际操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q_proj</td>
+<td>[3,4]</td>
+<td>原四维数</td>
+</tr>
+<tr>
+<td>k_proj/v_proj</td>
+<td>[3,2]</td>
+<td>前两维/后两维</td>
+</tr>
+<tr>
+<td>Q 分头</td>
+<td>[3,2,2]</td>
+<td>一个词元有2个查询</td>
+</tr>
+<tr>
+<td>K、V 分头</td>
+<td>[3,1,2]</td>
+<td>一个词元只有1组键值</td>
+</tr>
+<tr>
+<td>Q/K Norm、RoPE</td>
+<td>同上</td>
+<td>每头归一化后旋转</td>
+</tr>
+<tr>
+<td>repeat_kv、transpose</td>
+<td>[2,3,2]</td>
+<td>供2个查询头读取</td>
+</tr>
+<tr>
+<td>多头分数、Softmax</td>
+<td>[2,3,3]</td>
+<td>每头3个查询读3个键</td>
+</tr>
+<tr>
+<td>每头加权 V</td>
+<td>[2,3,2]</td>
+<td>各头取回2个数</td>
+</tr>
+<tr>
+<td>拼接、O 投影</td>
+<td>[3,4]</td>
+<td>还原隐藏维宽度</td>
+</tr>
+</tbody>
+</table></div>
+<p>具体看第二个词元的两个查询头。归一化和 RoPE 后，头0的查询等于 [-0.3012,1.3818]，头1则是 [0.7641,1.1900]。两个头共享 K：第0个位置的键为 [1.4142,0]，第1个位置的键为 [-0.3012,1.3818]，第三个位置是未来位置。第0头对前两个键的缩放点积约 [-0.3012,1.4142]，第1头约 [0.7641,1.0000]。</p>
+<p>加因果掩码后第二行的第三项为负无穷，因此两个头的 Softmax 权重分别是 [0.1525,0.8475,0] 和 [0.4413,0.5587,0]。同一个 K、V 并不产生相同权重，因为 Q 不同。</p>
+<figure><img src="../assets/images/review-24-gqa-attention.svg" alt="真实最小 GQA 计算的两个注意力权重矩阵；未来位置不可见" /><figcaption><span class="figure-no">图 24-02</span>真实最小 GQA 计算的两个注意力权重矩阵；未来位置不可见</figcaption></figure>
+<p>V 是三行 [0,1]、[1,0]、[1,1]。第二个词元的头0 输出是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1525</mn><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo><mo>+</mo><mn>0.8475</mn><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">]</mo><mo>=</mo><mo stretchy="false">[</mo><mn>0.8475</mn><mo separator="true">,</mo><mn>0.1525</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">0.1525[0,1]+0.8475[1,0]=[0.8475,0.1525]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.1525</span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8475</span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.8475</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.1525</span><span class="mclose">]</span></span></span></span>；头1对应 [0.5587,0.4413]。拼接两个头并通过单位 O 投影，得到这一位置的真实 Attention 输出 [0.8475,0.1525,0.5587,0.4413]。它不是整个 Block 的输出，残差、第二次 Norm、FFN 还在后面执行。</p>
+<p>下面同时运行源码 Attention.forward，以及依据源码步骤拆开的计算。两条路径使用<strong>同一份权重和同一输入</strong>，最后断言所有位置的输出、紧凑缓存一致。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">(</span></span>
+<span class="code-line">    <span class="code-token">MiniMindConfig,</span> <span class="code-token">Attention,</span> <span class="code-token">precompute_freqs_cis,</span></span>
+<span class="code-line">    <span class="code-token">apply_rotary_pos_emb,</span> <span class="code-token">repeat_kv)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">cfg</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(hidden_size=<span class="hljs-number">4</span>,</span> <span class="code-token">num_attention_heads=<span class="hljs-number">2</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_key_value_heads=<span class="hljs-number">1</span>,</span> <span class="code-token">num_hidden_layers=<span class="hljs-number">1</span>,</span></span>
+<span class="code-line">    <span class="code-token">intermediate_size=<span class="hljs-number">4</span>,</span> <span class="code-token">max_position_embeddings=<span class="hljs-number">8</span>,</span></span>
+<span class="code-line">    <span class="code-token">flash_attn=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">attn</span> <span class="code-token">=</span> <span class="code-token">Attention(cfg).<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([[[<span class="hljs-number">1.</span>,<span class="hljs-number">0.</span>,<span class="hljs-number">0.</span>,<span class="hljs-number">1.</span>],</span> <span class="code-token">[<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>,<span class="hljs-number">0.</span>],</span></span>
+<span class="code-line">                   <span class="code-token">[<span class="hljs-number">0.</span>,<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>,<span class="hljs-number">1.</span>]]])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">    <span class="code-token">eye</span> <span class="code-token">=</span> <span class="code-token">torch.eye(<span class="hljs-number">4</span>)</span></span>
+<span class="code-line">    <span class="code-token">attn.q_proj.weight.copy_(eye)</span></span>
+<span class="code-line">    <span class="code-token">attn.k_proj.weight.copy_(eye[:<span class="hljs-number">2</span>])</span></span>
+<span class="code-line">    <span class="code-token">attn.v_proj.weight.copy_(eye[<span class="hljs-number">2</span>:])</span></span>
+<span class="code-line">    <span class="code-token">attn.o_proj.weight.copy_(eye)</span></span>
+<span class="code-line">    <span class="code-token">cos,</span> <span class="code-token">sin</span> <span class="code-token">=</span> <span class="code-token">precompute_freqs_cis(<span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">3</span>,</span> <span class="code-token">cfg.rope_theta)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">q</span> <span class="code-token">=</span> <span class="code-token">attn.q_proj(x).view(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>,<span class="hljs-number">2</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">k</span> <span class="code-token">=</span> <span class="code-token">attn.k_proj(x).view(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>,<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">v</span> <span class="code-token">=</span> <span class="code-token">attn.v_proj(x).view(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>,<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">q,</span> <span class="code-token">k</span> <span class="code-token">=</span> <span class="code-token">apply_rotary_pos_emb(</span></span>
+<span class="code-line">        <span class="code-token">attn.q_norm(q),</span> <span class="code-token">attn.k_norm(k),</span> <span class="code-token">cos,</span> <span class="code-token">sin)</span></span>
+<span class="code-line">    <span class="code-token">qh</span> <span class="code-token">=</span> <span class="code-token">q.transpose(<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">kh</span> <span class="code-token">=</span> <span class="code-token">repeat_kv(k,</span> <span class="code-token"><span class="hljs-number">2</span>).transpose(<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">vh</span> <span class="code-token">=</span> <span class="code-token">repeat_kv(v,</span> <span class="code-token"><span class="hljs-number">2</span>).transpose(<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">qh</span> <span class="code-token">@</span> <span class="code-token">kh.transpose(-<span class="hljs-number">2</span>,-<span class="hljs-number">1</span>)</span> <span class="code-token">/</span> <span class="code-token">math.sqrt(<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token">mask</span> <span class="code-token">=</span> <span class="code-token">torch.full((<span class="hljs-number">3</span>,<span class="hljs-number">3</span>),</span> <span class="code-token"><span class="hljs-built_in">float</span>(<span class="hljs-string">&quot;-inf&quot;</span>)).triu(<span class="hljs-number">1</span>)</span></span>
+<span class="code-line">    <span class="code-token">probs</span> <span class="code-token">=</span> <span class="code-token">(scores</span> <span class="code-token">+</span> <span class="code-token">mask).softmax(-<span class="hljs-number">1</span>)</span></span>
+<span class="code-line">    <span class="code-token">per_head</span> <span class="code-token">=</span> <span class="code-token">probs</span> <span class="code-token">@</span> <span class="code-token">vh</span></span>
+<span class="code-line">    <span class="code-token">merged</span> <span class="code-token">=</span> <span class="code-token">per_head.transpose(<span class="hljs-number">1</span>,<span class="hljs-number">2</span>).reshape(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>,<span class="hljs-number">4</span>)</span></span>
+<span class="code-line">    <span class="code-token">manual</span> <span class="code-token">=</span> <span class="code-token">attn.o_proj(merged)</span></span>
+<span class="code-line">    <span class="code-token">official,</span> <span class="code-token">cache</span> <span class="code-token">=</span> <span class="code-token">attn(x,</span> <span class="code-token">(cos,sin),</span> <span class="code-token">use_cache=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;probabilities:&quot;</span>,</span> <span class="code-token">probs)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;output:&quot;</span>,</span> <span class="code-token">official)</span></span>
+<span class="code-line">    <span class="code-token">torch.testing.assert_close(official,</span> <span class="code-token">manual)</span></span>
+<span class="code-line">    <span class="code-token">torch.testing.assert_close(cache[<span class="hljs-number">0</span>],</span> <span class="code-token">k)</span></span>
+<span class="code-line">    <span class="code-token">torch.testing.assert_close(cache[<span class="hljs-number">1</span>],</span> <span class="code-token">v)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cache[<span class="hljs-number">0</span>].shape</span> <span class="code-token">==</span> <span class="code-token">(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>,<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">probs[<span class="hljs-number">0</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">2</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">torch.equal(probs[<span class="hljs-number">0</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>],</span> <span class="code-token">probs[<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>])</span></span>
+</code></pre></div>
+<p>CPU 实测两个头分别得到上图的概率矩阵，全部三个词元的四维输出都和源码一致。将同样的观察方法用于 512 维模型，只是增加隐藏宽度和头数；数据流、各轴含义和缓存形式不变。下一课会在这条链路上加入历史 K/V。</p>
 <h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
 <p>追加检查：用 B=1、T=4、Hq=8、Hkv=4、d=64，逐段画出 Q、K 和 V，展开前后 K 的元素数分别为 1024、2048；展开只用来计算，紧凑缓存仍应保存 1024 个 K 元素。比较缓存大小和参数数量，这是两种不同的量。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>

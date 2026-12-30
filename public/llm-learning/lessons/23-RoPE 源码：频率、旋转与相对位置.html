@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-5967587215"><span class="num">01</span><span>一、为什么 RoPE 只旋转 Q、K</span></a><a class="" href="#s-41b1a7a6ac"><span class="num">02</span><span>二、两维向量手算</span></a><a class="" href="#s-bbd7452d84"><span class="num">03</span><span>三、64维如何旋转</span></a><a class="" href="#s-40e21d4972"><span class="num">04</span><span>四、可执行的小实验：构造频率表</span></a><a class="" href="#s-a030527e34"><span class="num">05</span><span>五、MiniMind 中的数据流</span></a><a class="" href="#s-8ac1dbb2db"><span class="num">06</span><span>六、练习：缓存位置偏移</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-5967587215"><span class="num">01</span><span>一、为什么 RoPE 只旋转 Q、K</span></a><a class="" href="#s-41b1a7a6ac"><span class="num">02</span><span>二、两维向量手算</span></a><a class="" href="#s-bbd7452d84"><span class="num">03</span><span>三、64维如何旋转</span></a><a class="" href="#s-40e21d4972"><span class="num">04</span><span>四、可执行的小实验：构造频率表</span></a><a class="" href="#s-a030527e34"><span class="num">05</span><span>五、MiniMind 中的数据流</span></a><a class="sub" href="#s-30a46221b0"><span>把频率表真正代入 MiniMind 的 4 维头</span></a><a class="sub" href="#s-56ff74fe64"><span>Q 头和 KV 头数量不同，为什么能共用同一张位置表？</span></a><a class="" href="#s-8ac1dbb2db"><span class="num">06</span><span>六、练习：缓存位置偏移</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">MiniMind 源码阅读 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html"><span class="num">19</span><span>MiniMind 项目结构与配置参数</span></a><a href="20-MiniMind%20Tokenizer%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%96%E7%A0%81%E6%BA%90%E7%A0%81.html"><span class="num">20</span><span>MiniMind Tokenizer 与数据编码源码</span></a><a href="21-Embedding%20%E4%B8%8E%20LM%20Head%20%E6%9D%83%E9%87%8D%E5%85%B1%E4%BA%AB.html"><span class="num">21</span><span>Embedding 与 LM Head 权重共享</span></a><a href="22-RMSNorm%20%E6%BA%90%E7%A0%81%E4%B8%8E%20Pre-Norm%20%E6%95%B0%E6%8D%AE%E6%B5%81.html"><span class="num">22</span><span>RMSNorm 源码与 Pre-Norm 数据流</span></a><a class="active" aria-current="page" href="23-RoPE%20%E6%BA%90%E7%A0%81%EF%BC%9A%E9%A2%91%E7%8E%87%E3%80%81%E6%97%8B%E8%BD%AC%E4%B8%8E%E7%9B%B8%E5%AF%B9%E4%BD%8D%E7%BD%AE.html"><span class="num">23</span><span>RoPE 源码：频率、旋转与相对位置</span></a><a href="24-Attention%20%E6%BA%90%E7%A0%81%EF%BC%9AGQA%E3%80%81Mask%20%E4%B8%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97.html"><span class="num">24</span><span>Attention 源码：GQA、Mask 与注意力计算</span></a><a href="25-KV%20Cache%20%E6%BA%90%E7%A0%81%EF%BC%9A%E4%BB%8E%20Prefill%20%E5%88%B0%20Decode.html"><span class="num">25</span><span>KV Cache 源码：从 Prefill 到 Decode</span></a><a href="26-FFN%20%E6%BA%90%E7%A0%81%EF%BC%9ASwiGLU%20%E4%B8%8E%E9%97%A8%E6%8E%A7%E5%8D%87%E9%99%8D%E7%BB%B4.html"><span class="num">26</span><span>FFN 源码：SwiGLU 与门控升降维</span></a><a href="27-Transformer%20Block%20%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90.html"><span class="num">27</span><span>Transformer Block 源码分析</span></a><a href="28-%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%95%B4%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%9AForward.html"><span class="num">28</span><span>模型完整前向传播：Forward</span></a><a href="29-Logits%20%E4%B8%8E%E4%B8%8B%E4%B8%80%E4%B8%AA%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">29</span><span>Logits 与下一个 Token 预测</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -112,6 +112,66 @@
 <li>将已旋转的新 K 和缓存中的历史 K 接起来。</li>
 </ol>
 <p>假设 prefill 输入3个 token，则位置是0、1、2。Decode 加入1个 token，应使用位置3，而不是重新从0计算。历史 K 在上一次已旋转过，不应重复旋转。</p>
+<h3 id="s-30a46221b0">把频率表真正代入 MiniMind 的 4 维头<a class="anchor" href="#s-30a46221b0" aria-label="本节链接">#</a></h3>
+<p>看源码第62–84行：<code>precompute_freqs_cis</code> 先用 arange(0,dim,2) 生成每组频率，outer(位置,频率) 形成 [位置数,D/2] 的角度表。为了适配前后半配对，cos 和 sin 分别在末轴重复一份。然后 <code>apply_rotary_pos_emb</code> 实际计算：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>x</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>x</mi><mo>⊙</mo><mi>cos</mi><mo>⁡</mo><mo>+</mo><mi mathvariant="normal">rotate_half</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>⊙</mo><mi>sin</mi><mo>⁡</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">x&#x27;=x\odot\cos+\operatorname{rotate\_half}(x)\odot\sin.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊙</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.06em;vertical-align:-0.31em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">+</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.07778em;">rotate_half</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊙</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">.</span></span></span></span></span>
+<p>以 x=[1,2,3,4]、theta=10000、位置 p=1 为例：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>配对</th>
+<th align="right">角度</th>
+<th>旋转前</th>
+<th>旋转后（约）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>坐标0、2</td>
+<td align="right">1</td>
+<td>[1,3]</td>
+<td>[−1.9841,2.4624]</td>
+</tr>
+<tr>
+<td>坐标1、3</td>
+<td align="right">0.01</td>
+<td>[2,4]</td>
+<td>[1.9599,4.0198]</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一组角变化较快，第二组较慢。源代码保留原坐标排列，所以最终向量不是把两对连续拼接，而是 [-1.9841,1.9599,2.4624,4.0198]。若复制错 cos 顺序，张量 shape 完全正确，计算依然会出错。</p>
+<h3 id="s-56ff74fe64">Q 头和 KV 头数量不同，为什么能共用同一张位置表？<a class="anchor" href="#s-56ff74fe64" aria-label="本节链接">#</a></h3>
+<p>位置编码只依赖位置和单头宽度，不依赖样本号或者头号。以 B=1、T=3、Hq=2、Hkv=1、D=4 为例，Q 是 [1,3,2,4]，K 是 [1,3,1,4]，cos/sin 都是 [3,4]。源码 unsqueeze 后形状 [3,1,4]，PyTorch 自动沿各个头广播并隐式补齐 batch 轴。因此只存一份频率表，不需为每个头创建不同参数。</p>
+<p>下面直接调用固定提交中的位置函数，验证第2个词元的 4 维旋转结果，以及多头与增量形状。这里关闭额外长上下文缩放，使用教学 theta=10000。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">(</span></span>
+<span class="code-line">    <span class="code-token">precompute_freqs_cis,</span> <span class="code-token">apply_rotary_pos_emb)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">cos,</span> <span class="code-token">sin</span> <span class="code-token">=</span> <span class="code-token">precompute_freqs_cis(</span></span>
+<span class="code-line">    <span class="code-token">dim=<span class="hljs-number">4</span>,</span> <span class="code-token">end=<span class="hljs-number">4</span>,</span> <span class="code-token">rope_base=<span class="hljs-number">10000.</span>)</span></span>
+<span class="code-line"><span class="code-token">q</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([<span class="hljs-number">1.</span>,<span class="hljs-number">2.</span>,<span class="hljs-number">3.</span>,<span class="hljs-number">4.</span>]).repeat(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>,<span class="hljs-number">2</span>,<span class="hljs-number">1</span>)</span></span>
+<span class="code-line"><span class="code-token">k</span> <span class="code-token">=</span> <span class="code-token">q[:,</span> <span class="code-token">:,</span> <span class="code-token">:<span class="hljs-number">1</span>].clone()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">q_rot,</span> <span class="code-token">k_rot</span> <span class="code-token">=</span> <span class="code-token">apply_rotary_pos_emb(</span></span>
+<span class="code-line">    <span class="code-token">q,</span> <span class="code-token">k,</span> <span class="code-token">cos[:<span class="hljs-number">3</span>],</span> <span class="code-token">sin[:<span class="hljs-number">3</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">q_rot.shape</span> <span class="code-token">==</span> <span class="code-token">q.shape</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">k_rot.shape</span> <span class="code-token">==</span> <span class="code-token">k.shape</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;p=1:&quot;</span>,</span> <span class="code-token">q_rot[<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0</span>])</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">expected</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([-<span class="hljs-number">1.9841</span>,</span> <span class="code-token"><span class="hljs-number">1.9599</span>,</span></span>
+<span class="code-line">                         <span class="code-token"><span class="hljs-number">2.4624</span>,</span> <span class="code-token"><span class="hljs-number">4.0198</span>])</span></span>
+<span class="code-line"><span class="code-token">torch.testing.assert_close(q_rot[<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0</span>],</span> <span class="code-token">expected,</span></span>
+<span class="code-line">                           <span class="code-token">atol=<span class="hljs-number">1e-4</span>,</span> <span class="code-token">rtol=<span class="hljs-number">1e-4</span>)</span></span>
+<span class="code-line"><span class="code-token">torch.testing.assert_close(q_rot.norm(dim=-<span class="hljs-number">1</span>),</span></span>
+<span class="code-line">                           <span class="code-token">q.norm(dim=-<span class="hljs-number">1</span>))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">q_new,</span> <span class="code-token">k_new</span> <span class="code-token">=</span> <span class="code-token">apply_rotary_pos_emb(</span></span>
+<span class="code-line">    <span class="code-token">q[:,<span class="hljs-number">2</span>:],</span> <span class="code-token">k[:,<span class="hljs-number">2</span>:],</span> <span class="code-token">cos[<span class="hljs-number">2</span>:<span class="hljs-number">3</span>],</span> <span class="code-token">sin[<span class="hljs-number">2</span>:<span class="hljs-number">3</span>])</span></span>
+<span class="code-line"><span class="code-token">torch.testing.assert_close(q_new,</span> <span class="code-token">q_rot[:,<span class="hljs-number">2</span>:])</span></span>
+<span class="code-line"><span class="code-token">torch.testing.assert_close(k_new,</span> <span class="code-token">k_rot[:,<span class="hljs-number">2</span>:])</span></span>
+</code></pre></div>
+<p>若设置 <code>inference_rope_scaling=True</code>，该提交还可通过 YaRN 调节不同频率的缩放（源码第64–77行）。这是额外的长上下文扩展配置，并非本实验默认行为；训练长度与测评决定长上下文是否真正可用。不要仅凭位置表长度推断模型能力。</p>
 <h2 id="s-8ac1dbb2db">六、练习：缓存位置偏移<a class="anchor" href="#s-8ac1dbb2db" aria-label="本节链接">#</a></h2>
 <p>将上一段实验修改：先对 x 的前两行用 cos[:2]、sin[:2]，再对第三行用 cos[2:3]、sin[2:3]。将结果 concat，验证与一次完整计算一致。然后故意把第三行切片改成 cos[:1]，断言应失败。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">a</span> <span class="code-token">=</span> <span class="code-token">rope(x[:,:<span class="hljs-number">2</span>],</span> <span class="code-token">cos[:<span class="hljs-number">2</span>],</span> <span class="code-token">sin[:<span class="hljs-number">2</span>])</span></span>

@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-69e4ce72ea"><span class="num">01</span><span>编号与词表映射</span></a><a class="" href="#s-f06ee2b596"><span class="num">02</span><span>项目启动时加载了哪些信息</span></a><a class="" href="#s-50ed50ada5"><span class="num">03</span><span>检查两个分词器是否兼容</span></a><a class="" href="#s-81ea6336af"><span class="num">04</span><span>用 MiniMind 分词器编码一条真实样本</span></a><a class="sub" href="#s-f7f4d6fa34"><span>设计一份可以随权重一起保存的检查记录</span></a><a class="" href="#s-49faec3e36"><span class="num">05</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">06</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-69e4ce72ea"><span class="num">01</span><span>编号与词表映射</span></a><a class="" href="#s-f06ee2b596"><span class="num">02</span><span>项目启动时加载了哪些信息</span></a><a class="sub" href="#s-3ae2b11a8e"><span>为什么真实 Tokenizer 打印出奇怪的字符？</span></a><a class="" href="#s-50ed50ada5"><span class="num">03</span><span>检查两个分词器是否兼容</span></a><a class="" href="#s-81ea6336af"><span class="num">04</span><span>用 MiniMind 分词器编码一条真实样本</span></a><a class="sub" href="#s-2e965fe885"><span>沿真实数据集继续追踪：文字到底怎样变成标签？</span></a><a class="sub" href="#s-f7f4d6fa34"><span>设计一份可以随权重一起保存的检查记录</span></a><a class="" href="#s-49faec3e36"><span class="num">05</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">06</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">MiniMind 源码阅读 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html"><span class="num">19</span><span>MiniMind 项目结构与配置参数</span></a><a class="active" aria-current="page" href="20-MiniMind%20Tokenizer%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%96%E7%A0%81%E6%BA%90%E7%A0%81.html"><span class="num">20</span><span>MiniMind Tokenizer 与数据编码源码</span></a><a href="21-Embedding%20%E4%B8%8E%20LM%20Head%20%E6%9D%83%E9%87%8D%E5%85%B1%E4%BA%AB.html"><span class="num">21</span><span>Embedding 与 LM Head 权重共享</span></a><a href="22-RMSNorm%20%E6%BA%90%E7%A0%81%E4%B8%8E%20Pre-Norm%20%E6%95%B0%E6%8D%AE%E6%B5%81.html"><span class="num">22</span><span>RMSNorm 源码与 Pre-Norm 数据流</span></a><a href="23-RoPE%20%E6%BA%90%E7%A0%81%EF%BC%9A%E9%A2%91%E7%8E%87%E3%80%81%E6%97%8B%E8%BD%AC%E4%B8%8E%E7%9B%B8%E5%AF%B9%E4%BD%8D%E7%BD%AE.html"><span class="num">23</span><span>RoPE 源码：频率、旋转与相对位置</span></a><a href="24-Attention%20%E6%BA%90%E7%A0%81%EF%BC%9AGQA%E3%80%81Mask%20%E4%B8%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97.html"><span class="num">24</span><span>Attention 源码：GQA、Mask 与注意力计算</span></a><a href="25-KV%20Cache%20%E6%BA%90%E7%A0%81%EF%BC%9A%E4%BB%8E%20Prefill%20%E5%88%B0%20Decode.html"><span class="num">25</span><span>KV Cache 源码：从 Prefill 到 Decode</span></a><a href="26-FFN%20%E6%BA%90%E7%A0%81%EF%BC%9ASwiGLU%20%E4%B8%8E%E9%97%A8%E6%8E%A7%E5%8D%87%E9%99%8D%E7%BB%B4.html"><span class="num">26</span><span>FFN 源码：SwiGLU 与门控升降维</span></a><a href="27-Transformer%20Block%20%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90.html"><span class="num">27</span><span>Transformer Block 源码分析</span></a><a href="28-%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%95%B4%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%9AForward.html"><span class="num">28</span><span>模型完整前向传播：Forward</span></a><a href="29-Logits%20%E4%B8%8E%E4%B8%8B%E4%B8%80%E4%B8%AA%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">29</span><span>Logits 与下一个 Token 预测</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -58,6 +58,39 @@
 <li>编号 2：<code>&lt;|im_end|&gt;</code>，用于结束。</li>
 </ul>
 <p><strong>不要凭符号名称判断用途</strong>；数据处理代码读取的是实际配置的 ID。</p>
+<h3 id="s-3ae2b11a8e">为什么真实 Tokenizer 打印出奇怪的字符？<a class="anchor" href="#s-3ae2b11a8e" aria-label="本节链接">#</a></h3>
+<p>固定提交采用 ByteLevel BPE。源码文件中的 merge 规则处理的是经过可逆字节映射的符号，而不直接把汉字当成编号。以「河」为例，UTF-8 用三个字节 E6 B2 B3 表示这个字。ByteLevel 先把字节映射到符号序列，BPE 再依照词表中的合并优先级组合片段。该分词器最终将「河」编码为编号 4167，内部 token 字符串是 æ²³；完整解码后仍然是「河」。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>本例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unicode 文字</td>
+<td>河</td>
+</tr>
+<tr>
+<td>UTF-8 字节</td>
+<td>E6 B2 B3</td>
+</tr>
+<tr>
+<td>ByteLevel 内部符号</td>
+<td>æ²³</td>
+</tr>
+<tr>
+<td>合并后的 ID</td>
+<td>4167</td>
+</tr>
+<tr>
+<td>decoder 还原</td>
+<td>河</td>
+</tr>
+</tbody>
+</table></div>
+<p>这种字节级表示可以覆盖不同语言和符号，但并不保证一个字一定对应一个 Token。分词器内部 token 名称与人类看到的文字也不完全相同。查看词元边界最好同时使用 convert_ids_to_tokens、完整 decode 和 fast tokenizer 的 offset_mapping；仅解码单个 Token 时，若字节未构成完整字符，可能显示替代字符。</p>
 <h2 id="s-50ed50ada5">检查两个分词器是否兼容<a class="anchor" href="#s-50ed50ada5" aria-label="本节链接">#</a></h2>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">pieces</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;[PAD]&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;[BOS]&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;[EOS]&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;河&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;面&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;结冰&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;河面&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;了&quot;</span>]</span></span>
 <span class="code-line"><span class="code-token">text</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;河面结冰了&quot;</span></span></span>
@@ -102,6 +135,126 @@
 </code></pre></div>
 <p>将长短不同的句子放进同一个批次时，短句需要补齐到相同长度。<code>input_ids</code> 里放实际编号，<code>attention_mask</code> 里通常用 1 标记正文、0 标记补位。核对编号和掩码是否一一对应，再比较 <code>len(tok)</code> 与基础词表大小。新增符号可能使两者不同，必须保证实际会送进模型的所有编号都落在嵌入表的行号范围内。</p>
 <p>对话模板还会插入角色、换行和回复起点。调试时保留 <code>repr</code> 的结果，空白符也属于输入。若先渲染成字符串再另行编码，应核查边界标记是否已经由模板生成，防止重复添加。预训练数据集会显式补上首尾标记，普通文本不需要套用用户提问的模板。</p>
+<h3 id="s-2e965fe885">沿真实数据集继续追踪：文字到底怎样变成标签？<a class="anchor" href="#s-2e965fe885" aria-label="本节链接">#</a></h3>
+<p>上一段只观察了 Tokenizer，本段进入 <a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/dataset/lm_dataset.py#L40-L58">PretrainDataset.<strong>getitem</strong></a>。输入一条 JSONL 记录，max_length 设为 12。固定提交实际编码出的编号为 [4167,605,816,3425,423,302]，再增加 BOS、EOS 和四个 PAD。源码复制 input_ids 作为 labels，并把 PAD 所在位置的 label 改为 -100（忽略标签）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字/标记</td>
+<td>BOS</td>
+<td>河</td>
+<td>面</td>
+<td>结</td>
+<td>冰</td>
+<td>了</td>
+</tr>
+<tr>
+<td>Input ID</td>
+<td>1</td>
+<td>4167</td>
+<td>605</td>
+<td>816</td>
+<td>3425</td>
+<td>423</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>1</td>
+<td>4167</td>
+<td>605</td>
+<td>816</td>
+<td>3425</td>
+<td>423</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字/标记</td>
+<td>。</td>
+<td>EOS</td>
+<td>PAD</td>
+<td>PAD</td>
+<td>PAD</td>
+<td>PAD</td>
+</tr>
+<tr>
+<td>Input ID</td>
+<td>302</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>302</td>
+<td>2</td>
+<td>−100</td>
+<td>−100</td>
+<td>−100</td>
+<td>−100</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里 labels 尚未向左移。第19课的模型 forward 内部才执行 logits 去末行、labels 去首列。因此位置 0 的 BOS 对应目标「河」，位置 6 的句号对应目标 EOS。后面四个 -100 不参与损失。<strong>这一条样本实际有七个监督目标，而不是 12 个。</strong></p>
+<p>下面的代码直接调用官方 Dataset，验证真实编号、训练张量和监督位置，无需下载训练语料、无需 GPU。临时目录退出后自动清理。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tempfile</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">TemporaryDirectory</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">dataset.lm_dataset</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">PretrainDataset</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;./model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">text</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;河面结冰了。&quot;</span></span></span>
+<span class="code-line"><span class="code-token">encoded</span> <span class="code-token">=</span> <span class="code-token">tok(text,</span> <span class="code-token">add_special_tokens=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">              <span class="code-token">return_offsets_mapping=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">encoded.input_ids</span> <span class="code-token">==</span> <span class="code-token">[<span class="hljs-number">4167</span>,</span> <span class="code-token"><span class="hljs-number">605</span>,</span> <span class="code-token"><span class="hljs-number">816</span>,</span> <span class="code-token"><span class="hljs-number">3425</span>,</span> <span class="code-token"><span class="hljs-number">423</span>,</span> <span class="code-token"><span class="hljs-number">302</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">index,</span> <span class="code-token">span</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(encoded.input_ids,</span></span>
+<span class="code-line">                       <span class="code-token">encoded.offset_mapping):</span></span>
+<span class="code-line">    <span class="code-token">a,</span> <span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token">span</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(index,</span> <span class="code-token"><span class="hljs-built_in">repr</span>(text[a:b]))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">TemporaryDirectory()</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">tmp:</span></span>
+<span class="code-line">    <span class="code-token">path</span> <span class="code-token">=</span> <span class="code-token">Path(tmp)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-string">&quot;demo.jsonl&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">path.write_text(json.dumps({<span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token">text},</span></span>
+<span class="code-line">                               <span class="code-token">ensure_ascii=<span class="hljs-literal">False</span>)</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span>,</span></span>
+<span class="code-line">                    <span class="code-token">encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">ds</span> <span class="code-token">=</span> <span class="code-token">PretrainDataset(<span class="hljs-built_in">str</span>(path),</span> <span class="code-token">tok,</span> <span class="code-token">max_length=<span class="hljs-number">12</span>)</span></span>
+<span class="code-line">    <span class="code-token">x,</span> <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">ds[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;X:&quot;</span>,</span> <span class="code-token">x.tolist())</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;Y:&quot;</span>,</span> <span class="code-token">labels.tolist())</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">x.shape</span> <span class="code-token">==</span> <span class="code-token">labels.shape</span> <span class="code-token">==</span> <span class="code-token">(<span class="hljs-number">12</span>,)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">int</span>((labels[<span class="hljs-number">1</span>:]</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span>).<span class="hljs-built_in">sum</span>())</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">7</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">pos,</span> <span class="code-token">target</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(labels[<span class="hljs-number">1</span>:]):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">target</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span>:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-built_in">print</span>(pos,</span> <span class="code-token"><span class="hljs-built_in">int</span>(x[pos]),</span> <span class="code-token"><span class="hljs-string">&quot;-&gt;&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">int</span>(target))</span></span>
+</code></pre></div>
+<p>若 max_length 改成 5，数据集只能保留三个正文 Token，因为要预留 BOS 与 EOS 各一位。此时有效监督变为四项。把 max_length 拉得很大不会自动增加这条文本的监督数量，只会增加补位。第31课将继续解释如何构造批次和计算有效词元数量。</p>
 <h3 id="s-f7f4d6fa34">设计一份可以随权重一起保存的检查记录<a class="anchor" href="#s-f7f4d6fa34" aria-label="本节链接">#</a></h3>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>用四条包含特殊字符的文本做兼容性测试。第一条在「河面」前加空格，第二条在中间插入换行，第三条写成「温度−2°C」，第四条在段首放一个真实的表情符号。为每一条保留输入原样、编号列表、完整解码和是否应用模板四列。以后迁移机器或更新依赖时，用旧分词器的记录对照新环境，哪怕只有一个编号变化也要先定位原因。</p>
