@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-45cc161349"><span class="num">02</span><span>Dataset 和 DataLoader 如何协作？</span></a><a class="" href="#s-d3b3637f85"><span class="num">03</span><span>如何把两条样本组成一个 Batch？</span></a><a class="" href="#s-c0ca1015f5"><span class="num">04</span><span>数清一轮里有几个批次</span></a><a class="" href="#s-0eb467301b"><span class="num">05</span><span>用 Python 模拟采样和批次堆叠</span></a><a class="" href="#s-bc73689934"><span class="num">06</span><span>如何检查数据加载速度？</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-45cc161349"><span class="num">02</span><span>Dataset 和 DataLoader 如何协作？</span></a><a class="" href="#s-d3b3637f85"><span class="num">03</span><span>如何把两条样本组成一个 Batch？</span></a><a class="" href="#s-c0ca1015f5"><span class="num">04</span><span>数清一轮里有几个批次</span></a><a class="" href="#s-0eb467301b"><span class="num">05</span><span>用 Python 模拟采样和批次堆叠</span></a><a class="" href="#s-5720d4ac94"><span class="num">06</span><span>对照真实 DataLoader：采样器如何驱动 getitem？</span></a><a class="" href="#s-bc73689934"><span class="num">07</span><span>如何检查数据加载速度？</span></a><a class="" href="#s-49faec3e36"><span class="num">08</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">09</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">10</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a class="active" aria-current="page" href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -80,6 +80,93 @@
 <span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">sorted</span>(i</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">g,</span> <span class="code-token">_,</span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">all_batches</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">g)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">7</span>))</span></span>
 </code></pre></div>
 <p>试着将组大小从 3 改成 4，同时在恢复分支仍然跳过一批。原先已经处理的是三个编号，新设置却会跳过四个。哪一条记录被漏掉了？把两次执行的 <code>group</code> 并排看，就能找出这条不该跳过的记录。这也是为什么复现训练需要保存批大小和数据顺序。</p>
+<h2 id="s-5720d4ac94">对照真实 DataLoader：采样器如何驱动 getitem？<a class="anchor" href="#s-5720d4ac94" aria-label="本节链接">#</a></h2>
+<p>前一段是标准库模拟。本节运行真实 PyTorch DataLoader，并直接使用 MiniMind 的 SkipBatchSampler。为方便观察源数据编号，给真实 PretrainDataset 外面套一层观察器，让每次 getitem 都记录读取的索引。它并不是把样本提前全放进内存；采样器先交出一批编号，DataLoader 再按编号读取并整理结果。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>职责</th>
+<th>本例实际返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sampler</td>
+<td>决定索引顺序</td>
+<td>4,1,6,0,2,5,3</td>
+</tr>
+<tr>
+<td>BatchSampler</td>
+<td>将索引分组</td>
+<td>[4,1,6] 等</td>
+</tr>
+<tr>
+<td>Dataset</td>
+<td>按索引返回单样本</td>
+<td>两个 [8] 张量</td>
+</tr>
+<tr>
+<td>collate_fn</td>
+<td>把样本整理成批</td>
+<td>两个 [B,8] 张量</td>
+</tr>
+<tr>
+<td>DataLoader</td>
+<td>串起整个过程</td>
+<td>可迭代的批次</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里当我们已经自行指定 batch_sampler，就不再另外传 batch_size、shuffle 或 drop_last；这些分组规则由采样器负责。训练脚本正是使用这个接口。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json,</span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tempfile</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">TemporaryDirectory</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">torch.utils.data</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Dataset,</span> <span class="code-token">DataLoader</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">dataset.lm_dataset</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">PretrainDataset</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">trainer.trainer_utils</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">SkipBatchSampler</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">TracingDataset</span>(<span class="hljs-title class_ inherited__">Dataset</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__init__</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">inner</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.inner</span> <span class="code-token">=</span> <span class="code-token">inner</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.calls</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__len__</span>(<span class="hljs-params">self</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(<span class="hljs-variable language_">self</span>.inner)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__getitem__</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">i</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.calls.append(i)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.inner[i]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">order</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">6</span>,</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-number">2</span>,</span> <span class="code-token"><span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-number">3</span>]</span></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;./model&quot;</span>,</span></span>
+<span class="code-line">                                    <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">texts</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;河&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;风很大&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;花开了&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;今日晴&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;水面静&quot;</span>,</span></span>
+<span class="code-line">         <span class="code-token"><span class="hljs-string">&quot;傍晚起雾&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;鸟鸣&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">TemporaryDirectory()</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">tmp:</span></span>
+<span class="code-line">    <span class="code-token">path</span> <span class="code-token">=</span> <span class="code-token">Path(tmp)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-string">&quot;demo.jsonl&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">path.write_text(<span class="hljs-string">&quot;&quot;</span>.join(json.dumps({<span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token">t},</span> <span class="code-token">ensure_ascii=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line">                            <span class="code-token">+</span> <span class="code-token"><span class="hljs-string">&quot;\n&quot;</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">texts),</span> <span class="code-token">encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">ds</span> <span class="code-token">=</span> <span class="code-token">TracingDataset(PretrainDataset(<span class="hljs-built_in">str</span>(path),</span> <span class="code-token">tok,</span> <span class="code-token">max_length=<span class="hljs-number">8</span>))</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">read</span>(<span class="hljs-params">skip</span>):</span></span>
+<span class="code-line">        <span class="code-token">ds.calls.clear()</span></span>
+<span class="code-line">        <span class="code-token">sampler</span> <span class="code-token">=</span> <span class="code-token">SkipBatchSampler(order,</span> <span class="code-token"><span class="hljs-number">3</span>,</span> <span class="code-token">skip_batches=skip)</span></span>
+<span class="code-line">        <span class="code-token">loader</span> <span class="code-token">=</span> <span class="code-token">DataLoader(ds,</span> <span class="code-token">batch_sampler=sampler,</span> <span class="code-token">num_workers=<span class="hljs-number">0</span>)</span></span>
+<span class="code-line">        <span class="code-token">out</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">list</span>(loader)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;skip&quot;</span>,</span> <span class="code-token">skip,</span> <span class="code-token"><span class="hljs-string">&quot;getitem:&quot;</span>,</span> <span class="code-token">ds.calls)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;shapes:&quot;</span>,</span> <span class="code-token">[<span class="hljs-built_in">list</span>(x.shape)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">x,_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">out])</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">out,</span> <span class="code-token">ds.calls[:]</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token">original,</span> <span class="code-token">indices</span> <span class="code-token">=</span> <span class="code-token">read(<span class="hljs-number">0</span>)</span></span>
+<span class="code-line">    <span class="code-token">resumed,</span> <span class="code-token">remaining</span> <span class="code-token">=</span> <span class="code-token">read(<span class="hljs-number">1</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">indices</span> <span class="code-token">==</span> <span class="code-token">order</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">remaining</span> <span class="code-token">==</span> <span class="code-token">order[<span class="hljs-number">3</span>:]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(original)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">3</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(resumed)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">(x,y),</span> <span class="code-token">(a,b)</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(original[<span class="hljs-number">1</span>:],</span> <span class="code-token">resumed):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.equal(x,a)</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">torch.equal(y,b)</span></span>
+</code></pre></div>
+<p>CPU 实测未恢复时读取 [4,1,6,0,2,5,3]，输入形状依次 [3,8]、[3,8]、[1,8]；从第一批之后恢复时直接读取 [0,2,5,3]，返还的批次与原运行后两批完全相同。它跳过的是 sampler 中的索引组，而不是先让 Dataset 做完第一批分词再丢弃，因而避免了那部分重复预处理。</p>
+<p>若把恢复时批大小设成4，读取会从 index[4] 开始，于是漏掉第0号样本。真实断点还需保持轮内随机顺序、随机种子、分布式 rank/world size 和数据版本；只保存一个 step 数不能完整重建训练状态。</p>
 <h2 id="s-bc73689934">如何检查数据加载速度？<a class="anchor" href="#s-bc73689934" aria-label="本节链接">#</a></h2>
 <p>在真实的 <code>DataLoader</code> 中，<code>num_workers=0</code> 便于单进程调试，格式错误通常能直接追到出错的样本。增大这个数后，多个工作进程可以准备接下来要用的数据。它们不会把一个模型变成多个模型，也不会直接改变每批的目标条数。</p>
 <p>测量时，先排除第一个批次里可能发生的文件读取、缓存构建和进程启动，再分别记录：</p>

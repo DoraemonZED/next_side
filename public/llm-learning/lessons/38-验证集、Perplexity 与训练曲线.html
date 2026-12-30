@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-01e3d37e42"><span class="num">02</span><span>一、训练损失低，模型就一定好吗？</span></a><a class="" href="#s-d23ec0124e"><span class="num">03</span><span>二、Perplexity（困惑度）</span></a><a class="" href="#s-ccd7124c91"><span class="num">04</span><span>三、为什么不能直接对各 batch loss 求平均</span></a><a class="" href="#s-83cfdd2a71"><span class="num">05</span><span>四、代码：验证一次语言模型</span></a><a class="" href="#s-7af79de73a"><span class="num">06</span><span>五、如何阅读曲线</span></a><a class="" href="#s-b1fe4a59dc"><span class="num">07</span><span>六、从数据到报告：小型实验记录</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-01e3d37e42"><span class="num">02</span><span>一、训练损失低，模型就一定好吗？</span></a><a class="" href="#s-d23ec0124e"><span class="num">03</span><span>二、Perplexity（困惑度）</span></a><a class="" href="#s-ccd7124c91"><span class="num">04</span><span>三、为什么不能直接对各 batch loss 求平均</span></a><a class="" href="#s-83cfdd2a71"><span class="num">05</span><span>四、代码：验证一次语言模型</span></a><a class="" href="#s-e9a5f1454d"><span class="num">06</span><span>实际训练一遍，观察训练与验证的曲线分离</span></a><a class="" href="#s-7af79de73a"><span class="num">07</span><span>五、如何阅读曲线</span></a><a class="" href="#s-b1fe4a59dc"><span class="num">08</span><span>六、从数据到报告：小型实验记录</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">09</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a class="active" aria-current="page" href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -116,6 +116,92 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line">        <span class="code-token">model.train(old_mode)</span></span>
 </code></pre></div>
 <p>如果是自定义模型得到 logits 但没返回 loss，则用 F.cross_entropy(logits[:,:-1,:].reshape(-1,V), labels[:,1:].reshape(-1), ignore_index=-100,reduction=&quot;sum&quot;) 获得总 NLL，再除有效目标数。忽略位置与 Attention mask 不同：被忽略目标仍可能是上下文的一部分。</p>
+<h2 id="s-e9a5f1454d">实际训练一遍，观察训练与验证的曲线分离<a class="anchor" href="#s-e9a5f1454d" aria-label="本节链接">#</a></h2>
+<p>房价图是为了理解过拟合的教学模拟。接下来用真实 MiniMind 观察语言模型的同类现象。使用640参数模型和完全人工指定的编号，重复训练 [1,4,5,2]，但验证集由从未训练过的 [1,7,6,2] 和 [1,8,2,0] 组成，每次评估不执行任何参数更新。</p>
+<p>训练样本共有六个有效目标，验证样本为 3+2=5 个有效目标。使用上面定义的 evaluate，分别评价随机模型与第5、10、20、40次更新。由于这是故意构造的极小数据集，结果只演示记忆训练序列与泛化的区别，不是实际语言模型性能。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindConfig,</span> <span class="code-token">MiniMindForCausalLM</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">torch.manual_seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">cfg</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(hidden_size=<span class="hljs-number">8</span>,</span> <span class="code-token">vocab_size=<span class="hljs-number">16</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers=<span class="hljs-number">1</span>,</span> <span class="code-token">num_attention_heads=<span class="hljs-number">2</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_key_value_heads=<span class="hljs-number">1</span>,</span> <span class="code-token">intermediate_size=<span class="hljs-number">12</span>,</span></span>
+<span class="code-line">    <span class="code-token">max_position_embeddings=<span class="hljs-number">16</span>,</span> <span class="code-token">flash_attn=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">m</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(cfg)</span></span>
+<span class="code-line"><span class="code-token">opt</span> <span class="code-token">=</span> <span class="code-token">torch.optim.AdamW(m.parameters(),</span> <span class="code-token">lr=<span class="hljs-number">.02</span>)</span></span>
+<span class="code-line"><span class="code-token">train</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([[<span class="hljs-number">1</span>,<span class="hljs-number">4</span>,<span class="hljs-number">5</span>,<span class="hljs-number">2</span>],</span> <span class="code-token">[<span class="hljs-number">1</span>,<span class="hljs-number">4</span>,<span class="hljs-number">5</span>,<span class="hljs-number">2</span>]])</span></span>
+<span class="code-line"><span class="code-token">valid</span> <span class="code-token">=</span> <span class="code-token">[torch.tensor([[<span class="hljs-number">1</span>,<span class="hljs-number">7</span>,<span class="hljs-number">6</span>,<span class="hljs-number">2</span>]]),</span></span>
+<span class="code-line">         <span class="code-token">torch.tensor([[<span class="hljs-number">1</span>,<span class="hljs-number">8</span>,<span class="hljs-number">2</span>,<span class="hljs-number">0</span>]])]</span></span>
+<span class="code-line"><span class="code-token">valid_loader</span> <span class="code-token">=</span> <span class="code-token">[(x,</span> <span class="code-token">x.masked_fill(x==<span class="hljs-number">0</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>))</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">x</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">valid]</span></span>
+<span class="code-line"><span class="code-token">train_losses,</span> <span class="code-token">valid_losses</span> <span class="code-token">=</span> <span class="code-token">[],</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">step</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">41</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">step</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">0</span>,<span class="hljs-number">5</span>,<span class="hljs-number">10</span>,<span class="hljs-number">20</span>,<span class="hljs-number">40</span>):</span></span>
+<span class="code-line">        <span class="code-token">tr</span> <span class="code-token">=</span> <span class="code-token">evaluate(m,</span> <span class="code-token">[(train,</span> <span class="code-token">train)])</span></span>
+<span class="code-line">        <span class="code-token">va</span> <span class="code-token">=</span> <span class="code-token">evaluate(m,</span> <span class="code-token">valid_loader)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">改变验证batch分组，指标应该保持一致。</span></span></span>
+<span class="code-line">        <span class="code-token">joined</span> <span class="code-token">=</span> <span class="code-token">torch.cat(valid)</span></span>
+<span class="code-line">        <span class="code-token">joined_result</span> <span class="code-token">=</span> <span class="code-token">evaluate(m,</span> <span class="code-token">[(joined,</span></span>
+<span class="code-line">            <span class="code-token">joined.masked_fill(joined==<span class="hljs-number">0</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>))])</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">math.isclose(va[<span class="hljs-string">&quot;loss&quot;</span>],</span> <span class="code-token">joined_result[<span class="hljs-string">&quot;loss&quot;</span>],</span></span>
+<span class="code-line">                            <span class="code-token">abs_tol=<span class="hljs-number">1e-5</span>)</span></span>
+<span class="code-line">        <span class="code-token">train_losses.append(tr[<span class="hljs-string">&quot;loss&quot;</span>])</span></span>
+<span class="code-line">        <span class="code-token">valid_losses.append(va[<span class="hljs-string">&quot;loss&quot;</span>])</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(step,</span> <span class="code-token">tr[<span class="hljs-string">&quot;loss&quot;</span>],</span> <span class="code-token">va[<span class="hljs-string">&quot;loss&quot;</span>],</span> <span class="code-token">va[<span class="hljs-string">&quot;ppl&quot;</span>])</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">step</span> <span class="code-token">&lt;</span> <span class="code-token"><span class="hljs-number">40</span>:</span></span>
+<span class="code-line">        <span class="code-token">opt.zero_grad(set_to_none=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line">        <span class="code-token">m(train,</span> <span class="code-token">labels=train).loss.backward()</span></span>
+<span class="code-line">        <span class="code-token">opt.step()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">train_losses[-<span class="hljs-number">1</span>]</span> <span class="code-token">&lt;</span> <span class="code-token">train_losses[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">valid_losses[-<span class="hljs-number">1</span>]</span> <span class="code-token">&gt;</span> <span class="code-token">valid_losses[<span class="hljs-number">0</span>]</span></span>
+</code></pre></div>
+<p>固定版本和随机种子下 CPU 实测的结果：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th align="right">更新次数</th>
+<th align="right">训练 NLL</th>
+<th align="right">验证 NLL</th>
+<th align="right">验证 PPL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">0</td>
+<td align="right">2.8713</td>
+<td align="right">2.8186</td>
+<td align="right">16.75</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td align="right">1.9684</td>
+<td align="right">3.1379</td>
+<td align="right">23.06</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td align="right">1.2140</td>
+<td align="right">3.7033</td>
+<td align="right">40.58</td>
+</tr>
+<tr>
+<td align="right">20</td>
+<td align="right">0.3849</td>
+<td align="right">5.5006</td>
+<td align="right">244.84</td>
+</tr>
+<tr>
+<td align="right">40</td>
+<td align="right">0.0176</td>
+<td align="right">6.7644</td>
+<td align="right">866.44</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/review-38-overfit.svg" alt="真实迷你模型实验中训练与验证NLL反向变化" /><figcaption><span class="figure-no">图 38-03</span>真实迷你模型实验中训练与验证NLL反向变化</figcaption></figure>
+<p>训练目标的损失基本降到了0，但验证损失反而持续增加。由于训练集只包含一条重复的序列，模型很快把概率集中在这条路径上；新的验证编号因此得到更低的概率。此例不能推断真实数据上的最优训练轮数，工程上应以规模合理且独立的验证集选择 checkpoint。</p>
+<p>这里还对每次验证做了两种 DataLoader 分批方式的对照：因为 evaluate 使用总有效目标数加权，无论将两条验证样本分开还是合进一个批次，平均 NLL 都一致。</p>
 <h2 id="s-7af79de73a">五、如何阅读曲线<a class="anchor" href="#s-7af79de73a" aria-label="本节链接">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -157,15 +243,18 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h2 id="s-b1fe4a59dc">六、从数据到报告：小型实验记录<a class="anchor" href="#s-b1fe4a59dc" aria-label="本节链接">#</a></h2>
 <p>先把原始文档分成 train 和 valid，之后再进行分词切片。这样一篇长文不会因切片被随机打散到两边。将验证样本保留，训练中只定期测量，保存每次 epoch 或固定 optimizer steps 的统计。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">tempfile</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">TemporaryDirectory</span></span>
 <span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json</span></span>
 <span class="code-line"><span class="code-token">record={<span class="hljs-string">&quot;step&quot;</span>:<span class="hljs-number">100</span>,<span class="hljs-string">&quot;train_loss&quot;</span>:<span class="hljs-number">2.9</span>,<span class="hljs-string">&quot;valid_loss&quot;</span>:<span class="hljs-number">3.1</span>,</span></span>
 <span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;valid_tokens&quot;</span>:<span class="hljs-number">5120</span>}</span></span>
 <span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">以下仅为格式示意，并非实际训练结果</span></span></span>
 <span class="code-line"><span class="code-token">record[<span class="hljs-string">&quot;ppl&quot;</span>]=<span class="hljs-built_in">__import__</span>(<span class="hljs-string">&quot;math&quot;</span>).exp(record[<span class="hljs-string">&quot;valid_loss&quot;</span>])</span></span>
 <span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">独立实验目录，避免覆盖已有记录</span></span></span>
-<span class="code-line"><span class="code-token">path=Path(<span class="hljs-string">&quot;weather_eval_log.jsonl&quot;</span>)</span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">path.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;a&quot;</span>,encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">f:</span></span>
-<span class="code-line">    <span class="code-token">f.write(json.dumps(record)+<span class="hljs-string">&quot;\n&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">TemporaryDirectory()</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">tmp:</span></span>
+<span class="code-line">    <span class="code-token">path=Path(tmp)/<span class="hljs-string">&quot;weather_eval_log.jsonl&quot;</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">path.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;a&quot;</span>,encoding=<span class="hljs-string">&quot;utf-8&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">f:</span></span>
+<span class="code-line">        <span class="code-token">f.write(json.dumps(record)+<span class="hljs-string">&quot;\n&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(path.read_text())</span></span>
 </code></pre></div>
 <p>比较随机网络与训练后权重时，应固定验证集及有效目标计数。SFT 还需测量回答正确性、指令遵循等行为。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>

@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-b802b68e0a"><span class="num">02</span><span>一、第一原则：从最小可重复问题开始</span></a><a class="" href="#s-0ca8543b82"><span class="num">03</span><span>二、Loss 一直不下降</span></a><a class="" href="#s-efe05425b2"><span class="num">04</span><span>三、Loss/梯度出现 NaN</span></a><a class="" href="#s-91a8d9b05d"><span class="num">05</span><span>四、CUDA Out Of Memory</span></a><a class="" href="#s-1f9b1c3b22"><span class="num">06</span><span>五、为什么 GPU 利用率低？</span></a><a class="" href="#s-e0f650df92"><span class="num">07</span><span>六、记录实验而不是只保留最后一次运行</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">08</span><span>小结</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-b802b68e0a"><span class="num">02</span><span>一、第一原则：从最小可重复问题开始</span></a><a class="" href="#s-0ca8543b82"><span class="num">03</span><span>二、Loss 一直不下降</span></a><a class="" href="#s-efe05425b2"><span class="num">04</span><span>三、Loss/梯度出现 NaN</span></a><a class="" href="#s-117e5caf3f"><span class="num">05</span><span>用真实 MiniMind 刻意复现三类故障，再逐个修正</span></a><a class="" href="#s-91a8d9b05d"><span class="num">06</span><span>四、CUDA Out Of Memory</span></a><a class="sub" href="#s-07c91e86dd"><span>用预算与测量区分“没显存”和“分配器预留”</span></a><a class="" href="#s-1f9b1c3b22"><span class="num">07</span><span>五、为什么 GPU 利用率低？</span></a><a class="" href="#s-e0f650df92"><span class="num">08</span><span>六、记录实验而不是只保留最后一次运行</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">09</span><span>小结</span></a></nav>
     <div class="stage-list"><div class="label">从零预训练 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="num">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="num">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="num">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="num">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="num">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="num">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="num">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="num">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="num">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="num">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a class="active" aria-current="page" href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="num">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -86,6 +86,106 @@
 </code></pre></div>
 <p>在 FP16 下先进行 scaler.unscale_ 后再检查实际梯度，注意 GradScaler 自身可跳过含 inf 的更新。可短暂关闭 AMP 使用 FP32 回放异常批，判断是数据逻辑还是精度问题。必要时对小实验使用 <code>torch.autograd.detect_anomaly()</code> 帮助追踪反向路径，不建议长期打开（开销较大）。</p>
 <p>稳妥处理 softmax：对不允许访问的位置加负无穷，确保至少一个合法 key，或使用能够正确处理全 mask 行的接口；不要把 NaN 全替换成0掩盖问题。</p>
+<h2 id="s-117e5caf3f">用真实 MiniMind 刻意复现三类故障，再逐个修正<a class="anchor" href="#s-117e5caf3f" aria-label="本节链接">#</a></h2>
+<p>如果只有“检查 Loss 和梯度”的清单，实际排错时仍可能不知道应该从哪行开始。本例在第19课的640参数CPU模型上构造极小的受控实验，不会写入任何训练权重。只讨论该项目的预训练 Dataset（labels 尚未移位），不把下面的检查规则直接套到已移位的 DPO 等接口。</p>
+<p>先把故障拆开：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>故意制造的问题</th>
+<th>首个应报警的边界</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>labels 全 −100</td>
+<td>数据进入 forward 之前</td>
+<td>没有损失分母</td>
+</tr>
+<tr>
+<td>labels 越出词表</td>
+<td>数据进入设备之前</td>
+<td>交叉熵目标索引非法</td>
+</tr>
+<tr>
+<td>labels 提前错移一格</td>
+<td>输入/标签对应关系</td>
+<td>模型内部再次 shift</td>
+</tr>
+<tr>
+<td>backward 后误清空梯度</td>
+<td>optimizer.step 之前</td>
+<td>优化器没有可用梯度</td>
+</tr>
+</tbody>
+</table></div>
+<p>前三个问题先检查数据，而不是提高学习率或禁用 AMP。下面的 guard 专门检查未移位的预训练数据，并由独立异常示例验证。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindConfig,</span> <span class="code-token">MiniMindForCausalLM</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">guard</span>(<span class="hljs-params">ids,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">labels,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">vocab_size</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">ids.shape</span> <span class="code-token">!=</span> <span class="code-token">labels.shape</span> <span class="code-token"><span class="hljs-keyword">or</span></span> <span class="code-token">ids.ndim</span> <span class="code-token">!=</span> <span class="code-token"><span class="hljs-number">2</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;bad</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">shape&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">((ids</span> <span class="code-token">&gt;=</span> <span class="code-token"><span class="hljs-number">0</span>)</span> <span class="code-token">&amp;</span> <span class="code-token">(ids</span> <span class="code-token">&lt;</span> <span class="code-token">vocab_size)).<span class="hljs-built_in">all</span>():</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;invalid</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">input</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ID&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">valid</span> <span class="code-token">=</span> <span class="code-token">labels</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">(((labels</span> <span class="code-token">&gt;=</span> <span class="code-token"><span class="hljs-number">0</span>)</span> <span class="code-token">&amp;</span> <span class="code-token">(labels</span> <span class="code-token">&lt;</span> <span class="code-token">vocab_size))</span> <span class="code-token">|</span> <span class="code-token">~valid).<span class="hljs-built_in">all</span>():</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;invalid</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">label</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ID&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">(labels[:,<span class="hljs-number">1</span>:]</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span>).<span class="hljs-built_in">any</span>():</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;no</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">supervised</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">target&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">torch.equal(ids[valid],</span> <span class="code-token">labels[valid]):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;labels</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">already</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">shifted</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">or</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">mismatched&quot;</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([[<span class="hljs-number">1</span>,<span class="hljs-number">4</span>,<span class="hljs-number">7</span>,<span class="hljs-number">2</span>]])</span></span>
+<span class="code-line"><span class="code-token">good</span> <span class="code-token">=</span> <span class="code-token">ids.clone()</span></span>
+<span class="code-line"><span class="code-token">wrong</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">torch.full_like(good,</span> <span class="code-token">-<span class="hljs-number">100</span>),</span></span>
+<span class="code-line">    <span class="code-token">torch.tensor([[<span class="hljs-number">1</span>,<span class="hljs-number">4</span>,<span class="hljs-number">99</span>,<span class="hljs-number">2</span>]]),</span></span>
+<span class="code-line">    <span class="code-token">torch.tensor([[<span class="hljs-number">4</span>,<span class="hljs-number">7</span>,<span class="hljs-number">2</span>,-<span class="hljs-number">100</span>]])</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">bad</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">wrong:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">try</span>:</span></span>
+<span class="code-line">        <span class="code-token">guard(ids,</span> <span class="code-token">bad,</span> <span class="code-token"><span class="hljs-number">16</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">except</span></span> <span class="code-token">ValueError</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">e:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;data</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">error:&quot;</span>,</span> <span class="code-token">e)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">AssertionError(<span class="hljs-string">&quot;expected</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">guard</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">to</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">reject</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">data&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">guard(ids,</span> <span class="code-token">good,</span> <span class="code-token"><span class="hljs-number">16</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">torch.manual_seed(<span class="hljs-number">42</span>)</span></span>
+<span class="code-line"><span class="code-token">cfg</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(hidden_size=<span class="hljs-number">8</span>,</span> <span class="code-token">vocab_size=<span class="hljs-number">16</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers=<span class="hljs-number">1</span>,</span> <span class="code-token">num_attention_heads=<span class="hljs-number">2</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_key_value_heads=<span class="hljs-number">1</span>,</span> <span class="code-token">intermediate_size=<span class="hljs-number">12</span>,</span></span>
+<span class="code-line">    <span class="code-token">max_position_embeddings=<span class="hljs-number">16</span>,</span> <span class="code-token">flash_attn=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">m</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(cfg)</span></span>
+<span class="code-line"><span class="code-token">opt</span> <span class="code-token">=</span> <span class="code-token">torch.optim.AdamW(m.parameters(),</span> <span class="code-token">lr=<span class="hljs-number">.001</span>)</span></span>
+<span class="code-line"><span class="code-token">p</span> <span class="code-token">=</span> <span class="code-token">m.model.embed_tokens.weight</span></span>
+<span class="code-line"><span class="code-token">initial</span> <span class="code-token">=</span> <span class="code-token">p.detach().clone()</span></span>
+<span class="code-line"><span class="code-token">loss_before</span> <span class="code-token">=</span> <span class="code-token">m(ids,</span> <span class="code-token">labels=good).loss</span></span>
+<span class="code-line"><span class="code-token">loss_before.backward()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">torch.isfinite(p.grad).<span class="hljs-built_in">all</span>()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">故意在</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">step</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">前清空：模拟训练循环中的顺序错误</span></span></span>
+<span class="code-line"><span class="code-token">opt.zero_grad(set_to_none=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">opt.step()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.equal(p,</span> <span class="code-token">initial)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;incorrect</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">step:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">weights</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">unchanged&quot;</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">正确顺序：清空</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">-&gt;</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">forward</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">-&gt;</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">backward</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">-&gt;</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">step</span></span></span>
+<span class="code-line"><span class="code-token">opt.zero_grad(set_to_none=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token">m(ids,</span> <span class="code-token">labels=good).loss</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.isfinite(loss)</span></span>
+<span class="code-line"><span class="code-token">loss.backward()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">p.grad</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"><span class="code-token">opt.step()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">torch.equal(p,</span> <span class="code-token">initial)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.no_grad():</span></span>
+<span class="code-line">    <span class="code-token">after</span> <span class="code-token">=</span> <span class="code-token">m(ids,</span> <span class="code-token">labels=good).loss</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;correct</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">step:&quot;</span>,</span> <span class="code-token">loss_before.item(),</span> <span class="code-token"><span class="hljs-string">&quot;-&gt;&quot;</span>,</span> <span class="code-token">after.item())</span></span>
+</code></pre></div>
+<p>实际运行中，guard 在三个错误样本进入模型之前分别报告没有监督目标、标签超出词表及预先移位。顺序错误时，尽管 loss 有限且 backward 成功，参数完全未更新；修复更新顺序后共享词表权重发生变化。这样就把故障锁定在优化器提交的一行，而不是笼统地归因于网络不能学习。</p>
+<p>不要直接将异常样本提交 GPU 后再定位越界。CUDA 操作异步，错误可能在后面的同步处才报告；在小批次、CPU 或数据加载阶段先断言编号范围，定位更清楚。若 CPU 正常而 CUDA/FP16 仍出现异常，再单独检查具体 dtype、scaler 与硬件相关路径。</p>
 <h2 id="s-91a8d9b05d">四、CUDA Out Of Memory<a class="anchor" href="#s-91a8d9b05d" aria-label="本节链接">#</a></h2>
 <p>模型权重占用只是显存一部分。先确认没有其他程序持有显存，用 nvidia-smi 看模型运行时显卡状态，使用：</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
@@ -106,6 +206,9 @@
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
 <p>清空 CUDA cache 只可能释放未使用的缓存，不会释放仍由 Tensor 引用的内存，不能当作根治。</p>
 </aside>
+<h3 id="s-07c91e86dd">用预算与测量区分“没显存”和“分配器预留”<a class="anchor" href="#s-07c91e86dd" aria-label="本节链接">#</a></h3>
+<p>假设 nvidia-smi 显示接近满载，但 CUDA 的 memory_allocated 明显小于 memory_reserved。前者是 PyTorch 当前存活张量占用的内存，后者是分配器为后续重用保留的块，不代表全部块都有正在使用的活跃张量。其他进程、CUDA context 等还可能占用 PyTorch 统计以外的显存。</p>
+<p>实际定位时，在新进程里依次记录模型加载后、forward 以后、backward 以后和 optimizer.step 后的峰值，再只改变一个变量。反向传播首次运行通常才创建梯度和部分优化器状态。如果总显存预算超出硬件，应减少模型/激活占用；若某批次后显存持续升高，则首先检查是否无意保留了带计算图的张量。没有真实 CUDA 环境时，不可根据 CPU 数字推断 GPU 的显存峰值。</p>
 <h2 id="s-1f9b1c3b22">五、为什么 GPU 利用率低？<a class="anchor" href="#s-1f9b1c3b22" aria-label="本节链接">#</a></h2>
 <p>观察每一步的数据加载与 GPU 运算耗时：</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">time,</span> <span class="code-token">torch</span></span>
