@@ -3,7 +3,7 @@
   "lessons": 86,
   "figures": 132,
   "math": 1864,
-  "code_blocks": 640,
+  "code_blocks": 651,
   "files": {
     "assets/css/reading.css": "23b5b7642462da49036f1a18e64ae909c68d1efb8fb68f92d3bb77d1a39a9e8c",
     "assets/css/tokens.css": "927400ce7e2f2b9b9d3ada491d1a53972e83e105c3175f80d6629f912929b575",
@@ -239,14 +239,14 @@
     "lessons/75-全模态训练：联合序列、掩码与多任务损失.html": "547b3c07f5ecee69d525de54289f4419e51ca5015ca12a707ddb1fa96102adba",
     "lessons/76-流式语音交互：分块解码、VAD 与打断.html": "0810f3ebe54ddb5c81f0538e7664c1ce186d5fdf067a406c779f2f49e4d8de6d",
     "lessons/77-MiniMind-O 实战：听、看、说与端到端验收.html": "f1c67cf50ef1b59a7d56ed5b6143ef52161c8e7ebefb32b0e20077b22c829194",
-    "lessons/78-Agent 原理：从一次模型推理到工具循环.html": "b8493f8caba3b047f64c7076d8495e7c46631ec3e774cdca7ac2f1b83c6797e7",
-    "lessons/79-Tool Calling：工具描述、参数校验与结果回传.html": "f4bc268d9e1e993056ec1893dd3b65a8394199401473b837892c933e27dcbafd",
-    "lessons/80-Agent 运行时：模型接口、状态与执行边界.html": "88db6dde66f9598432b82e3f6ceffb8d1c08033826c52ce185f022b4e0962fbd",
-    "lessons/81-LangChain 与 LangGraph：工作流、状态图和条件路由.html": "17d6e84656edf0355924e76123896a5eeb349f655b5a9f594c83ba398585b2eb",
-    "lessons/82-Agent 记忆与上下文：持久化、压缩和 KV Cache 区别.html": "faf7b68fdb953fe1eef7cad6adb2b735692266b92475dd512b8a3b40aac6d7e9",
-    "lessons/83-RAG 与 Agent：检索、引用和知识库.html": "729f18b1598648912f9424cf2df3f8f478fe483610ab0f7e4a3b1b190329d78a",
-    "lessons/84-多 Agent：意图路由、任务分解与并行协作.html": "96e01601a378e830075b2161b1e62ce35490e689b521ffb75785af6abcf4363e",
-    "lessons/85-Agent Harness：安全审批、容错、评估与故障回放.html": "c3c2810fe2a9436d0ed1c737b98765ea83cc1a8c69525f02962ad6fdd729662b",
-    "lessons/86-Agent 综合实战：从 MiniMind 模型到可用的订单助手.html": "6b4a1f0d939c37fcc73702d174c4decc2cb062adc2dfc071cdac4c8fbaae993f"
+    "lessons/78-Agent 原理：从一次模型推理到工具循环.html": "d5f002baa6daa3393e2d14efa353e4f305b16f9797b652ae307744a1b8cfa818",
+    "lessons/79-Tool Calling：工具描述、参数校验与结果回传.html": "29ef6d160cd25749aa6fbea5f07a324c0d14a5ee43d880f24d55378271cbde8c",
+    "lessons/80-Agent 运行时：模型接口、状态与执行边界.html": "94b7d19599297109d832cb0c56c01ebe2e6ea62e95dc1ed0325cedd2454ed98a",
+    "lessons/81-LangChain 与 LangGraph：工作流、状态图和条件路由.html": "d132facabded5d919979ee6b563d8c519c1bfdf2e9583f8aef72437007eee82c",
+    "lessons/82-Agent 记忆与上下文：持久化、压缩和 KV Cache 区别.html": "589309c7c4f0be0db2c969e880b72c2f029771ab839f00c23258391d599b7272",
+    "lessons/83-RAG 与 Agent：检索、引用和知识库.html": "76dca447d4c07fc1a73c31e95c81cf2ff99070a8ec0dcf9e1d4705e0fbd1d020",
+    "lessons/84-多 Agent：意图路由、任务分解与并行协作.html": "d31cab033c8e228f98d7837c4f26cc9146ddc4fd263f219461c8dc68d66bcc50",
+    "lessons/85-Agent Harness：安全审批、容错、评估与故障回放.html": "6203db19e676deb7756a3acfadd42163205eea5b4ab29f644fd6a1443a9f80b3",
+    "lessons/86-Agent 综合实战：从 MiniMind 模型到可用的订单助手.html": "a865168f99fe47f2ce478e306c0e985a183cf1606d35f92f65e9d26403bac9e7"
   }
 }

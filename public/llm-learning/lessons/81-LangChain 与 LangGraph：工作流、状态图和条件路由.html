@@ -140,7 +140,7 @@
 </code></pre></div>
 <p>代码中的 State 是字典；节点只返回要更新的字段；next_node 实现边。可以看到，整个程序没有模型依赖，仍然是工作流。</p>
 <h2 id="s-ed300ec129">四、将同一流程换为 LangGraph<a class="anchor" href="#s-ed300ec129" aria-label="本节链接">#</a></h2>
-<p>以下代码基于查阅时 LangGraph 1.x 的 Graph API。安装依赖到独立虚拟环境：<code>python -m pip install &quot;langgraph&gt;=1,&lt;2&quot;</code>。复用刚才的 workflow_demo.py（放在同一目录），新建 <code>graph_demo.py</code>。</p>
+<p>本次实测 LangGraph 1.3.6。建议安装到独立虚拟环境：<code>python -m pip install langgraph==1.3.6</code>。复用刚才的 workflow_demo.py（放在同一目录），新建 <code>graph_demo.py</code>。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">langgraph.graph</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">StateGraph,</span> <span class="code-token">START,</span> <span class="code-token">END</span></span>
 <span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">workflow_demo</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">State,</span> <span class="code-token">NODES</span></span>
 <span class="code-line"></span>
@@ -165,33 +165,73 @@
 <span class="code-line"><span class="code-token">},</span> <span class="code-token">{<span class="hljs-string">&quot;recursion_limit&quot;</span>:</span> <span class="code-token"><span class="hljs-number">10</span>})</span></span>
 <span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">result[<span class="hljs-string">&quot;answer&quot;</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;已发货&quot;</span></span></span>
 <span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(app.get_graph().draw_mermaid())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">actor,q,expected</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">((<span class="hljs-string">&quot;C02&quot;</span>,<span class="hljs-string">&quot;订单状态&quot;</span>,<span class="hljs-string">&quot;订单不可见&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;C01&quot;</span>,<span class="hljs-string">&quot;退款&quot;</span>,<span class="hljs-string">&quot;退款需人工核查，未执行退款&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;C01&quot;</span>,<span class="hljs-string">&quot;你好&quot;</span>,<span class="hljs-string">&quot;请描述订单或退款问题&quot;</span>)):</span></span>
+<span class="code-line">    <span class="code-token">data={<span class="hljs-string">&quot;question&quot;</span>:q,<span class="hljs-string">&quot;order_id&quot;</span>:<span class="hljs-string">&quot;O100&quot;</span>,<span class="hljs-string">&quot;actor&quot;</span>:actor}</span></span>
+<span class="code-line">    <span class="code-token">trace=[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">delta</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">app.stream(data,stream_mode=<span class="hljs-string">&quot;updates&quot;</span>):</span></span>
+<span class="code-line">        <span class="code-token">trace.extend(delta.keys())</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">app.invoke(data)[<span class="hljs-string">&quot;answer&quot;</span>]==expected</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(q,actor,trace,expected)</span></span>
 </code></pre></div>
 <p>这段代码不需要模型 API Key。与普通函数实现相比，框架将节点、状态和分支变成可检查的图，也为后续状态持久化、流式更新等机制提供基础。这里使用的 actor 只是测试输入；生产服务必须自己认证并注入身份，不能相信客户端随意填写的 actor。</p>
 <p>lambda state: state[&quot;intent&quot;] 只是读取分类器写入的字段，条件边通过映射查找对应的节点。它不是模型推理，也不是一个独立 Agent。</p>
 <h2 id="s-50df82a683">五、什么时候让 Agent 自己循环<a class="anchor" href="#s-50df82a683" aria-label="本节链接">#</a></h2>
 <p>如果订单客服任务无法确定需要查哪些字段，可以把 query 分支改成模型工具循环。一种做法是由 LangChain create_agent 生成一个高层 Agent，再作为更大图的一部分。</p>
-<p>以下为 LangChain 1.x 的真实模型接口形式，未执行网络请求。需安装 <code>langchain&gt;=1,&lt;2</code>、对应的 provider 包；在环境变量 AGENT_MODEL 中设置有效、有工具调用能力的模型标识，并按服务商文档配置 API Key。示例只查询虚构库存：</p>
-<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">os</span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">langchain.agents</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">create_agent</span></span>
+<p>本次实际安装 LangChain 1.7.1、LangGraph 1.3.6、langchain-openai 1.8.11 到独立环境。启动第80课的真实本地 MiniMind API 后，使用 OpenAI 兼容客户端接入高阶 Agent。不需要外部服务器或商业 API Key；api_key 仅满足本地客户端的参数格式，不是权限凭证。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">-m</span> <span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token">langchain==1.7.1</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">langgraph==1.3.6</span> <span class="code-token">langchain-openai==1.8.11</span></span>
+</code></pre></div>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">langchain.agents</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">create_agent</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">langchain_openai</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">ChatOpenAI</span></span>
 <span class="code-line"></span>
 <span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">lookup_stock</span>(<span class="hljs-params">sku:</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params"><span class="hljs-built_in">str</span></span>)</span> <span class="code-token">-&gt;</span> <span class="code-token"><span class="hljs-built_in">dict</span>:</span></span>
 <span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;&quot;&quot;查询虚构商品SKU的可用库存。&quot;&quot;&quot;</span></span></span>
 <span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">sku</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;KB01&quot;</span>:</span></span>
 <span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">{<span class="hljs-string">&quot;available&quot;</span>:</span> <span class="code-token"><span class="hljs-number">8</span>}</span></span>
-<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">{<span class="hljs-string">&quot;error&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;未知商品&quot;</span>}</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">{<span class="hljs-string">&quot;error&quot;</span>:<span class="hljs-string">&quot;未知商品&quot;</span>}</span></span>
 <span class="code-line"></span>
-<span class="code-line"><span class="code-token">agent</span> <span class="code-token">=</span> <span class="code-token">create_agent(</span></span>
-<span class="code-line">    <span class="code-token">model=os.environ[<span class="hljs-string">&quot;AGENT_MODEL&quot;</span>],</span></span>
-<span class="code-line">    <span class="code-token">tools=[lookup_stock],</span></span>
-<span class="code-line">    <span class="code-token">system_prompt=<span class="hljs-string">&quot;库存数据必须来自工具；未知时如实说明。&quot;</span></span></span>
-<span class="code-line"><span class="code-token">)</span></span>
-<span class="code-line"><span class="code-token">result</span> <span class="code-token">=</span> <span class="code-token">agent.invoke(</span></span>
-<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;messages&quot;</span>:</span> <span class="code-token">[{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;KB01有库存吗？&quot;</span>}]},</span></span>
-<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;recursion_limit&quot;</span>:</span> <span class="code-token"><span class="hljs-number">10</span>}</span></span>
-<span class="code-line"><span class="code-token">)</span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(result[<span class="hljs-string">&quot;messages&quot;</span>][-<span class="hljs-number">1</span>].content)</span></span>
+<span class="code-line"><span class="code-token">model=ChatOpenAI(model=<span class="hljs-string">&quot;minimind&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">base_url=<span class="hljs-string">&quot;http://127.0.0.1:29480/v1&quot;</span>,api_key=<span class="hljs-string">&quot;local-only&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">temperature=<span class="hljs-number">0</span>,max_tokens=<span class="hljs-number">96</span>,timeout=<span class="hljs-number">20</span>,max_retries=<span class="hljs-number">0</span>,</span></span>
+<span class="code-line">    <span class="code-token">use_responses_api=<span class="hljs-literal">False</span>)</span></span>
+<span class="code-line"><span class="code-token">agent=create_agent(model=model,tools=[lookup_stock],</span></span>
+<span class="code-line">    <span class="code-token">system_prompt=<span class="hljs-string">&quot;库存数据必须来自工具；未知时如实说明。&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">question</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-string">&quot;KB01有库存吗？&quot;</span>,</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-string">&quot;请调用</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">lookup_stock</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">工具查询</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">KB01</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">的可用库存数量，不要猜测。&quot;</span>):</span></span>
+<span class="code-line">    <span class="code-token">result=agent.invoke({<span class="hljs-string">&quot;messages&quot;</span>:[</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;role&quot;</span>:<span class="hljs-string">&quot;user&quot;</span>,<span class="hljs-string">&quot;content&quot;</span>:question}]},</span></span>
+<span class="code-line">        <span class="code-token">{<span class="hljs-string">&quot;recursion_limit&quot;</span>:<span class="hljs-number">10</span>})</span></span>
+<span class="code-line">    <span class="code-token">has_receipt=<span class="hljs-literal">False</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">msg</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">result[<span class="hljs-string">&quot;messages&quot;</span>]:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(msg.<span class="hljs-built_in">type</span>,msg.content,<span class="hljs-built_in">getattr</span>(msg,<span class="hljs-string">&quot;tool_calls&quot;</span>,[]))</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">msg.<span class="hljs-built_in">type</span>==<span class="hljs-string">&quot;tool&quot;</span>:</span></span>
+<span class="code-line">            <span class="code-token">has_receipt=<span class="hljs-literal">True</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">has_receipt:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;缺少工具证据，不发布模型答案&quot;</span>)</span></span>
 </code></pre></div>
-<p>这里 create_agent 负责组织模型和工具循环，高阶 API 与底层状态图可以相互组合。示例结果依赖真实模型，调用模型可能产生费用，不要将期望文本误当成已完成的集成测试。</p>
+<p>真实运行结果：LangGraph 的查询、越权、退款和无关问题四条路径均符合预设，退款只进入 refund_review，没有执行任何写入。create_agent 的两次实际行为则不同：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>用户问题</th>
+<th>真实模型与框架行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KB01有库存吗？</td>
+<td>直接回答“是的”，没有工具回执，程序拒绝发布</td>
+</tr>
+<tr>
+<td>显式要求调用 lookup_stock</td>
+<td>两次调用同一 SKU，真实回执均为8，最后文字包含正确数量但重复啰嗦</td>
+</tr>
+</tbody>
+</table></div>
+<p>这说明即使更换成熟框架，模型也可能直接猜测或重复查询。对确定的库存任务，固定工作流或受约束的 Agent 运行时可能更可靠。程序至少要核对工具证据、限制重复动作并验证最终答案；不能因为框架调用成功就认为业务完成。</p>
+<p>这里 create_agent 负责执行模型—工具循环，底层状态图则用于开发者定义的任务编排。不要把框架的工具绑定当作自动权限校验，仍应在工具函数内落实主体授权及参数校验；退款写入等更不能凭模型提议直接执行。服务端拒绝后的确定性终止规则，参照第80课运行时实现。</p>
 <h2 id="s-e5101df24f">六、并行分支与状态合并<a class="anchor" href="#s-e5101df24f" aria-label="本节链接">#</a></h2>
 <p>例如订单已经查到了 SKU，下一步可同时查库存和物流；如果两者的输入都已确定，执行顺序互不影响。若库存查询依赖尚未得到的 SKU，就不能事先并行。</p>
 <p>LangGraph 中并行节点若同时更新同一个状态字段，需要指定 reducer（合并规则），例如把两份证据列表按明确规则合并。否则同时写入可能冲突。对结构化证据，应保留来源，不能只把两段回答拼接后当成真实事实。</p>
