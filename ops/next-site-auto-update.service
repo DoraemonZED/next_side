@@ -1,0 +1,23 @@
+[Unit]
+Description=Check next_site GitHub main and deploy changed website code
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+ConditionPathIsDirectory=/root/next_side/.git
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/root/next_side
+Environment=HOME=/root
+Environment=GIT_TERMINAL_PROMPT=0
+Environment=GIT_PAGER=cat
+StateDirectory=next-site-auto-update
+StateDirectoryMode=0700
+ExecStart=/usr/local/sbin/next-site-auto-update
+TimeoutStartSec=45min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+StandardOutput=journal
+StandardError=journal
