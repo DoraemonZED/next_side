@@ -76,8 +76,25 @@ def export(source, output):
     manifest = json.loads(resolve_inside(source, "html/manifest.json").read_text())
     report = json.loads(resolve_inside(source, "html/build-report.json").read_text())
     entries = manifest["lessons"]
-    if [e["number"] for e in entries] != list(range(1, 64)):
-        raise ValueError("Expected exactly 63 sequential lessons.")
+    plan_file = resolve_inside(source, "scripts/curriculum.json")
+    plan = json.loads(plan_file.read_text())
+    count = plan["total_lessons"]
+    stages = plan["stages"]
+    if not isinstance(count, int) or count <= 0 or not stages:
+        raise ValueError("Invalid reviewed curriculum.")
+    cursor = 1
+    for start, end, title, goal in stages:
+        if start != cursor or not isinstance(end, int) or end < start or not title or not goal:
+            raise ValueError("Non-contiguous curriculum stages.")
+        cursor = end + 1
+    if cursor != count + 1 or [e["number"] for e in entries] != list(range(1, count + 1)):
+        raise ValueError(f"Expected exactly {count} sequential lessons.")
+    if manifest.get("curriculum_sha256") != sha(plan_file) or manifest.get("stages") != stages or manifest.get("total_lessons") != count:
+        raise ValueError("Stale or inconsistent curriculum manifest; rebuild local book first.")
+    for entry in entries:
+        stage = next((s for s in stages if s[0] <= entry["number"] <= s[1]), None)
+        if stage is None or entry["stage"] != stage[2]:
+            raise ValueError(f"Unexpected lesson stage: {entry['number']}")
     if report["lessons"] != len(entries) or report["math_errors"]:
         raise ValueError("Build report is incomplete or has math errors.")
     lesson_dir = output / "lessons"

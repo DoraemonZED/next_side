@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>全模态模型：文本、视觉与语音的统一处理 · 大模型学习</title>
+  <meta name="description" content="全模态模型第71课：全模态模型：文本、视觉与语音的统一处理">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">全模态模型　/　第 71 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-acabaf1ccd"><span class="num">01</span><span>一、从语言模型到全模态模型</span></a><a class="" href="#s-bc51248612"><span class="num">02</span><span>二、为什么不是 ASR → LLM → TTS 的简单串联</span></a><a class="" href="#s-c3c5433450"><span class="num">03</span><span>三、认识六种核心组成</span></a><a class="sub" href="#s-97f26b799b"><span>1. Thinker：统一理解输入</span></a><a class="sub" href="#s-3867f26c1d"><span>2. Talker：组织声音输出</span></a><a class="sub" href="#s-ca493a62cf"><span>3. Mimi：波形与离散代码之间的桥梁</span></a><a class="" href="#s-e22260217a"><span class="num">04</span><span>四、统一序列的真正含义</span></a><a class="" href="#s-505cab28fe"><span class="num">05</span><span>五、源码中的真实连接点</span></a><a class="" href="#s-4b44accf78"><span class="num">06</span><span>六、动手验证：区分位置轴与流轴</span></a><a class="" href="#s-9bc1ebfcf1"><span class="num">07</span><span>七、训练路线和验证边界</span></a><a class="" href="#s-cef39f69ab"><span class="num">08</span><span>八、思考题</span></a><a class="sub" href="#s-525d4c4881"><span>参考答案</span></a><a class="" href="#s-95c11765af"><span class="num">09</span><span>源码与参考</span></a></nav>
+    <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a class="active" aria-current="page" href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">71</span><span>/ 全模态模型</span></div>
+      <h1>全模态模型：文本、视觉与语音的统一处理</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 71 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="71">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>前面的视觉语言模型（VLM）已经能把图像变成一组向量，与文字一起送入 Transformer。现在加入语音输入和语音输出：用户可以拿着图片用语音提问，模型不仅理解内容，还能给出文字和声音两种回复。MiniMind-O 用 Thinker 和 Talker 两条相连的模型路径完成这件事。</p>
+</section>
+<h2 id="s-acabaf1ccd">一、从语言模型到全模态模型<a class="anchor" href="#s-acabaf1ccd" aria-label="本节链接">#</a></h2>
+<p>假设用户展示一张写着“出口”的指示牌，同时问“这是什么地方的标志？”。一个完整系统至少要解决三个不同问题：</p>
+<ul>
+<li>识别文字声音表达的语义。</li>
+<li>从像素中获取与问题相关的视觉特征。</li>
+<li>根据上下文生成回答，再产生与回答内容相符的声音。</li>
+</ul>
+<p>在普通 GPT 中只有一类输入 ID 和一类输出 Logits；VLM 增加了视觉输入，但通常仍然输出文本。MiniMind-O 在视觉路径之外，也增加语音特征输入和声学代码输出。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>输入</th>
+<th>主要模型输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文本 LLM</td>
+<td>文本</td>
+<td>文本 token</td>
+</tr>
+<tr>
+<td>VLM</td>
+<td>文本、图像</td>
+<td>文本 token</td>
+</tr>
+<tr>
+<td>MiniMind-O</td>
+<td>文本、图像、语音（可以组合）</td>
+<td>文本 token、音频 code</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里“全模态”指该项目支持的这些输入和输出能力，并不表示它已经能生成图像、视频，或者能够无条件理解所有声音类型。</p>
+<h2 id="s-bc51248612">二、为什么不是 ASR → LLM → TTS 的简单串联<a class="anchor" href="#s-bc51248612" aria-label="本节链接">#</a></h2>
+<p>一种容易开发的语音助手方案是先调用 ASR（自动语音识别），把声音转成文字，再交给 LLM，最后将回答送给 TTS（文本转语音）。这是合理的工程方案，组件容易替换，文字日志也方便排查问题。</p>
+<p>但是给 LLM 的输入只是 ASR 转写的字符串。如果语音里含有不适合转写的停顿、语气或背景声音，纯文本接口可能过滤掉其中的信息；ASR 的错词也会沿链路传播。TTS 同样只能根据传来的文本等条件合成声音。</p>
+<p>MiniMind-O 则把编码后的声学特征直接投影到语言主干的隐藏空间，由 Thinker 的 Transformer 层进行处理；Talker 接收 Thinker 的中间层状态以及音频代码条件，输出可被 Mimi 解码的代码。</p>
+<figure><img src="../assets/images/new-71-omni-architecture.svg" alt="MiniMind-O 两条模型路径与冻结组件" /><figcaption><span class="figure-no">图 71-01</span>MiniMind-O 两条模型路径与冻结组件</figcaption></figure>
+<p>这并不表示它无需任何语音编码器、解码器，也不保证保留每一种声音细节。关键区别在于：<strong>语言理解和语音生成之间传递的主要条件是隐藏状态，而不是一条先完整转写、再完整合成的文字字符串。</strong></p>
+<h2 id="s-c3c5433450">三、认识六种核心组成<a class="anchor" href="#s-c3c5433450" aria-label="本节链接">#</a></h2>
+<p>下表依据固定源码版本 README 和 <code>model/model_omni.py</code>。外部预训练组件需要独立的权重文件，MiniMind-O 主体的训练不等于从零训练这几个外部模型。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>输入 → 输出</th>
+<th>训练状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SenseVoice-Small</td>
+<td>语音特征 → 声学隐藏向量</td>
+<td>冻结</td>
+</tr>
+<tr>
+<td>SigLIP2</td>
+<td>图像 → patch 隐藏向量</td>
+<td>冻结</td>
+</tr>
+<tr>
+<td>Audio / Vision Projector</td>
+<td>外部特征 → 语言主干宽度</td>
+<td>可训练</td>
+</tr>
+<tr>
+<td>Thinker</td>
+<td>混合模态隐藏序列 → 文本 logits、中间状态</td>
+<td>可训练</td>
+</tr>
+<tr>
+<td>Talker</td>
+<td>中间状态与音频 code → 音频 logits</td>
+<td>可训练</td>
+</tr>
+<tr>
+<td>Mimi Codec</td>
+<td>波形 ↔ 离散音频 codes</td>
+<td>冻结的外部组件</td>
+</tr>
+</tbody>
+</table></div>
+<p>冻结意味着权重不由当前训练的优化器更新，不意味着不参与数据计算，也不意味着不占显存。README 将冻结外部旁路模型的参数与主体参数分别统计。不能把主体参数量当成整个部署系统的参数量或显存需求。</p>
+<h3 id="s-97f26b799b">1. Thinker：统一理解输入<a class="anchor" href="#s-97f26b799b" aria-label="本节链接">#</a></h3>
+<p>文本经过 Tokenizer 和 embedding 表得到连续向量，语音经 SenseVoice-Small、图像经 SigLIP2 得到各自的连续特征。两个 projector 把外部特征映射到相同的 hidden size，再替换输入序列中的对应占位位置。</p>
+<p>Thinker 的 Transformer 与普通语言模型类似，它依然是带因果注意力的序列模型。其文本头从最终隐藏状态产生词表分数，保留普通文本生成能力。</p>
+<h3 id="s-3867f26c1d">2. Talker：组织声音输出<a class="anchor" href="#s-3867f26c1d" aria-label="本节链接">#</a></h3>
+<p>Thinker 中间层尚未经过文本输出头，已经具有一部分上下文融合后的隐藏表示。Talker 将这些表示与此前的音频 code 表示结合，再执行自己的 Transformer 层。</p>
+<p>它不直接输出每个时刻的连续波形幅值，而是输出用于音频编解码器的 code 概率分布。音频 code 是音频词表中的离散编号，不是汉字 ID。</p>
+<h3 id="s-ca493a62cf">3. Mimi：波形与离散代码之间的桥梁<a class="anchor" href="#s-ca493a62cf" aria-label="本节链接">#</a></h3>
+<p>训练数据中的回答语音可以先用 Mimi 编码，保存成多路整数 code 作为目标；推理时将 Talker 产生的 code 重新交给 Mimi 的 decoder，恢复连续波形。这样不需要让 Talker 直接逐采样点预测整段声音。</p>
+<h2 id="s-e22260217a">四、统一序列的真正含义<a class="anchor" href="#s-e22260217a" aria-label="本节链接">#</a></h2>
+<p>假设 Thinker 的 hidden size 为 768。一句话有 6 个文本位置、语音处理得到 10 个可注入向量、图像处理得到 64 个向量（忽略特殊角色标记）。可以为这三个部分合计预留 80 个位置。</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>B</mi><mo>×</mo><mi>T</mi><mo>×</mo><mi>C</mi></mrow></msup><mo separator="true">,</mo><mspace width="1em"/><mi>B</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mtext>  </mtext><mi>T</mi><mo>=</mo><mn>6</mn><mo>+</mo><mn>10</mn><mo>+</mo><mn>64</mn><mo separator="true">,</mo><mtext>  </mtext><mi>C</mi><mo>=</mo><mn>768</mn></mrow><annotation encoding="application/x-tex">H\in\mathbb{R}^{B\times T\times C},\quad B=1,\;T=6+10+64,\;C=768</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0858em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.07153em;">C</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">64</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">768</span></span></span></span></span>
+<p>因此形状为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>80</mn><mo separator="true">,</mo><mn>768</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,80,768]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">80</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">768</span><span class="mclose">]</span></span></span></span>。这里的 T 是统一模型序列的长度，其中有文字 embedding，也有已经投影的音频和图像特征。</p>
+<p><strong>统一不是将三个模态的原始数字拼成同一词表。</strong> 图像 patch 和语音特征不是普通文本 token；需要把它们映射到同一种向量宽度并安排到实际序列位置。后面的 Attention 才能在这些位置之间建立联系。</p>
+<p>源码训练时还有另一种“统一”：训练样本以 8 路音频 code 和 1 路文本 ID 构成 9 行整数序列。这里的 9 是流的数量，不是 Transformer 的 hidden size，也不是输入语音的声道数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>形状</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[B,T]</code></td>
+<td>单独文本 ID 输入</td>
+</tr>
+<tr>
+<td><code>[B,9,T]</code></td>
+<td>8 路音频 codes + 1 路文本 IDs</td>
+</tr>
+<tr>
+<td><code>[B,T,C]</code></td>
+<td>Thinker embedding / 隐藏状态</td>
+</tr>
+<tr>
+<td>8 个 <code>[B,T,V_a]</code></td>
+<td>Talker 每个 codebook 的 logits</td>
+</tr>
+</tbody>
+</table></div>
+<p>输入语音的连续声学特征和输出音频的离散 codes 是两条不同路径。即使只有语音问题，Thinker 仍会处理一个带角色和模态占位符的文本位置序列。</p>
+<h2 id="s-505cab28fe">五、源码中的真实连接点<a class="anchor" href="#s-505cab28fe" aria-label="本节链接">#</a></h2>
+<p>以本教材固定 MiniMind-O 提交为准，阅读 <code>MiniMindOmni.forward</code>：</p>
+<ol>
+<li>根据输入 rank 判断是文本 ID，还是 9 路联合输入；文本-only 时创建用于 Talker 的 padding 音频流。</li>
+<li><code>self.thinker.embed_tokens(text_ids)</code> 产生文本位置的初始隐藏向量；首次 prefill 时将音频、视觉 projector 输出注入占位位置。</li>
+<li>Thinker 各层运行，记录 <code>bridge_layer</code> 的中间状态；最终归一化状态送文本 head。</li>
+<li>Talker 嵌入已有音频 codes，将它与 bridge 中间状态投影后相加，运行独立层和音频 head。</li>
+<li>返回文本 <code>logits</code>、8 路 <code>audio_logits</code> 及 KV Cache。生成循环安排文本采样、音频流延迟和完整帧收集。</li>
+</ol>
+<p>注意：这一实现的 bridge 默认值是 <code>num_hidden_layers // 2 - 1</code>，并非所有 Omni 模型都使用相同位置。</p>
+<h2 id="s-4b44accf78">六、动手验证：区分位置轴与流轴<a class="anchor" href="#s-4b44accf78" aria-label="本节链接">#</a></h2>
+<p>下例纯 Python 模拟 shape 和模态位置安排，不调用模型、不下载权重，也不进行真实语音理解。它验证“80 个位置”与“9 路整数流”是不同维度的概念。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">segments</span> <span class="code-token">=</span> <span class="code-token">[(<span class="hljs-string">&#x27;text&#x27;</span>,</span> <span class="code-token"><span class="hljs-number">6</span>),</span> <span class="code-token">(<span class="hljs-string">&#x27;audio_feature&#x27;</span>,</span> <span class="code-token"><span class="hljs-number">10</span>),</span> <span class="code-token">(<span class="hljs-string">&#x27;image&#x27;</span>,</span> <span class="code-token"><span class="hljs-number">64</span>)]</span></span>
+<span class="code-line"><span class="code-token">positions</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">modality,</span> <span class="code-token">count</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">segments:</span></span>
+<span class="code-line">    <span class="code-token">positions.extend([modality]</span> <span class="code-token">*</span> <span class="code-token">count)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">batch_size,</span> <span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">768</span></span></span>
+<span class="code-line"><span class="code-token">T</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">len</span>(positions)</span></span>
+<span class="code-line"><span class="code-token">hidden_shape</span> <span class="code-token">=</span> <span class="code-token">(batch_size,</span> <span class="code-token">T,</span> <span class="code-token">hidden_size)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">联合输入：8</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">路音频</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">code</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">+</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">1</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">路文本</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">ID</span></span></span>
+<span class="code-line"><span class="code-token">audio_pad</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">2049</span></span></span>
+<span class="code-line"><span class="code-token">streams</span> <span class="code-token">=</span> <span class="code-token">[[audio_pad]</span> <span class="code-token">*</span> <span class="code-token">T</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)]</span></span>
+<span class="code-line"><span class="code-token">streams.append([<span class="hljs-number">0</span>]</span> <span class="code-token">*</span> <span class="code-token">T)</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">教学占位，不是真实</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">tokenizer</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">输出</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">hidden_shape</span> <span class="code-token">==</span> <span class="code-token">(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">80</span>,</span> <span class="code-token"><span class="hljs-number">768</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(streams)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">9</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(<span class="hljs-built_in">len</span>(row)</span> <span class="code-token">==</span> <span class="code-token">T</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">streams)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">positions.count(<span class="hljs-string">&#x27;image&#x27;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">64</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;hidden:&#x27;</span>,</span> <span class="code-token">hidden_shape)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;joint</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ids:&#x27;</span>,</span> <span class="code-token">(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-built_in">len</span>(streams),</span> <span class="code-token">T))</span></span>
+</code></pre></div>
+<p>预期输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">hidden:</span> <span class="code-token">(1,</span> <span class="code-token">80,</span> <span class="code-token">768)</span></span>
+<span class="code-line"><span class="code-token">joint</span> <span class="code-token">ids:</span> <span class="code-token">(1,</span> <span class="code-token">9,</span> <span class="code-token">80)</span></span>
+</code></pre></div>
+<p>真实序列还会包含角色标记、回答位置、语音编码器有效长度等。改变这个例子中音频位置数量，T 会变化，但流的数量仍为 9。</p>
+<h2 id="s-9bc1ebfcf1">七、训练路线和验证边界<a class="anchor" href="#s-9bc1ebfcf1" aria-label="本节链接">#</a></h2>
+<p>README 中，MiniMind-O 的推荐能力训练按数据流分为：</p>
+<ol>
+<li><code>sft_t2a</code>：先让 Talker 学习从文本语义条件产生目标音频 code。</li>
+<li><code>sft_a2a</code>：接入语音输入，学习语音问题与回答的关联。</li>
+<li><code>sft_i2t</code>：对齐视觉输入；<code>vision_proj</code> 模式可只训练视觉投影层。</li>
+</ol>
+<p><code>all</code>、<code>audio_proj</code>、<code>vision_proj</code> 分别允许更新不同的模型部分。实际部署还要具备外部模型权重、Tokenizer、音频预处理配置、设备和推理循环。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
+<p>看图问答答对了，不代表语音输出一定自然。分别评估语义正确性、图像关联、文字与声音的一致性、发音、停止行为和响应延迟。不能仅用一个文字准确率概括全部能力。</p>
+</aside>
+<h2 id="s-cef39f69ab">八、思考题<a class="anchor" href="#s-cef39f69ab" aria-label="本节链接">#</a></h2>
+<ol>
+<li>为什么音频输入不能直接当汉字 token 输入？</li>
+<li>8 路音频 code 是否意味着输入有 8 个麦克风？</li>
+<li>Talker 为什么需要 Thinker 中间状态？</li>
+<li>外部模型冻结后，projector 能否继续学习？</li>
+<li>该项目支持语音输出，是否就能生成任意视频？</li>
+</ol>
+<h3 id="s-525d4c4881">参考答案<a class="anchor" href="#s-525d4c4881" aria-label="本节链接">#</a></h3>
+<ol>
+<li>音频以连续时序特征表达声音，需要编码与投影到语言隐藏空间。</li>
+<li>否，它们是音频码本的不同代码流。</li>
+<li>获得与语言语义及上下文关联的连续条件表示，同时结合已生成音频代码。</li>
+<li>能，冻结编码器只固定其参数，projector 仍可接受训练信号。</li>
+<li>不能，支持的输出模态应以架构和训练任务为准。</li>
+</ol>
+<h2 id="s-95c11765af">源码与参考<a class="anchor" href="#s-95c11765af" aria-label="本节链接">#</a></h2>
+<p>本阶段固定 MiniMind-O 提交 <code>b5d1bc11ece8de17404cbc034c3e09718d0fecdf</code>，作为源码阅读基准：</p>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/README.md">README：架构、模型组成与训练路线</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/model/model_omni.py">model/model_omni.py：OmniConfig、MiniMindOmni、TalkerModule</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/dataset/omni_dataset.py">dataset/omni_dataset.py：多模态数据与 9 路输入</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/eval_omni.py">eval_omni.py：单模态与混合输入评估流程</a></li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><small>← 上一课 · 70</small>MiniMind-V 实战：图文推理、评估与部署</a></div><div style="text-align:right"><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><small>下一课 · 72 →</small>语音输入：采样、频谱与 Audio Encoder</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

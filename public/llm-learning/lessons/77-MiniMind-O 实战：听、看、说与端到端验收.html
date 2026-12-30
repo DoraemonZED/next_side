@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>MiniMind-O 实战：听、看、说与端到端验收 · 大模型学习</title>
+  <meta name="description" content="全模态模型第77课：MiniMind-O 实战：听、看、说与端到端验收">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">全模态模型　/　第 77 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-9dff8e7558"><span class="num">02</span><span>一、先准备独立环境</span></a><a class="" href="#s-cbd9f6f96f"><span class="num">03</span><span>二、资源与权重各是什么？</span></a><a class="" href="#s-7dc4aa66b5"><span class="num">04</span><span>三、把发布模型先跑起来</span></a><a class="sub" href="#s-4dd67573b1"><span>音频与图像入口</span></a><a class="sub" href="#s-485eaeb7ab"><span>WebUI 两条路径</span></a><a class="" href="#s-e2c1039119"><span class="num">05</span><span>四、怎样设计一个可核验的验收集？</span></a><a class="" href="#s-34ec40b75a"><span class="num">06</span><span>五、音频质量的量化指标</span></a><a class="" href="#s-3c26119b7c"><span class="num">07</span><span>六、如果要自行训练，再做小规模检查</span></a><a class="" href="#s-bc3b211104"><span class="num">08</span><span>七、最终验收清单</span></a><a class="sub" href="#s-895a0a34e9"><span>自测题</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a class="active" aria-current="page" href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">77</span><span>/ 全模态模型</span></div>
+      <h1>MiniMind-O 实战：听、看、说与端到端验收</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 77 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="77">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>既能听问题、看图片、输出文字并说话，并不代表每一步都正确。真正的验收需要把“听懂了没有”“回答对不对”“说的是否与回答一致”“什么时候开始和结束”分开测量。</p>
+</section>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>按固定源码和发布权重搭建可复现的推理环境，验证各模态、声音、延迟和打断，再确定何时需要训练自己的权重。</p>
+<blockquote>
+<p>读者可按步骤操作。本文核对的是 MiniMind-O <a href="https://github.com/jingyaogong/minimind-o/tree/b5d1bc11ece8de17404cbc034c3e09718d0fecdf">b5d1bc11ece8</a> 的 README、评估和训练入口；没有下载模型权重、执行实际 GPU 训练或声称获得某项实测指标。发布模型、外部编码器与依赖也应记录自己的实际版本。</p>
+</blockquote>
+<h2 id="s-9dff8e7558">一、先准备独立环境<a class="anchor" href="#s-9dff8e7558" aria-label="本节链接">#</a></h2>
+<p>不需要先训练才能使用 MiniMind-O。若目标是理解完整交互，先用发布模型把推理链路跑通，记录一份基线，随后再比较自己训练的模型。</p>
+<p>本课的源码是固定提交，而不是随时间变化的 main。以下命令只供读者在独立实验目录中执行。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">git</span> <span class="code-token"><span class="hljs-built_in">clone</span></span> <span class="code-token">https://github.com/jingyaogong/minimind-o</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">minimind-o</span></span>
+<span class="code-line"><span class="code-token">git</span> <span class="code-token">checkout</span> <span class="code-token">b5d1bc11ece8de17404cbc034c3e09718d0fecdf</span></span>
+<span class="code-line"><span class="code-token">git</span> <span class="code-token">rev-parse</span> <span class="code-token">HEAD</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">-m</span> <span class="code-token">venv</span> <span class="code-token">.venv</span></span>
+</code></pre></div>
+<p>进入虚拟环境，Windows PowerShell 运行 <code>.\.venv\Scripts\Activate.ps1</code>，macOS/Linux Bash 运行 <code>source .venv/bin/activate</code>。PyTorch、torchaudio 等按硬件、Python 和 CUDA 兼容组合安装；仓库 requirements 中相关版本是注释，因此不能仅假设执行下面一条命令后就一定有 CUDA。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">-m</span> <span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token">-r</span> <span class="code-token">requirements.txt</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">-c</span> <span class="code-token"><span class="hljs-string">&quot;import</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">torch;</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">print(torch.__version__,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">torch.cuda.is_available())&quot;</span></span></span>
+<span class="code-line"><span class="code-token">ffmpeg</span> <span class="code-token">-version</span></span>
+</code></pre></div>
+<p>ffmpeg 用于 pydub 解码或导出 MP3 等媒体文件。requirements 固定了 transformers 4.57.6、funasr、librosa 等版本。模型包含多个编码器与处理器；CPU 虽可能通过部分流程，半精度算子和 OOM 等环境问题仍需单独验证，实时性能不作保证。优先使用合适的 NVIDIA CUDA 环境。</p>
+<h2 id="s-cbd9f6f96f">二、资源与权重各是什么？<a class="anchor" href="#s-cbd9f6f96f" aria-label="本节链接">#</a></h2>
+<p>在 <a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/README.md">官方 README</a> 中，先准备资源模型：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>本地路径</th>
+<th>对应资源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>model/SenseVoiceSmall</td>
+<td>用户输入语音特征与编码</td>
+</tr>
+<tr>
+<td>model/siglip2-base-p32-256-ve</td>
+<td>图像特征</td>
+</tr>
+<tr>
+<td>model/mimi</td>
+<td>生成音频 code 的解码器</td>
+</tr>
+<tr>
+<td>model/campplus</td>
+<td>可选说话人特征模型，WebUI 音色功能用</td>
+</tr>
+<tr>
+<td>out/llm_768.pth</td>
+<td>训练起点的语言基座</td>
+</tr>
+<tr>
+<td>out/sft_omni_768.pth</td>
+<td>原生 Dense 全模态发布权重</td>
+</tr>
+<tr>
+<td>minimind-3o/</td>
+<td>Transformers 格式发布模型目录</td>
+</tr>
+</tbody>
+</table></div>
+<p>根据 README 的 ModelScope 示例可以选择以下资源下载命令，或使用官方 Hugging Face 集合。只从信任的组织仓库获取这些文件，记录具体资源版本；加载模型 remote code、.pth 等会执行或反序列化内容，不要使用不可信的文件。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">--model</span> <span class="code-token">gongjy/SenseVoiceSmall</span> <span class="code-token">--local_dir</span> <span class="code-token">./model/SenseVoiceSmall</span></span>
+<span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">--model</span> <span class="code-token">gongjy/siglip2-base-p32-256-ve</span> <span class="code-token">--local_dir</span> <span class="code-token">./model/siglip2-base-p32-256-ve</span></span>
+<span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">--model</span> <span class="code-token">gongjy/mimi</span> <span class="code-token">--local_dir</span> <span class="code-token">./model/mimi</span></span>
+<span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">--model</span> <span class="code-token">gongjy/campplus</span> <span class="code-token">--local_dir</span> <span class="code-token">./model/campplus</span></span>
+<span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">--model</span> <span class="code-token">gongjy/minimind-3o-pytorch</span> <span class="code-token">--local_dir</span> <span class="code-token">./out</span></span>
+</code></pre></div>
+<p>上面的最后一条可能下载多个权重，若只验证 Dense 推理可在官方集合中选择匹配文件，节约磁盘和时间。即使不对输出做音频 decode，该版本 eval 初始化仍加载 Mimi，因此不能通过 decode_audio=0 省略 Mimi 资源。训练 mini 时还要下载相应 Parquet 文件（见第五节）。</p>
+<p>资源目录存在并不代表里面有真实模型，可能是空目录或 Git LFS 指针。运行前用下列标准库脚本核对最基本的前置条件，保存为仓库根目录 <code>check_resources.py</code>：</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">pathlib</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Path</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">root</span> <span class="code-token">=</span> <span class="code-token">Path(<span class="hljs-string">&quot;.&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">resources</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;model/SenseVoiceSmall&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;model/siglip2-base-p32-256-ve&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;model/mimi&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;out/sft_omni_768.pth&quot;</span>,</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">name</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">resources:</span></span>
+<span class="code-line">    <span class="code-token">p</span> <span class="code-token">=</span> <span class="code-token">root</span> <span class="code-token">/</span> <span class="code-token">name</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">p.is_dir():</span></span>
+<span class="code-line">        <span class="code-token">files</span> <span class="code-token">=</span> <span class="code-token">[x</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">x</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">p.iterdir()</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">x.is_file()]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(name,</span> <span class="code-token"><span class="hljs-string">&quot;files:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">len</span>(files))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">elif</span></span> <span class="code-token">p.is_file():</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">p.<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;rb&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">f:</span></span>
+<span class="code-line">            <span class="code-token">header</span> <span class="code-token">=</span> <span class="code-token">f.read(<span class="hljs-number">64</span>)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">header.startswith(<span class="hljs-string">b&quot;version</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">https://git-lfs.github.com/spec/v1&quot;</span>):</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-built_in">print</span>(name,</span> <span class="code-token"><span class="hljs-string">&quot;LFS</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">pointer,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">missing</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">real</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">weight&quot;</span>)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-built_in">print</span>(name,</span> <span class="code-token">p.stat().st_size,</span> <span class="code-token"><span class="hljs-string">&quot;bytes&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(name,</span> <span class="code-token"><span class="hljs-string">&quot;MISSING&quot;</span>)</span></span>
+</code></pre></div>
+<p>这只核查路径与常见 LFS 指针，不校验权重是否兼容；正确加载仍必须看模型参数和日志，并核实来源、资源版本与许可证。</p>
+<h2 id="s-7dc4aa66b5">三、把发布模型先跑起来<a class="anchor" href="#s-7dc4aa66b5" aria-label="本节链接">#</a></h2>
+<p><code>eval_omni.py</code> 对 <code>--load_from model</code> 采用原生 PyTorch 权重；<code>--save_dir out</code>、<code>--weight sft_omni</code> 与 <code>--hidden_size 768</code> 组成 <code>./out/sft_omni_768.pth</code>。MoE 情况增加 <code>_moe</code> 后缀，需要匹配 <code>--use_moe 1</code>。若使用可信 HF 格式模型目录，参数改为 <code>--load_from minimind-3o</code>，实际结构来自模型配置。不要仅改文件名假装模型结构兼容。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_omni.py</span> <span class="code-token">--load_from</span> <span class="code-token">model</span> <span class="code-token">--weight</span> <span class="code-token">sft_omni</span> <span class="code-token">--mode</span> <span class="code-token">0</span> <span class="code-token">--prompt_lang</span> <span class="code-token">1</span> <span class="code-token">--max_new_tokens</span> <span class="code-token">256</span> <span class="code-token">--output_dir</span> <span class="code-token">output_check_text</span></span>
+</code></pre></div>
+<p>这会运行代码中的中文固定问题集，并非命令行输入任意提示。输出先显示 Thinker，接着显示 Talker 帧数；有音频帧且开启解码时，构造 [1,8,T] 形状 code 张量，用 Mimi 转为 24kHz PCM 再导出 MP3。保存异常会被捕获并打印，需检查文件实际存在且可正常播放，不能只看文本回答。</p>
+<p>参数速查：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>示例或默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mode</td>
+<td>0</td>
+<td>文字</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>1</td>
+<td>多轮历史</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>2</td>
+<td>音频</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>3</td>
+<td>音色条件</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>4</td>
+<td>图像</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>5</td>
+<td>混合</td>
+</tr>
+<tr>
+<td>prompt_lang</td>
+<td>0 / 1 / 2</td>
+<td>英文 / 中文 / 两者</td>
+</tr>
+<tr>
+<td>max_new_tokens</td>
+<td>默认 512</td>
+<td>生成步数上限</td>
+</tr>
+<tr>
+<td>decode_audio</td>
+<td>默认 1</td>
+<td>是否解码输出</td>
+</tr>
+<tr>
+<td>open_thinking</td>
+<td>默认 0</td>
+<td>控制思考模式，可能延迟语音</td>
+</tr>
+</tbody>
+</table></div>
+<p>模式可用逗号组合或 -1 全部测试。先单个模式排错，再执行组合，避免一条文件命名错误令整个评估中断。</p>
+<h3 id="s-4dd67573b1">音频与图像入口<a class="anchor" href="#s-4dd67573b1" aria-label="本节链接">#</a></h3>
+<p>本提交的 <code>dataset/eval_omni</code> 中包含测试文件；CLI 按名前缀识别：</p>
+<ul>
+<li>模式 2：文件名必须以 <code>audio-en-</code> 或 <code>audio-zh-</code> 开头，扩展名为 mp3/wav。选择与 prompt_lang 对应的语言，否则可能没有样本可测。</li>
+<li>模式 4：读取指定图像目录的 jpg/jpeg/png，用固定的描述图像提示。</li>
+<li>模式 5：在 <code>--audio_dir</code> 内寻找 <code>img-</code> 开头的音频，与图像随机选配，因此不能把随机配对的问题当作严格的已知答案测试。应为可控实验准备独立目录、仅放匹配的单图和单条语音。</li>
+</ul>
+<p>例如先准备你自行录制、内容已知的 <code>audio-zh-check.wav</code>，放入 <code>eval_local/audio</code>；在 <code>eval_local/images</code> 放一张自制的几何图案截图。混合模式再在独立目录内放置与图像相对应的 <code>img-check.wav</code>。分别执行：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_omni.py</span> <span class="code-token">--load_from</span> <span class="code-token">model</span> <span class="code-token">--weight</span> <span class="code-token">sft_omni</span> <span class="code-token">--mode</span> <span class="code-token">2</span> <span class="code-token">--prompt_lang</span> <span class="code-token">1</span> <span class="code-token">--audio_dir</span> <span class="code-token">eval_local/audio</span> <span class="code-token">--output_dir</span> <span class="code-token">output_check_audio</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_omni.py</span> <span class="code-token">--load_from</span> <span class="code-token">model</span> <span class="code-token">--weight</span> <span class="code-token">sft_omni</span> <span class="code-token">--mode</span> <span class="code-token">4</span> <span class="code-token">--prompt_lang</span> <span class="code-token">1</span> <span class="code-token">--image_dir</span> <span class="code-token">eval_local/images</span> <span class="code-token">--output_dir</span> <span class="code-token">output_check_image</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_omni.py</span> <span class="code-token">--load_from</span> <span class="code-token">model</span> <span class="code-token">--weight</span> <span class="code-token">sft_omni</span> <span class="code-token">--mode</span> <span class="code-token">5</span> <span class="code-token">--prompt_lang</span> <span class="code-token">1</span> <span class="code-token">--audio_dir</span> <span class="code-token">eval_local/mix_audio</span> <span class="code-token">--image_dir</span> <span class="code-token">eval_local/images</span> <span class="code-token">--output_dir</span> <span class="code-token">output_check_mix</span></span>
+</code></pre></div>
+<p>模式 3 会先测试默认音色，再尝试本地 <code>model/speaker/voices_unseen.pt</code> 中的参考条件（若文件存在）。仅使用项目许可或自己明确获得授权的参考语音；音色与说话人身份有关，不能把技术输出当作真实人物的原声或授权。</p>
+<h3 id="s-485eaeb7ab">WebUI 两条路径<a class="anchor" href="#s-485eaeb7ab" aria-label="本节链接">#</a></h3>
+<p>将同一版本的 Transformers 模型文件夹放到扫描目录的子目录中，参考官方路径，从相应目录运行。Gradio 在 scripts 下提供非实时语音解码。实时 WebUI 在 webui 下提供分块 PCM 和录音端点逻辑：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">scripts</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">web_demo_omni.py</span> <span class="code-token">--load_from</span> <span class="code-token">..</span> <span class="code-token">--port</span> <span class="code-token">8888</span></span>
+</code></pre></div>
+<p>或从仓库根目录执行：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">webui</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">web_demo.py</span> <span class="code-token">--load_from</span> <span class="code-token">..</span> <span class="code-token">--port</span> <span class="code-token">7860</span> <span class="code-token">--audio_chunk_frames</span> <span class="code-token">4</span> <span class="code-token">--audio_overlap</span> <span class="code-token">2</span></span>
+</code></pre></div>
+<p>若模型目录位于仓库根目录，这两个 <code>--load_from ..</code> 会扫描其子目录。两个脚本的资源默认路径都依赖运行目录；先核实文件夹位置。浏览器访问 localhost 对应端口，点击输入或录音完成一次对话。源码 WebUI 默认监听全部接口，实验时限制到可信本机/隔离局域网，别直接映射到公网。浏览器麦克风权限和编解码环境也需要配置。第一轮回答先测试可真实播放，随后再执行第76课的低延迟和中断测试。</p>
+<h2 id="s-e2c1039119">四、怎样设计一个可核验的验收集？<a class="anchor" href="#s-e2c1039119" aria-label="本节链接">#</a></h2>
+<figure><img src="../assets/images/new-77-acceptance.svg" alt="将输入、回答、声音逐层核验的流程" /><figcaption><span class="figure-no">图 77-01</span>将输入、回答、声音逐层核验的流程</figcaption></figure>
+<p>同一个事实从不同模态给模型，在结果里单独记录错误来自哪条链路。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>输入设计</th>
+<th>验收点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>“只回答数字：2+3 等于几？”</td>
+<td>文字为 5，回答有边界</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>自录 T1 的同一句话</td>
+<td>听懂题目，数字仍为 5</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>另录“请回答 2+4 的结果”</td>
+<td>区分近似但不同的音频</td>
+</tr>
+<tr>
+<td>I1</td>
+<td>自制三角形、圆形各一个的图</td>
+<td>描述确实有两个形状</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>I1 加“图里有几个圆形？”的录音</td>
+<td>由图像与问题共同确定答案</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>前一轮已指定颜色，后面追问</td>
+<td>多轮信息被正确使用</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>所有通过的短回复</td>
+<td>语音内容对应文字并及时结束</td>
+</tr>
+</tbody>
+</table></div>
+<p>CLI 的固定文本与多轮模板不是 T1/H1 任意输入接口。自定义短问可走 WebUI；图片 CLI 的固定描述提示不是指定目标问答，故 I1 可以先检查描述，再在 WebUI 提出具体问题。M1 需注意两种入口实现不同：CLI 将音频特征与图像占位共同送入模型；实时 WebUI 在带图的某些音频路径先转写为文本，并拼接图像提示。因此后者的成功不能独立证明直接音频+图像联合推理已经验证通过。</p>
+<p>将结果保存为一张可重复使用的记录表，分离以下维度：</p>
+<ul>
+<li><strong>语义准确率</strong>：事实是否正确，指令格式是否满足。</li>
+<li><strong>输出一致性</strong>：生成文字和生成声音所表达的内容是否相同。</li>
+<li><strong>自然度</strong>：发音清楚，有没有漏词、重复、爆音、异常尾音。</li>
+<li><strong>音色</strong>：有授权的参考条件下，是否符合预期音色；与内容准确性分开。</li>
+<li><strong>性能</strong>：模型首文字/首帧，客户端首播放、中断残留以及总耗时。</li>
+</ul>
+<p>生成答案可能包含没有真实工具支持的天气判断等错误。MiniMind-O 具备生成能力不等于自动联网或实时查询真实世界事实；需要外部信息的问题应给模型明确材料或单独实现工具调用。</p>
+<h2 id="s-34ec40b75a">五、音频质量的量化指标<a class="anchor" href="#s-34ec40b75a" aria-label="本节链接">#</a></h2>
+<p>可对生成音频做一次独立 ASR（语音转文字），把转录结果与模型文字回答比较。如果文字答对却语音漏词，分数会反映出 Talker / codec 输出一致性问题。若模型文字本身错误，单独计算的语音一致性仍可能很好。最终验收应同时核验参考事实、转录结果和人工试听。</p>
+<p>字符错误率 CER（Character Error Rate）通过最少编辑次数比较两条字符串：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mi>E</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mi>S</mi><mo>+</mo><mi>D</mi><mo>+</mo><mi>I</mi></mrow><mi>N</mi></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">CER=\frac{S+D+I}{N}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">CER</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span>
+<p>S、D、I 分别为替换、删除、插入字符数，N 为参考字符数；WER（Word Error Rate）改用词级单位。编辑距离找最少编辑数，因此分子可能超出 N（大量插入），错误率并不一定小于 100%。中文常按字符计算，英语通常按词计算；两侧应使用相同的大小写、标点和数字规范化规则，不应只在单侧删掉难识别部分。</p>
+<p>教学实验不实际调用 ASR，只使用给定字符串演示编辑距离。动态规划中 <code>dp[i][j]</code> 是把参考前 i 个单位改到转录前 j 个单位所需的最小编辑数。最后一个单位相同不增加代价，否则替换代价为 1；也可以从左或上状态增加一个编辑来插入、删除。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">edit_distance</span>(<span class="hljs-params">a,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">b</span>):</span></span>
+<span class="code-line">    <span class="code-token">prev</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(b)</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">x</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(a,</span> <span class="code-token"><span class="hljs-number">1</span>):</span></span>
+<span class="code-line">        <span class="code-token">row</span> <span class="code-token">=</span> <span class="code-token">[i]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">j,</span> <span class="code-token">y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(b,</span> <span class="code-token"><span class="hljs-number">1</span>):</span></span>
+<span class="code-line">            <span class="code-token">row.append(<span class="hljs-built_in">min</span>(prev[j]</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>,</span></span>
+<span class="code-line">                           <span class="code-token">row[j-<span class="hljs-number">1</span>]</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span>,</span></span>
+<span class="code-line">                           <span class="code-token">prev[j-<span class="hljs-number">1</span>]</span> <span class="code-token">+</span> <span class="code-token">(x</span> <span class="code-token">!=</span> <span class="code-token">y)))</span></span>
+<span class="code-line">        <span class="code-token">prev</span> <span class="code-token">=</span> <span class="code-token">row</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">prev[-<span class="hljs-number">1</span>]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">cer</span>(<span class="hljs-params">ref,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">hyp</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">ref:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;empty</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">reference&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">edit_distance(<span class="hljs-built_in">list</span>(ref),</span> <span class="code-token"><span class="hljs-built_in">list</span>(hyp))</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(ref)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">ref,</span> <span class="code-token">hyp</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;今天下雨&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;今天下鱼&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">edit_distance(<span class="hljs-built_in">list</span>(ref),</span> <span class="code-token"><span class="hljs-built_in">list</span>(hyp))</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cer(ref,</span> <span class="code-token">hyp)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0.25</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;CER:&quot;</span>,</span> <span class="code-token">cer(ref,</span> <span class="code-token">hyp))</span></span>
+<span class="code-line"><span class="code-token">eng_ref</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;please</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">open</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">the</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">door&quot;</span>.split()</span></span>
+<span class="code-line"><span class="code-token">eng_hyp</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;please</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">open</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">door&quot;</span>.split()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;WER:&quot;</span>,</span> <span class="code-token">edit_distance(eng_ref,</span> <span class="code-token">eng_hyp)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(eng_ref))</span></span>
+</code></pre></div>
+<p>示例中 CER 与 WER 都是 0.25。这只是教学输入的计算结果，不能作为模型效果评价。实际还需记录 ASR 的误差、语音中的停顿和发音质量，人工复核模型错误及识别器误识别。测试不同音色、语言和长度时分别报告，并用同一版本 ASR 衡量。</p>
+<h2 id="s-3c26119b7c">六、如果要自行训练，再做小规模检查<a class="anchor" href="#s-3c26119b7c" aria-label="本节链接">#</a></h2>
+<p>第75课讨论了九路联合监督。根据官方 README 另下载 <code>sft_t2a_mini.parquet</code>、<code>sft_a2a_mini.parquet</code> 放在 dataset，核对语言基座 <code>out/llm_768.pth</code> 已存在。先检查 Parquet 列、合法输入、有效文本和音频标签数量；不要打印包含私人语音的原始内容。使用固定小批量和短序列确认前向、loss 有限、反传和文件保存。按照 train.sh 的 mini 顺序进行，学习率和模式见第75课。</p>
+<p>完整脚本可能需要较大显存、数据下载时间及长时间训练；官方时间只针对 README 所述硬件的估计。若要重训，单独选择输出前缀；完成后用真实输出文件权重名称测试。官方 mini 使用 <code>sft_zero</code>：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_omni.py</span> <span class="code-token">--load_from</span> <span class="code-token">model</span> <span class="code-token">--weight</span> <span class="code-token">sft_zero</span> <span class="code-token">--mode</span> <span class="code-token">0,2</span> <span class="code-token">--prompt_lang</span> <span class="code-token">0</span> <span class="code-token">--output_dir</span> <span class="code-token">output_check_mini</span></span>
+</code></pre></div>
+<p>这与直接测试发布权重的 <code>sft_omni</code> 不同。mini 数据为英文且无视觉，不应因为它能够生成某些音频就宣称视觉、中文和多场景效果已达发布水平。</p>
+<h2 id="s-bc3b211104">七、最终验收清单<a class="anchor" href="#s-bc3b211104" aria-label="本节链接">#</a></h2>
+<ol>
+<li><strong>环境</strong>：记录提交、权重、编码器、Python/PyTorch 版本与参数。</li>
+<li><strong>正确性</strong>：每条输入保留参考事实、文字结果、实际音频。</li>
+<li><strong>声音</strong>：确认真实帧可解码，声音与文字一致，能停止，无明显卡顿。</li>
+<li><strong>流式</strong>：首字、首音和打断残留分开测；比较不同 chunk 参数。</li>
+<li><strong>实验结果</strong>：发布模型与自训模型分别统计、记录失败，不把跑通流程等同于完整泛化能力。</li>
+</ol>
+<h3 id="s-895a0a34e9">自测题<a class="anchor" href="#s-895a0a34e9" aria-label="本节链接">#</a></h3>
+<ul>
+<li>为什么 CLI 的 audio_ttft 或生成首帧不是用户首音时间？答：首 frame 后仍需积累足量 frames、解码、传输并在设备缓冲播放。</li>
+<li>中文回答文字正确，声音中漏了一个字，怎样定位？答：先核实文字为正确答案，再将音频转录与同一文字比较，辅以人工试听。重点看 Talker 预测、停止、截断和 codec 侧，而不是先改语言模型。</li>
+<li>是否可以用英文 mini 跑通来证明支持全部三种模态？答：不能，mini 只覆盖英文且无视觉；应对各模态分别验证。</li>
+</ul>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/README.md">README：资源、推理和训练</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/eval_omni.py">eval_omni.py</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/scripts/web_demo_omni.py">Gradio demo</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/webui/web_demo.py">实时 WebUI</a></li>
+<li><a href="https://huggingface.co/datasets/jingyaogong/minimind-o_dataset">官方数据集</a></li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><small>← 上一课 · 76</small>流式语音交互：分块解码、VAD 与打断</a></div><div style="text-align:right"><a href="78-Agent%20%E5%8E%9F%E7%90%86%EF%BC%9A%E4%BB%8E%E4%B8%80%E6%AC%A1%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E5%88%B0%E5%B7%A5%E5%85%B7%E5%BE%AA%E7%8E%AF.html"><small>下一课 · 78 →</small>Agent 原理：从一次模型推理到工具循环</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

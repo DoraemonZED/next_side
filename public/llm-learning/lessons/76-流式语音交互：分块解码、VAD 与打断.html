@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>流式语音交互：分块解码、VAD 与打断 · 大模型学习</title>
+  <meta name="description" content="全模态模型第76课：流式语音交互：分块解码、VAD 与打断">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">全模态模型　/　第 76 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-1954adc461"><span class="num">02</span><span>一、四种时间单位不能混在一起</span></a><a class="" href="#s-ed7e031914"><span class="num">03</span><span>二、Thinker 和 Talker 怎样流式产出数据？</span></a><a class="" href="#s-e8e519093d"><span class="num">04</span><span>三、拼成完整帧不等于已经开始播放</span></a><a class="sub" href="#s-cd442ee151"><span>计算缓冲成本</span></a><a class="" href="#s-96481d79aa"><span class="num">05</span><span>四、VAD 如何判断一句话结束？</span></a><a class="" href="#s-fd4a5e859e"><span class="num">06</span><span>五、用户打断旧回答时发生了什么？</span></a><a class="" href="#s-cd40cfe1fd"><span class="num">07</span><span>六、标准库实验：验证端点与分块</span></a><a class="" href="#s-70e5ee0afe"><span class="num">08</span><span>七、测量与验收</span></a><a class="sub" href="#s-f6883aaa13"><span>检查题</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a class="active" aria-current="page" href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">76</span><span>/ 全模态模型</span></div>
+      <h1>流式语音交互：分块解码、VAD 与打断</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 76 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="76">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>收到一句问题后，模型已经输出部分文字，但过了一会才听见声音；用户抢话时，旧回答还有几秒在播放。这不是单一的模型质量问题，而是输入端点、文字与音频生成、解码和播放缓冲的共同结果。</p>
+</section>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>分别理解输入采样、codec 帧、模型生成步、解码块和播放缓冲，读懂 MiniMind-O 的实时 WebUI 与非实时 Gradio 路径，测量首包延迟与打断。</p>
+<blockquote>
+<p>源码依据 MiniMind-O 提交 <a href="https://github.com/jingyaogong/minimind-o/tree/b5d1bc11ece8de17404cbc034c3e09718d0fecdf">b5d1bc11ece8</a>。以下实验模拟时间轴和状态，不需要麦克风、GPU 或模型权重。</p>
+</blockquote>
+<h2 id="s-1954adc461">一、四种时间单位不能混在一起<a class="anchor" href="#s-1954adc461" aria-label="本节链接">#</a></h2>
+<p>第 72–74 课已解释编码器和 Mimi。一个 PCM sample 是一瞬间的波形采样值；codec frame 则是编码器将一小段波形压缩后的八路编号。模型每生成一步，自回归序列向前增加一格，但不必然马上得到八路完整 frame。音频的播放单位最终是 PCM 样本，不是模型 token。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>单位</th>
+<th>本项目示例</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入采样率</td>
+<td>16,000 Hz</td>
+<td>每秒采样 16,000 次</td>
+</tr>
+<tr>
+<td>VAD 窗口</td>
+<td>1024 个样本</td>
+<td>16kHz 时每窗 64ms</td>
+</tr>
+<tr>
+<td>Mimi 帧率</td>
+<td>12.5 Hz</td>
+<td>每帧约 80ms 音频</td>
+</tr>
+<tr>
+<td>输出采样率</td>
+<td>24,000 Hz</td>
+<td>每帧名义 1920 个 PCM 样本</td>
+</tr>
+<tr>
+<td>audio_chunk_frames</td>
+<td>4</td>
+<td>每解码块约 320ms 的新声音</td>
+</tr>
+</tbody>
+</table></div>
+<p>输入 1024 个样本的窗口不是输出的 Mimi 帧。模型生成速率也不固定：计算设备、序列长度、缓存、解码开销都会改变每秒生成步数。</p>
+<figure><img src="../assets/images/new-76-streaming-flow.svg" alt="输入端点、生成、播放与打断的简化时序" /><figcaption><span class="figure-no">图 76-01</span>输入端点、生成、播放与打断的简化时序</figcaption></figure>
+<h2 id="s-ed7e031914">二、Thinker 和 Talker 怎样流式产出数据？<a class="anchor" href="#s-ed7e031914" aria-label="本节链接">#</a></h2>
+<p>打开 <a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/model/model_omni.py">model/model_omni.py</a> 的 <code>stream_generate</code>。</p>
+<p>首次执行将完整 prompt 和音频条件送入 forward，初始化 Thinker 与 Talker 的 KV Cache；后续若开启缓存，每次只传最新位置，而不是完整前缀重新计算。文字侧使用 temperature、top_p 等采样参数；音频各头有自己的采样设置。源代码按八路错开生成语音编号，维护每路历史与停止位置。</p>
+<p>在不开思考模式时，源码令 <code>audio_step = step - 1</code>，当其小于通道编号 i 时，该路填 PAD。直到 <code>audio_step &gt;= 7</code>，八路都足以拼出同一帧，才尝试输出 audio_frame。所以首个可拼帧通常最早要到从零开始计数的 step=8，并且不允许组成该帧的任何一路已到达停止位置。实际上能否产生帧还取决于采样和最大生成长度。</p>
+<p>生成器每次可 yield：</p>
+<ul>
+<li>y：当前已生成的全部文字编号，而非一定是单 token 的字符串。</li>
+<li>audio_frame：可能没有，也可能含八个有效码。</li>
+</ul>
+<p>文字输出者必须记录已显示的长度，避免重复显示累计内容；UTF-8 或特殊字符还可能暂时无法完整解码。音频输出者收集完整的八路帧，不应直接播放单个 code。</p>
+<p>文字结束并不代表声音也结束。实现记录 text_finished，文字 EOS 后继续填占位文字并推进音频，直到各路停止条件满足或到达长度上限。音频侧代码里用于确认停止的条件是编号大于等于 2048；这比数据集中明确监督的 2050 STOP 更宽。不要把所有特殊编号当作正常 Mimi 数据。思考模式另有思考边界检测；CLI 帮助写禁用 audio，但生成器实际上会等待推理到思考结束边界再尝试语音，不能仅凭帮助文案断言无条件没有声音。</p>
+<h2 id="s-e8e519093d">三、拼成完整帧不等于已经开始播放<a class="anchor" href="#s-e8e519093d" aria-label="本节链接">#</a></h2>
+<p>项目提供三种不同的输出路径，不能把它们全部叫“边说边答”。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>文字</th>
+<th>语音输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>eval_omni.py</td>
+<td>逐步显示</td>
+<td>最后统一 decode，保存 MP3</td>
+</tr>
+<tr>
+<td>scripts/web_demo_omni.py（Gradio）</td>
+<td>逐块显示</td>
+<td>收集完音频帧后解码</td>
+</tr>
+<tr>
+<td>webui/web_demo.py（Flask/WebSocket）</td>
+<td>逐块发送</td>
+<td>按 frame 分块解码并发 PCM</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此 CLI 输出第一帧的时间与真实听到声音的时间不同。Gradio 界面也明确提示其语音为非流式解码。</p>
+<p>真正的流式 WebUI 中，<code>stream_pcm</code> 按 <code>audio_chunk_frames</code> 默认 4 帧触发；<code>audio_overlap</code> 默认 2 帧。每块解码时取一段历史重叠 code 和新 code，让解码器得到边界上下文，并裁掉 PCM 中对应旧帧的部分，只发新音频。剩余不满一块的帧在正常结束时 flush。</p>
+<p>假设收到 10 帧，块长 4，重叠 2：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>解码窗口（帧编号从1开始）</th>
+<th>发送新帧对应声音</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收到第 4 帧</td>
+<td>1–4</td>
+<td>1–4</td>
+</tr>
+<tr>
+<td>收到第 8 帧</td>
+<td>3–8</td>
+<td>5–8</td>
+</tr>
+<tr>
+<td>正常结束</td>
+<td>7–10</td>
+<td>9–10</td>
+</tr>
+</tbody>
+</table></div>
+<p>项目使用窗口 PCM 总长度占帧数的比例来确定裁剪样本数；这是工程上的边界处理，不等于实现 codec 内部状态的严格缓存或保证跨块波形逐样本一致。重叠更大也会重复计算旧帧。</p>
+<h3 id="s-cd442ee151">计算缓冲成本<a class="anchor" href="#s-cd442ee151" aria-label="本节链接">#</a></h3>
+<p>每帧名义对应 80ms，默认 4 帧是 320ms 音频内容。假设生成速度为每秒 30 个模型步，首帧最早产生在 step=8，下一帧通常需要再推进一个生成步，等到 step=11 才有一个 4 帧块。计算墙钟时间需要测量，而不能把 320ms 当作必然等待 320ms：模型生成可能比真实播放更快，也可能更慢。</p>
+<p>可将从用户说完话到听见声音的时间拆解为</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>T</mi><mrow><mi>f</mi><mi>i</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>e</mi><mi>n</mi><mi>d</mi><mi>p</mi><mi>o</mi><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>q</mi><mi>u</mi><mi>e</mi><mi>u</mi><mi>e</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>f</mi><mi>i</mi><mi>l</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>f</mi><mi>i</mi><mi>r</mi><mi>s</mi><mi>t</mi><mtext> </mtext><mi>b</mi><mi>l</mi><mi>o</mi><mi>c</mi><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>d</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>d</mi><mi>e</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>n</mi><mi>e</mi><mi>t</mi><mi>w</mi><mi>o</mi><mi>r</mi><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>b</mi><mi>u</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi></mrow></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">T_{first}=T_{endpoint}+T_{queue}+T_{prefill}
++T_{first\ block}+T_{decode}+T_{network}+T_{buffer}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">rs</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">in</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">ll</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10764em;">f</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">rs</span><span class="mord mathnormal mtight">t</span><span class="mspace mtight"><span class="mtight"> </span></span><span class="mord mathnormal mtight">b</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span><span class="mord mathnormal mtight">oc</span><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">eco</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.02691em;">tw</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">or</span><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.10764em;">ff</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">er</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span>
+<p>这里 endpoint 是 VAD 确认静音的等待，queue 是排队等待计算资源，prefill 是初始 prompt 前向，first block 是等待足量 codec frame 的生成时间，最后还有解码、网络和客户端音频缓冲。各阶段可能重叠，此式是串行近似成本分解，不保证每项简单相加就恰好等于真实测值。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
+<p>源码 <code>/chat</code> 路径的 text_ttft、audio_ttft 都在准备输入之后、进入生成循环前开始计时；其中 audio_ttft 记录首个 audio_frame，而不是 PCM 已进入扬声器。工程验收时要另记用户端时间和首音实际播放时间，不要混报。</p>
+</aside>
+<h2 id="s-96481d79aa">四、VAD 如何判断一句话结束？<a class="anchor" href="#s-96481d79aa" aria-label="本节链接">#</a></h2>
+<p>VAD（Voice Activity Detection）检测输入窗口是否有人说话，不输出词语或语义。该版本 <a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/model/model_omni.py">model/model_omni.py</a> 自带 SileroVAD，调用 ONNX 并维护 h、c 状态；RealtimeSession 负责端点逻辑。</p>
+<p>默认参数：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th align="right">值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sr</td>
+<td align="right">16000</td>
+<td>输入采样率</td>
+</tr>
+<tr>
+<td>threshold</td>
+<td align="right">0.8</td>
+<td>语音概率严格大于该值才视为语音</td>
+</tr>
+<tr>
+<td>min_speech_ms</td>
+<td align="right">128</td>
+<td>防止非常短的噪声开启一句</td>
+</tr>
+<tr>
+<td>min_silence_ms</td>
+<td align="right">800</td>
+<td>累计静音达到阈值才结束</td>
+</tr>
+<tr>
+<td>push_chunk W</td>
+<td align="right">1024</td>
+<td>每个 VAD 窗的采样点数</td>
+</tr>
+</tbody>
+</table></div>
+<p>在每次 1024 点的情况下，2 个语音窗达到 128ms；静音需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mn>800</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo stretchy="false">⌉</mo><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">\lceil800/64\rceil=13</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord">800/64</span><span class="mclose">⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">13</span></span></span></span> 个窗，即约 832ms 才能确认结束。最后为了减少无效尾静音，当前实现删除大部分尾部静音窗口，保留一个窗口。讲话开始前也会保留最近的一个非语音窗口。</p>
+<p>该判断是阈值与窗口累计，不理解一句话是否“语法上完整”。用户停顿超过阈值，可能被切为两轮；若背景噪声一直误判为语音，可能迟迟不能结束。传入最后不足 W 个点时会补零，这也会影响判定；真实应用需固定传输分块、限制单包长度，并处理本次返回端点后包中剩余样本。</p>
+<h2 id="s-fd4a5e859e">五、用户打断旧回答时发生了什么？<a class="anchor" href="#s-fd4a5e859e" aria-label="本节链接">#</a></h2>
+<p>实时路径在 <a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/webui/web_demo.py">webui/web_demo.py</a> 的 <code>/ws/realtime</code>。接收线程把用户麦克风数据和控制消息放入队列；主逻辑首先等待 speech_end，再对整段已结束的语音做准备和生成。</p>
+<ol>
+<li>正在生成时，循环在每个生成步之后检查新输入。</li>
+<li>RealtimeSession 如果累计到有效新语音，且 generating 为真，则设置 interrupt，返回 interrupt。</li>
+<li>主循环退出旧生成，不对未发送的旧音频执行末尾 flush，发出带 interrupted 状态的 done。</li>
+<li>更新 generating/interrupt 标志，继续等待新一轮的 speech_end。</li>
+</ol>
+<p>控制消息 stop/end 也能请求取消。源代码的历史状态会保存已经获得的部分文字，且最大历史条数截取逻辑按消息列表而不是完整问答对实现；默认不保留历史。是否应该保存被打断的半句，要按产品语义决定。</p>
+<p>这一流程允许边播放旧回答边监听输入并中断，但模型核心仍按已结束的用户语音开始新一轮，生成由共享 MODEL_LOCK 串行保护。它不是模型在同一轮同时理解任意新输入并继续输出的真全双工机制。计算中途不一定能立即中止一个正在执行的 GPU kernel；还可能因为预填、编解码或 ASR join 等产生额外等待。</p>
+<p>生产系统需补足取消与状态边界：</p>
+<ul>
+<li>使用唯一 turn_id，客户端丢弃被取消轮次之后才到达的旧数据。</li>
+<li>客户端停止并清理旧 PCM 队列，否则服务端停止生成而用户仍会听见残余声音。</li>
+<li>服务端在取消或断开后确保 generator、缓存引用和锁得到释放；不用每轮执行全局 CUDA cache 清理。</li>
+<li>回声消除或耳机输入可减少模型自己播放的声音触发误打断。</li>
+<li>限制等待队列与音频数据大小，避免一个说话者阻塞其他会话。</li>
+</ul>
+<p>这是通用工程建议，不表示当前简化代码已经完整实现这些保护。实际 WebUI 采用 Flask 监听 0.0.0.0，需要在隔离网络中使用，正式服务另配置身份验证、限流与安全音频处理。</p>
+<h2 id="s-cd40cfe1fd">六、标准库实验：验证端点与分块<a class="anchor" href="#s-cd40cfe1fd" aria-label="本节链接">#</a></h2>
+<p>实验不读取真实声音，直接使用布尔值模拟 VAD 每窗输出。第二部分模拟复用旧帧解码，但只发送新帧，验证没有重复播放。最后模拟打断清理缓冲。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">SR,</span> <span class="code-token">W</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">16000</span>,</span> <span class="code-token"><span class="hljs-number">1024</span></span></span>
+<span class="code-line"><span class="code-token">min_speech</span> <span class="code-token">=</span> <span class="code-token">math.ceil(<span class="hljs-number">0.128</span></span> <span class="code-token">*</span> <span class="code-token">SR</span> <span class="code-token">/</span> <span class="code-token">W)</span></span>
+<span class="code-line"><span class="code-token">min_silence</span> <span class="code-token">=</span> <span class="code-token">math.ceil(<span class="hljs-number">0.800</span></span> <span class="code-token">*</span> <span class="code-token">SR</span> <span class="code-token">/</span> <span class="code-token">W)</span></span>
+<span class="code-line"><span class="code-token">events</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token">speaking</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">False</span></span></span>
+<span class="code-line"><span class="code-token">speech</span> <span class="code-token">=</span> <span class="code-token">silence</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">voice</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>([<span class="hljs-literal">True</span>]*<span class="hljs-number">5</span></span> <span class="code-token">+</span> <span class="code-token">[<span class="hljs-literal">False</span>]*<span class="hljs-number">13</span>,</span> <span class="code-token"><span class="hljs-number">1</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">voice:</span></span>
+<span class="code-line">        <span class="code-token">speech</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">        <span class="code-token">silence</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">speaking</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">speech</span> <span class="code-token">&gt;=</span> <span class="code-token">min_speech:</span></span>
+<span class="code-line">            <span class="code-token">speaking</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">True</span></span></span>
+<span class="code-line">            <span class="code-token">events.append((<span class="hljs-string">&quot;speech_start&quot;</span>,</span> <span class="code-token">i))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">elif</span></span> <span class="code-token">speaking:</span></span>
+<span class="code-line">        <span class="code-token">silence</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">silence</span> <span class="code-token">&gt;=</span> <span class="code-token">min_silence:</span></span>
+<span class="code-line">            <span class="code-token">events.append((<span class="hljs-string">&quot;speech_end&quot;</span>,</span> <span class="code-token">i))</span></span>
+<span class="code-line">            <span class="code-token">speaking</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">False</span></span></span>
+<span class="code-line">            <span class="code-token">speech</span> <span class="code-token">=</span> <span class="code-token">silence</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">        <span class="code-token">speech</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">events</span> <span class="code-token">==</span> <span class="code-token">[(<span class="hljs-string">&quot;speech_start&quot;</span>,</span> <span class="code-token"><span class="hljs-number">2</span>),</span> <span class="code-token">(<span class="hljs-string">&quot;speech_end&quot;</span>,</span> <span class="code-token"><span class="hljs-number">18</span>)]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(events,</span> <span class="code-token"><span class="hljs-string">&quot;tail</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">wait</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ms:&quot;</span>,</span> <span class="code-token">min_silence</span> <span class="code-token">*</span> <span class="code-token">W/SR</span> <span class="code-token">*</span> <span class="code-token"><span class="hljs-number">1000</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">frames</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">11</span>))</span></span>
+<span class="code-line"><span class="code-token">chunk,</span> <span class="code-token">overlap</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line"><span class="code-token">sent</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">start</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-built_in">len</span>(frames),</span> <span class="code-token">chunk):</span></span>
+<span class="code-line">    <span class="code-token">old</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">min</span>(start,</span> <span class="code-token">overlap)</span></span>
+<span class="code-line">    <span class="code-token">window</span> <span class="code-token">=</span> <span class="code-token">frames[start-old:start+chunk]</span></span>
+<span class="code-line">    <span class="code-token">fresh</span> <span class="code-token">=</span> <span class="code-token">window[old:]</span>   <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模拟解码后裁掉重叠声音</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;window:&quot;</span>,</span> <span class="code-token">window,</span> <span class="code-token"><span class="hljs-string">&quot;send:&quot;</span>,</span> <span class="code-token">fresh)</span></span>
+<span class="code-line">    <span class="code-token">sent</span> <span class="code-token">+=</span> <span class="code-token">fresh</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">sent</span> <span class="code-token">==</span> <span class="code-token">frames</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">pending_pcm</span> <span class="code-token">=</span> <span class="code-token">sent[<span class="hljs-number">4</span>:]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-literal">True</span>:</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模拟新话轮取消旧播放</span></span></span>
+<span class="code-line">    <span class="code-token">pending_pcm.clear()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">pending_pcm</span></span>
+</code></pre></div>
+<p>预期 speech_start 出现在第 2 个窗，speech_end 出现在第 18 个窗，静音确认耗时 832ms；三次发送分别是 [1,2,3,4]、[5,6,7,8]、[9,10]。这不是 ONNX 原模型的精确复现，只验证窗口与发送规则。</p>
+<h2 id="s-70e5ee0afe">七、测量与验收<a class="anchor" href="#s-70e5ee0afe" aria-label="本节链接">#</a></h2>
+<p>使用第 77 课的 WebUI 部署方式后，固定同一句输入，改变 audio_chunk_frames=4/8/12 及 overlap。记录首文字、首 codec frame、首 PCM、首播放及停止时间，每组至少重复数次。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>如何定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首字延迟</td>
+<td>参考起点到第一个可见内容</td>
+</tr>
+<tr>
+<td>首音延迟</td>
+<td>用户停说到第一段真实播放</td>
+</tr>
+<tr>
+<td>音频实时率 RTF</td>
+<td>处理用时 / 产生音频的时长</td>
+</tr>
+<tr>
+<td>打断残留</td>
+<td>用户开始抢话到旧声音停止</td>
+</tr>
+<tr>
+<td>卡顿</td>
+<td>缓冲耗尽、中间静音或丢包次数</td>
+</tr>
+</tbody>
+</table></div>
+<p>生成 3 秒音频耗时 2 秒，RTF 约 0.67；小于 1 有机会持续供给音频，但仍需考虑突发抖动、解码块与网络传输。不要从一次模型 timing 推断实际体验。</p>
+<h3 id="s-f6883aaa13">检查题<a class="anchor" href="#s-f6883aaa13" aria-label="本节链接">#</a></h3>
+<ol>
+<li>模型每一步输出八个头，为什么 STEP=0 不能立即解码一帧？答：不同头在时间轴错开，尚未得到同一帧的全部有效编号。</li>
+<li>默认 4 帧等于 320ms，是否说明模型至少要 320ms 才生成一块？答：不是。320ms 是音频内容长，生成墙钟时间取决于设备和推理。</li>
+<li>已向旧轮次发送 2 秒 PCM，服务端收到 stop 后是否足够？答：不够。客户端还可能有旧队列或正在播放，需要取消当前轮次的播放并丢弃迟到数据。</li>
+</ol>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/model/model_omni.py">流式生成与 RealtimeSession</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/eval_omni.py">CLI 评估</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/scripts/web_demo_omni.py">Gradio 非实时演示</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/webui/web_demo.py">Flask/WebSocket 实时 WebUI</a></li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><small>← 上一课 · 75</small>全模态训练：联合序列、掩码与多任务损失</a></div><div style="text-align:right"><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><small>下一课 · 77 →</small>MiniMind-O 实战：听、看、说与端到端验收</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

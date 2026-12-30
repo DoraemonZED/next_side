@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>图文融合：图像占位符、Attention Mask 与前向传播 · 大模型学习</title>
+  <meta name="description" content="视觉多模态第67课：图文融合：图像占位符、Attention Mask 与前向传播">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">视觉多模态　/　第 67 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-4f984562dd"><span class="num">01</span><span>1. 从图片占位符到视觉位置</span></a><a class="" href="#s-505597b87c"><span class="num">02</span><span>2. 张量形状如何保持一致？</span></a><a class="" href="#s-358731a682"><span class="num">03</span><span>3. 图文共同注意力</span></a><a class="" href="#s-79af4afee0"><span class="num">04</span><span>4. 三类掩码不要混淆</span></a><a class="" href="#s-525ed569a4"><span class="num">05</span><span>5. 逐步读 MiniMindVLM.forward</span></a><a class="" href="#s-d76c542291"><span class="num">06</span><span>6. KV Cache 与连续生成</span></a><a class="" href="#s-e23400b47d"><span class="num">07</span><span>7. 实验：模拟占位替换和因果掩码</span></a><a class="" href="#s-7ee5adea43"><span class="num">08</span><span>8. 阅读源码与练习</span></a></nav>
+    <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a class="active" aria-current="page" href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">67</span><span>/ 视觉多模态</span></div>
+      <h1>图文融合：图像占位符、Attention Mask 与前向传播</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 67 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="67">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>文本 Embedding 和视觉 Projector 都输出相同宽度的向量，下一步不是再做一个分类模型，而是把它们排进同一个语言序列。本课沿真实 forward，观察图像位置如何被替换、参与注意力、产生损失，以及推理时怎样复用视觉信息。</p>
+</section>
+<h2 id="s-4f984562dd">1. 从图片占位符到视觉位置<a class="anchor" href="#s-4f984562dd" aria-label="本节链接">#</a></h2>
+<p>图文对话数据通常把图像本体和文字分别存储。例如文字内容是“<code>&lt;image&gt;</code> 后接：照片中是什么？”，图像保存在 image_bytes 字段中。这个标记只是告诉系统哪里插入视觉信息，不是图像的像素内容。</p>
+<p>固定版本 dataset/lm_dataset.py 把非 system 对话中的 <code>&lt;image&gt;</code> 替换为64个连续的 <code>&lt;|image_pad|&gt;</code>。VLMConfig 默认 image_ids=[12]、image_token_len=64。此后 tokenizer 结合聊天模板生成 input_ids。</p>
+<p>这里有两个不同的对象：</p>
+<ul>
+<li>input_ids：包含普通文本 ID 和图像占位 ID，长度提前确定。</li>
+<li>pixel_values：实际图像处理结果，传给视觉编码器。</li>
+</ul>
+<p>占位符用来保留序列位置。实际前向中模型不会把这64个相同的占位 Embedding 当作视觉语义，而是用每一个 patch 对应的投影向量替换。</p>
+<figure><img src="../assets/images/new-67-fusion.svg" alt="图像占位位置逐一替换为视觉向量，文本位置保留" /><figcaption><span class="figure-no">图 67-01</span>图像占位位置逐一替换为视觉向量，文本位置保留</figcaption></figure>
+<h2 id="s-505597b87c">2. 张量形状如何保持一致？<a class="anchor" href="#s-505597b87c" aria-label="本节链接">#</a></h2>
+<p>为便于手算，设一段序列为 [BOS, img, img, img, 问, 题]。实际每张图有64个 img，这里缩减为3个。取隐藏维度 D=4，批次为1。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>张量</th>
+<th>教学形状</th>
+<th>真实单图例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>input_ids</td>
+<td>[1,6]</td>
+<td>[B,S]</td>
+</tr>
+<tr>
+<td>文本 Embedding</td>
+<td>[1,6,4]</td>
+<td>[B,S,768]</td>
+</tr>
+<tr>
+<td>Projector 输出</td>
+<td>[1,3,4]</td>
+<td>[B,64,768]</td>
+</tr>
+<tr>
+<td>替换后联合序列</td>
+<td>[1,6,4]</td>
+<td>[B,S,768]</td>
+</tr>
+</tbody>
+</table></div>
+<p>在单图真实流程中，Projector 输出的64个向量替换64个预留位置；序列长度不会因此再次增加。两个连续的图像组通常需要有可区分的边界，例如由文本分隔，否则源码会将相邻同 ID 连续位置识别成一组。</p>
+<p>count_vision_proj 中每个样本扫描 input_ids，寻找连续相同 marker（默认12）的范围 [start,i)，将该段 Embedding 换成第 k 张图的视觉向量，再继续扫描。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
+<p>实际源码会按占位长度切取视觉向量并截断序列；它不是接口级的严格输入校验器。如果图像组数量、占位数量或截断后的序列不匹配，可能遗漏特征、导致尺寸不一致或语义错误。工程实现应在送入模型之前校验图像组顺序、每组占位数和长度预算；不要期待模型自动猜测图像位置。</p>
+</aside>
+<h2 id="s-358731a682">3. 图文共同注意力<a class="anchor" href="#s-358731a682" aria-label="本节链接">#</a></h2>
+<p>完成替换后，所有位置进入同一 Transformer。Q、K、V 都从联合隐藏状态得到，不另设一套“图片 Attention Head”。文本位置可以对前面的视觉位置分配注意力，不同文本问题也可能使用不同视觉特征。</p>
+<p>设前面有一张图的两个教学视觉位置 v₁、v₂，随后是问题 q 和回答 a。自回归语言模型的因果规则仅允许当前位置读取自己及之前的位置：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>查询＼键</th>
+<th align="right">v₁</th>
+<th align="right">v₂</th>
+<th align="right">q</th>
+<th align="right">a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v₁</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>v₂</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>q</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>a</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里 1 表示允许注意，0 表示禁止。回答位置可读取全部前面的图像和问题，图像位置不会看到未来回答。注意：视觉编码器内部已经在完整图像的 patch 之间进行交流；此处的因果限制作用在后续语言模型的序列，而不是把原始图像编码也改成因果方式。</p>
+<p>实际注意力用加性掩码 M 表达这一限制：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=\operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}+M\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4684em;vertical-align:-0.95em;"></span><span class="mop"><span class="mord mathrm">softmax</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5183em;"><span style="top:-2.2528em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span>
+<p>允许的位置加 0，禁止的位置加极小值或负无穷；Softmax 后禁止位置的权重趋近于 0。</p>
+<h2 id="s-79af4afee0">4. 三类掩码不要混淆<a class="anchor" href="#s-79af4afee0" aria-label="本节链接">#</a></h2>
+<ul>
+<li><strong>因果掩码：</strong> 约束序列中某位置不能访问未来位置。</li>
+<li><strong>Attention Mask：</strong> 例如批次填充用的 1/0 有效位置标记，用于排除无效的 padding 键。图像占位符是有效输入位置，不应因其特殊 ID 就被屏蔽。</li>
+<li><strong>Label Mask：</strong> 决定哪些位置参与损失计算。真实数据集 generate_labels 初始化为 -100，只留下需要监督的助理回答位置。交叉熵使用 ignore_index=-100。</li>
+</ul>
+<p>Label Mask 不会阻止模型读取用户问题或图像。它只是让这些位置不直接计入监督目标，回答对应的梯度仍可经过注意力传到图像特征与投影器。</p>
+<p>例如完整训练序列为 [图,问,A,B,EOS]，标签为 [-100,-100,A,B,EOS]。shift_logits 与 shift_labels 错开一位：问的位置预测 A，A 位置预测 B，B 位置预测 EOS。图与问没有作为本例的监督目标，但都是生成答案所需要的上下文。</p>
+<h2 id="s-525ed569a4">5. 逐步读 MiniMindVLM.forward<a class="anchor" href="#s-525ed569a4" aria-label="本节链接">#</a></h2>
+<p>固定版本 model/model_vlm.py 的流程：</p>
+<ol>
+<li>input_ids 经过 embed_tokens 和 dropout，得到 [B,S,D]。</li>
+<li>若 pixel_values 不为空且缓存起始位置 start_pos==0，调用视觉编码器取得图像特征，再调用 vision_proj。多图输入会按图像维度组织，形成 [B,M,64,D]（M 为图像数）。</li>
+<li>count_vision_proj 根据图像占位 ID 替换 hidden_states。</li>
+<li>按 start_pos 获取 RoPE 位置表示，依次执行语言模型各层，并将 Attention Mask 传入。</li>
+<li>RMSNorm 后送 lm_head 得到词表分数；默认词表数为6400，完整输出通常是 [B,S,6400]。若推理限制 logits_to_keep，只保留指定位置的输出。</li>
+<li>如果存在 labels，错位计算交叉熵，返回 loss、logits、past_key_values 等结果。</li>
+</ol>
+<p>源码 model_minimind.py 中的 Attention 根据 Flash Attention 条件及 attention_mask 选择计算路径；常规路径显式加入因果掩码和 padding mask。</p>
+<h2 id="s-d76c542291">6. KV Cache 与连续生成<a class="anchor" href="#s-d76c542291" aria-label="本节链接">#</a></h2>
+<p>开启 KV Cache 时，prefill 阶段处理全部已知图文序列，构造每层 K/V 缓存。下一次 decode 通常只输入刚生成的 Token，start_pos 大于0，因此原视觉编码和替换不会再次执行。新的语言位置可以对缓存中的视觉位置及历史文本进行注意力计算。</p>
+<p>视觉序列越长，prefill 和 KV Cache 负担也越大。64个视觉位置仍会占用上下文和缓存，不能因为它们不是文本词元就忽略计算成本。关闭缓存时，完整上下文可能反复计算；并非任何运行方式都只编码一次图像。</p>
+<h2 id="s-e23400b47d">7. 实验：模拟占位替换和因果掩码<a class="anchor" href="#s-e23400b47d" aria-label="本节链接">#</a></h2>
+<p>以下代码只依赖 Python 标准库，用小量向量验证位置替换、因果和 padding 共同限制、标签错位；不运行真实 VLM。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">marker</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">12</span></span></span>
+<span class="code-line"><span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">1</span>,</span> <span class="code-token">marker,</span> <span class="code-token">marker,</span> <span class="code-token">marker,</span> <span class="code-token"><span class="hljs-number">20</span>,</span> <span class="code-token"><span class="hljs-number">21</span>,</span> <span class="code-token"><span class="hljs-number">0</span>]</span></span>
+<span class="code-line"><span class="code-token">embeddings</span> <span class="code-token">=</span> <span class="code-token">[[<span class="hljs-built_in">float</span>(i),</span> <span class="code-token"><span class="hljs-number">0.0</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">ids]</span></span>
+<span class="code-line"><span class="code-token">vision</span> <span class="code-token">=</span> <span class="code-token">[[<span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">1.0</span>],</span> <span class="code-token">[<span class="hljs-number">0.2</span>,</span> <span class="code-token"><span class="hljs-number">2.0</span>],</span> <span class="code-token">[<span class="hljs-number">0.3</span>,</span> <span class="code-token"><span class="hljs-number">3.0</span>]]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">positions</span> <span class="code-token">=</span> <span class="code-token">[i</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">token</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(ids)</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">token</span> <span class="code-token">==</span> <span class="code-token">marker]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(positions)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-built_in">len</span>(vision)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(positions,</span> <span class="code-token">vision):</span></span>
+<span class="code-line">    <span class="code-token">embeddings[i]</span> <span class="code-token">=</span> <span class="code-token">row[:]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">embeddings[<span class="hljs-number">1</span>:<span class="hljs-number">4</span>]</span> <span class="code-token">==</span> <span class="code-token">vision</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">embeddings[<span class="hljs-number">4</span>]</span> <span class="code-token">==</span> <span class="code-token">[<span class="hljs-number">20.0</span>,</span> <span class="code-token"><span class="hljs-number">0.0</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(embeddings)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-built_in">len</span>(ids)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">valid</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">0</span>]</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">最后一位填充</span></span></span>
+<span class="code-line"><span class="code-token">mask</span> <span class="code-token">=</span> <span class="code-token">[[<span class="hljs-built_in">int</span>(j</span> <span class="code-token">&lt;=</span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">valid[j])</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">j</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(ids))]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(ids))]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;question</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">can</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">see:&quot;</span>,</span> <span class="code-token">mask[<span class="hljs-number">4</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">mask[<span class="hljs-number">4</span>][<span class="hljs-number">1</span>:<span class="hljs-number">4</span>]</span> <span class="code-token">==</span> <span class="code-token">[<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">1</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">mask[<span class="hljs-number">2</span>][<span class="hljs-number">3</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(row[-<span class="hljs-number">1</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">mask)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">[-<span class="hljs-number">100</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>,</span> <span class="code-token"><span class="hljs-number">21</span>,</span> <span class="code-token">-<span class="hljs-number">100</span>]</span></span>
+<span class="code-line"><span class="code-token">targets</span> <span class="code-token">=</span> <span class="code-token">[(i,</span> <span class="code-token">label)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">label</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(labels[<span class="hljs-number">1</span>:])</span></span>
+<span class="code-line">           <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">label</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">targets</span> <span class="code-token">==</span> <span class="code-token">[(<span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-number">21</span>)]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;supervised</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">prediction:&quot;</span>,</span> <span class="code-token">targets)</span></span>
+</code></pre></div>
+<p>mask 中的每一行对应一个查询的位置；第4行（从0计数）可见前三个视觉位置和它之前的文本，同时不能访问未来位置。示例只展示一张图；真实多图实现以连续 marker 组和图像输入顺序配对。</p>
+<h2 id="s-7ee5adea43">8. 阅读源码与练习<a class="anchor" href="#s-7ee5adea43" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/dataset/lm_dataset.py">dataset/lm_dataset.py：图像替换、图像输入及标签生成</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">model/model_vlm.py：count_vision_proj、forward 与 generate</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_minimind.py">model/model_minimind.py：Attention 和自回归生成循环</a></li>
+</ul>
+<p>相关课次：第12课 Attention；第18课损失与自回归；此前 KV Cache 相关课程；第68课图文数据及训练。</p>
+<ol>
+<li>一张图预留64个位置，融合后序列会再增加64个位置吗？</li>
+<li>图像位置设置 labels=-100，意味着模型不能看图吗？</li>
+<li>有 KV Cache 时为何第二次 decode 不需重新计算图像编码？</li>
+<li>如果两张图的占位组彼此紧挨没有分隔，在本版扫描逻辑中有什么风险？</li>
+</ol>
+<p><strong>答案：</strong></p>
+<ol>
+<li>不会。正确数量的视觉特征替换已有位置。</li>
+<li>不会，标签掩码只影响监督损失，是否可见由注意力掩码决定。</li>
+<li>prefill 已将图像对应的 K/V 保存，后续新词可以使用缓存中的键和值；源码也以 start_pos==0 限制视觉融合阶段。</li>
+<li>扫描会把连续相同 marker 视为一个组，从而有可能破坏图像组与特征的对应。应验证或显式设计组间边界。</li>
+</ol>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><small>← 上一课 · 66</small>Projector：视觉特征如何进入语言空间</a></div><div style="text-align:right"><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><small>下一课 · 68 →</small>视觉语言训练数据：图文样本、标签与损失</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

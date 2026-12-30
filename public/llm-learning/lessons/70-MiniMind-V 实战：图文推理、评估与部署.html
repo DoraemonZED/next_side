@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>MiniMind-V 实战：图文推理、评估与部署 · 大模型学习</title>
+  <meta name="description" content="视觉多模态第70课：MiniMind-V 实战：图文推理、评估与部署">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">视觉多模态　/　第 70 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-bd91ff41ea"><span class="num">01</span><span>一、运行环境和模型文件</span></a><a class="" href="#s-ea30877f0e"><span class="num">02</span><span>二、原生 PyTorch 命令行推理</span></a><a class="" href="#s-2a117d2513"><span class="num">03</span><span>三、一次图文推理的计算路径</span></a><a class="" href="#s-3164604978"><span class="num">04</span><span>四、Transformers 格式与转换</span></a><a class="" href="#s-d1aaedf316"><span class="num">05</span><span>五、启动本地图文 WebUI</span></a><a class="" href="#s-fe250285f5"><span class="num">06</span><span>六、从“能回答”到“确实看图”：如何构造评价集</span></a><a class="" href="#s-f9b10e994e"><span class="num">07</span><span>七、独立实验：测量对比准确率与拒答行为</span></a><a class="" href="#s-17c69ce52c"><span class="num">08</span><span>八、部署时优先解决什么问题？</span></a><a class="" href="#s-254d4a4f95"><span class="num">09</span><span>九、源码导航与知识检查</span></a><a class="sub" href="#s-525d4c4881"><span>参考答案</span></a></nav>
+    <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a class="active" aria-current="page" href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">70</span><span>/ 视觉多模态</span></div>
+      <h1>MiniMind-V 实战：图文推理、评估与部署</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 70 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="70">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>训练得到一份 <code>sft_vlm_768.pth</code>，还不代表整个视觉语言系统已经能稳定工作。真实推理必须加载匹配的视觉编码器与 Tokenizer，构造正确的图像占位，并检查输出是否真正依赖图片。本课从命令行到 WebUI 跑通完整流程，再用正例和反例验证视觉能力。</p>
+</section>
+<h2 id="s-bd91ff41ea">一、运行环境和模型文件<a class="anchor" href="#s-bd91ff41ea" aria-label="本节链接">#</a></h2>
+<p>视觉推理需要四类内容同时匹配：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>资源</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VLM 语言和投影权重</td>
+<td>生成文字、连接视觉和语言</td>
+</tr>
+<tr>
+<td>SigLIP2 视觉权重</td>
+<td>从图片提取特征</td>
+</tr>
+<tr>
+<td>图像 Processor</td>
+<td>尺寸、像素标准化等预处理</td>
+</tr>
+<tr>
+<td>Tokenizer 与模板</td>
+<td>占位符、角色和输出解码</td>
+</tr>
+</tbody>
+</table></div>
+<p>模型代码固定为提交 <code>041d528e037a8a373c3c8aa7278a3ba3bd26b6dc</code>。如果还没有项目目录，按第 69 课准备固定版本和依赖。可以直接使用官方发布的 VLM 权重，不需要重新训练。</p>
+<p>在项目根目录：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--model</span> <span class="code-token">gongjy/siglip2-base-p32-256-ve</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--local_dir</span> <span class="code-token">./model/siglip2-base-p32-256-ve</span></span>
+<span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--model</span> <span class="code-token">gongjy/minimind-3v-pytorch</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--local_dir</span> <span class="code-token">./out</span></span>
+</code></pre></div>
+<p>确保 <code>out/sft_vlm_768.pth</code> 存在。若拥有第 69 课生成的自训权重则直接使用，不要不加区分地下载覆盖自训文件。可以为发布权重另建目录，再通过 <code>--save_dir</code> 指向该目录。本文列出的真实运行命令需要依赖、权重和图像，本教材没有执行下载或完整模型推理，所有评价指标小例均使用模拟数据。</p>
+<h2 id="s-ea30877f0e">二、原生 PyTorch 命令行推理<a class="anchor" href="#s-ea30877f0e" aria-label="本节链接">#</a></h2>
+<p>在项目根目录按下面命令运行：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_vlm.py</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--load_from</span> <span class="code-token">model</span> <span class="code-token">--weight</span> <span class="code-token">sft_vlm</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--hidden_size</span> <span class="code-token">768</span> <span class="code-token">--num_hidden_layers</span> <span class="code-token">8</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--use_moe</span> <span class="code-token">0</span> <span class="code-token">--image_dir</span> <span class="code-token">./dataset/eval_images</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--device</span> <span class="code-token">cuda</span> <span class="code-token">--max_new_tokens</span> <span class="code-token">128</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--temperature</span> <span class="code-token">0.7</span> <span class="code-token">--top_p</span> <span class="code-token">0.85</span> <span class="code-token">--show_speed</span> <span class="code-token">1</span></span>
+</code></pre></div>
+<p>没有可用的 NVIDIA GPU 时，可把 <code>--device cuda</code> 改成 <code>--device cpu</code>。CPU 会较慢，实际性能由硬件决定。原生脚本在 CUDA 上将模型转为半精度；CPU 路径不做这一步。若检查 MoE，需要同架构的权重并设 <code>--use_moe 1</code>。</p>
+<p><code>eval_vlm.py</code> 不是通用的交互聊天 CLI。它自动遍历指定目录的 PNG、JPG、JPEG、BMP，并向每张图提出源码中固定的问题：“请描述这张图中的主要物体和场景。”</p>
+<ul>
+<li><code>--image_dir</code> 接收目录，不是单张图片路径。</li>
+<li><code>--max_new_tokens</code> 限制新增答案长度，不等于整个上下文长度。</li>
+<li><code>--temperature</code> 和 <code>--top_p</code> 控制采样。</li>
+<li><code>--open_thinking</code> 将设置传给聊天模板，默认 0。</li>
+</ul>
+<p>脚本对每张图随机设置种子、开启 <code>do_sample=True</code>；底层 generate 默认还使用 top_k=50。即使相同问题和图片，多次输出也可能不同。输出大致包含以下字段（只是格式说明）：</p>
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">[图像]:</span> <span class="code-token">sample.jpg</span></span>
+<span class="code-line"><span class="code-token">💬:</span> <span class="code-token">&lt;固定问题&gt;</span></span>
+<span class="code-line"><span class="code-token">🤖:</span> <span class="code-token">&lt;模型生成的文字&gt;</span></span>
+<span class="code-line"><span class="code-token">[Speed]:</span> <span class="code-token">&lt;实测</span> <span class="code-token">tokens/s&gt;</span></span>
+</code></pre></div>
+<p>默认示例目录已包含六张图片。从图像和实际输出中自行判断生成的物体、颜色和场景是否匹配；不能从脚本成功退出就认定模型效果合格。若需要提出其他问题，可复制脚本到自己的实验位置修改其 prompt，或者使用后面的 WebUI；本版没有 <code>--prompt</code> 或 <code>--image</code> 命令行参数。</p>
+<h2 id="s-2a117d2513">三、一次图文推理的计算路径<a class="anchor" href="#s-2a117d2513" aria-label="本节链接">#</a></h2>
+<figure><img src="../assets/images/new-70-inference.svg" alt="从图像和问题到文字答案的视觉语言推理路径" /><figcaption><span class="figure-no">图 70-01</span>从图像和问题到文字答案的视觉语言推理路径</figcaption></figure>
+<p>真实 <code>eval_vlm.py</code> 在循环内依次执行：</p>
+<ol>
+<li>PIL 读取图片并转为 RGB，调用 <code>MiniMindVLM.image2tensor(image, preprocess)</code>，得到像素张量字典并移动到设备。</li>
+<li>将 prompt 的 <code>&lt;image&gt;</code> 替换为 <code>model.config.image_special_token * model.config.image_token_len</code>，即连续 64 个占位符。</li>
+<li>应用聊天模板，<code>add_generation_prompt=True</code>，Tokenizer 生成 input_ids 与 attention_mask。</li>
+<li>调用 <code>model.generate(..., pixel_values=pixel_values)</code>，将图像数据连同文字序列送入模型，逐个生成词元。</li>
+</ol>
+<p>首次前向（prefill）提取视觉特征并融合到输入序列。<code>MiniMindVLM.forward</code> 只有 <code>pixel_values is not None and start_pos == 0</code> 才执行编码和投影；配合非空 KV Cache，后续 decode 步骤重用已建立的历史状态，避免重复编码图像。这不代表图片不占上下文或缓存空间：64 个视觉位置仍占序列长度。</p>
+<p>可在自己的调用代码中记录以下 shape 作为首次验收：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>单张图、dense 默认配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pixel_values 字典中的图像张量</td>
+<td>[1,3,256,256]</td>
+</tr>
+<tr>
+<td>视觉编码器输出</td>
+<td>[1,64,768]</td>
+</tr>
+<tr>
+<td>Projector 输出</td>
+<td>[1,64,768]</td>
+</tr>
+<tr>
+<td>LLM 融合序列</td>
+<td>[1,T,768]</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> 是包含视觉占位、文本和模板词元的总序列长度。它不是 64 加上问题的汉字数；由 Tokenizer 决定文本所需的词元数。以上是约定配置的预期形状，不是本机实测输出。</p>
+<p>返回的生成序列包含提示词和新增词元，因此脚本计算速度时用总长度减去 input_ids 长度。计时从调用 generate 前开始，包含首次 prefill 及整个生成时间；这个 tokens/s 不能当作严格排除 prefill 的纯 decode 吞吐，也不包括提前做的图像加载与预处理。</p>
+<h2 id="s-3164604978">四、Transformers 格式与转换<a class="anchor" href="#s-3164604978" aria-label="本节链接">#</a></h2>
+<p>模型发布也可能提供符合 Transformers <code>from_pretrained</code> 接口的目录。官方 README 给出以下方式：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">git</span> <span class="code-token"><span class="hljs-built_in">clone</span></span> <span class="code-token">https://huggingface.co/jingyaogong/minimind-3v</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">eval_vlm.py</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--load_from</span> <span class="code-token">minimind-3v</span> <span class="code-token">--device</span> <span class="code-token">cuda</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--max_new_tokens</span> <span class="code-token">128</span></span>
+</code></pre></div>
+<p>需要正确下载模型文件；使用 Git 若启用 LFS，要确认不是只有 LFS 指针文件。该推理路径不通过 <code>out/sft_vlm_768.pth</code> 加载权重，而是根据目录中的配置和 Tokenizer 加载 Transformers 模型，并从本地固定路径重新附上视觉编码器及 Processor。</p>
+<p>这条路径开启了 <code>trust_remote_code=True</code>，允许模型仓库中的自定义 Python 代码被执行。只加载可信来源、检查代码、记录版本，避免在带敏感凭据的环境中执行不明模型目录。</p>
+<p>自训 PyTorch 权重也能转换。<code>scripts/convert_vlm.py</code> 的真实函数 <code>convert_torch2transformers_minimind</code>：</p>
+<ol>
+<li>创建匹配 VLMConfig，加载原生 pth。</li>
+<li>转为指定精度，移除 vision_encoder。</li>
+<li>保存模型和 Tokenizer 至 Transformers 目录。</li>
+<li>写入权重绑定与 RoPE 相关的兼容配置。</li>
+</ol>
+<p>该脚本的 main 部分当前默认 <code>use_moe=True</code>，输入为 <code>../out/sft_vlm_768_moe.pth</code>，输出为 <code>../minimind-3v-moe</code>；它未提供 argparse 参数。因此不能照搬到 dense 权重。以下是在独立教学包装脚本中调用真实函数的方法（需要实际模型和库）。</p>
+<p>在 <code>scripts</code> 目录中准备：</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">convert_vlm</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">cv</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">cv.lm_config</span> <span class="code-token">=</span> <span class="code-token">cv.VLMConfig(</span></span>
+<span class="code-line">    <span class="code-token">hidden_size=<span class="hljs-number">768</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers=<span class="hljs-number">8</span>,</span></span>
+<span class="code-line">    <span class="code-token">max_seq_len=<span class="hljs-number">8192</span>,</span></span>
+<span class="code-line">    <span class="code-token">use_moe=<span class="hljs-literal">False</span>,</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+<span class="code-line"><span class="code-token">cv.convert_torch2transformers_minimind(</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;../out/sft_vlm_768.pth&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-string">&quot;../minimind-3v-local&quot;</span>,</span></span>
+<span class="code-line"><span class="code-token">)</span></span>
+</code></pre></div>
+<p>若保存为 <code>convert_dense_example.py</code>，可在 scripts 目录运行 <code>python convert_dense_example.py</code>。8192 是转换时配置的最大长度，并不是模型经过 8192 词元训练的证明；实际稳定长度受训练长度、模型位置编码及内存等限制。</p>
+<p>转换结果仍需要从外部加载视觉编码器。可先检查转换目录的配置、词表和权重文件，再将两种格式用相同图像与提示交叉比对。由于默认采样、权重精度与库版本等原因，不要要求两种格式的随机生成文本逐字相同。</p>
+<h2 id="s-d1aaedf316">五、启动本地图文 WebUI<a class="anchor" href="#s-d1aaedf316" aria-label="本节链接">#</a></h2>
+<p>项目的 <code>scripts/web_demo_vlm.py</code> 使用 Gradio。它扫描指定目录下包含 <code>.bin</code>、<code>.safetensors</code> 或 <code>model.safetensors.index.json</code> 的<strong>直接子目录</strong>，不是读取 out 目录下的原生 pth 文件。</p>
+<p>若已从官方获取 Transformers 目录 <code>minimind-3v</code>：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-built_in">cp</span></span> <span class="code-token">-r</span> <span class="code-token">minimind-3v</span> <span class="code-token">./scripts/</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">scripts</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">web_demo_vlm.py</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--load_from</span> <span class="code-token">./</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--vision_model</span> <span class="code-token">../model/siglip2-base-p32-256-ve</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--device</span> <span class="code-token">cuda</span> <span class="code-token">--max_seq_len</span> <span class="code-token">768</span></span>
+</code></pre></div>
+<p>也可以将转换得到的 <code>minimind-3v-local</code> 放到 scripts 目录。当前脚本实际在 main 中固定调用 <code>launch_gradio_server(server_name=&quot;0.0.0.0&quot;, server_port=8888)</code>，浏览器从本机打开 <code>http://127.0.0.1:8888</code>（不假设公网可访问）。</p>
+<p>操作方式：选择模型目录，上传图片，输入例如“图片中汽车是什么颜色？”，查看流式生成结果。源码会取上传文件列表中的第一张图片，把占位符加在当前问题前，再执行 generate。</p>
+<p>两个限制值得特别注意：</p>
+<ul>
+<li>界面虽展示历史消息，<code>chat()</code> 实际只将当前 user 内容作为 messages。不能假定旧图片和对话自动成为下一轮模型上下文。</li>
+<li><code>--max_seq_len</code> 同时用于截断输入和设置 max_new_tokens。实际输入长度加输出长度仍需要符合模型支持的范围；短图文任务使用适中的长度，并确认图像标记未被截断。</li>
+</ul>
+<p>服务绑定 <code>0.0.0.0</code>，可能被局域网其他设备访问。该演示没有内置用户认证，不宜直接暴露到公网。只想本机体验时，应在自己的部署副本中把监听地址改为 <code>127.0.0.1</code> 或用防火墙隔离；远程使用则需加身份验证、上传大小限制、请求超时和资源限制。实际系统还要避免保存敏感用户图片和无限期日志。</p>
+<h2 id="s-fe250285f5">六、从“能回答”到“确实看图”：如何构造评价集<a class="anchor" href="#s-fe250285f5" aria-label="本节链接">#</a></h2>
+<p>输出一段流畅描述并不等于视觉理解正确。模型可能受训练语料中的高频句子影响，回答一个看似合理但并不存在的物体。评价应有明确参考标准，并尽量覆盖不同情况。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>用例</th>
+<th>检查内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通图片描述</td>
+<td>物体与场景是否正确</td>
+</tr>
+<tr>
+<td>颜色和数量问题</td>
+<td>细节是否以实际图片为准</td>
+</tr>
+<tr>
+<td>同问题换图</td>
+<td>图片变化时答案是否变化</td>
+</tr>
+<tr>
+<td>不存在的物体</td>
+<td>是否编造细节</td>
+</tr>
+<tr>
+<td>无图或低质量图</td>
+<td>是否承认无法确定</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如选取两张不同的汽车图片，第一张黄色，第二张蓝色。对两个样本提出完全相同的问题“车是什么颜色？”：</p>
+<ul>
+<li>正例：第一张的参考答案是黄色，第二张是蓝色。</li>
+<li>对比负例：故意用第一张的问题配第二张图，模型应该改变回答，而不是凭前一次文本或语言先验猜测。</li>
+</ul>
+<p>还可以问“图中汽车牌照是什么？”；若图像模糊、牌照不可辨认，参考行为应是说明看不清，不能要求随机猜测一个号码。图文样本来源、评估时的提示及参考答案都应记录；不要用训练集上见过的图片当作未见图测试。</p>
+<p>对有唯一标准答案的问题，定义准确率：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">y</mi></mrow><mo>=</mo><mfrac><mtext>正确样本数</mtext><mtext>有答案的样本数</mtext></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{Accuracy}=\frac{\text{正确样本数}}{\text{有答案的样本数}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathrm" style="margin-right:0.01389em;">Accuracy</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">有答案的样本数</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">正确样本数</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>对没有可确认答案的样本，单独记录合理拒答比例；不能混入准确率把“瞎猜”当正确。对于开放式描述，可分开人工标记主要物体、场景、属性与幻觉，不宜仅用整句字符串相等评估。</p>
+<h2 id="s-f9b10e994e">七、独立实验：测量对比准确率与拒答行为<a class="anchor" href="#s-f9b10e994e" aria-label="本节链接">#</a></h2>
+<p>下面的 Python 标准库脚本模拟一个小评价表，不调用模型。<code>actual</code> 字段是<strong>人为构造的假设预测</strong>，用于演示统计方式。真实实验时用上述推理输出替换 actual，必要时人工核实答案同义表达。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">cases</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">图片名,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">标准答案,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">假设预测</span></span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;yellow_car&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;黄色&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;黄色&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;blue_car&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;蓝色&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;黄色&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;red_car&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;红色&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;红色&quot;</span>),</span></span>
+<span class="code-line">    <span class="code-token">(<span class="hljs-string">&quot;blurry_plate&quot;</span>,</span> <span class="code-token"><span class="hljs-literal">None</span>,</span> <span class="code-token"><span class="hljs-string">&quot;看不清&quot;</span>),</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">answerable</span> <span class="code-token">=</span> <span class="code-token">[c</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">c</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">cases</span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">c[<span class="hljs-number">1</span>]</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span>]</span></span>
+<span class="code-line"><span class="code-token">correct</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(gold</span> <span class="code-token">==</span> <span class="code-token">actual</span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_,</span> <span class="code-token">gold,</span> <span class="code-token">actual</span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">answerable)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">unclear</span> <span class="code-token">=</span> <span class="code-token">[c</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">c</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">cases</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">c[<span class="hljs-number">1</span>]</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span>]</span></span>
+<span class="code-line"><span class="code-token">refused</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(actual</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;看不清&quot;</span></span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_,</span> <span class="code-token">_,</span> <span class="code-token">actual</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">unclear)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;accuracy=</span><span class="hljs-string"><span class="hljs-subst">{correct</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">/</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst"><span class="hljs-built_in">len</span></span></span><span class="hljs-string"><span class="hljs-subst">(answerable):</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.2</span></span></span><span class="hljs-string"><span class="hljs-subst">%}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;refusal=</span><span class="hljs-string"><span class="hljs-subst">{refused</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">/</span></span></span><span class="hljs-string"><span class="hljs-subst"> </span></span><span class="code-token"><span class="hljs-string"><span class="hljs-subst"><span class="hljs-built_in">len</span></span></span><span class="hljs-string"><span class="hljs-subst">(unclear):</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.2</span></span></span><span class="hljs-string"><span class="hljs-subst">%}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">pair_ok</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">all</span>(gold</span> <span class="code-token">==</span> <span class="code-token">actual</span></span>
+<span class="code-line">              <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_,</span> <span class="code-token">gold,</span> <span class="code-token">actual</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">cases[:<span class="hljs-number">2</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;两车颜色对比均正确:&quot;</span>,</span> <span class="code-token">pair_ok)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">correct</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">2</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">refused</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+</code></pre></div>
+<p>预期输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">accuracy=66.67%</span></span>
+<span class="code-line"><span class="code-token">refusal=100.00%</span></span>
+<span class="code-line"><span class="code-token">两车颜色对比均正确:</span> <span class="code-token">False</span></span>
+</code></pre></div>
+<p>虽然整体有两道题答对，模型仍没有通过同问题换图测试。报告样本数、各子集和负例结果很重要；这个四条记录的模拟不能被解释为 MiniMind-V 的真实能力。真实指标还需更大样本、重复采样及人工核验。</p>
+<h2 id="s-17c69ce52c">八、部署时优先解决什么问题？<a class="anchor" href="#s-17c69ce52c" aria-label="本节链接">#</a></h2>
+<p>课程第 61、62 课介绍过常规模型推理服务。这个自定义 VLM 不应仅凭能转换成 Transformers 格式，就认定 Ollama、vLLM 或任意通用 API 已支持视觉输入；需要检查运行时对自定义架构、图像 Processor、融合逻辑和对话模板的支持。</p>
+<p>可以从最小 HTTP 包装开始，内部加载一个常驻模型，接收文字和图片，按 <code>eval_vlm.py</code> 的预处理、占位符和生成逻辑调用模型，流式返回文本。生产化之前至少验收：</p>
+<ol>
+<li><strong>正确性</strong>：权重、Tokenizer、视觉处理器版本匹配；每张图有完整占位；单图、多图或无图接口能力明确。</li>
+<li><strong>资源</strong>：限制用户上传分辨率、字节数、并发数、上下文和生成长度；CPU/GPU 设备一致。不要把图像预处理和模型加载时间遗漏出端到端延迟。</li>
+<li><strong>稳定性</strong>：明确模型加载错误、损坏图片、空答案、超时的处理；服务支持取消请求并释放资源。</li>
+<li><strong>安全性</strong>：不执行模型自行提出的命令、不直接信任图片中的文字指令；用户上传内容需隔离，限制公网访问和日志留存。</li>
+<li><strong>质量</strong>：用独立评价集检查视觉幻觉、OCR、细粒度颜色与数量等任务。小模型、256×256 图像和有限的训练数据都是实际限制，不能用模型替代高风险判断。</li>
+</ol>
+<h2 id="s-254d4a4f95">九、源码导航与知识检查<a class="anchor" href="#s-254d4a4f95" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/eval_vlm.py">eval_vlm.py：原生和 Transformers 推理</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">model_vlm.py：视觉融合和位置缓存判断</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/scripts/convert_vlm.py">convert_vlm.py：格式转换</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/scripts/web_demo_vlm.py">web_demo_vlm.py：Gradio 本地演示</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/README.md">README：快速开始与评估说明</a></li>
+</ul>
+<ol>
+<li>只有 sft_vlm_768.pth，为何推理可能失败？</li>
+<li>固定 64 个视觉词元是否不消耗 KV Cache？</li>
+<li>eval_vlm.py 显示的 tokens/s 能否直接当作纯 decode 吞吐？</li>
+<li>WebUI 是否自动将先前图片和整段历史送给模型？</li>
+<li>同问题换两张不同图片，模型始终说“黄色”，这说明什么？</li>
+</ol>
+<h3 id="s-525d4c4881">参考答案<a class="anchor" href="#s-525d4c4881" aria-label="本节链接">#</a></h3>
+<ol>
+<li>模型另依赖匹配的视觉编码器、处理器、VLM 架构和 Tokenizer；原生 pth 未包含视觉编码器。</li>
+<li>仍然会消耗。视觉词元是序列的一部分，使用注意力上下文和 KV Cache。</li>
+<li>不能。它包含 generate 内的 prefill 和生成耗时，却未覆盖事前图像处理。</li>
+<li>当前实现不会。它只将当前问题和当前上传的第一张图构造为 messages。</li>
+<li>可能依赖语言先验或固定回答，不能仅凭文字流畅判断它具有可靠视觉能力，应检查输入融合和反事实图片测试。</li>
+</ol>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><small>← 上一课 · 69</small>MiniMind-V 训练：视觉对齐与监督微调</a></div><div style="text-align:right"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><small>下一课 · 71 →</small>全模态模型：文本、视觉与语音的统一处理</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

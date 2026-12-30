@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>全模态训练：联合序列、掩码与多任务损失 · 大模型学习</title>
+  <meta name="description" content="全模态模型第75课：全模态训练：联合序列、掩码与多任务损失">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">全模态模型　/　第 75 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-b8794f6e79"><span class="num">02</span><span>一、同一个回答为什么有九条序列？</span></a><a class="" href="#s-406e20c847"><span class="num">03</span><span>二、从 Parquet 到模型标签</span></a><a class="sub" href="#s-37f2ff6e91"><span>1. 文字标签</span></a><a class="sub" href="#s-4e5d438376"><span>2. 音频标签与延迟</span></a><a class="sub" href="#s-70816db85d"><span>3. 只移动一次</span></a><a class="" href="#s-a78daada06"><span class="num">04</span><span>三、从两种损失到一次反向传播</span></a><a class="" href="#s-47b1811294"><span class="num">05</span><span>四、标准库实验：复现移位与停止加权</span></a><a class="" href="#s-db9b40f0a7"><span class="num">06</span><span>五、哪些参数真正更新？</span></a><a class="" href="#s-6467506495"><span class="num">07</span><span>六、为什么训练顺序先语音输出、再语音输入、最后图像？</span></a><a class="" href="#s-8c6ec4acc4"><span class="num">08</span><span>七、检查题</span></a><a class="" href="#s-e4578660c4"><span class="num">09</span><span>源码与延伸阅读</span></a></nav>
+    <div class="stage-list"><div class="label">全模态模型 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="num">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="num">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="num">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="num">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a class="active" aria-current="page" href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="num">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="num">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="num">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">75</span><span>/ 全模态模型</span></div>
+      <h1>全模态训练：联合序列、掩码与多任务损失</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 75 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="75">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>模型既要答对“现在几点”，又要把答复说出来。文字正确、语音清楚、及时停止，是三个不同的学习目标。MiniMind-O 如何让文字与八路语音编码共享时间轴，却只在正确的位置计算损失？</p>
+</section>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>读懂 OmniDataset 构造的九路输入与标签、Talker 的八个预测头，以及训练脚本如何在不同数据阶段更新参数。</p>
+<blockquote>
+<p>源码固定为 <a href="https://github.com/jingyaogong/minimind-o/tree/b5d1bc11ece8de17404cbc034c3e09718d0fecdf">MiniMind-O b5d1bc11ece8</a>。示例的张量和损失用于手算核验，不代表已运行正式训练。</p>
+</blockquote>
+<h2 id="s-b8794f6e79">一、同一个回答为什么有九条序列？<a class="anchor" href="#s-b8794f6e79" aria-label="本节链接">#</a></h2>
+<p>文字表达回答的语义；语音还需要音色、韵律和发音等信息。Mimi 把每帧声音表达为八个离散编号，不是八个字，也不是八段同时播放的音频。Thinker 预测文字，Talker 读取 Thinker 中间层状态和已有 codec 编号，生成八个预测分布。训练时把两类序列放在相同的模型时间轴上。</p>
+<p>数据来源要区分输入与输出：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>提供什么</th>
+<th>主要训练信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2A</td>
+<td>文字指令、文字答复、答复音频 code</td>
+<td>文字与语音生成</td>
+</tr>
+<tr>
+<td>A2A</td>
+<td>用户音频、文字指令、文字答复、答复音频 code</td>
+<td>接入音频理解，再生成双输出</td>
+</tr>
+<tr>
+<td>I2T</td>
+<td>图像、文字问题和回答</td>
+<td>图像理解及文字生成</td>
+</tr>
+</tbody>
+</table></div>
+<p>I2T 不一定有答案语音；这时 Talker 仍可能被调用，但不应凭空创造音频标签。发布数据集的 mini 只筛选英文且没有视觉数据，跑通 mini 不能说明已经具备发布模型的中文和视觉表现。</p>
+<figure><img src="../assets/images/new-75-joint-sequence.svg" alt="九路联合序列：示意音频第0、1、7路与文字序列" /><figcaption><span class="figure-no">图 75-01</span>九路联合序列：示意音频第0、1、7路与文字序列</figcaption></figure>
+<p>这里的图只画了音频通道 0、1、7。实际将原始音频展平数组每 8 个编号分为一帧，再将每一帧的八个编号分别放到八行。项目的音频词表大小为 2112，包含 2048 个 Mimi code 和额外的特殊编号空间。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–2047</td>
+<td>普通音频 code</td>
+</tr>
+<tr>
+<td>2049</td>
+<td>audio_pad</td>
+</tr>
+<tr>
+<td>2050</td>
+<td>audio_stop</td>
+</tr>
+<tr>
+<td>2051</td>
+<td>audio_spk</td>
+</tr>
+<tr>
+<td>-100</td>
+<td>损失的忽略标志，不能作为正常嵌入编号</td>
+</tr>
+</tbody>
+</table></div>
+<p>文字侧的 <code>&lt;|audio_pad|&gt;</code> 是文字 tokenizer 的占位符，与音频 code 表中的 2049 是两个命名空间，不能混用。</p>
+<h2 id="s-406e20c847">二、从 Parquet 到模型标签<a class="anchor" href="#s-406e20c847" aria-label="本节链接">#</a></h2>
+<p>读 <a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/dataset/omni_dataset.py">dataset/omni_dataset.py</a>。</p>
+<ul>
+<li><code>conversations</code>：JSON 文本，按聊天模板构造文字输入。</li>
+<li><code>question_audios</code>：输入音频字节；最后一轮用户音频经 processor 生成 fbank，训练中还可能变速、加噪和遮蔽。</li>
+<li><code>answer_audios</code>：最后一轮助手答复的展平音频 code，而非直接交给 CE 的波形。</li>
+<li><code>image_bytes</code>：图像数据；本提交读取列表首项，不能假设能逐轮任意插入多张图。</li>
+<li><code>ref_audios</code>、<code>spk_emb</code>：可选的参考音频 code 与 192 维说话人向量。</li>
+</ul>
+<p>对多轮对话，Dataset 可能随机截取到某一轮；它只保留最后一个助手的有效文字标签，前几轮助手回答仍在上下文，但不直接计损失。</p>
+<h3 id="s-37f2ff6e91">1. 文字标签<a class="anchor" href="#s-37f2ff6e91" aria-label="本节链接">#</a></h3>
+<p>和第 44 课一样，先按助手头部和结束标记标出监督区间。输入靠左，结尾按最大长度补齐；然后将标签向前对齐一格，让位置 t 的模型输出预测位置 t+1 的目标。</p>
+<h3 id="s-4e5d438376">2. 音频标签与延迟<a class="anchor" href="#s-4e5d438376" aria-label="本节链接">#</a></h3>
+<p>设最后一轮助手开始的位置为 s，若前 50 个位置内存在思考结束序列，则定位到其后才开始填写目标音频。第 i 路（i 从 0 到 7）的首个标签位置为：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mo>+</mo><mi>i</mi><mo>+</mo><mn>1.</mn></mrow><annotation encoding="application/x-tex">t_i=s+i+1.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7429em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.</span></span></span></span></span>
+<p>也就是音频通道 0 比文字起点延后一个位置，通道 7 延后八个位置。这是时序排列，不是说第七路比第零路晚八帧真实声音。</p>
+<p>设 s=4、每路有两帧，另追加一个停止码：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>行</th>
+<th align="right">第1个code</th>
+<th align="right">第2个code</th>
+<th align="right">STOP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td align="right">5</td>
+<td align="right">6</td>
+<td align="right">7</td>
+</tr>
+<tr>
+<td>1</td>
+<td align="right">6</td>
+<td align="right">7</td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>7</td>
+<td align="right">12</td>
+<td align="right">13</td>
+<td align="right">14</td>
+</tr>
+</tbody>
+</table></div>
+<p>表里的数字是移位前的序列位置，不是音频 code 值。第 0 路的第一个目标在 5，因此模型输出位置 4 预测它。参考音频与说话人占位符只用于输入条件，音频标签仍是 -100。参考 code 在助手起点前右对齐；代码有约一半概率丢弃参考 code，保留可用的 speaker 条件。</p>
+<h3 id="s-70816db85d">3. 只移动一次<a class="anchor" href="#s-70816db85d" aria-label="本节链接">#</a></h3>
+<p>若原始最大长度为 N，Dataset 在末尾去除输入最后一格、去除标签第一格，令 L=N-1：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>张量</th>
+<th>单条样本</th>
+<th>批次 B 条</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>input_ids</td>
+<td>[9,L]</td>
+<td>[B,9,L]</td>
+</tr>
+<tr>
+<td>text_labels</td>
+<td>[L]</td>
+<td>[B,L]</td>
+</tr>
+<tr>
+<td>audio_labels</td>
+<td>[8,L]</td>
+<td>[B,8,L]</td>
+</tr>
+<tr>
+<td>spk_emb</td>
+<td>[192]</td>
+<td>[B,192]</td>
+</tr>
+</tbody>
+</table></div>
+<p>前八行是音频，最后一行文字。前向函数分别切出文字与音频行；Thinker 的中间隐藏状态经过投影与 Talker 的历史音频嵌入融合。与普通 MiniMind 不同，训练入口对已对齐的标签直接计算损失，不能再 shift。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
+<p><code>apply_scheduled_sampling</code> 默认以 0.05 概率在有监督的时间位置换入随机历史编号：音频八行共享选中的时间掩码，文字独立采样并保护图像占位。它不是重新选择正确答案，也不是由模型实时生成替代 token；目标标签保持不变。长序列截断可能切掉 STOP，因此必须检查各路停止监督比例。</p>
+</aside>
+<h2 id="s-a78daada06">三、从两种损失到一次反向传播<a class="anchor" href="#s-a78daada06" aria-label="本节链接">#</a></h2>
+<p>文字预测张量形状为 [B,L,Vt]，其中 Vt 是文字词表大小。Talker 输出八个 [B,L,2112] 张量。与第 34 课交叉熵相同，每个有效标签都有负对数概率损失。令文字标签掩码 m_t 在非 -100 时为 1：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mrow><mi>t</mi><mi>e</mi><mi>x</mi><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>m</mi><mi>t</mi></msub><msub><mi mathvariant="normal">ℓ</mi><mi>t</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>m</mi><mi>t</mi></msub><mo>+</mo><mi>ε</mi></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">L_{text}=\frac{\sum_t m_t\ell_t}{\sum_t m_t+\varepsilon}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">x</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4254em;vertical-align:-0.9857em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4397em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1308em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ε</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.6897em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1308em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9857em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span>
+<p>求和覆盖 batch 和时间位置，ε 是防止分母为零的极小值 1e-9。并不是对全部位置求均值。</p>
+<p>音频仍按通道分别计算。令第 i 路位置 t 的标签为 y_{i,t}，用 m_{i,t} 表示是否有效。停止码 2050 的损失乘 10，其余有效标签乘 1：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>w</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>+</mo><mn>91</mn><mo stretchy="false">{</mo><msub><mi>y</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>=</mo><mn>2050</mn><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>L</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>m</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><msub><mi>w</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><msub><mi mathvariant="normal">ℓ</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>m</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>+</mo><mi>ε</mi></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">w_{i,t}=1+9\mathbf{1}\{y_{i,t}=2050\},
+\qquad
+L_i=\frac{\sum_t m_{i,t}w_{i,t}\ell_{i,t}}{\sum_t m_{i,t}+\varepsilon}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord">9</span><span class="mord mathbf">1</span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2050</span><span class="mclose">}</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4254em;vertical-align:-0.9857em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4397em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1308em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ε</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.6897em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1308em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9857em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span>
+<p>注意分母仍然是该路有效目标数，而非权重总和。无有效目标的路在实现中直接跳过，但最后仍除以固定 8：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mrow><mi>a</mi><mi>u</mi><mi>d</mi><mi>i</mi><mi>o</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>8</mn></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover><msub><mi>L</mi><mi>i</mi></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">L_{audio}=\frac18\sum_{i=0}^{7}L_i.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">o</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0788em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">0</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span>
+<p>举例：某路有两个标签，普通 code 的损失是 0.2，STOP 损失是 0.7。该路损失为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.2</mn><mo>+</mo><mn>10</mn><mo>×</mo><mn>0.7</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>3.6</mn></mrow><annotation encoding="application/x-tex">(0.2+10\times0.7)/2=3.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.7</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.6</span></span></span></span>。若错误地除以 11，会得到约 0.655，这不是项目的损失定义。强调 STOP 是为了加强及时终止的监督，而不是保证一定停止。</p>
+<p>最终优化器接收的损失（梯度累积步数 A）为：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mrow><msub><mi>L</mi><mrow><mi>t</mi><mi>e</mi><mi>x</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>L</mi><mrow><mi>a</mi><mi>u</mi><mi>d</mi><mi>i</mi><mi>o</mi></mrow></msub><mo>+</mo><msub><mi>L</mi><mrow><mi>a</mi><mi>u</mi><mi>x</mi></mrow></msub></mrow><mi>A</mi></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">L=\frac{L_{text}+L_{audio}+L_{aux}}{A}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">x</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">o</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">ux</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span>
+<p>其中辅助损失包含 MoE 路由相关项；源码也给部分参数挂上系数为零的虚拟梯度路径，数值上不增加损失。Dense 模式不应误认为有 MoE 专家负载学习。训练日志分别报告 text 和 audio 值；总值还包含辅助项，不能只看总 loss 判断两个任务都改善。</p>
+<h2 id="s-47b1811294">四、标准库实验：复现移位与停止加权<a class="anchor" href="#s-47b1811294" aria-label="本节链接">#</a></h2>
+<p>下面模拟两帧音频，每路都追加 STOP；为便于人工核验，用给定的负对数概率代替真实神经网络 logits。没有 PyTorch 依赖。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">N,</span> <span class="code-token">start</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">16</span>,</span> <span class="code-token"><span class="hljs-number">4</span></span></span>
+<span class="code-line"><span class="code-token">PAD,</span> <span class="code-token">STOP,</span> <span class="code-token">IGNORE</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">2049</span>,</span> <span class="code-token"><span class="hljs-number">2050</span>,</span> <span class="code-token">-<span class="hljs-number">100</span></span></span>
+<span class="code-line"><span class="code-token">audio</span> <span class="code-token">=</span> <span class="code-token">[[PAD]</span> <span class="code-token">*</span> <span class="code-token">N</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)]</span></span>
+<span class="code-line"><span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">[[IGNORE]</span> <span class="code-token">*</span> <span class="code-token">N</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">每帧八路编号，模拟</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">Mimi</span></span></span>
+<span class="code-line"><span class="code-token">frames</span> <span class="code-token">=</span> <span class="code-token">[[i</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">10</span>*k</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>)]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">k</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>)]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>):</span></span>
+<span class="code-line">    <span class="code-token">codes</span> <span class="code-token">=</span> <span class="code-token">[f[i]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">f</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">frames]</span> <span class="code-token">+</span> <span class="code-token">[STOP]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">j,</span> <span class="code-token">code</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(codes):</span></span>
+<span class="code-line">        <span class="code-token">t</span> <span class="code-token">=</span> <span class="code-token">start</span> <span class="code-token">+</span> <span class="code-token">i</span> <span class="code-token">+</span> <span class="code-token"><span class="hljs-number">1</span></span> <span class="code-token">+</span> <span class="code-token">j</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">t</span> <span class="code-token">&lt;</span> <span class="code-token">N:</span></span>
+<span class="code-line">            <span class="code-token">audio[i][t]</span> <span class="code-token">=</span> <span class="code-token">labels[i][t]</span> <span class="code-token">=</span> <span class="code-token">code</span></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">[row[:-<span class="hljs-number">1</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">audio]</span></span>
+<span class="code-line"><span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token">[row[<span class="hljs-number">1</span>:]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">labels]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(row[start+i]</span> <span class="code-token">==</span> <span class="code-token">frames[<span class="hljs-number">0</span>][i]</span></span>
+<span class="code-line">           <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(y))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">all</span>(row[start+i+<span class="hljs-number">2</span>]</span> <span class="code-token">==</span> <span class="code-token">STOP</span></span>
+<span class="code-line">           <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(y))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">layer_loss</span>(<span class="hljs-params">targets</span>):</span></span>
+<span class="code-line">    <span class="code-token">valid</span> <span class="code-token">=</span> <span class="code-token">[t</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">targets</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">t</span> <span class="code-token">!=</span> <span class="code-token">IGNORE]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">valid:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-number">0.0</span></span></span>
+<span class="code-line">    <span class="code-token">weighted</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>((<span class="hljs-number">0.7</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">t</span> <span class="code-token">==</span> <span class="code-token">STOP</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-number">0.2</span>)</span></span>
+<span class="code-line">                   <span class="code-token">*</span> <span class="code-token">(<span class="hljs-number">10</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">t</span> <span class="code-token">==</span> <span class="code-token">STOP</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-number">1</span>)</span></span>
+<span class="code-line">                   <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">valid)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">weighted</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(valid)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">audio_loss</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(<span class="hljs-built_in">map</span>(layer_loss,</span> <span class="code-token">y))</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
+<span class="code-line"><span class="code-token">text_loss</span> <span class="code-token">=</span> <span class="code-token">(-math.log(<span class="hljs-number">0.8</span>)</span> <span class="code-token">-</span> <span class="code-token">math.log(<span class="hljs-number">0.5</span>))</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">abs</span>(audio_loss</span> <span class="code-token">-</span> <span class="code-token"><span class="hljs-number">7.4</span>/<span class="hljs-number">3</span>)</span> <span class="code-token">&lt;</span> <span class="code-token"><span class="hljs-number">1e-9</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">input</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">shape:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">len</span>(x),</span> <span class="code-token"><span class="hljs-built_in">len</span>(x[<span class="hljs-number">0</span>]))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">labels:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">sum</span>(t</span> <span class="code-token">!=</span> <span class="code-token">IGNORE</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">y</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">t</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">r))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;audio</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">loss:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(audio_loss,</span> <span class="code-token"><span class="hljs-number">6</span>))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;text</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">loss:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(text_loss,</span> <span class="code-token"><span class="hljs-number">6</span>))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;joint</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">loss:&quot;</span>,</span> <span class="code-token"><span class="hljs-built_in">round</span>(audio_loss</span> <span class="code-token">+</span> <span class="code-token">text_loss,</span> <span class="code-token"><span class="hljs-number">6</span>))</span></span>
+</code></pre></div>
+<p>预期 audio input shape 为 8×15，有效音频标签 24 个，audio loss 约 2.466667，文字损失约 0.458145，联合损失约 2.924812。把 N 减小，末尾通道的 STOP 可能被截掉；这时允许缺失的标签应在统计里暴露出来，而不是把它当作完整声音数据。</p>
+<h2 id="s-db9b40f0a7">五、哪些参数真正更新？<a class="anchor" href="#s-db9b40f0a7" aria-label="本节链接">#</a></h2>
+<p><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/train_sft_omni.py">trainer/train_sft_omni.py</a> 的 <code>train_epoch</code> 调用模型，计算两类损失，并沿用第 35–37 课的混合精度、梯度裁剪和 AdamW 流程。</p>
+<ul>
+<li>SenseVoice 与 SigLIP2 加载时禁用梯度，并在特征提取时使用 no_grad。Mimi code 已预先生成，训练流程不会更新 Mimi。</li>
+<li><code>--mode all</code>：按基础冻结策略更新 Thinker、Talker、音频与视觉投影等可训练参数。</li>
+<li><code>--mode audio_proj</code>：关闭模型参数梯度后只打开音频投影。</li>
+<li><code>--mode vision_proj</code>：只打开视觉投影。</li>
+<li><code>--freeze_backbone all</code> 或 <code>last1</code>：作用于 <code>model.model</code> 主干，后者重新开启最后一层。不能仅凭参数名认定外部投影或单独的头也被冻结；以实际 <code>requires_grad</code> 和参数列表为准。</li>
+</ul>
+<p>普通权重保存时会排除 audio_encoder 开头的键，另外生成恢复用 checkpoint。实际运行必须确保单独准备外部编码器文件。恢复 optimizer 状态要和原参数配置、数据及训练计划对应。</p>
+<h2 id="s-6467506495">六、为什么训练顺序先语音输出、再语音输入、最后图像？<a class="anchor" href="#s-6467506495" aria-label="本节链接">#</a></h2>
+<p><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/train.sh">trainer/train.sh</a> 给出了两套路线。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>数据</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>sft_t2a</td>
+<td>从语言模型权重学会文字条件下生成音频</td>
+</tr>
+<tr>
+<td>2</td>
+<td>sft_a2a</td>
+<td>audio_proj 对齐后，再共同训练语音输入与回复</td>
+</tr>
+<tr>
+<td>3</td>
+<td>sft_i2t</td>
+<td>vision_proj 对齐后，再细调视觉与语言；后续交替巩固</td>
+</tr>
+</tbody>
+</table></div>
+<p>完整版脚本还有低学习率的 A2A/I2T 后续阶段。mini 仅前三条活跃训练命令：英文 T2A 一轮、A2A 投影一轮、A2A all 一轮，输出前缀是 <code>sft_zero</code>。发布权重则通常使用 <code>sft_omni</code> 前缀。</p>
+<p>示例训练入口（准备好第 77 课列出的资源后，在 trainer 目录执行，另选前缀避免旧文件覆盖）：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">train_sft_omni.py</span> <span class="code-token">--data_path</span> <span class="code-token">../dataset/sft_t2a_mini.parquet</span> <span class="code-token">--epochs</span> <span class="code-token">1</span> <span class="code-token">--batch_size</span> <span class="code-token">2</span> <span class="code-token">--max_seq_len</span> <span class="code-token">512</span> <span class="code-token">--learning_rate</span> <span class="code-token">5e-4</span> <span class="code-token">--from_weight</span> <span class="code-token">llm</span> <span class="code-token">--save_weight</span> <span class="code-token">study_omni</span> <span class="code-token">--use_moe</span> <span class="code-token">0</span> <span class="code-token">--num_workers</span> <span class="code-token">0</span> <span class="code-token">--use_compile</span> <span class="code-token">0</span></span>
+</code></pre></div>
+<p>这是小批量流程检查而非发布配置；仍可能因为设备、数据长度或依赖无法运行。应先核对 <code>../out/llm_768.pth</code> 存在并加载日志正确，源代码在权重不存在时可能继续初始化；不要误把随机网络当成已加载的语言基座。</p>
+<h2 id="s-8c6ec4acc4">七、检查题<a class="anchor" href="#s-8c6ec4acc4" aria-label="本节链接">#</a></h2>
+<ol>
+<li>只有一组音频参考条件、没有答案语音时，是否可以将参考码当作训练目标？答：不能。条件仍可存在于输入，目标 mask 全为忽略时音频损失应为零。</li>
+<li>停止权重为 10 是否等于音频 loss 整体 ×10？答：不是。仅停止目标的逐位置损失放大，分母为有效数，再按八路取均值。</li>
+<li>数据集已将标签移动一格，模型又移动一格会怎样？答：训练用当前位置预测再下一个位置，使时序错位。</li>
+<li>为什么需要分别测量文字和音频损失？答：两种输出的规模、数据分布与加权规则不同，某一项下降可能掩盖另一项上升。</li>
+</ol>
+<h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/dataset/omni_dataset.py">OmniDataset</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/model/model_omni.py">Omni 模型</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/train_sft_omni.py">训练入口</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/train.sh">训练脚本</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-o/blob/b5d1bc11ece8de17404cbc034c3e09718d0fecdf/trainer/trainer_utils.py">初始化与冻结</a></li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><small>← 上一课 · 74</small>Talker：Speech Codec、音频码本与语音生成</a></div><div style="text-align:right"><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><small>下一课 · 76 →</small>流式语音交互：分块解码、VAD 与打断</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

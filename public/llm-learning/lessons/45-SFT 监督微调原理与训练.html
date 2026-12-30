@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="mast"><div class="bar">
-  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
   <span class="context">SFT 监督微调　/　第 45 课</span>
   <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
 </div></header>
@@ -24,7 +24,7 @@
   </details></aside>
   <main class="content">
     <div class="lessonhead"><div class="serial"><span class="big">45</span><span>/ SFT 监督微调</span></div>
-      <h1>SFT 监督微调原理与训练</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 45 / 63 课</span><span>原理、公式与实现</span></div>
+      <h1>SFT 监督微调原理与训练</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 45 / 86 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="45"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>微调时会把参考答案也放进训练序列。模型会不会因此直接看到自己要预测的答案？不会：因果注意力允许每个位置读取自己及之前的词元，但不能读取作为下一个目标的词元。下面以“周六 9 点开门”为例，看看哪些位置需要计算损失。</p>

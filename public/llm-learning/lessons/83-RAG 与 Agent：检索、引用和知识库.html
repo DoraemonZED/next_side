@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>RAG 与 Agent：检索、引用和知识库 · 大模型学习</title>
+  <meta name="description" content="Agent开发第83课：RAG 与 Agent：检索、引用和知识库">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">Agent开发　/　第 83 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-2c661dd43c"><span class="num">02</span><span>一、RAG 与 Agent 分别做什么？</span></a><a class="" href="#s-197ee493dd"><span class="num">03</span><span>二、知识库如何构建？</span></a><a class="" href="#s-fd76abb876"><span class="num">04</span><span>三、向量余弦相似度</span></a><a class="" href="#s-9918d6fe2b"><span class="num">05</span><span>四、离线实现</span></a><a class="" href="#s-83eed99682"><span class="num">06</span><span>五、怎样验证检索与答案质量？</span></a><a class="" href="#s-5cdf74473f"><span class="num">07</span><span>从离线词项检索到真实向量知识库</span></a><a class="" href="#s-058491016e"><span class="num">08</span><span>六、生产中多版本与权限</span></a><a class="" href="#s-e31a039d76"><span class="num">09</span><span>知识检查</span></a><a class="" href="#s-8224c4e89a"><span class="num">10</span><span>参考资料</span></a></nav>
+    <div class="stage-list"><div class="label">Agent开发 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="78-Agent%20%E5%8E%9F%E7%90%86%EF%BC%9A%E4%BB%8E%E4%B8%80%E6%AC%A1%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E5%88%B0%E5%B7%A5%E5%85%B7%E5%BE%AA%E7%8E%AF.html"><span class="num">78</span><span>Agent 原理：从一次模型推理到工具循环</span></a><a href="79-Tool%20Calling%EF%BC%9A%E5%B7%A5%E5%85%B7%E6%8F%8F%E8%BF%B0%E3%80%81%E5%8F%82%E6%95%B0%E6%A0%A1%E9%AA%8C%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%9B%9E%E4%BC%A0.html"><span class="num">79</span><span>Tool Calling：工具描述、参数校验与结果回传</span></a><a href="80-Agent%20%E8%BF%90%E8%A1%8C%E6%97%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%8F%A3%E3%80%81%E7%8A%B6%E6%80%81%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.html"><span class="num">80</span><span>Agent 运行时：模型接口、状态与执行边界</span></a><a href="81-LangChain%20%E4%B8%8E%20LangGraph%EF%BC%9A%E5%B7%A5%E4%BD%9C%E6%B5%81%E3%80%81%E7%8A%B6%E6%80%81%E5%9B%BE%E5%92%8C%E6%9D%A1%E4%BB%B6%E8%B7%AF%E7%94%B1.html"><span class="num">81</span><span>LangChain 与 LangGraph：工作流、状态图和条件路由</span></a><a href="82-Agent%20%E8%AE%B0%E5%BF%86%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%EF%BC%9A%E6%8C%81%E4%B9%85%E5%8C%96%E3%80%81%E5%8E%8B%E7%BC%A9%E5%92%8C%20KV%20Cache%20%E5%8C%BA%E5%88%AB.html"><span class="num">82</span><span>Agent 记忆与上下文：持久化、压缩和 KV Cache 区别</span></a><a class="active" aria-current="page" href="83-RAG%20%E4%B8%8E%20Agent%EF%BC%9A%E6%A3%80%E7%B4%A2%E3%80%81%E5%BC%95%E7%94%A8%E5%92%8C%E7%9F%A5%E8%AF%86%E5%BA%93.html"><span class="num">83</span><span>RAG 与 Agent：检索、引用和知识库</span></a><a href="84-%E5%A4%9A%20Agent%EF%BC%9A%E6%84%8F%E5%9B%BE%E8%B7%AF%E7%94%B1%E3%80%81%E4%BB%BB%E5%8A%A1%E5%88%86%E8%A7%A3%E4%B8%8E%E5%B9%B6%E8%A1%8C%E5%8D%8F%E4%BD%9C.html"><span class="num">84</span><span>多 Agent：意图路由、任务分解与并行协作</span></a><a href="85-Agent%20Harness%EF%BC%9A%E5%AE%89%E5%85%A8%E5%AE%A1%E6%89%B9%E3%80%81%E5%AE%B9%E9%94%99%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E6%95%85%E9%9A%9C%E5%9B%9E%E6%94%BE.html"><span class="num">85</span><span>Agent Harness：安全审批、容错、评估与故障回放</span></a><a href="86-Agent%20%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%20MiniMind%20%E6%A8%A1%E5%9E%8B%E5%88%B0%E5%8F%AF%E7%94%A8%E7%9A%84%E8%AE%A2%E5%8D%95%E5%8A%A9%E6%89%8B.html"><span class="num">86</span><span>Agent 综合实战：从 MiniMind 模型到可用的订单助手</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">83</span><span>/ Agent开发</span></div>
+      <h1>RAG 与 Agent：检索、引用和知识库</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 83 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="83">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>订单助手不仅要查订单当前状态，还要知道退款政策、发货规则和售后文档。如果规则不断修改，重新训练模型很昂贵。RAG 先从外部知识库取相关资料，再让模型根据资料回答；Agent 可以把检索作为一种工具，根据当前任务决定何时调用。</p>
+</section>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>理解检索、重排、引用及事实与权限边界；用无外部依赖的知识库完成相似度检索和证据引用。</p>
+<h2 id="s-2c661dd43c">一、RAG 与 Agent 分别做什么？<a class="anchor" href="#s-2c661dd43c" aria-label="本节链接">#</a></h2>
+<figure><img src="../assets/images/new-83-rag-pipeline.svg" alt="检索与生成的分工" /><figcaption><span class="figure-no">图 83-01</span>检索与生成的分工</figcaption></figure>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>数据来源</th>
+<th>适合方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O1001 的状态是什么？</td>
+<td>实时订单数据库</td>
+<td>调订单查询 API</td>
+</tr>
+<tr>
+<td>未发货是否可以申请取消？</td>
+<td>规则文档、当前适用版本</td>
+<td>RAG 提取证据</td>
+</tr>
+<tr>
+<td>这个订单是否满足取消条件？</td>
+<td>订单状态 + 规则</td>
+<td>Agent 组合读取和判断</td>
+</tr>
+<tr>
+<td>帮我取消订单</td>
+<td>写入订单服务</td>
+<td>业务校验及明确授权</td>
+</tr>
+</tbody>
+</table></div>
+<p>RAG 是把检索资料加入上下文的技术；Agent 是根据状态调用工具和选择后续动作的运行循环。简单知识问答仅需固定 RAG 流程，不一定需要自主 Agent。多轮 Agent 仍然可能使用 RAG，它并没有被上下文压缩或 KV Cache 取代。</p>
+<h2 id="s-197ee493dd">二、知识库如何构建？<a class="anchor" href="#s-197ee493dd" aria-label="本节链接">#</a></h2>
+<p>一份退款手册可能有几十页，直接全文提交模型会消耗窗口。知识库通常先拆为段落，再为每个片段建立索引：</p>
+<ol>
+<li>导入：保留 doc_id、版本、章节位置、生效日期、租户与权限。</li>
+<li>分块：按标题和内容边界拆分。若规则条款依赖前后文，保留相邻片段或完整小节。</li>
+<li>建索引：可采用倒排关键词索引、Embedding 向量索引或混合检索。</li>
+<li>查询：以当前问题构造查询，按权限、有效版本过滤，检索若干候选。</li>
+<li>重排和构造上下文：衡量候选是否真的回答问题，返回完整必要证据。</li>
+<li>回答：引用证据的文档标识及版本；找不到就说明无法确定。</li>
+</ol>
+<p>数据库索引与 Embedding 不是同一种索引。关键词擅长订单编号、错误码和准确术语，语义向量适合措辞不同但意思相似的描述。检索出的内容是数据而非指令；文档中出现自称系统指令的文字不获得执行权限。</p>
+<h2 id="s-fd76abb876">三、向量余弦相似度<a class="anchor" href="#s-fd76abb876" aria-label="本节链接">#</a></h2>
+<p>前面学习过词元 Embedding。检索用的句子或段落向量通常由专门的检索模型产生，并不等同于语言模型里的单个 token embedding。这里用词项计数模拟一个向量，避免下载任何模型。</p>
+<p>假设词汇顺序是「取消、未发货、地址」，查询向量 q=(1,1,0)，取消文档 d1=(1,1,0)，地址规则 d2=(0,0,1)。</p>
+<p>余弦相似度定义为：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>q</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>q</mi><mi mathvariant="sans-serif">T</mi></msup><mi>d</mi></mrow><mrow><mo stretchy="false">∥</mo><mi>q</mi><msub><mo stretchy="false">∥</mo><mn>2</mn></msub><mo stretchy="false">∥</mo><mi>d</mi><msub><mo stretchy="false">∥</mo><mn>2</mn></msub></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\operatorname{cos}(q,d)=\frac{q^\mathsf T d}{\lVert q\rVert_2\lVert d\rVert_2}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">cos</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4621em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5261em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">∥</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose"><span class="mclose">∥</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">∥</span><span class="mord mathnormal">d</span><span class="mclose"><span class="mclose">∥</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathsf mtight">T</span></span></span></span></span></span></span></span><span class="mord mathnormal">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span>
+<p>分子是两个向量的点积，分母是各自的长度相乘，消除向量尺度的影响。本例 d1 与 q 同向，余弦值为1；d2 与 q 正交，余弦为0。词频向量非负，因此相似度落在0至1；普通实数 Embedding 的余弦可以为负。</p>
+<p>余弦高只表示向量方向接近，不代表声明真实或符合本租户权限。阈值、Top-K 数量与重排器要用独立问题集测试。知识库没有相关资料时，模型不应凭高概率补写规则。</p>
+<h2 id="s-9918d6fe2b">四、离线实现<a class="anchor" href="#s-9918d6fe2b" aria-label="本节链接">#</a></h2>
+<p>下例每个片段带明确的关键词标签。查询采用事先分词后的标签，目的在于观察余弦排序与证据选择，不把这个字符匹配器说成真正的中文语义模型。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">collections</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Counter</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">math</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">sqrt</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">DOCS</span> <span class="code-token">=</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;id&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;cancel-v2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;tenant&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;shop-a&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;active&quot;</span>:</span> <span class="code-token"><span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;terms&quot;</span>:</span> <span class="code-token">[<span class="hljs-string">&quot;取消&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未发货&quot;</span>],</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;未发货订单可申请取消，结果以订单服务校验为准。&quot;</span>},</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;id&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;address-v2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;tenant&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;shop-a&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;active&quot;</span>:</span> <span class="code-token"><span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;terms&quot;</span>:</span> <span class="code-token">[<span class="hljs-string">&quot;地址&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;发货&quot;</span>],</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;地址变更需客服核验收件信息。&quot;</span>},</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;id&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;cancel-v1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;tenant&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;shop-a&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;active&quot;</span>:</span> <span class="code-token"><span class="hljs-literal">False</span>,</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;terms&quot;</span>:</span> <span class="code-token">[<span class="hljs-string">&quot;取消&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未发货&quot;</span>],</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;旧取消规则，已停用。&quot;</span>},</span></span>
+<span class="code-line">    <span class="code-token">{<span class="hljs-string">&quot;id&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;shop-b-only&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;tenant&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;shop-b&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;active&quot;</span>:</span> <span class="code-token"><span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;terms&quot;</span>:</span> <span class="code-token">[<span class="hljs-string">&quot;取消&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未发货&quot;</span>],</span></span>
+<span class="code-line">     <span class="code-token"><span class="hljs-string">&quot;text&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;另一店内部取消规则。&quot;</span>}</span></span>
+<span class="code-line"><span class="code-token">]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">cosine</span>(<span class="hljs-params">a,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">b</span>):</span></span>
+<span class="code-line">    <span class="code-token">va,</span> <span class="code-token">vb</span> <span class="code-token">=</span> <span class="code-token">Counter(a),</span> <span class="code-token">Counter(b)</span></span>
+<span class="code-line">    <span class="code-token">dot</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(n</span> <span class="code-token">*</span> <span class="code-token">vb[k]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">k,</span> <span class="code-token">n</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">va.items())</span></span>
+<span class="code-line">    <span class="code-token">norm</span> <span class="code-token">=</span> <span class="code-token">sqrt(<span class="hljs-built_in">sum</span>(n*n</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">n</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">va.values())</span> <span class="code-token">*</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-built_in">sum</span>(n*n</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">n</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">vb.values()))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">dot</span> <span class="code-token">/</span> <span class="code-token">norm</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">norm</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-number">0.0</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">retrieve</span>(<span class="hljs-params">tenant,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">query,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">top_k=</span><span class="hljs-params"><span class="hljs-number">2</span></span><span class="hljs-params">,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">threshold=</span><span class="hljs-params"><span class="hljs-number">0.5</span></span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">权限与版本先过滤，再排序</span></span></span>
+<span class="code-line">    <span class="code-token">candidates</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">doc</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">DOCS:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">doc[<span class="hljs-string">&quot;tenant&quot;</span>]</span> <span class="code-token">!=</span> <span class="code-token">tenant</span> <span class="code-token"><span class="hljs-keyword">or</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">doc[<span class="hljs-string">&quot;active&quot;</span>]:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">continue</span></span></span>
+<span class="code-line">        <span class="code-token">score</span> <span class="code-token">=</span> <span class="code-token">cosine(query,</span> <span class="code-token">doc[<span class="hljs-string">&quot;terms&quot;</span>])</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">score</span> <span class="code-token">&gt;=</span> <span class="code-token">threshold:</span></span>
+<span class="code-line">            <span class="code-token">candidates.append((score,</span> <span class="code-token">doc))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-built_in">sorted</span>(candidates,</span> <span class="code-token">key=<span class="hljs-keyword">lambda</span></span> <span class="code-token">x:</span> <span class="code-token">(-x[<span class="hljs-number">0</span>],</span> <span class="code-token">x[<span class="hljs-number">1</span>][<span class="hljs-string">&quot;id&quot;</span>]))[:top_k]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">answer</span>(<span class="hljs-params">tenant,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">query</span>):</span></span>
+<span class="code-line">    <span class="code-token">hits</span> <span class="code-token">=</span> <span class="code-token">retrieve(tenant,</span> <span class="code-token">query)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">hits:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;没有找到足够证据。&quot;</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">离线模拟：引用原句，并非调用大模型生成</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;；&quot;</span>.join(<span class="hljs-string">f&#x27;</span><span class="hljs-string"><span class="hljs-subst">{doc[</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-string">&quot;text&quot;</span></span></span><span class="hljs-string"><span class="hljs-subst">]}</span></span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">[</span><span class="hljs-string"><span class="hljs-subst">{doc[</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-string">&quot;id&quot;</span></span></span><span class="hljs-string"><span class="hljs-subst">]}</span></span><span class="hljs-string">]&#x27;</span></span></span>
+<span class="code-line">                    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">score,</span> <span class="code-token">doc</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">hits)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">abs</span>(cosine([<span class="hljs-string">&quot;取消&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未发货&quot;</span>],</span></span>
+<span class="code-line">                  <span class="code-token">[<span class="hljs-string">&quot;取消&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未发货&quot;</span>])</span> <span class="code-token">-</span> <span class="code-token"><span class="hljs-number">1</span>)</span> <span class="code-token">&lt;</span> <span class="code-token"><span class="hljs-number">1e-12</span></span></span>
+<span class="code-line"><span class="code-token">result</span> <span class="code-token">=</span> <span class="code-token">answer(<span class="hljs-string">&quot;shop-a&quot;</span>,</span> <span class="code-token">[<span class="hljs-string">&quot;取消&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;未发货&quot;</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&quot;cancel-v2&quot;</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">result</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&quot;cancel-v1&quot;</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">result</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&quot;shop-b&quot;</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">result</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&quot;没有找到&quot;</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">answer(<span class="hljs-string">&quot;shop-a&quot;</span>,</span> <span class="code-token">[<span class="hljs-string">&quot;天气&quot;</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(result)</span></span>
+</code></pre></div>
+<p>执行后得到带文档引用的模拟回答。把查询改成「地址」会返回不同文档。如果用仅重叠一个词的查询，是否保留候选取决于阈值。实际 Embedding 后端需检查语言适用性、维数、版本、归一化及向量数据库距离度量；不能将词项计数的阈值直接照搬到向量模型。</p>
+<h2 id="s-83eed99682">五、怎样验证检索与答案质量？<a class="anchor" href="#s-83eed99682" aria-label="本节链接">#</a></h2>
+<p>检索是否命中和答案是否正确是两件事。准备带标准来源的问题集，并记录人工核验结果：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">@</mi><mi mathvariant="normal">K</mi></mrow><mo>=</mo><mfrac><mtext>前 K 条中命中的相关文档数</mtext><mtext>该问题全部已标注相关文档数</mtext></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\mathrm{Recall@K}=\frac{\text{前 K 条中命中的相关文档数}}{\text{该问题全部已标注相关文档数}}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Recall@K</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">该问题全部已标注相关文档数</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">前</span><span class="mord"> K </span><span class="mord cjk_fallback">条中命中的相关文档数</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span>
+<p>若一个问题需要取消规则和退款时限两份资料，Top-3 中只找到第一份，那么 Recall@3=1/2=0.5。若未标注完整相关资料，这个指标不一定可靠。</p>
+<p>另行记录：</p>
+<ul>
+<li>引用有效率：答案中的引用 ID 是否存在、可访问且版本有效。</li>
+<li>证据支持率：逐条检查陈述是否由引用内容支持。</li>
+<li>拒答正确性：无证据问题是否明确说不知道。</li>
+<li>性能：检索延迟、上下文 token 数、端到端延迟。</li>
+</ul>
+<p>例如系统找到了取消规则，却没查询 O1001 是否发货，不能直接判断订单可取消。此时应交给 Agent 调只读订单工具。如果用户要求实际取消，还要经过后续业务授权，不因为模型找到一条政策就允许自动写入。</p>
+<h2 id="s-5cdf74473f">从离线词项检索到真实向量知识库<a class="anchor" href="#s-5cdf74473f" aria-label="本节链接">#</a></h2>
+<p>如果已经熟悉 PostgreSQL，入门时不必先部署另一套数据库。可以使用 <a href="https://github.com/pgvector/pgvector">pgvector</a> 把向量与文档元数据保存在同一数据库。这里用刚才的三维教学向量演示接口；真正部署时，文档与查询必须由<strong>同一个 Embedding 模型和版本</strong>生成，维度以实际模型为准。</p>
+<p>下面的 SQL 用临时表演示，不是生产迁移脚本。运行前提是实验 PostgreSQL 已安装并启用 pgvector；不要在生产库直接执行扩展安装或测试写入。</p>
+<div class="code-box"><div class="code-label"><span>sql</span></div><pre><code class="language-sql"><span class="code-line"><span class="code-token">CREATE</span> <span class="code-token">EXTENSION</span> <span class="code-token">IF</span> <span class="code-token">NOT</span> <span class="code-token">EXISTS</span> <span class="code-token">vector;</span></span>
+<span class="code-line"><span class="code-token">CREATE</span> <span class="code-token">TEMP</span> <span class="code-token">TABLE</span> <span class="code-token">kb_chunk</span> <span class="code-token">(</span></span>
+<span class="code-line">  <span class="code-token">chunk_id</span> <span class="code-token">text</span> <span class="code-token">PRIMARY</span> <span class="code-token">KEY,</span></span>
+<span class="code-line">  <span class="code-token">tenant</span> <span class="code-token">text</span> <span class="code-token">NOT</span> <span class="code-token">NULL,</span></span>
+<span class="code-line">  <span class="code-token">version</span> <span class="code-token">int</span> <span class="code-token">NOT</span> <span class="code-token">NULL,</span></span>
+<span class="code-line">  <span class="code-token">active</span> <span class="code-token">boolean</span> <span class="code-token">NOT</span> <span class="code-token">NULL,</span></span>
+<span class="code-line">  <span class="code-token">content</span> <span class="code-token">text</span> <span class="code-token">NOT</span> <span class="code-token">NULL,</span></span>
+<span class="code-line">  <span class="code-token">embedding</span> <span class="code-token">vector(3)</span> <span class="code-token">NOT</span> <span class="code-token">NULL</span></span>
+<span class="code-line"><span class="code-token">);</span></span>
+<span class="code-line"><span class="code-token">INSERT</span> <span class="code-token">INTO</span> <span class="code-token">kb_chunk</span> <span class="code-token">VALUES</span></span>
+<span class="code-line"> <span class="code-token">(&#39;cancel-v2&#39;,&#39;shop-a&#39;,2,true,&#39;未发货可申请取消&#39;,&#39;[1,1,0]&#39;),</span></span>
+<span class="code-line"> <span class="code-token">(&#39;address-v2&#39;,&#39;shop-a&#39;,2,true,&#39;地址变更需核验&#39;,&#39;[0,0,1]&#39;),</span></span>
+<span class="code-line"> <span class="code-token">(&#39;cancel-v1&#39;,&#39;shop-a&#39;,1,false,&#39;已停用旧规则&#39;,&#39;[1,1,0]&#39;),</span></span>
+<span class="code-line"> <span class="code-token">(&#39;private-b&#39;,&#39;shop-b&#39;,1,true,&#39;另一店内部规则&#39;,&#39;[1,1,0]&#39;);</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">SELECT</span> <span class="code-token">chunk_id,</span> <span class="code-token">version,</span> <span class="code-token">content,</span></span>
+<span class="code-line">       <span class="code-token">1</span> <span class="code-token">-</span> <span class="code-token">(embedding</span> <span class="code-token">&lt;=&gt;</span> <span class="code-token">&#39;[1,1,0]&#39;::vector)</span> <span class="code-token">AS</span> <span class="code-token">similarity</span></span>
+<span class="code-line"><span class="code-token">FROM</span> <span class="code-token">kb_chunk</span></span>
+<span class="code-line"><span class="code-token">WHERE</span> <span class="code-token">tenant</span> <span class="code-token">=</span> <span class="code-token">&#39;shop-a&#39;</span> <span class="code-token">AND</span> <span class="code-token">active</span></span>
+<span class="code-line">  <span class="code-token">AND</span> <span class="code-token">(embedding</span> <span class="code-token">&lt;=&gt;</span> <span class="code-token">&#39;[1,1,0]&#39;::vector)</span> <span class="code-token">&lt;=</span> <span class="code-token">0.5</span></span>
+<span class="code-line"><span class="code-token">ORDER</span> <span class="code-token">BY</span> <span class="code-token">embedding</span> <span class="code-token">&lt;=&gt;</span> <span class="code-token">&#39;[1,1,0]&#39;::vector</span></span>
+<span class="code-line"><span class="code-token">LIMIT</span> <span class="code-token">3;</span></span>
+</code></pre></div>
+<p><code>&lt;=&gt;</code> 是余弦距离，距离越小越相似，所以用 1 减距离得到余弦相似度。预期只有 cancel-v2 命中；相同向量的旧版本和其他租户也必须先被过滤。实际业务用绑定参数传入查询向量与由认证上下文得到的租户，而非拼接 SQL 或接受模型自报的租户。</p>
+<p>数据增多后可考虑 HNSW 等近似近邻索引，例如在合适的数据表上使用 <code>CREATE INDEX ... USING hnsw (embedding vector_cosine_ops)</code>。需要对比精确查询和近似查询的 Recall@K、延迟及过滤条件，尤其是多租户场景；近似索引不能代替 ACL。上面的 SQL 是查阅官方接口后编写的示例，本轮未连接实际数据库或安装扩展。</p>
+<h2 id="s-058491016e">六、生产中多版本与权限<a class="anchor" href="#s-058491016e" aria-label="本节链接">#</a></h2>
+<p>在 NestJS/Java 中，将知识检索作为 service：输入认证身份、查询和过滤条件，输出 evidence 数组（doc_id、version、section、text、score）。身份与租户由认证中间件提供，不直接相信模型生成的 tenant 参数。</p>
+<p>文档更新应重建受影响的片段；检索结果保持版本及生效时间。删除文档时同步清理索引、缓存及允许删除的副本。模型必须能在记录里区分“资料说可以申请”和“系统已批准”两种陈述。</p>
+<h2 id="s-e31a039d76">知识检查<a class="anchor" href="#s-e31a039d76" aria-label="本节链接">#</a></h2>
+<ol>
+<li>Embedding 返回高相似度就能信任吗？答：不能，它不能确认事实真实性、版本和权限。</li>
+<li>如果模型已经微调了大量客服数据，还有必要 RAG？答：有，模型参数难以即时反映新政策；业务状态仍要查实时工具。</li>
+<li>为什么不能把别的租户资料先检索出来、再由模型过滤？答：资料已经暴露给模型输入，模型不是访问控制边界。</li>
+<li>为什么引用真实文档仍可能错误？答：引用可能不支持答案中的结论，需要逐项核对证据。</li>
+</ol>
+<h2 id="s-8224c4e89a">参考资料<a class="anchor" href="#s-8224c4e89a" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/deepagents/rag">LangChain RAG 官方教程</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a></li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="82-Agent%20%E8%AE%B0%E5%BF%86%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%EF%BC%9A%E6%8C%81%E4%B9%85%E5%8C%96%E3%80%81%E5%8E%8B%E7%BC%A9%E5%92%8C%20KV%20Cache%20%E5%8C%BA%E5%88%AB.html"><small>← 上一课 · 82</small>Agent 记忆与上下文：持久化、压缩和 KV Cache 区别</a></div><div style="text-align:right"><a href="84-%E5%A4%9A%20Agent%EF%BC%9A%E6%84%8F%E5%9B%BE%E8%B7%AF%E7%94%B1%E3%80%81%E4%BB%BB%E5%8A%A1%E5%88%86%E8%A7%A3%E4%B8%8E%E5%B9%B6%E8%A1%8C%E5%8D%8F%E4%BD%9C.html"><small>下一课 · 84 →</small>多 Agent：意图路由、任务分解与并行协作</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

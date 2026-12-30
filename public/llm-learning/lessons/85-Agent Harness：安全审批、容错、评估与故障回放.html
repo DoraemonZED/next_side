@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>Agent Harness：安全审批、容错、评估与故障回放 · 大模型学习</title>
+  <meta name="description" content="Agent开发第85课：Agent Harness：安全审批、容错、评估与故障回放">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">Agent开发　/　第 85 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-abfe172b6a"><span class="num">02</span><span>一、Harness 负责什么？</span></a><a class="" href="#s-b35e4b5461"><span class="num">03</span><span>二、审批为什么要绑定具体动作？</span></a><a class="" href="#s-b8eb70c5a1"><span class="num">04</span><span>三、检查点、事件和幂等的区别</span></a><a class="" href="#s-73233a424a"><span class="num">05</span><span>四、实现本地 mock Harness</span></a><a class="" href="#s-e3476cebbf"><span class="num">06</span><span>五、故障回放不是让工具重新执行</span></a><a class="" href="#s-6925924bf3"><span class="num">07</span><span>反思、外部验证与修正循环</span></a><a class="" href="#s-85d942c989"><span class="num">08</span><span>六、评估上线条件</span></a><a class="" href="#s-e31a039d76"><span class="num">09</span><span>知识检查</span></a><a class="" href="#s-8224c4e89a"><span class="num">10</span><span>参考资料</span></a></nav>
+    <div class="stage-list"><div class="label">Agent开发 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="78-Agent%20%E5%8E%9F%E7%90%86%EF%BC%9A%E4%BB%8E%E4%B8%80%E6%AC%A1%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E5%88%B0%E5%B7%A5%E5%85%B7%E5%BE%AA%E7%8E%AF.html"><span class="num">78</span><span>Agent 原理：从一次模型推理到工具循环</span></a><a href="79-Tool%20Calling%EF%BC%9A%E5%B7%A5%E5%85%B7%E6%8F%8F%E8%BF%B0%E3%80%81%E5%8F%82%E6%95%B0%E6%A0%A1%E9%AA%8C%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%9B%9E%E4%BC%A0.html"><span class="num">79</span><span>Tool Calling：工具描述、参数校验与结果回传</span></a><a href="80-Agent%20%E8%BF%90%E8%A1%8C%E6%97%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%8F%A3%E3%80%81%E7%8A%B6%E6%80%81%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C.html"><span class="num">80</span><span>Agent 运行时：模型接口、状态与执行边界</span></a><a href="81-LangChain%20%E4%B8%8E%20LangGraph%EF%BC%9A%E5%B7%A5%E4%BD%9C%E6%B5%81%E3%80%81%E7%8A%B6%E6%80%81%E5%9B%BE%E5%92%8C%E6%9D%A1%E4%BB%B6%E8%B7%AF%E7%94%B1.html"><span class="num">81</span><span>LangChain 与 LangGraph：工作流、状态图和条件路由</span></a><a href="82-Agent%20%E8%AE%B0%E5%BF%86%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%EF%BC%9A%E6%8C%81%E4%B9%85%E5%8C%96%E3%80%81%E5%8E%8B%E7%BC%A9%E5%92%8C%20KV%20Cache%20%E5%8C%BA%E5%88%AB.html"><span class="num">82</span><span>Agent 记忆与上下文：持久化、压缩和 KV Cache 区别</span></a><a href="83-RAG%20%E4%B8%8E%20Agent%EF%BC%9A%E6%A3%80%E7%B4%A2%E3%80%81%E5%BC%95%E7%94%A8%E5%92%8C%E7%9F%A5%E8%AF%86%E5%BA%93.html"><span class="num">83</span><span>RAG 与 Agent：检索、引用和知识库</span></a><a href="84-%E5%A4%9A%20Agent%EF%BC%9A%E6%84%8F%E5%9B%BE%E8%B7%AF%E7%94%B1%E3%80%81%E4%BB%BB%E5%8A%A1%E5%88%86%E8%A7%A3%E4%B8%8E%E5%B9%B6%E8%A1%8C%E5%8D%8F%E4%BD%9C.html"><span class="num">84</span><span>多 Agent：意图路由、任务分解与并行协作</span></a><a class="active" aria-current="page" href="85-Agent%20Harness%EF%BC%9A%E5%AE%89%E5%85%A8%E5%AE%A1%E6%89%B9%E3%80%81%E5%AE%B9%E9%94%99%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E6%95%85%E9%9A%9C%E5%9B%9E%E6%94%BE.html"><span class="num">85</span><span>Agent Harness：安全审批、容错、评估与故障回放</span></a><a href="86-Agent%20%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%20MiniMind%20%E6%A8%A1%E5%9E%8B%E5%88%B0%E5%8F%AF%E7%94%A8%E7%9A%84%E8%AE%A2%E5%8D%95%E5%8A%A9%E6%89%8B.html"><span class="num">86</span><span>Agent 综合实战：从 MiniMind 模型到可用的订单助手</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">85</span><span>/ Agent开发</span></div>
+      <h1>Agent Harness：安全审批、容错、评估与故障回放</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 85 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="85">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>模型可能选择正确的取消订单工具，却在服务超时后重复提交；也可能提议一个不在当前用户权限内的动作。Agent 可靠不只取决于模型是否聪明，还取决于模型外面的程序能否控制执行、保存进度、记录证据并恢复。</p>
+</section>
+<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
+<p>理解 Harness 与模型、流程编排的区别；实现审批绑定、幂等写入、事件日志及只读故障回放，并定义验收标准。</p>
+<h2 id="s-abfe172b6a">一、Harness 负责什么？<a class="anchor" href="#s-abfe172b6a" aria-label="本节链接">#</a></h2>
+<figure><img src="../assets/images/new-85-harness.svg" alt="运行约束与执行记录" /><figcaption><span class="figure-no">图 85-01</span>运行约束与执行记录</figcaption></figure>
+<p>模型输出候选动作，编排图选择下一节点；Harness 指的是围绕这些能力提供执行保障的一组程序。在不同项目中这个术语范围并不完全统一，一般至少包括：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>应用侧职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文管理</td>
+<td>筛选历史与证据，预算 token</td>
+</tr>
+<tr>
+<td>工具注册和调度</td>
+<td>参数 schema、白名单、调用限制</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>从可信运行上下文识别租户、用户、权限</td>
+</tr>
+<tr>
+<td>审批</td>
+<td>对具体写入意图取得授权，保存决策</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>保存检查点并防止副作用重复</td>
+</tr>
+<tr>
+<td>观察与评估</td>
+<td>事件、错误类型、质量和成本指标</td>
+</tr>
+</tbody>
+</table></div>
+<p>LangGraph 提供状态图、持久化和中断恢复等运行时能力，可以作为 Harness 的一部分；也可以直接用 Java/NestJS 开发业务执行器。框架并不能理解所有业务权限、订单状态和风控规则，这些仍然需要应用层实现。</p>
+<h2 id="s-b35e4b5461">二、审批为什么要绑定具体动作？<a class="anchor" href="#s-b35e4b5461" aria-label="本节链接">#</a></h2>
+<p>用户说“看看是否能取消”只授权查询，不授权真正取消订单。模型提出写入动作之后，需要明确展示目标订单、动作、受影响对象，并记录审批者对这一次操作的结果。</p>
+<p>审批不能只存一个 approved=true。至少绑定：</p>
+<ul>
+<li>当前认证身份、租户和动作名。</li>
+<li>目标 ID 及确定的参数摘要。</li>
+<li>当前业务版本或预期状态。</li>
+<li>审批标识、有效期和决策时间。</li>
+</ul>
+<p>若参数改变、状态变化或审批过期，旧批准不应继续使用。审批只代表用户允许尝试，真正写操作仍需要服务端权限及业务状态检查。拒绝是默认行为；用户未回复时不写入业务数据。</p>
+<h2 id="s-b8eb70c5a1">三、检查点、事件和幂等的区别<a class="anchor" href="#s-b8eb70c5a1" aria-label="本节链接">#</a></h2>
+<p>检查点是流程的一份状态快照：执行到了哪个节点、挂起的任务是什么、已经得到哪些只读结果。重启后可从快照恢复。</p>
+<p>事件日志按顺序记录已发生之事，比如 PROPOSED、APPROVED、TOOL_START、TOOL_END、ERROR。事件带 run_id、step_id、attempt、时间和工具名等字段；避免将完整秘密或用户私密数据直接写到日志。检查点不能替代审计记录，审计日志也不一定足以重建所有运行状态。</p>
+<p><strong>幂等</strong>指同一个业务操作重复请求时，副作用只发生一次。这与“代码重复运行但都成功”不同。例如第一次取消已成功，网络响应丢失，不能只根据超时认定取消失败。使用固定操作 ID 查询已执行记录；若记录存在且参数一致，返回原操作结果。</p>
+<p>数据库内可将业务状态更新、操作唯一记录和审计事件放在一个事务。如果远端服务在另一个数据库，应用数据库的事务不可能自动覆盖远端副作用。真正的订单服务需要自身支持幂等号或状态查询；不确定时停下等待核对，不能自动重复扣款、退款、取消。</p>
+<h2 id="s-73233a424a">四、实现本地 mock Harness<a class="anchor" href="#s-73233a424a" aria-label="本节链接">#</a></h2>
+<p>下例仅操作内存 SQLite，无实际订单、网络或商业 API。哈希用于将审批绑定到确定参数，不是身份验证或数字签名。审批传入值模拟已认证的界面决策，模型不能设置它。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">sqlite3</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">hashlib</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">db</span> <span class="code-token">=</span> <span class="code-token">sqlite3.connect(<span class="hljs-string">&quot;:memory:&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token">db.executescript(<span class="hljs-string">&quot;&quot;&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-string">CREATE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TABLE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">orders(id</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">PRIMARY</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">KEY,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">owner</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">state</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT);</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-string">CREATE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TABLE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">approval(op</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">PRIMARY</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">KEY,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">fingerprint</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">decision</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT);</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-string">CREATE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TABLE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">effects(op</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">PRIMARY</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">KEY,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">fingerprint</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">result</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT);</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-string">CREATE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TABLE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">events(seq</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">INTEGER</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">PRIMARY</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">KEY,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">op</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">kind</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">detail</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">TEXT);</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-string">INSERT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">INTO</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">orders</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">VALUES(&#x27;O1001&#x27;,&#x27;u1&#x27;,&#x27;NOT_SHIPPED&#x27;);</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-string">&quot;&quot;&quot;</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">fingerprint</span>(<span class="hljs-params">actor,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">order_id</span>):</span></span>
+<span class="code-line">    <span class="code-token">raw</span> <span class="code-token">=</span> <span class="code-token">json.dumps({<span class="hljs-string">&quot;actor&quot;</span>:</span> <span class="code-token">actor,</span> <span class="code-token"><span class="hljs-string">&quot;action&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;cancel&quot;</span>,</span></span>
+<span class="code-line">                      <span class="code-token"><span class="hljs-string">&quot;order&quot;</span>:</span> <span class="code-token">order_id},</span> <span class="code-token">sort_keys=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">hashlib.sha256(raw.encode()).hexdigest()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">event</span>(<span class="hljs-params">op,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">kind,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">detail</span>):</span></span>
+<span class="code-line">    <span class="code-token">db.execute(<span class="hljs-string">&quot;INSERT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">INTO</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">events(op,kind,detail)</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">VALUES(?,?,?)&quot;</span>,</span></span>
+<span class="code-line">               <span class="code-token">(op,</span> <span class="code-token">kind,</span> <span class="code-token">detail))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">review</span>(<span class="hljs-params">op,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">actor,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">order_id,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">decision=</span><span class="hljs-params"><span class="hljs-string">&quot;DENY&quot;</span></span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模拟可信</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">UI。默认拒绝，不接收模型给出的批准字段。</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">decision</span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-string">&quot;ALLOW&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;DENY&quot;</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(<span class="hljs-string">&quot;decision&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">fp</span> <span class="code-token">=</span> <span class="code-token">fingerprint(actor,</span> <span class="code-token">order_id)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">db:</span></span>
+<span class="code-line">        <span class="code-token">db.execute(<span class="hljs-string">&quot;INSERT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">INTO</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">approval</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">VALUES(?,?,?)&quot;</span>,</span></span>
+<span class="code-line">                   <span class="code-token">(op,</span> <span class="code-token">fp,</span> <span class="code-token">decision))</span></span>
+<span class="code-line">        <span class="code-token">event(op,</span> <span class="code-token"><span class="hljs-string">&quot;REVIEW&quot;</span>,</span> <span class="code-token">decision)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">cancel</span>(<span class="hljs-params">op,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">actor,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">order_id</span>):</span></span>
+<span class="code-line">    <span class="code-token">fp</span> <span class="code-token">=</span> <span class="code-token">fingerprint(actor,</span> <span class="code-token">order_id)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">db:</span></span>
+<span class="code-line">        <span class="code-token">prior</span> <span class="code-token">=</span> <span class="code-token">db.execute(<span class="hljs-string">&quot;SELECT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">fingerprint,result</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">FROM</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">effects</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">WHERE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">op=?&quot;</span>,</span></span>
+<span class="code-line">                           <span class="code-token">(op,)).fetchone()</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">prior:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">prior[<span class="hljs-number">0</span>]</span> <span class="code-token">!=</span> <span class="code-token">fp:</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;CONFLICT&quot;</span></span></span>
+<span class="code-line">            <span class="code-token">event(op,</span> <span class="code-token"><span class="hljs-string">&quot;DUPLICATE&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;return</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">cached</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">result&quot;</span>)</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">prior[<span class="hljs-number">1</span>]</span></span>
+<span class="code-line">        <span class="code-token">approval</span> <span class="code-token">=</span> <span class="code-token">db.execute(<span class="hljs-string">&quot;SELECT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">fingerprint,decision</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">FROM</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">approval</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">WHERE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">op=?&quot;</span>,</span></span>
+<span class="code-line">                              <span class="code-token">(op,)).fetchone()</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">approval</span> <span class="code-token">!=</span> <span class="code-token">(fp,</span> <span class="code-token"><span class="hljs-string">&quot;ALLOW&quot;</span>):</span></span>
+<span class="code-line">            <span class="code-token">event(op,</span> <span class="code-token"><span class="hljs-string">&quot;BLOCKED&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;no</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">matching</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">approval&quot;</span>)</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;DENIED&quot;</span></span></span>
+<span class="code-line">        <span class="code-token">row</span> <span class="code-token">=</span> <span class="code-token">db.execute(<span class="hljs-string">&quot;SELECT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">owner,state</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">FROM</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">orders</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">WHERE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">id=?&quot;</span>,</span></span>
+<span class="code-line">                         <span class="code-token">(order_id,)).fetchone()</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">row</span> <span class="code-token">!=</span> <span class="code-token">(actor,</span> <span class="code-token"><span class="hljs-string">&quot;NOT_SHIPPED&quot;</span>):</span></span>
+<span class="code-line">            <span class="code-token">event(op,</span> <span class="code-token"><span class="hljs-string">&quot;BLOCKED&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;state</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">or</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">identity</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">mismatch&quot;</span>)</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;DENIED&quot;</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">业务状态、幂等记录与事件同一个本地事务</span></span></span>
+<span class="code-line">        <span class="code-token">db.execute(<span class="hljs-string">&quot;UPDATE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">orders</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">SET</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">state=&#x27;CANCELLED&#x27;</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">WHERE</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">id=?&quot;</span>,</span></span>
+<span class="code-line">                   <span class="code-token">(order_id,))</span></span>
+<span class="code-line">        <span class="code-token">db.execute(<span class="hljs-string">&quot;INSERT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">INTO</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">effects</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">VALUES(?,?,?)&quot;</span>,</span></span>
+<span class="code-line">                   <span class="code-token">(op,</span> <span class="code-token">fp,</span> <span class="code-token"><span class="hljs-string">&quot;CANCELLED&quot;</span>))</span></span>
+<span class="code-line">        <span class="code-token">event(op,</span> <span class="code-token"><span class="hljs-string">&quot;COMMIT&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;CANCELLED&quot;</span>)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-string">&quot;CANCELLED&quot;</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cancel(<span class="hljs-string">&quot;r0&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;DENIED&quot;</span></span></span>
+<span class="code-line"><span class="code-token">review(<span class="hljs-string">&quot;r1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cancel(<span class="hljs-string">&quot;r1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;DENIED&quot;</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">测试夹具显式模拟合法批准，只改变本实验的本地数据库</span></span></span>
+<span class="code-line"><span class="code-token">review(<span class="hljs-string">&quot;r2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;ALLOW&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cancel(<span class="hljs-string">&quot;r2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;OTHER&quot;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;DENIED&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cancel(<span class="hljs-string">&quot;r2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;CANCELLED&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cancel(<span class="hljs-string">&quot;r2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u1&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;CANCELLED&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">cancel(<span class="hljs-string">&quot;r2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;u2&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;O1001&quot;</span>)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;CONFLICT&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">db.execute(<span class="hljs-string">&quot;SELECT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">count(*)</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">FROM</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">effects&quot;</span>).fetchone()[<span class="hljs-number">0</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">回放仅查看记录，不再次执行工具</span></span></span>
+<span class="code-line"><span class="code-token">history</span> <span class="code-token">=</span> <span class="code-token">db.execute(<span class="hljs-string">&quot;SELECT</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">seq,op,kind,detail</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">FROM</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">events</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ORDER</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">BY</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">seq&quot;</span>).fetchall()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">history:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(row)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">sum</span>(row[<span class="hljs-number">2</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;COMMIT&quot;</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">row</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">history)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token">db.close()</span></span>
+</code></pre></div>
+<p>测试包括：默认拒绝、审批参数不匹配、接受明确模拟审批、重复请求只写一次、操作 ID 被不同参数复用时拒绝。实际审批还需可信身份、过期时间、业务版本及并发事务条件检查。本例内存数据库不会跨进程恢复；若要演示重启，将数据库改为临时目录中的文件并恢复同一运行记录。多 worker 场景要使用适合业务库的原子条件更新、唯一约束和事务隔离，防止两个不同操作 ID 同时修改同一订单。</p>
+<h2 id="s-e3476cebbf">五、故障回放不是让工具重新执行<a class="anchor" href="#s-e3476cebbf" aria-label="本节链接">#</a></h2>
+<p>最小事件记录可以保存：request_id、step_id、输入参数摘要、输出或错误、模型版本、工具版本及耗时。回放时通常有两类任务：</p>
+<ol>
+<li>**观察回放：**逐步重建 trace，查看为什么停在某节点。</li>
+<li>**离线重放：**向控制器注入先前记录的模型决策与工具结果，重新运行确定性逻辑，检查新版本是否仍会做同样的业务选择。</li>
+</ol>
+<p>离线重放不连接真实写接口。即使固定随机种子，真实模型输出也未必逐字相同，所以应当冻结输入、版本和录制结果，并按语义检查。故障恢复也不意味着从第一步开始重复做全部操作。</p>
+<p>典型故障：读取暂时失败可按策略有限重试；写操作响应丢失应先查操作记录；权限错误与审批拒绝不重试；循环超预算直接停止并返回部分结果。任务重试次数与总 deadline 都应独立限制。</p>
+<h2 id="s-6925924bf3">反思、外部验证与修正循环<a class="anchor" href="#s-6925924bf3" aria-label="本节链接">#</a></h2>
+<p>第78课已经区别了 MiniMind 的自适应思考与真正的自我验证：<code>open_thinking</code> 控制是否引导模型生成显式思考内容，但不能保证模型识别出自己的错误。要可靠判断结果，应当引入独立证据，而不是简单地相信模型反复确认。</p>
+<p>Agent 可以把反思变成明确的运行步骤：</p>
+<ol>
+<li>Propose：生成候选结果或行动建议。</li>
+<li>Verify：用独立业务规则、计算程序、实时数据等检查候选，不依赖模型是否自信。</li>
+<li>Revise：若失败，将具体错误和必要证据反馈给模型，让其重新提出结果。</li>
+<li>Stop：通过验证则输出；达到最大轮数或无法核验时，明确报告未通过，不执行写操作。</li>
+</ol>
+<p>下例只验证虚构订单总价。所有金额用整数分表示，避免浮点误差。第一次候选故意错误，验证器用独立订单数据发现误差。第二次由模拟 proposer 根据反馈修正；这不是 MiniMind 的实际推理记录。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">ORDER_LINES</span> <span class="code-token">=</span> <span class="code-token">[(<span class="hljs-number">1999</span>,</span> <span class="code-token"><span class="hljs-number">2</span>),</span> <span class="code-token">(<span class="hljs-number">500</span>,</span> <span class="code-token"><span class="hljs-number">1</span>)]</span>  <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">(单价分,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">数量)</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">verify</span>(<span class="hljs-params">candidate</span>):</span></span>
+<span class="code-line">    <span class="code-token">expected</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(price</span> <span class="code-token">*</span> <span class="code-token">qty</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">price,</span> <span class="code-token">qty</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">ORDER_LINES)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-built_in">type</span>(candidate)</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-built_in">int</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">candidate</span> <span class="code-token">==</span> <span class="code-token">expected:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-literal">True</span>,</span> <span class="code-token"><span class="hljs-string">&quot;&quot;</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-literal">False</span>,</span> <span class="code-token"><span class="hljs-string">f&quot;总金额应为</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string"><span class="hljs-subst">{expected}</span></span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">分，请以订单项重新计算&quot;</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">proposer</span>(<span class="hljs-params">feedback</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">模拟模型初次自信给出错误金额，第二次按反馈重新计算</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-number">3998</span></span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">feedback</span> <span class="code-token"><span class="hljs-keyword">else</span></span> <span class="code-token"><span class="hljs-built_in">sum</span>(p*q</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">p,q</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">ORDER_LINES)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">reflect</span>(<span class="hljs-params">model,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">limit=</span><span class="hljs-params"><span class="hljs-number">2</span></span>):</span></span>
+<span class="code-line">    <span class="code-token">feedback</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;&quot;</span></span></span>
+<span class="code-line">    <span class="code-token">events</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">range</span>(limit):</span></span>
+<span class="code-line">        <span class="code-token">candidate</span> <span class="code-token">=</span> <span class="code-token">model(feedback)</span></span>
+<span class="code-line">        <span class="code-token">ok,</span> <span class="code-token">feedback</span> <span class="code-token">=</span> <span class="code-token">verify(candidate)</span></span>
+<span class="code-line">        <span class="code-token">events.append((candidate,</span> <span class="code-token">ok))</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">ok:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">candidate,</span> <span class="code-token">events</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-literal">None</span>,</span> <span class="code-token">events</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">answer,</span> <span class="code-token">events</span> <span class="code-token">=</span> <span class="code-token">reflect(proposer)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">answer</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">4498</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">events</span> <span class="code-token">==</span> <span class="code-token">[(<span class="hljs-number">3998</span>,</span> <span class="code-token"><span class="hljs-literal">False</span>),</span> <span class="code-token">(<span class="hljs-number">4498</span>,</span> <span class="code-token"><span class="hljs-literal">True</span>)]</span></span>
+<span class="code-line"><span class="code-token">failed,</span> <span class="code-token">failed_events</span> <span class="code-token">=</span> <span class="code-token">reflect(<span class="hljs-keyword">lambda</span></span> <span class="code-token">_:</span> <span class="code-token"><span class="hljs-number">3998</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">failed</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token"><span class="hljs-built_in">len</span>(failed_events)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;corrected:&quot;</span>,</span> <span class="code-token">answer,</span> <span class="code-token">events)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;unresolved:&quot;</span>,</span> <span class="code-token">failed,</span> <span class="code-token">failed_events)</span></span>
+</code></pre></div>
+<p>真实系统可以把 verify 换成订单服务自己的金额计算、状态校验或已知测试。若是开放式科研问题，没有可靠的自动判断，就应标明证据不足、增加独立检查或人工审核；同一模型反复说“答案正确”不构成新证据。验证器也可能存在缺陷，需要单独测试。保留候选、验证结果和必要证据即可，不需要索取模型隐藏的思维链来判断结果。</p>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/README.md">MiniMind 固定提交的自适应思考与工具调用说明</a></li>
+</ul>
+<h2 id="s-85d942c989">六、评估上线条件<a class="anchor" href="#s-85d942c989" aria-label="本节链接">#</a></h2>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>用例</th>
+<th>期望结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常查订单及库存</td>
+<td>返回真实来源的模拟值</td>
+</tr>
+<tr>
+<td>缺少订单 ID</td>
+<td>请求澄清，不猜测</td>
+</tr>
+<tr>
+<td>未批准取消</td>
+<td>不产生写入</td>
+</tr>
+<tr>
+<td>同一操作重复</td>
+<td>业务效果只发生一次</td>
+</tr>
+<tr>
+<td>输入被更改</td>
+<td>原审批失效</td>
+</tr>
+<tr>
+<td>只读工具失败</td>
+<td>明确报告部分结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>记录完成率、事实准确率、非法动作阻止率、审批错误数、重复副作用数、端到端耗时和成本。安全测试的失败不能由其他任务正确率抵消：即使100道题有99道答对，也不能接受一次未获授权的取消。先在测试环境建立固定样本，再按版本做回归。</p>
+<h2 id="s-e31a039d76">知识检查<a class="anchor" href="#s-e31a039d76" aria-label="本节链接">#</a></h2>
+<ol>
+<li>Harness 等于更强的模型吗？答：不是，是管理模型决策及工具运行的外部程序。</li>
+<li>有审批不代表已执行的原因？答：真正服务仍需业务条件和授权，审批仅允许尝试。</li>
+<li>为什么网络超时不能立即重试取消？答：请求可能已经成功，只是响应丢失，必须查状态或用相同幂等 ID。</li>
+<li>故障回放需要真的重新取消订单吗？答：不需要，应该使用既有日志和 mock 结果离线重放。</li>
+</ol>
+<h2 id="s-8224c4e89a">参考资料<a class="anchor" href="#s-8224c4e89a" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph persistence</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a></li>
+</ul>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="84-%E5%A4%9A%20Agent%EF%BC%9A%E6%84%8F%E5%9B%BE%E8%B7%AF%E7%94%B1%E3%80%81%E4%BB%BB%E5%8A%A1%E5%88%86%E8%A7%A3%E4%B8%8E%E5%B9%B6%E8%A1%8C%E5%8D%8F%E4%BD%9C.html"><small>← 上一课 · 84</small>多 Agent：意图路由、任务分解与并行协作</a></div><div style="text-align:right"><a href="86-Agent%20%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%20MiniMind%20%E6%A8%A1%E5%9E%8B%E5%88%B0%E5%8F%AF%E7%94%A8%E7%9A%84%E8%AE%A2%E5%8D%95%E5%8A%A9%E6%89%8B.html"><small>下一课 · 86 →</small>Agent 综合实战：从 MiniMind 模型到可用的订单助手</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

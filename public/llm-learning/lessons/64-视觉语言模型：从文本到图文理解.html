@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>视觉语言模型：从文本到图文理解 · 大模型学习</title>
+  <meta name="description" content="视觉多模态第64课：视觉语言模型：从文本到图文理解">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">视觉多模态　/　第 64 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-29d80f982d"><span class="num">01</span><span>1. 三种模型解决什么问题？</span></a><a class="" href="#s-702b5d3087"><span class="num">02</span><span>2. 一张照片如何进入语言模型？</span></a><a class="" href="#s-8c329e7d25"><span class="num">03</span><span>3. 图文模型也需要逐个预测 Token</span></a><a class="" href="#s-af75004227"><span class="num">04</span><span>4. 实验：观察小型条件生成器</span></a><a class="" href="#s-14c9efafba"><span class="num">05</span><span>5. MiniMind-V 的工程边界</span></a><a class="" href="#s-3806019b58"><span class="num">06</span><span>6. 源码定位</span></a><a class="" href="#s-df1ed55e42"><span class="num">07</span><span>7. 练习与答案</span></a></nav>
+    <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a class="active" aria-current="page" href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">64</span><span>/ 视觉多模态</span></div>
+      <h1>视觉语言模型：从文本到图文理解</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 64 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="64">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>问纯文本模型“照片中交通灯是什么颜色”，它可以解释交通灯的颜色含义，却没有这张照片的观测依据。视觉语言模型则额外接收图像，把像素转换成语言模型可读的特征，再生成回答。本课从输入输出追踪这条链路。</p>
+</section>
+<h2 id="s-29d80f982d">1. 三种模型解决什么问题？<a class="anchor" href="#s-29d80f982d" aria-label="本节链接">#</a></h2>
+<p>第一阶段使用 MNIST 手写数字识别：输入一张图像，在 0 到 9 中选一个类别。这是图像分类任务。即使分类正确，模型也不一定能够解释数字的位置、描述图像，或者回答与图像有关的多个问题。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>输入</th>
+<th>输出</th>
+<th>典型任务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MNIST 分类器</td>
+<td>28×28 像素</td>
+<td>10 个类别分数</td>
+<td>识别数字</td>
+</tr>
+<tr>
+<td>纯文本 LLM</td>
+<td>文本 Token ID</td>
+<td>下一个词元的分数</td>
+<td>问答、文本生成</td>
+</tr>
+<tr>
+<td>视觉语言模型 VLM</td>
+<td>图像和文本</td>
+<td>下一个词元的分数</td>
+<td>图像描述、图文问答</td>
+</tr>
+</tbody>
+</table></div>
+<p>VLM（Vision-Language Model）是视觉语言模型。它不是把 MNIST 的十类输出换成更多类别，而是让模型根据<strong>图像信息与文本问题共同生成文字</strong>。同一张照片，问“几个人”与问“他们在做什么”，需要关注不同视觉特征。</p>
+<figure><img src="../assets/images/new-64-vlm.svg" alt="图像分类、文本语言模型与图文语言模型的输入输出关系" /><figcaption><span class="figure-no">图 64-01</span>图像分类、文本语言模型与图文语言模型的输入输出关系</figcaption></figure>
+<h2 id="s-702b5d3087">2. 一张照片如何进入语言模型？<a class="anchor" href="#s-702b5d3087" aria-label="本节链接">#</a></h2>
+<p>普通图像文件中保存的是像素（或者压缩编码）。解码后可得到 RGB 三个颜色通道；这些数字并不是词表中的 Token ID，不能直接传给文本 Embedding。</p>
+<p>MiniMind-V 的图文链路由三个主要组件构成：</p>
+<ol>
+<li><strong>视觉编码器（Vision Encoder）</strong>：根据像素提取一组视觉向量。</li>
+<li><strong>视觉投影器（Projector）</strong>：把视觉向量映射到语言模型的隐藏维度。</li>
+<li><strong>语言模型（LLM）</strong>：把视觉向量与文本向量放进同一序列，通过 Transformer 处理并预测下一个文本 Token。</li>
+</ol>
+<p>例如用户给出图像并问“这个数字是什么？”。编码器保留笔画等视觉线索；投影器转换特征表示；语言模型结合提问生成“7”。这里的生成依然是第18课的自回归方式，而不是让视觉编码器直接输出一个答案。</p>
+<p>真实组件之间传的是张量。例如取 MiniMind-V 默认隐藏维度 768：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>张量形状（单张图）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RGB 图像</td>
+<td>[3, 256, 256]</td>
+</tr>
+<tr>
+<td>SigLIP2 视觉特征</td>
+<td>[64, 768]</td>
+</tr>
+<tr>
+<td>Projector 输出</td>
+<td>[64, 768]</td>
+</tr>
+<tr>
+<td>图文联合输入</td>
+<td>[S, 768]</td>
+</tr>
+<tr>
+<td>语言模型输出</td>
+<td>[S, 6400]（默认词表）</td>
+</tr>
+</tbody>
+</table></div>
+<p>S 是实际序列长度，包含视觉占位位置、问题、角色模板等 Token。视觉向量的维度与语言隐藏维度在这份默认配置里碰巧相同，但仍须通过投影器学习适合语言模型的表示；维度相等不代表语义相同。</p>
+<h2 id="s-8c329e7d25">3. 图文模型也需要逐个预测 Token<a class="anchor" href="#s-8c329e7d25" aria-label="本节链接">#</a></h2>
+<p>把已经得到的图像特征记为 V，文本问题记为 Q，回答的词元依次记为 a₁、a₂ 等。语言模型学习的是条件概率：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><mi>V</mi><mo separator="true">,</mo><mi>Q</mi><mo separator="true">,</mo><msub><mi>a</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(a_t\mid V,Q,a_1,\ldots,a_{t-1})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>竖线表示“在右侧条件已知时”；t 是当前回答位置。整个回答的概率可以写成各步条件概率的乘积：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>a</mi><mi>T</mi></msub><mo>∣</mo><mi>V</mi><mo separator="true">,</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><mi>V</mi><mo separator="true">,</mo><mi>Q</mi><mo separator="true">,</mo><msub><mi>a</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(a_1,\ldots,a_T\mid V,Q)
+=\prod_{t=1}^{T}P(a_t\mid V,Q,a_{&lt;t})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0954em;vertical-align:-1.2671em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∏</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2671em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>Π 表示求积。训练时常对正确回答的 Token 计算交叉熵，推理时选择或采样下一词元、拼接后再预测。模型每生成一个词元时都利用此前可见的图文上下文，但 KV Cache 可以复用已经算过的键和值，避免重复处理全部历史。第67课将解释视觉位置怎样进入缓存。</p>
+<aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
+<p>假设某模型的候选词只包含“红”“黄”“绿”，对“交通灯颜色？”的预测分数为 [0.2, −0.1, 1.3]。经 Softmax，分数最高的“绿”概率最大。这只是教学数字：不是说实际模型的词表只有三个词，也不是说最高概率一定对应真实图像。</p>
+</aside>
+<h2 id="s-af75004227">4. 实验：观察小型条件生成器<a class="anchor" href="#s-af75004227" aria-label="本节链接">#</a></h2>
+<p>下面使用标准库构造一个极简图文分类式的下一词元预测器。图像用三个平均通道强度表示，问题被人为转换为权重。它不是训练好的 VLM，目的是观察：图像改变会改变预测，问题改变也会改变所用的信息。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">softmax</span>(<span class="hljs-params">scores</span>):</span></span>
+<span class="code-line">    <span class="code-token">m</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">max</span>(scores)</span></span>
+<span class="code-line">    <span class="code-token">weights</span> <span class="code-token">=</span> <span class="code-token">[math.exp(x</span> <span class="code-token">-</span> <span class="code-token">m)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">x</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">scores]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">[v</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">sum</span>(weights)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">v</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">weights]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">predict</span>(<span class="hljs-params">rgb,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">question</span>):</span></span>
+<span class="code-line">    <span class="code-token">r,</span> <span class="code-token">g,</span> <span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token">rgb</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">question</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;颜色&quot;</span>:</span></span>
+<span class="code-line">        <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;红&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;绿&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;蓝&quot;</span>]</span></span>
+<span class="code-line">        <span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">[r,</span> <span class="code-token">g,</span> <span class="code-token">b]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">elif</span></span> <span class="code-token">question</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;亮暗&quot;</span>:</span></span>
+<span class="code-line">        <span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;亮&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;暗&quot;</span>]</span></span>
+<span class="code-line">        <span class="code-token">brightness</span> <span class="code-token">=</span> <span class="code-token">(r</span> <span class="code-token">+</span> <span class="code-token">g</span> <span class="code-token">+</span> <span class="code-token">b)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-number">3</span></span></span>
+<span class="code-line">        <span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">[brightness,</span> <span class="code-token"><span class="hljs-number">1</span></span> <span class="code-token">-</span> <span class="code-token">brightness]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">ValueError(question)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-built_in">list</span>(<span class="hljs-built_in">zip</span>(labels,</span> <span class="code-token">softmax(scores)))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">image</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">[(<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>),</span> <span class="code-token">(<span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.9</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>)]:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(image,</span> <span class="code-token">predict(image,</span> <span class="code-token"><span class="hljs-string">&quot;颜色&quot;</span>))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(image,</span> <span class="code-token">predict(image,</span> <span class="code-token"><span class="hljs-string">&quot;亮暗&quot;</span>))</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">max</span>(predict((<span class="hljs-number">1</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>),</span> <span class="code-token"><span class="hljs-string">&quot;颜色&quot;</span>),</span></span>
+<span class="code-line">           <span class="code-token">key=<span class="hljs-keyword">lambda</span></span> <span class="code-token">x:</span> <span class="code-token">x[<span class="hljs-number">1</span>])[<span class="hljs-number">0</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;红&quot;</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">max</span>(predict((<span class="hljs-number">0.1</span>,</span> <span class="code-token"><span class="hljs-number">0.9</span>,</span> <span class="code-token"><span class="hljs-number">0.1</span>),</span> <span class="code-token"><span class="hljs-string">&quot;颜色&quot;</span>),</span></span>
+<span class="code-line">           <span class="code-token">key=<span class="hljs-keyword">lambda</span></span> <span class="code-token">x:</span> <span class="code-token">x[<span class="hljs-number">1</span>])[<span class="hljs-number">0</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;绿&quot;</span></span></span>
+</code></pre></div>
+<p>实际 VLM 中，图像特征不是 RGB 平均值，权重也不是手写的条件分支。它通过大量图文样本学习复杂特征和问题之间的关系。实验只验证同一生成器可以根据两个输入源给出不同的分布。</p>
+<h2 id="s-14c9efafba">5. MiniMind-V 的工程边界<a class="anchor" href="#s-14c9efafba" aria-label="本节链接">#</a></h2>
+<p>本阶段以固定源码版本为准。该项目是在 MiniMind 语言模型基础上增加视觉能力，并不是从随机初始化重新训练所有参数。当前版本使用 SigLIP2 P32 视觉编码器，其参数冻结；投影器随机初始化，再通过图文数据对齐，后续还可以训练语言模型的选定参数。</p>
+<p>视觉编码器冻结仍须在推理时加载并运行，因此“可训练参数量”和“完整推理模型的参数量”不是同一个口径。固定编码器可以降低训练内存与训练成本，但不足以自动解决所有视觉任务。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
+<p>视觉语言模型不是精确传感器。小字体、细粒度计数、遮挡、复杂空间关系或未见过的图像，都可能导致错误。生成的文本是模型预测，不是从原始像素直接读出的确定事实。图文模型能产生文字回答，也不等于能生成或编辑图像；图像生成通常需要另一个生成架构或解码器。</p>
+</aside>
+<h2 id="s-3806019b58">6. 源码定位<a class="anchor" href="#s-3806019b58" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/README.md">固定版本 README：图文架构和训练说明</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">model/model_vlm.py：VLMConfig、MMVisionProjector、MiniMindVLM</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_minimind.py">model/model_minimind.py：语言模型主干及生成</a></li>
+</ul>
+<p>相关课次：第8课 MNIST；第9、10课 Tokenizer 与 Embedding；第18课语言模型自回归；第65—67课实拆视觉编码、投影与融合。</p>
+<h2 id="s-df1ed55e42">7. 练习与答案<a class="anchor" href="#s-df1ed55e42" aria-label="本节链接">#</a></h2>
+<ol>
+<li>同一张图问颜色与数量，视觉编码器一定要重新识别两次吗？</li>
+<li>如果投影前后隐藏维度都是 768，能否认为投影器没有用？</li>
+<li>VLM 的文字答复是否一定真实？</li>
+</ol>
+<p><strong>答案：</strong></p>
+<ol>
+<li>不一定。同一张图的视觉特征可以复用，但语言模型对问题的注意力以及生成的文本不同。在一次前向处理内可以共同利用这些特征。</li>
+<li>不能。投影器学习的是两种表示之间的变换，而不只是修改尺寸。</li>
+<li>不一定。识别和语言生成都有误差，应根据场景验证结果。</li>
+</ol>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><small>← 上一课 · 63</small>综合实战：量化、API 服务部署与最终验收</a></div><div style="text-align:right"><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><small>下一课 · 65 →</small>视觉编码器：图像分块、Patch 与 SigLIP2</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

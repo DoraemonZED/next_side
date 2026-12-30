@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="mast"><div class="bar">
-  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
   <span class="context">进阶训练技术　/　第 51 课</span>
   <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
 </div></header>
@@ -24,7 +24,7 @@
   </details></aside>
   <main class="content">
     <div class="lessonhead"><div class="serial"><span class="big">51</span><span>/ 进阶训练技术</span></div>
-      <h1>MoE：混合专家模型与 Router 源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 51 / 63 课</span><span>原理、公式与实现</span></div>
+      <h1>MoE：混合专家模型与 Router 源码</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 51 / 86 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="51"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>假设一个八层模型原本每层只有一个 FFN。把每层改成四个同样大小的 FFN，再增加路由器，会多出六千多万参数。但如果路由器只为每个词元挑一个专家，那么这一层只计算被选中的那个 FFN。这就是 MoE 能增加模型总参数、又不必让每个词元经过全部专家的原因。</p>

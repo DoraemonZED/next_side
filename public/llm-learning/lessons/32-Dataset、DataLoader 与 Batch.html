@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="mast"><div class="bar">
-  <a class="brand" href="/llm-learning/">MiniMind<small>从零训练语言模型</small></a>
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
   <span class="context">从零预训练　/　第 32 课</span>
   <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
 </div></header>
@@ -24,7 +24,7 @@
   </details></aside>
   <main class="content">
     <div class="lessonhead"><div class="serial"><span class="big">32</span><span>/ 从零预训练</span></div>
-      <h1>Dataset、DataLoader 与 Batch</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 32 / 63 课</span><span>原理、公式与实现</span></div>
+      <h1>Dataset、DataLoader 与 Batch</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 32 / 86 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="32"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>Dataset 负责取出并处理一条样本，DataLoader 则把多条样本组成一批。比如有七条样本，每次送三个到模型里，保留最后一个不足三条的批次，就会有三个批次。增加数据加载进程不会改变这一划分。断点续训时也要按已经读完的批次跳过数据。</p>

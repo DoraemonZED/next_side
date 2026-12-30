@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>MiniMind-V 训练：视觉对齐与监督微调 · 大模型学习</title>
+  <meta name="description" content="视觉多模态第69课：MiniMind-V 训练：视觉对齐与监督微调">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">视觉多模态　/　第 69 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-d41eba8442"><span class="num">01</span><span>一、训练的起点究竟在哪里？</span></a><a class="" href="#s-3a1f782687"><span class="num">02</span><span>二、两种训练安排：直接 SFT 与分阶段对齐</span></a><a class="" href="#s-e33b3b506e"><span class="num">03</span><span>三、冻结策略意味着什么？</span></a><a class="" href="#s-05bd25d7e9"><span class="num">04</span><span>四、冻结 LLM 后，Projector 怎样得到梯度？</span></a><a class="" href="#s-f420e41963"><span class="num">05</span><span>五、固定版本权重与训练命令</span></a><a class="sub" href="#s-5485961c13"><span>1. 准备项目和资源</span></a><a class="sub" href="#s-af7428a7e6"><span>2. 推荐：直接监督微调</span></a><a class="sub" href="#s-bda3e1495c"><span>3. 可选：先做视觉对齐</span></a><a class="" href="#s-f85ba78577"><span class="num">06</span><span>六、训练循环和实际初始化源码</span></a><a class="" href="#s-bcdd5333a0"><span class="num">07</span><span>七、保存、续训和验收训练过程</span></a><a class="" href="#s-43199d9507"><span class="num">08</span><span>八、真实源码导航与知识检查</span></a><a class="sub" href="#s-525d4c4881"><span>参考答案</span></a></nav>
+    <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a class="active" aria-current="page" href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">69</span><span>/ 视觉多模态</span></div>
+      <h1>MiniMind-V 训练：视觉对齐与监督微调</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 69 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="69">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>一个已经学会看图的视觉编码器和一个已经能进行文本对话的语言模型，合在一起并不会立刻看图回答问题。MiniMind-V 需要学习两种特征之间的对应关系，再学会按要求使用图片回答。如何初始化权重，何时只训练投影层，何时微调语言模型，是本课要解决的问题。</p>
+</section>
+<h2 id="s-d41eba8442">一、训练的起点究竟在哪里？<a class="anchor" href="#s-d41eba8442" aria-label="本节链接">#</a></h2>
+<p>MiniMind-V 并没有从随机像素和随机文本开始同时训练全部参数。当前版本以 MiniMind 的语言模型和 SigLIP2 视觉编码器为基础，新增视觉 Projector。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>初始状态（来自 llm 权重时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SigLIP2</td>
+<td>已有预训练视觉权重</td>
+</tr>
+<tr>
+<td>MiniMind LLM</td>
+<td>已有语言权重</td>
+</tr>
+<tr>
+<td>vision_proj</td>
+<td>新建，原语言权重中没有对应参数</td>
+</tr>
+</tbody>
+</table></div>
+<p>Projector 虽然把视觉特征的形状调整到语言模型能读入的形状，但调整形状不等于学会理解。例如视觉特征里的颜色、位置等信息经过随机的线性变换，不一定能让 LLM 生成正确的词。<strong>视觉对齐</strong>需要通过真实图文任务的损失，让 Projector 学到更有用的映射。</p>
+<p>官方 README 中的 65M 主要指 LLM 与 Projection 主干规模；视觉编码器约 95M 参数，虽然全程冻结，依然参与前向计算、占用存储和显存，整套 dense 模型约 160M 参数。不要把主干规模当成本次 SFT 实际参与更新的参数量，也不要把冻结误解为推理不需要编码器。</p>
+<h2 id="s-3a1f782687">二、两种训练安排：直接 SFT 与分阶段对齐<a class="anchor" href="#s-3a1f782687" aria-label="本节链接">#</a></h2>
+<p>Pretrain 在本仓库语境下主要是视觉对齐，不是从零训练语言模型。它可以利用 caption 数据，将图像信息接到一个具备语言能力的 LLM 上。</p>
+<p>SFT（监督微调）使用图文指令和符合任务的回答。上一课给出的标签规则同样适用：预测 assistant 的答案，利用交叉熵训练模型。</p>
+<figure><img src="../assets/images/new-69-training-routes.svg" alt="三类权重来源和两条训练路线" /><figcaption><span class="figure-no">图 69-01</span>三类权重来源和两条训练路线</figcaption></figure>
+<p>这一版本的 SFT 文件已经包含 caption 子集，所以官方推荐直接由语言权重开始 SFT，跳过单独的 pretrain 阶段。SFT 或等价的监督训练是获得任务能力所需的环节，若已有发布的 SFT 权重，当然不必重新训练即可体验。</p>
+<p>分阶段方式的优点是可先固定 LLM、观察随机投影层能否学到稳定映射，再有限调整语言网络；若任务需要更大幅适配，也可改变冻结策略。两条路线使用相同基本架构与训练目标，差别在数据、初始权重和参数范围，不是两个完全不同的网络。</p>
+<h2 id="s-e33b3b506e">三、冻结策略意味着什么？<a class="anchor" href="#s-e33b3b506e" aria-label="本节链接">#</a></h2>
+<p>上一阶段讨论过反向传播和参数更新。冻结某模块，通常是让其参数 <code>requires_grad=False</code>。参数不接收用于优化的梯度，并不意味着不执行前向，也不意味着梯度不能沿经过该模块的输入继续传回。</p>
+<p><code>trainer/trainer_utils.py</code> 的 <code>init_vlm_model</code> 初始化模型后先冻结非 <code>vision_proj</code> 参数，再根据 <code>freeze_llm</code> 解冻对应参数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>2 仅投影</th>
+<th>1 首尾层</th>
+<th>0 全 LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vision_encoder</td>
+<td>冻结</td>
+<td>冻结</td>
+<td>冻结</td>
+</tr>
+<tr>
+<td>vision_proj</td>
+<td>更新</td>
+<td>更新</td>
+<td>更新</td>
+</tr>
+<tr>
+<td>语言层 0、末层</td>
+<td>冻结</td>
+<td>更新</td>
+<td>更新</td>
+</tr>
+<tr>
+<td>其他语言层</td>
+<td>冻结</td>
+<td>冻结</td>
+<td>更新</td>
+</tr>
+<tr>
+<td>词嵌入、最终 Norm、LM head</td>
+<td>冻结</td>
+<td>冻结</td>
+<td>更新</td>
+</tr>
+</tbody>
+</table></div>
+<p>默认 8 层 LLM 时，模式 1 解冻 <code>layers.0.</code> 和 <code>layers.7.</code>；这里按模块名匹配层中的参数，不是“只训练第一和最后一个 Linear”。若只有一层，两者是同一层。</p>
+<p>Pretrain 默认采用 <code>freeze_llm=2</code>，SFT 默认采用 <code>freeze_llm=1</code>。模式 0 的“全参”仅指整个语言模型加 Projector，视觉编码器在本函数中仍被冻结。视觉编码器提取特征时还使用 <code>torch.no_grad()</code>；Projector 和 LLM 的训练则需要梯度。</p>
+<p>有时会把冻结和 <code>model.eval()</code> 混为一谈：</p>
+<ul>
+<li><code>requires_grad=False</code> 决定参数是否记录优化所需的梯度。</li>
+<li><code>eval()</code> 决定 Dropout、BatchNorm 等层的运行模式。</li>
+<li><code>no_grad()</code> 让代码块不记录反向计算图。</li>
+</ul>
+<p>实际训练脚本在保存后调用 <code>model.train()</code>，递归改变模块运行模式。因此不应仅凭冻结就声称编码器始终处于 eval 模式。若更换有随机层的视觉主干，需显式检查它的运行模式与特征稳定性。</p>
+<h2 id="s-05bd25d7e9">四、冻结 LLM 后，Projector 怎样得到梯度？<a class="anchor" href="#s-05bd25d7e9" aria-label="本节链接">#</a></h2>
+<p>以一个可手算的模拟网络理解梯度穿过冻结层的原因。设视觉编码器输出标量特征 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">v=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，Projector 的可训练参数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>，产生 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>w</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">h=wv</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span>；冻结语言映射的固定权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">a=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>，预测 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>a</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">\hat y=ah</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">ah</span></span></span></span>。目标设为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">y=12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span>。</p>
+<p>取简单平方损失 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L=\frac12(\hat y-y)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>（仅为演示梯度，真实 VLM 使用交叉熵）。在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时，预测是 6，损失是 18。由第 4、5 课的链式法则：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow></mfrac><mfrac><mrow><mi mathvariant="normal">∂</mi><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow><mrow><mi mathvariant="normal">∂</mi><mi>h</mi></mrow></mfrac><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>h</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>a</mi><mtext> </mtext><mi>v</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">(</mo><mn>6</mn><mo>−</mo><mn>12</mn><mo stretchy="false">)</mo><mo>×</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mo>−</mo><mn>36</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\frac{\partial L}{\partial w}
+&amp;=\frac{\partial L}{\partial\hat y}
+  \frac{\partial\hat y}{\partial h}
+  \frac{\partial h}{\partial w}\\
+&amp;=(\hat y-y)\,a\,v\\
+&amp;=(6-12)\times3\times2=-36
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:5.5519em;vertical-align:-2.5259em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.0259em;"><span style="top:-5.0259em;"><span class="pstrut" style="height:3.3714em;"></span><span class="mord"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.0055em;"><span class="pstrut" style="height:3.3714em;"></span><span class="mord"></span></span><span style="top:-1.5055em;"><span class="pstrut" style="height:3.3714em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.5259em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.0259em;"><span style="top:-5.0259em;"><span class="pstrut" style="height:3.3714em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">h</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.0055em;"><span class="pstrut" style="height:3.3714em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span><span style="top:-1.5055em;"><span class="pstrut" style="height:3.3714em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">12</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">36</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.5259em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+<p>即使 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 不参与更新，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 的数值仍参与乘积并影响梯度。学习率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\eta=0.01</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.01</span></span></span></span> 时，只更新投影参数：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>w</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.01</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>36</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1.36</mn></mrow><annotation encoding="application/x-tex">w_{new}=1-0.01\times(-36)=1.36</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.01</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">36</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.36</span></span></span></span></span>
+<p>再次预测得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mn>8.16</mn></mrow><annotation encoding="application/x-tex">\hat y=8.16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8.16</span></span></span></span>，损失约为 7.3728，比前一次小。真实 VLM 中，相同原理作用于矩阵、非线性、多层注意力和交叉熵组成的计算图。若误把冻结 LLM 的整个前向放进 <code>no_grad()</code>，投影层对应的梯度路径可能被切断。</p>
+<p>下面的标准库实例使用数学公式模拟一次梯度更新，并验证冻结权重未变；不会实际训练 MiniMind-V。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">v,</span> <span class="code-token">a,</span> <span class="code-token">y</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">2.0</span>,</span> <span class="code-token"><span class="hljs-number">3.0</span>,</span> <span class="code-token"><span class="hljs-number">12.0</span></span></span>
+<span class="code-line"><span class="code-token">w,</span> <span class="code-token">lr</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1.0</span>,</span> <span class="code-token"><span class="hljs-number">0.01</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">predict</span>(<span class="hljs-params">w</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">a</span> <span class="code-token">*</span> <span class="code-token">w</span> <span class="code-token">*</span> <span class="code-token">v</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">loss</span>(<span class="hljs-params">w</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-number">0.5</span></span> <span class="code-token">*</span> <span class="code-token">(predict(w)</span> <span class="code-token">-</span> <span class="code-token">y)</span> <span class="code-token">**</span> <span class="code-token"><span class="hljs-number">2</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">before</span> <span class="code-token">=</span> <span class="code-token">loss(w)</span></span>
+<span class="code-line"><span class="code-token">grad_w</span> <span class="code-token">=</span> <span class="code-token">(predict(w)</span> <span class="code-token">-</span> <span class="code-token">y)</span> <span class="code-token">*</span> <span class="code-token">a</span> <span class="code-token">*</span> <span class="code-token">v</span></span>
+<span class="code-line"><span class="code-token">w</span> <span class="code-token">-=</span> <span class="code-token">lr</span> <span class="code-token">*</span> <span class="code-token">grad_w</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;gradient=</span><span class="hljs-string"><span class="hljs-subst">{grad_w:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.2</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;w=</span><span class="hljs-string"><span class="hljs-subst">{w:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.2</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">,</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">frozen_a=</span><span class="hljs-string"><span class="hljs-subst">{a:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.2</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;loss=</span><span class="hljs-string"><span class="hljs-subst">{before:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">-&gt;</span><span class="hljs-string"><span class="hljs-subst">{loss(w):</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">a</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">3.0</span></span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">loss(w)</span> <span class="code-token">&lt;</span> <span class="code-token">before</span></span>
+</code></pre></div>
+<p>预期输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">gradient=-36.00</span></span>
+<span class="code-line"><span class="code-token">w=1.36,</span> <span class="code-token">frozen_a=3.00</span></span>
+<span class="code-line"><span class="code-token">loss=18.0000-&gt;7.3728</span></span>
+</code></pre></div>
+<h2 id="s-f420e41963">五、固定版本权重与训练命令<a class="anchor" href="#s-f420e41963" aria-label="本节链接">#</a></h2>
+<p>本课程引用的源码固定为 <code>041d528e037a8a373c3c8aa7278a3ba3bd26b6dc</code>。命令适用于该版本，建议在独立 Python 环境、NVIDIA CUDA GPU 条件下进行实际实验。下面只给出操作方法，本教材没有下载大模型权重或运行完整训练。</p>
+<h3 id="s-5485961c13">1. 准备项目和资源<a class="anchor" href="#s-5485961c13" aria-label="本节链接">#</a></h3>
+<p>从仓库根目录执行：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">git</span> <span class="code-token"><span class="hljs-built_in">clone</span></span> <span class="code-token">https://github.com/jingyaogong/minimind-v</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">minimind-v</span></span>
+<span class="code-line"><span class="code-token">git</span> <span class="code-token">checkout</span> <span class="code-token">041d528e037a8a373c3c8aa7278a3ba3bd26b6dc</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">-m</span> <span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token">-r</span> <span class="code-token">requirements.txt</span></span>
+</code></pre></div>
+<p><code>requirements.txt</code> 中的 torch/torchvision 版本已经被注释，需根据 GPU 驱动与操作系统，在训练环境中单独安装相匹配的 PyTorch CUDA 构建，并确认 <code>torch.cuda.is_available()</code>。下载资源使用 ModelScope CLI；若命令不存在，先安装官方 <code>modelscope</code> 包。确保模型版本匹配，按 README 的资源目录准备：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--model</span> <span class="code-token">gongjy/siglip2-base-p32-256-ve</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--local_dir</span> <span class="code-token">./model/siglip2-base-p32-256-ve</span></span>
+<span class="code-line"><span class="code-token">modelscope</span> <span class="code-token">download</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--model</span> <span class="code-token">gongjy/minimind-3v-pytorch</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">llm_768.pth</span> <span class="code-token">--local_dir</span> <span class="code-token">./out</span></span>
+</code></pre></div>
+<p>从官方数据仓库 <a href="https://huggingface.co/datasets/jingyaogong/minimind-v_dataset">minimind-v_dataset</a> 下载 <code>sft_i2t.parquet</code>，若需要预对齐阶段，再下载 <code>pretrain_i2t.parquet</code>，保存到 <code>dataset/</code>。检查磁盘空间、图片能解码、标签有效。模型与数据发布版本也应记录，源码 commit 并不固定远程模型仓库未来的内容。</p>
+<p>实际目录如下：</p>
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">minimind-v/</span></span>
+<span class="code-line">  <span class="code-token">model/</span></span>
+<span class="code-line">    <span class="code-token">siglip2-base-p32-256-ve/</span></span>
+<span class="code-line">    <span class="code-token">tokenizer.json</span></span>
+<span class="code-line">    <span class="code-token">...</span></span>
+<span class="code-line">  <span class="code-token">out/</span></span>
+<span class="code-line">    <span class="code-token">llm_768.pth</span></span>
+<span class="code-line">  <span class="code-token">dataset/</span></span>
+<span class="code-line">    <span class="code-token">sft_i2t.parquet</span></span>
+<span class="code-line">  <span class="code-token">trainer/</span></span>
+<span class="code-line">    <span class="code-token">train_sft_vlm.py</span></span>
+<span class="code-line">    <span class="code-token">train_pretrain_vlm.py</span></span>
+</code></pre></div>
+<h3 id="s-af7428a7e6">2. 推荐：直接监督微调<a class="anchor" href="#s-af7428a7e6" aria-label="本节链接">#</a></h3>
+<p>训练脚本的相对路径以 <strong>trainer 目录为工作目录</strong>。在项目根目录运行如下命令：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">trainer</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">train_sft_vlm.py</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--epochs</span> <span class="code-token">2</span> <span class="code-token">--from_weight</span> <span class="code-token">llm</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--freeze_llm</span> <span class="code-token">1</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--hidden_size</span> <span class="code-token">768</span> <span class="code-token">--num_hidden_layers</span> <span class="code-token">8</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--use_moe</span> <span class="code-token">0</span> <span class="code-token">--max_seq_len</span> <span class="code-token">768</span></span>
+</code></pre></div>
+<p>注意 <code>train_sft_vlm.py</code> 当前 argparse 的默认 <code>from_weight</code> 其实是 <code>pretrain_vlm</code>，因此直接 SFT 必须显式指定 <code>--from_weight llm</code>。这避免脚本尝试读取不存在的 <code>pretrain_vlm_768.pth</code>。</p>
+<h3 id="s-bda3e1495c">3. 可选：先做视觉对齐<a class="anchor" href="#s-bda3e1495c" aria-label="本节链接">#</a></h3>
+<p>若已准备 pretrain 数据且想观察独立的投影层训练，仍在 trainer 目录中执行：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">train_pretrain_vlm.py</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--epochs</span> <span class="code-token">2</span> <span class="code-token">--from_weight</span> <span class="code-token">llm</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--freeze_llm</span> <span class="code-token">2</span> <span class="code-token">--max_seq_len</span> <span class="code-token">450</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">train_sft_vlm.py</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--epochs</span> <span class="code-token">2</span> <span class="code-token">--from_weight</span> <span class="code-token">pretrain_vlm</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--freeze_llm</span> <span class="code-token">1</span> <span class="code-token">--max_seq_len</span> <span class="code-token">768</span></span>
+</code></pre></div>
+<p>第一条默认保存 <code>../out/pretrain_vlm_768.pth</code>；第二条从它加载并训练，默认保存 <code>../out/sft_vlm_768.pth</code>。若使用 MoE，需配套架构、基础权重及 <code>--use_moe 1</code>，文件后缀变为 <code>_moe.pth</code>。</p>
+<p>以下是该提交实际 argparse 默认值，并非所有硬件上的最优值：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th align="right">Pretrain</th>
+<th align="right">SFT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>batch_size</td>
+<td align="right">16</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>learning_rate</td>
+<td align="right">4e-4</td>
+<td align="right">5e-6</td>
+</tr>
+<tr>
+<td>max_seq_len</td>
+<td align="right">450</td>
+<td align="right">768</td>
+</tr>
+<tr>
+<td>epochs</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>freeze_llm</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>README 更新日志提到 450，但当前 SFT 脚本实际默认是 768；实际启动参数或脚本源码优先。图像固定占 64 个序列位置，还要保留完整的对话及回答长度，不要为避免显存溢出盲目缩短长度。</p>
+<h2 id="s-f85ba78577">六、训练循环和实际初始化源码<a class="anchor" href="#s-f85ba78577" aria-label="本节链接">#</a></h2>
+<p><code>init_vlm_model</code> 先创建 VLM，再从 <code>../out/{from_weight}_{hidden_size}{moe_suffix}.pth</code> 加载权重，使用 <code>load_state_dict(..., strict=False)</code>。这允许纯语言权重中没有新 Projector 键；不是允许形状不同的权重随便加载。训练前应检查 missing/unexpected keys 是否符合预期，避免 Tokenizer 与架构版本不匹配。</p>
+<p>两个脚本的 <code>train_epoch</code> 基本相同：</p>
+<ol>
+<li>读取 input_ids、labels 与 pixel_values，转移到目标设备。</li>
+<li>更新学习率，使用混合精度前向计算 <code>res.loss + res.aux_loss</code>。</li>
+<li>除以累积步数，反向传播。</li>
+<li>到达累积边界时裁剪梯度，调用优化器、清空梯度。</li>
+<li>定期记录日志和保存权重。</li>
+</ol>
+<p>Pretrain 的优化器显式过滤 <code>requires_grad</code> 参数，SFT 则传入全部参数；被冻结且无梯度的参数仍不会被 AdamW 更新。可通过 <code>sum(p.numel() for p in model.parameters() if p.requires_grad)</code> 统计真正参与更新的参数。</p>
+<p>若显存紧张，可降低 <code>--batch_size</code>，适当增加 <code>--accumulation_steps</code>；一次完整累积的全局样本量约为 batch_size × 累积步数 × GPU 数。冻结只减少需要维护的参数梯度、优化器状态，不能消除编码器前向和用于到达 Projector 的反向计算。数据长度、模型激活及多卡通信都会影响显存和耗时。</p>
+<h2 id="s-bcdd5333a0">七、保存、续训和验收训练过程<a class="anchor" href="#s-bcdd5333a0" aria-label="本节链接">#</a></h2>
+<p>模型保存分两种用途：</p>
+<ul>
+<li><code>out/sft_vlm_768.pth</code>：半精度 CPU 权重，包含语言模型与 Projector，排除 <code>vision_encoder.*</code>；用于推理或下一阶段初始化。</li>
+<li><code>checkpoints/sft_vlm_768_resume.pth</code>：包含完整 model state_dict、优化器、epoch、step、GPU 数及 scaler 状态，用于训练续跑。</li>
+</ul>
+<p>工具函数还会在 checkpoints 目录通过临时文件再替换的方式保存精简权重和续训状态；训练循环直接写 out 文件的操作本身并未采取同样的原子替换，不能把所有保存都说成断电安全。</p>
+<p>断点继续时使用原训练配置，并添加 <code>--from_resume 1</code>；<code>--epochs</code> 表示目标总轮数，不是额外轮数。恢复代码根据保存的 batch step 跳过已完成的部分。更换 GPU 数会按作者实现折算 step，但不保证不同硬件、随机状态下逐位一致。</p>
+<p>训练验收不只看 loss：</p>
+<ul>
+<li>参数检查：冻结与解冻名字符合策略；Projector 有非零有效梯度，冻结模块没有被更新。</li>
+<li>数据检查：标签及图片匹配，loss 有限，不是靠 PAD 或错误标签下降。</li>
+<li>视觉检查：同一问题换成不同物体、颜色、方向的图片，答案应随内容改变。</li>
+<li>语言检查：短文本能力、指令遵循和图文验证集能力不应明显退化。</li>
+</ul>
+<p>可先使用人工制作的小数据集测试流程、检查显存，确认代码行为后再扩大规模。小数据集上的低损失只证明模型可能记住这些样本，不能证明泛化。</p>
+<h2 id="s-43199d9507">八、真实源码导航与知识检查<a class="anchor" href="#s-43199d9507" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/trainer_utils.py">模型初始化与冻结策略</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/train_pretrain_vlm.py">Pretrain 脚本</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/train_sft_vlm.py">SFT 脚本</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">视觉编码器与前向融合</a></li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/README.md">README 训练流程</a></li>
+</ul>
+<ol>
+<li>只训练 Projector，为什么仍然需要经过冻结 LLM 的反向计算？</li>
+<li>SFT 从语言权重直接训练，需要显式传哪个参数？</li>
+<li><code>freeze_llm=1</code> 时，8 层语言模型中哪些层会参与更新？</li>
+<li>训练输出的 pth 为什么不能独立完成视觉推理？</li>
+<li>loss 逐步下降，但交换图片后模型总输出相同颜色，应该如何解释？</li>
+</ol>
+<h3 id="s-525d4c4881">参考答案<a class="anchor" href="#s-525d4c4881" aria-label="本节链接">#</a></h3>
+<ol>
+<li>损失需沿 LLM 的计算图传到 Projector，冻结参数不更新不等于阻断梯度。</li>
+<li><code>--from_weight llm</code>；当前脚本默认值为 pretrain_vlm。</li>
+<li>Projector、语言模型第 0 层和第 7 层；视觉编码器及其余语言参数冻结。</li>
+<li>文件未包含视觉编码器，运行时需要对应的 SigLIP2 权重、处理器和匹配 Tokenizer。</li>
+<li>可能利用语言先验而没有可靠地使用图片；应检查图文对应和占位融合，并测未见图片与反事实负例。</li>
+</ol>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><small>← 上一课 · 68</small>视觉语言训练数据：图文样本、标签与损失</a></div><div style="text-align:right"><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><small>下一课 · 70 →</small>MiniMind-V 实战：图文推理、评估与部署</a></div></nav>
+  </main>
+</div>
+</body>
+</html>

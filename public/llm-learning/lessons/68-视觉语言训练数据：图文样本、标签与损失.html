@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=794">
+  <title>视觉语言训练数据：图文样本、标签与损失 · 大模型学习</title>
+  <meta name="description" content="视觉多模态第68课：视觉语言训练数据：图文样本、标签与损失">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/reading.css">
+  <script defer src="../assets/js/reader.js"></script>
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<header class="mast"><div class="bar">
+  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
+  <span class="context">视觉多模态　/　第 68 课</span>
+  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
+</div></header>
+<div class="layout">
+  <aside class="side"><details open><summary>本课目录</summary>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-67d40a6274"><span class="num">01</span><span>一、图文样本怎样组织？</span></a><a class="" href="#s-147c5d5beb"><span class="num">02</span><span>二、一条记录怎样变成模型输入？</span></a><a class="" href="#s-b2c35c2ea5"><span class="num">03</span><span>三、监督标签：为什么只有答案计算损失？</span></a><a class="" href="#s-0902841a62"><span class="num">04</span><span>四、下一词元标签为什么要向左对齐？</span></a><a class="" href="#s-f226a205da"><span class="num">05</span><span>五、只对有效目标求交叉熵</span></a><a class="" href="#s-8482734142"><span class="num">06</span><span>六、独立实验：模拟角色标签和 shift</span></a><a class="" href="#s-916957c992"><span class="num">07</span><span>七、数据清洗和训练前验收</span></a><a class="" href="#s-74d18be7ed"><span class="num">08</span><span>八、真实源码导航</span></a><a class="" href="#s-2a381f419d"><span class="num">09</span><span>九、知识检查</span></a><a class="sub" href="#s-525d4c4881"><span>参考答案</span></a></nav>
+    <div class="stage-list"><div class="label">视觉多模态 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="num">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="num">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="num">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="num">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a class="active" aria-current="page" href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="num">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="num">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="num">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></nav></div>
+  </details></aside>
+  <main class="content">
+    <div class="lessonhead"><div class="serial"><span class="big">68</span><span>/ 视觉多模态</span></div>
+      <h1>视觉语言训练数据：图文样本、标签与损失</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 68 / 86 课</span><span>原理、公式与实现</span></div>
+    </div>
+    <article class="lesson" data-lesson="68">
+<section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
+<p>给模型一张黄色轿车的照片，并问车辆是什么颜色，训练时正确答案是“黄色”。图片究竟怎样进入模型，哪些文字会参与计算损失？这一课沿着一条图文样本追踪到交叉熵，分清图像占位符、注意力遮挡和监督标签三个容易混淆的概念。</p>
+</section>
+<h2 id="s-67d40a6274">一、图文样本怎样组织？<a class="anchor" href="#s-67d40a6274" aria-label="本节链接">#</a></h2>
+<p>纯文本 SFT 只需保存对话，视觉语言模型还要保存与对话对应的图像。MiniMind-V 使用 Parquet 列式存储格式，把文字与图片数据存入同一条记录。当前版本的两列是：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>conversations</td>
+<td>对话列表，可为 JSON 字符串</td>
+</tr>
+<tr>
+<td>image_bytes</td>
+<td>图片的二进制数据，亦支持列表</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如一张黄色汽车的样本可以表示成下面的教学记录（图片数据用文字说明，未实际保存 JPEG）：</p>
+<div class="code-box"><div class="code-label"><span>json</span></div><pre><code class="language-json"><span class="code-line"><span class="code-token">{</span></span>
+<span class="code-line">  <span class="code-token">&quot;conversations&quot;:</span> <span class="code-token">[</span></span>
+<span class="code-line">    <span class="code-token">{</span></span>
+<span class="code-line">      <span class="code-token">&quot;role&quot;:</span> <span class="code-token">&quot;user&quot;,</span></span>
+<span class="code-line">      <span class="code-token">&quot;content&quot;:</span> <span class="code-token">&quot;&lt;image&gt;\n车辆是什么颜色？&quot;</span></span>
+<span class="code-line">    <span class="code-token">},</span></span>
+<span class="code-line">    <span class="code-token">{</span></span>
+<span class="code-line">      <span class="code-token">&quot;role&quot;:</span> <span class="code-token">&quot;assistant&quot;,</span></span>
+<span class="code-line">      <span class="code-token">&quot;content&quot;:</span> <span class="code-token">&quot;黄色。&quot;</span></span>
+<span class="code-line">    <span class="code-token">}</span></span>
+<span class="code-line">  <span class="code-token">],</span></span>
+<span class="code-line">  <span class="code-token">&quot;image_bytes&quot;:</span> <span class="code-token">&quot;&lt;实际</span> <span class="code-token">JPEG</span> <span class="code-token">二进制数据&gt;&quot;</span></span>
+<span class="code-line"><span class="code-token">}</span></span>
+</code></pre></div>
+<p>真实 Parquet 的 <code>image_bytes</code> 要是 bytes 或 bytes 列表，而不是上面的字符串。<code>&lt;image&gt;</code> 是对话中的逻辑标记，图片本身不在字符串里。</p>
+<p>训练数据可以是两种典型任务：</p>
+<ul>
+<li><strong>Caption（图像描述）</strong>：描述图片中的主要物体与场景，建立视觉内容和语言的对应关系。</li>
+<li><strong>Instruction / VQA（视觉问答）</strong>：按语言指令观察指定物体、回答属性、位置等问题，让模型学会针对问题生成答案。</li>
+</ul>
+<p>官方固定源码版本 README 说明，当前训练资料来自 ALLaVA-4V 系列中英图文数据，Pretrain 文件包含约 127 万条 caption；SFT 文件约 290 万条，已合并约 127 万条 caption、140 万条图像 instruct 对话及 23 万条纯文本对话。纯文本样本以 8×8 黑图填充图像列（不是让模型将黑图当作答案），通常无图像占位，因此不会替换视觉向量。数量是作者描述，不能据此断定每条都正确，也不能把两个文件简单相加当作独立数据数。</p>
+<h2 id="s-147c5d5beb">二、一条记录怎样变成模型输入？<a class="anchor" href="#s-147c5d5beb" aria-label="本节链接">#</a></h2>
+<p><code>dataset/lm_dataset.py</code> 中的 <code>VLMDataset.__getitem__</code> 完成以下工作。</p>
+<ol>
+<li>读取 <code>conversations</code>，必要时执行 <code>json.loads</code>；对话预处理可能添加 system 消息。</li>
+<li>对非 system 消息里的 <code>&lt;image&gt;</code> 替换为连续 64 个 <code>&lt;|image_pad|&gt;</code>，再应用 Tokenizer 的聊天模板。</li>
+<li>将文本编码成 <code>input_ids</code>，按最大长度截断，右侧补齐 pad；构造同长度的 <code>labels</code>。</li>
+<li>从二进制数据打开图像，经 SigLIP2 的处理器转为张量字典；返回 <code>input_ids, labels, image_data</code>。</li>
+</ol>
+<figure><img src="../assets/images/new-68-data-labels.svg" alt="图文训练样本到输入、监督标签和视觉张量的双路径" /><figcaption><span class="figure-no">图 68-01</span>图文训练样本到输入、监督标签和视觉张量的双路径</figcaption></figure>
+<p>视觉数据与语言序列分开进入模型：文本序列提供图像的占位位置，视觉编码器根据像素产生特征，Projector 将特征转到语言模型的宽度。上一课中的融合模块找到连续占位符，将对应图像的视觉向量替换到 embedding 序列。这些位置仍然占用注意力和上下文预算。</p>
+<p><strong>占位符不是生成目标。</strong> 在正常图文问答中，图像标记出现在用户消息中，属于回答时可利用的上下文。训练不需要模型输出 64 个图像占位符，更不是让模型通过交叉熵重建图片。</p>
+<h2 id="s-b2c35c2ea5">三、监督标签：为什么只有答案计算损失？<a class="anchor" href="#s-b2c35c2ea5" aria-label="本节链接">#</a></h2>
+<p>聊天模板不只包含问题和答案，还包含角色、消息开始和结束等特殊词元。下面用 2 个图像占位符模拟真正的 64 个，问题、答案均简化为单个词元（实际 Tokenizer 的切分由词表决定）。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th align="right">位置</th>
+<th>输入词元</th>
+<th>标签</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">0</td>
+<td>用户开始</td>
+<td>-100</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>图像占位</td>
+<td>-100</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>图像占位</td>
+<td>-100</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>颜色？</td>
+<td>-100</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>助手开始</td>
+<td>-100</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>黄色</td>
+<td>黄色</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>结束</td>
+<td>结束</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>PAD</td>
+<td>-100</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>VLMDataset.generate_labels</code> 并不是单纯“忽略图片”，它从全为 <code>-100</code> 的列表开始，扫描助手消息起始序列 <code>bos_id</code>（由 <code>bos_token + assistant + 换行</code> 编码），识别直到 <code>eos_id</code>（消息结束加换行）的区间，把这部分 ID 复制到标签列表。结束词元也可成为监督目标，模型需要学会什么时候停止回答。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>遮挡机制</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图像占位与替换</td>
+<td>哪些输入位置使用视觉向量</td>
+</tr>
+<tr>
+<td>因果注意力</td>
+<td>当前词元不能看到未来词元</td>
+</tr>
+<tr>
+<td><code>labels=-100</code></td>
+<td>哪些目标不计入交叉熵</td>
+</tr>
+</tbody>
+</table></div>
+<p>标签忽略不等于屏蔽注意力。例如词元“颜色？”没有直接监督损失，回答时它仍是必须读取的上下文。模型的前向传播依旧可以使用问题、图像和先前词元。</p>
+<aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
+<p>本版本的训练循环没有向 model 传入 attention_mask，标签忽略主要由 <code>ignore_index=-100</code> 完成，不能把它称为 pad attention mask。右侧补齐主要依靠因果顺序避免未来 padding 影响较早答案。若助手结束标记因坏数据缺失，扫描可能把后续 PAD 当作答案目标；正确性需检查截断和消息边界，而不是假设 generate_labels 能自动修复。</p>
+</aside>
+<h2 id="s-0902841a62">四、下一词元标签为什么要向左对齐？<a class="anchor" href="#s-0902841a62" aria-label="本节链接">#</a></h2>
+<p>第 57 课讲过，自回归模型在位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 输出的是<strong>下一个词元</strong>的概率分布，而不是当前词元的预测。数据集返回的 labels 与 input_ids 等长；进入 <code>MiniMindVLM.forward</code> 后，代码才做 shift。</p>
+<ul>
+<li><code>shift_logits = logits[..., :-1, :]</code>：舍弃最后一个位置的预测，它在这条训练记录中没有下一词元。</li>
+<li><code>shift_labels = labels[..., 1:]</code>：舍弃第一项标签，剩余项与前面的预测位置一一对应。</li>
+</ul>
+<p>例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">T=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>，词表大小为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span></span></span></span>，logits 形状是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mn>8</mn><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,8,V]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mclose">]</span></span></span></span>，shift 后为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mn>7</mn><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,7,V]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mclose">]</span></span></span></span>；labels 是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,8]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">]</span></span></span></span>，shift 后是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,7]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">]</span></span></span></span>。上表中位置 4 的输出负责预测“黄色”，位置 5 输出负责预测“结束”。</p>
+<p>因此第 5 号输入词元虽然已经是“黄色”，模型在预测它时用的是第 4 号位置的输出，只能看见前面的用户问题、视觉特征及助手起始标记。没有偷看答案。第 5 号位置则可以使用真实的“黄色”来预测结束符，这种训练方式称为 Teacher Forcing。</p>
+<h2 id="s-f226a205da">五、只对有效目标求交叉熵<a class="anchor" href="#s-f226a205da" aria-label="本节链接">#</a></h2>
+<p>设经过 shift 后，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 条样本第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 个位置的目标 ID 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y_{b,t}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>，模型给出的词表分布为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{b,t}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>。当目标不是 -100 时，该位置才有效。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m_{b,t}=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 表示有效、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 表示忽略，交叉熵写为：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></munder><msub><mi>m</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mrow><mo fence="true">[</mo><mo>−</mo><mi>ln</mi><mo>⁡</mo><msub><mi>p</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo fence="true">]</mo></mrow></mrow><mrow><munder><mo>∑</mo><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></munder><msub><mi>m</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">L=\frac{\sum_{b,t}m_{b,t}\left[-\ln p_{b,t}(y_{b,t})\right]}
+{\sum_{b,t}m_{b,t}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.6976em;vertical-align:-1.1218em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5758em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.8258em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">[</span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose delimcenter" style="top:0em;">]</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1218em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>这里 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p_{b,t}(y_{b,t})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 是正确答案在所有候选词元中的概率，而不是图像分类置信度。求和仅对有效目标定义；被忽略的 -100 不是词表 ID，不应真的用于索引概率。</p>
+<p>例：模型对“黄色”和“结束”的正确概率分别为 0.7、0.8。有效目标为 2，损失为</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mn>0.7</mn><mo>−</mo><mi>ln</mi><mo>⁡</mo><mn>0.8</mn></mrow><mn>2</mn></mfrac><mo>≈</mo><mn>0.290</mn></mrow><annotation encoding="application/x-tex">L=\frac{-\ln0.7-\ln0.8}{2}\approx0.290</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.8</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.290</span></span></span></span></span>
+<p>不是除以全部 8 个原始位置。若整条记录没有有效目标，无法计算有意义的平均损失；一个全无有效词元的 batch 还可能产生 NaN。</p>
+<p>纯文本样本仍可能经过统一的视觉前向路径，但无图像标记则不会融合；源码还为 Projector 加入乘以 0 的参数和作为 DDP 的虚拟梯度路径。<code>F.cross_entropy(..., ignore_index=-100)</code> 默认做有效元素平均。要计算跨 batch 的验证损失，应按<strong>有效词元总数</strong>加权汇总，不直接平均长度或有效标签数不同的 batch loss。MoE 版训练还会加入辅助损失；比较下一个词元的交叉熵时应区分 <code>logits_loss</code> 和 <code>aux_loss</code>。</p>
+<h2 id="s-8482734142">六、独立实验：模拟角色标签和 shift<a class="anchor" href="#s-8482734142" aria-label="本节链接">#</a></h2>
+<p>下面的程序只用 Python 标准库，不需要模型、图像或真实 Tokenizer。标记采用人为简化的单词元。它复现监督位置和有效目标平均的数学逻辑，不冒充真实的 MiniMind-V 数据集代码。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">math</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">ids</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;U&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;IMG&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;IMG&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;颜色?&quot;</span>,</span></span>
+<span class="code-line">       <span class="code-token"><span class="hljs-string">&quot;A&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;黄色&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;EOS&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;PAD&quot;</span>]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">labels</span> <span class="code-token">=</span> <span class="code-token">[-<span class="hljs-number">100</span>]</span> <span class="code-token">*</span> <span class="code-token"><span class="hljs-built_in">len</span>(ids)</span></span>
+<span class="code-line"><span class="code-token">inside</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">False</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i,</span> <span class="code-token">token</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(ids):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">token</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;A&quot;</span>:</span></span>
+<span class="code-line">        <span class="code-token">inside</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">True</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">continue</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">inside:</span></span>
+<span class="code-line">        <span class="code-token">labels[i]</span> <span class="code-token">=</span> <span class="code-token">token</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">token</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;EOS&quot;</span>:</span></span>
+<span class="code-line">            <span class="code-token">inside</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-literal">False</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">valid</span> <span class="code-token">=</span> <span class="code-token">[(t,</span> <span class="code-token">target)</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">t,</span> <span class="code-token">target</span></span>
+<span class="code-line">         <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">enumerate</span>(labels[<span class="hljs-number">1</span>:])</span></span>
+<span class="code-line">         <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">target</span> <span class="code-token">!=</span> <span class="code-token">-<span class="hljs-number">100</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">valid</span> <span class="code-token">==</span> <span class="code-token">[(<span class="hljs-number">4</span>,</span> <span class="code-token"><span class="hljs-string">&quot;黄色&quot;</span>),</span> <span class="code-token">(<span class="hljs-number">5</span>,</span> <span class="code-token"><span class="hljs-string">&quot;EOS&quot;</span>)]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">prob</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;黄色&quot;</span>:</span> <span class="code-token"><span class="hljs-number">0.7</span>,</span> <span class="code-token"><span class="hljs-string">&quot;EOS&quot;</span>:</span> <span class="code-token"><span class="hljs-number">0.8</span>}</span></span>
+<span class="code-line"><span class="code-token">loss</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">sum</span>(-math.log(prob[y])</span></span>
+<span class="code-line">           <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">_,</span> <span class="code-token">y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">valid)</span> <span class="code-token">/</span> <span class="code-token"><span class="hljs-built_in">len</span>(valid)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;有效目标：&quot;</span>,</span> <span class="code-token">valid)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;loss=</span><span class="hljs-string"><span class="hljs-subst">{loss:</span></span><span class="hljs-string"><span class="hljs-subst"><span class="hljs-number">.4</span></span></span><span class="hljs-string"><span class="hljs-subst">f}</span></span><span class="hljs-string">&quot;</span>)</span></span>
+</code></pre></div>
+<p>预期输出：</p>
+<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">有效目标：</span> <span class="code-token">[(4,</span> <span class="code-token">&#x27;黄色&#x27;),</span> <span class="code-token">(5,</span> <span class="code-token">&#x27;EOS&#x27;)]</span></span>
+<span class="code-line"><span class="code-token">loss=0.2899</span></span>
+</code></pre></div>
+<p>可以将图像占位和问题增至几十个，保持两个答案概率不变，交叉熵平均仍不变；但实际模型中更长的上下文会改变运算量，预测概率也可能变化。实验将这些因素固定，只验证损失定义。</p>
+<h2 id="s-916957c992">七、数据清洗和训练前验收<a class="anchor" href="#s-916957c992" aria-label="本节链接">#</a></h2>
+<p>视觉模型特别容易学到错误的图文对应关系。一张汽车图片若配了“蓝色”的标注，交叉熵会奖励错误答案。不能因为训练损失下降就认为数据质量良好。</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>失败示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图像完整</td>
+<td>空 bytes、JPEG 损坏</td>
+</tr>
+<tr>
+<td>对应关系</td>
+<td>图片与答案来自不同记录</td>
+</tr>
+<tr>
+<td>占位数量</td>
+<td>2 张图却标记 1 次</td>
+</tr>
+<tr>
+<td>角色与边界</td>
+<td>assistant 缺失、EOS 不完整</td>
+</tr>
+<tr>
+<td>截断与目标</td>
+<td>序列截断后答案全部丢失</td>
+</tr>
+<tr>
+<td>训练验证切分</td>
+<td>同图近重复跨集合</td>
+</tr>
+</tbody>
+</table></div>
+<p>单图样本的 <code>image_data</code> 中通常有 <code>pixel_values</code>，处理后的图像形状为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>256</mn><mo separator="true">,</mo><mn>256</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,3,256,256]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">256</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">256</span><span class="mclose">]</span></span></span></span>；一个 batch 的字典张量通常为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>256</mn><mo separator="true">,</mo><mn>256</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,1,3,256,256]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">256</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">256</span><span class="mclose">]</span></span></span></span>。多图列表有自己的图片数轴。<code>vlm_collate_fn</code> 使用 <code>torch.stack</code> 合批，不会自动把不同图片数的样本补成同样长度；混合多图训练应统一或显式处理数量。</p>
+<p>验收真实记录时建议先打印少量完整样本，而不是直接启动 GPU：</p>
+<ol>
+<li>解码并显示原图，逐条阅读问题和答案。</li>
+<li>打印截断前后的 <code>input_ids</code>，统计完整连续图像标记数量，确认与图片张数一致。</li>
+<li>打印有效 labels，验证至少有一个有效目标、没有误监督 PAD、每个有效目标来自 assistant。</li>
+<li>留出来源隔离的验证集；对同一图片改问属性、换一张图保持同一提问，对比预期答案。</li>
+</ol>
+<p>若两张不同颜色的车都被模型回答为黄色，则模型可能依赖问题和训练语料中的高频答案，并没有充分使用视觉内容。</p>
+<h2 id="s-74d18be7ed">八、真实源码导航<a class="anchor" href="#s-74d18be7ed" aria-label="本节链接">#</a></h2>
+<p>本课以 MiniMind-V 仓库固定提交 <code>041d528e037a8a373c3c8aa7278a3ba3bd26b6dc</code> 为准。</p>
+<ul>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/dataset/lm_dataset.py">数据字段与 VLMDataset</a>：<code>create_chat_prompt</code>、<code>generate_labels</code>、<code>__getitem__</code>。</li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/model/model_vlm.py">视觉融合与 shift 损失</a>：<code>count_vision_proj</code>、<code>forward</code>。</li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/trainer/trainer_utils.py">合批与训练辅助函数</a>。</li>
+<li><a href="https://github.com/jingyaogong/minimind-v/blob/041d528e037a8a373c3c8aa7278a3ba3bd26b6dc/README.md">项目 README 数据说明</a>。</li>
+</ul>
+<h2 id="s-2a381f419d">九、知识检查<a class="anchor" href="#s-2a381f419d" aria-label="本节链接">#</a></h2>
+<ol>
+<li>图像占位位置 label 为 -100，模型是否仍能读取视觉特征？</li>
+<li>为什么第 4 号预测输出对应第 5 号答案？</li>
+<li>10 个有效目标、总损失 5，另外 54 个位置是被忽略的图像或用户词元，平均损失是多少？</li>
+<li>能否把训练中出现过的同一图片的不同问题直接分到验证集？</li>
+<li>一个样本有两张图却只留一个占位段，如何处理？</li>
+</ol>
+<h3 id="s-525d4c4881">参考答案<a class="anchor" href="#s-525d4c4881" aria-label="本节链接">#</a></h3>
+<ol>
+<li>能。忽略标签只不对该目标计算交叉熵，不等于删除输入或屏蔽注意力。</li>
+<li>下一词元预测的 shift 使前一个位置预测后一个词元；它不能读取未来答案。</li>
+<li>5/10=0.5，只按有效目标数平均。</li>
+<li>不建议。这可能造成图片内容泄漏，尤其是测量未见图片的泛化时，应按图片/来源分组切分。</li>
+<li>训练前拒绝、修复或重建对应关系，让各图像都有完整占位段，且顺序一致。</li>
+</ol>
+</article>
+    <nav class="pager" aria-label="上一课和下一课"><div><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><small>← 上一课 · 67</small>图文融合：图像占位符、Attention Mask 与前向传播</a></div><div style="text-align:right"><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><small>下一课 · 69 →</small>MiniMind-V 训练：视觉对齐与监督微调</a></div></nav>
+  </main>
+</div>
+</body>
+</html>
