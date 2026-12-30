@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-f3fe5435df"><span class="num">02</span><span>温度如何改变候选词元的概率？</span></a><a class="" href="#s-86d5c13889"><span class="num">03</span><span>Top-K 与 Top-P 的区别</span></a><a class="" href="#s-888cf23467"><span class="num">04</span><span>MiniMind 中采样规则的执行顺序</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">05</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">06</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-f3fe5435df"><span class="num">01</span><span>温度如何改变候选词元的概率？</span></a><a class="" href="#s-86d5c13889"><span class="num">02</span><span>Top-K 与 Top-P 的区别</span></a><a class="" href="#s-888cf23467"><span class="num">03</span><span>MiniMind 中采样规则的执行顺序</span></a><a class="" href="#s-0ef0ec319a"><span class="num">04</span><span>重复惩罚不是把所有出现过的分数都除以一个数</span></a><a class="" href="#s-0d20d81128"><span class="num">05</span><span>在 MiniMind 原生 generate 中观察真实分布</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">06</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">07</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">推理与部署 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">57</span><span>自回归生成：逐 Token 预测</span></a><a href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="num">58</span><span>KV Cache：缓存机制与推理加速</span></a><a class="active" aria-current="page" href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="num">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="num">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="num">61</span><span>Ollama 与本地模型推理</span></a><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="num">62</span><span>vLLM 与高性能推理</span></a><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="num">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -29,8 +29,6 @@
     <article class="lesson" data-lesson="59"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>同一个模型、同一句输入，为什么有时生成完全相同的回答，有时却有不同续写？这是因为模型给出候选分数（logits）后，还要决定保留哪些候选词元，以及按什么概率从中选取。温度会改变候选之间的概率比例，Top-K 和 Top-P 会限制候选范围。把分数固定下来，就能分别观察三种设置的影响。</p>
 </section>
-<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>用可以重复的概率实验了解温度、Top-K 和 Top-P 怎样改变采样结果。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -67,7 +65,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>缩放分数，再根据已出现的编号应用重复惩罚。</li>
 <li>执行 Top-K，再用过滤后的概率执行 Top-P。</li>
 <li>被过滤的候选分数改为负无穷。softmax 取指数时它们变成零，因此不再可能被抽到。</li>
-<li>最后 <code>torch.multinomial</code> 从重新归一化的分布抽一个编号。</li>
+<li>最后 <code>torch.multinomial</code> 从重新归一化的分布抽一个编号。关闭采样（do_sample=False）时，直接选择处理重复惩罚后的最大分数，不应用温度、Top-K 和 Top-P。</li>
 </ol>
 <p>设重复惩罚为 1，温度为 1，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0.82</mn></mrow><annotation encoding="application/x-tex">P=0.82</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.82</span></span></span></span>。Top-K 去掉 D 后 A、B 合计为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mi mathvariant="normal">/</mi><mn>0.95</mn><mo>≈</mo><mn>0.8421</mn></mrow><annotation encoding="application/x-tex">0.8/0.95\approx0.8421</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8/0.95</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.8421</span></span></span></span>，已经跨过阈值。若跳过 Top-K，A、B 的合计只有 0.8，C 会被留下。两个开关有先后关系。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">math</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">exp,</span> <span class="code-token">log,</span> <span class="code-token">isfinite,</span> <span class="code-token">isclose</span></span>
@@ -97,8 +95,150 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(d,</span> <span class="code-token">rng.choices(<span class="hljs-built_in">list</span>(d),</span> <span class="code-token"><span class="hljs-built_in">list</span>(d.values()),</span> <span class="code-token">k=<span class="hljs-number">8</span>))</span></span>
 </code></pre></div>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
-<p>本例采用严格大于的判定。该版本先标记累计概率超过阈值的候选，再将掩码向后移动一位，把刚刚让累计概率超过阈值的候选也留下。若前两项的累计值恰好等于阈值，第三项也可能被保留。浮点舍入也会影响边界。Top-K 用第 K 大的值作门槛，分数并列时保留数可能超过 K。</p>
+<p>本例采用严格大于的判定。该版本先标记累计概率超过阈值的候选，再将掩码向后移动一位，把刚刚让累计概率超过阈值的候选也留下。若前两项的累计值恰好等于阈值，第三项也可能被保留。浮点舍入也会影响边界。Top-K 用第 K 大的值作门槛，分数并列时保留数可能超过 K。该版本传入的 K 不应超过词表大小（否则 torch.topk 报错），K=0 不执行 Top-K。</p>
 </aside>
+<h2 id="s-0ef0ec319a">重复惩罚不是把所有出现过的分数都除以一个数<a class="anchor" href="#s-0ef0ec319a" aria-label="本节链接">#</a></h2>
+<p>MiniMind 将已出现的 Token ID 去重后逐个调整分数。对于惩罚系数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r&gt;1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>z</mi><mi>i</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>z</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><mi>r</mi><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>z</mi><mi>i</mi></msub><mi>r</mi><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>≤</mo><mn>0.</mn></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">z&#x27;_i=\begin{cases}
+z_i/r,&amp;z_i&gt;0,\\
+z_i r,&amp;z_i\leq0.
+\end{cases}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0489em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-2.453em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3em;vertical-align:-1.25em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size4">{</span></span><span class="mord"><span class="mtable"><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span style="top:-3.69em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mpunct">,</span></span></span><span style="top:-2.25em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mpunct">,</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.19em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:1em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span style="top:-3.69em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0</span><span class="mpunct">,</span></span></span><span style="top:-2.25em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.19em;"><span></span></span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>比如正分数 2 除以 2 得到 1，负分数 −2 乘以 2 得到 −4，两者都降低。若负分数也除以 2 反而变成 −1，提高了被重复选中的概率。该规则不是按出现次数重复相乘；已经出现一次和多次在此处都只处理一次。提示词中的编号也算已出现。过大的惩罚可能阻碍模型复述正确人名、写重复的代码结构，不能当作防止幻觉的手段。</p>
+<h2 id="s-0d20d81128">在 MiniMind 原生 generate 中观察真实分布<a class="anchor" href="#s-0d20d81128" aria-label="本节链接">#</a></h2>
+<p>仍用第 39 课的小模型和提示「清晨，河边」。通过测试钩子记录原生 <code>torch.multinomial</code> 接收到的概率，不改变模型、权重或采样过程。对同一个首轮分数分别调整温度、K、P，并自行按源码计算期望概率，逐项比较。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">unittest.mock</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">patch</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">transformers</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">AutoTokenizer</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindConfig,</span> <span class="code-token">MiniMindForCausalLM</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">tok</span> <span class="code-token">=</span> <span class="code-token">AutoTokenizer.from_pretrained(<span class="hljs-string">&quot;model&quot;</span>,</span> <span class="code-token">local_files_only=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line"><span class="code-token">cfg</span> <span class="code-token">=</span> <span class="code-token">MiniMindConfig(hidden_size=<span class="hljs-number">128</span>,</span> <span class="code-token">num_hidden_layers=<span class="hljs-number">2</span>)</span></span>
+<span class="code-line"><span class="code-token">m</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(cfg).<span class="hljs-built_in">eval</span>()</span></span>
+<span class="code-line"><span class="code-token">m.load_state_dict(torch.load(<span class="hljs-string">&quot;out/weather_lab_128.pth&quot;</span>,</span></span>
+<span class="code-line">                  <span class="code-token">map_location=<span class="hljs-string">&quot;cpu&quot;</span>,</span> <span class="code-token">weights_only=<span class="hljs-literal">True</span>))</span></span>
+<span class="code-line"><span class="code-token">x</span> <span class="code-token">=</span> <span class="code-token">torch.tensor([[tok.bos_token_id]</span> <span class="code-token">+</span></span>
+<span class="code-line">                  <span class="code-token">tok.encode(<span class="hljs-string">&quot;清晨，河边&quot;</span>,</span> <span class="code-token">add_special_tokens=<span class="hljs-literal">False</span>)])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">torch.inference_mode():</span></span>
+<span class="code-line">    <span class="code-token">z</span> <span class="code-token">=</span> <span class="code-token">m(x).logits[<span class="hljs-number">0</span>,-<span class="hljs-number">1</span>].clone()</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">expected</span>(<span class="hljs-params">temp,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">k,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">p,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">penalty</span>):</span></span>
+<span class="code-line">    <span class="code-token">scores</span> <span class="code-token">=</span> <span class="code-token">z.clone()</span> <span class="code-token">/</span> <span class="code-token">temp</span></span>
+<span class="code-line">    <span class="code-token">seen</span> <span class="code-token">=</span> <span class="code-token">x.unique()</span></span>
+<span class="code-line">    <span class="code-token">old</span> <span class="code-token">=</span> <span class="code-token">scores[seen]</span></span>
+<span class="code-line">    <span class="code-token">scores[seen]</span> <span class="code-token">=</span> <span class="code-token">torch.where(old</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token">old</span> <span class="code-token">/</span> <span class="code-token">penalty,</span></span>
+<span class="code-line">                               <span class="code-token">old</span> <span class="code-token">*</span> <span class="code-token">penalty)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">k:</span></span>
+<span class="code-line">        <span class="code-token">scores[scores</span> <span class="code-token">&lt;</span> <span class="code-token">scores.topk(k).values[-<span class="hljs-number">1</span>]]</span> <span class="code-token">=</span> <span class="code-token">-torch.inf</span></span>
+<span class="code-line">    <span class="code-token">vals,</span> <span class="code-token">order</span> <span class="code-token">=</span> <span class="code-token">scores.sort(descending=<span class="hljs-literal">True</span>)</span></span>
+<span class="code-line">    <span class="code-token">probs</span> <span class="code-token">=</span> <span class="code-token">vals.softmax(<span class="hljs-number">0</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">p</span> <span class="code-token">&lt;</span> <span class="code-token"><span class="hljs-number">1</span>:</span></span>
+<span class="code-line">        <span class="code-token">over</span> <span class="code-token">=</span> <span class="code-token">probs.cumsum(<span class="hljs-number">0</span>)</span> <span class="code-token">&gt;</span> <span class="code-token">p</span></span>
+<span class="code-line">        <span class="code-token">drop</span> <span class="code-token">=</span> <span class="code-token">torch.cat([over.new_zeros(<span class="hljs-number">1</span>),</span> <span class="code-token">over[:-<span class="hljs-number">1</span>]])</span></span>
+<span class="code-line">        <span class="code-token">scores[order[drop]]</span> <span class="code-token">=</span> <span class="code-token">-torch.inf</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">scores.softmax(<span class="hljs-number">0</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">original</span> <span class="code-token">=</span> <span class="code-token">torch.multinomial</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">temp,k,p,r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">[(<span class="hljs-number">1</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>),(<span class="hljs-number">.5</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>),(<span class="hljs-number">2</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>),</span></span>
+<span class="code-line">                   <span class="code-token">(<span class="hljs-number">1</span>,<span class="hljs-number">50</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>),(<span class="hljs-number">1</span>,<span class="hljs-number">50</span>,<span class="hljs-number">.85</span>,<span class="hljs-number">1</span>),(<span class="hljs-number">1</span>,<span class="hljs-number">50</span>,<span class="hljs-number">.85</span>,<span class="hljs-number">1.5</span>)]:</span></span>
+<span class="code-line">    <span class="code-token">observed</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">observe</span>(<span class="hljs-params">probs,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">*args,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">**kwargs</span>):</span></span>
+<span class="code-line">        <span class="code-token">observed.append(probs[<span class="hljs-number">0</span>].clone())</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">original(probs,</span> <span class="code-token">*args,</span> <span class="code-token">**kwargs)</span></span>
+<span class="code-line">    <span class="code-token">torch.manual_seed(<span class="hljs-number">7</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">patch(<span class="hljs-string">&quot;torch.multinomial&quot;</span>,</span> <span class="code-token">side_effect=observe):</span></span>
+<span class="code-line">        <span class="code-token">result</span> <span class="code-token">=</span> <span class="code-token">m.generate(x,</span> <span class="code-token">max_new_tokens=<span class="hljs-number">1</span>,</span> <span class="code-token">do_sample=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">                            <span class="code-token">temperature=temp,</span> <span class="code-token">top_k=k,</span> <span class="code-token">top_p=p,</span></span>
+<span class="code-line">                            <span class="code-token">repetition_penalty=r)</span></span>
+<span class="code-line">    <span class="code-token">actual</span> <span class="code-token">=</span> <span class="code-token">observed[<span class="hljs-number">0</span>]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.allclose(actual,</span> <span class="code-token">expected(temp,k,p,r),</span> <span class="code-token">atol=<span class="hljs-number">1e-7</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(temp,k,p,r,</span> <span class="code-token"><span class="hljs-built_in">int</span>((actual&gt;<span class="hljs-number">0</span>).<span class="hljs-built_in">sum</span>()),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-built_in">round</span>(actual.<span class="hljs-built_in">max</span>().item(),<span class="hljs-number">5</span>),</span> <span class="code-token">result[<span class="hljs-number">0</span>,-<span class="hljs-number">1</span>].item())</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">正温度不改变贪心结果；同一种子同一设置可复现</span></span></span>
+<span class="code-line"><span class="code-token">greedy</span> <span class="code-token">=</span> <span class="code-token">m.generate(x,do_sample=<span class="hljs-literal">False</span>,max_new_tokens=<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"><span class="code-token">test</span> <span class="code-token">=</span> <span class="code-token">m.generate(x,do_sample=<span class="hljs-literal">False</span>,temperature=<span class="hljs-number">0</span>,</span></span>
+<span class="code-line">                  <span class="code-token">top_k=<span class="hljs-number">1</span>,top_p=<span class="hljs-number">.01</span>,max_new_tokens=<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">torch.equal(greedy,test)</span></span>
+<span class="code-line"><span class="code-token">samples</span> <span class="code-token">=</span> <span class="code-token">[]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">seed</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">7</span>,<span class="hljs-number">8</span>,<span class="hljs-number">9</span>,<span class="hljs-number">7</span>):</span></span>
+<span class="code-line">    <span class="code-token">torch.manual_seed(seed)</span></span>
+<span class="code-line">    <span class="code-token">out</span> <span class="code-token">=</span> <span class="code-token">m.generate(x,do_sample=<span class="hljs-literal">True</span>,temperature=<span class="hljs-number">.7</span>,</span></span>
+<span class="code-line">                     <span class="code-token">top_k=<span class="hljs-number">20</span>,top_p=<span class="hljs-number">.9</span>,max_new_tokens=<span class="hljs-number">4</span>)</span></span>
+<span class="code-line">    <span class="code-token">samples.append(out[<span class="hljs-number">0</span>,x.shape[<span class="hljs-number">1</span>]:].tolist())</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">samples[<span class="hljs-number">0</span>]</span> <span class="code-token">==</span> <span class="code-token">samples[-<span class="hljs-number">1</span>]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;sample</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">ids&quot;</span>,samples)</span></span>
+</code></pre></div>
+<p>实际首轮结果如下；最后一列是固定随机种子 7 时抽出的编号，不一定是最高概率项。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="right">T</th>
+<th align="right">K</th>
+<th align="right">P</th>
+<th align="right">重复惩罚</th>
+<th align="right">非零候选</th>
+<th align="right">最大概率</th>
+<th align="right">抽中 ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">6400</td>
+<td align="right">0.00224</td>
+<td align="right">3626</td>
+</tr>
+<tr>
+<td align="right">0.5</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">6400</td>
+<td align="right">0.02620</td>
+<td align="right">2730</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">6400</td>
+<td align="right">0.00060</td>
+<td align="right">3626</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">50</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">50</td>
+<td align="right">0.05874</td>
+<td align="right">1363</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">50</td>
+<td align="right">0.85</td>
+<td align="right">1</td>
+<td align="right">36</td>
+<td align="right">0.06868</td>
+<td align="right">1363</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">50</td>
+<td align="right">0.85</td>
+<td align="right">1.5</td>
+<td align="right">36</td>
+<td align="right">0.07020</td>
+<td align="right">1363</td>
+</tr>
+</tbody>
+</table></div>
+<p>温度降低没有删除候选，却使最高概率上升；Top-K 削减到 50 项，Top-P 又保留其中 36 项。种子 7 的四步采样编号为 [1902,709,282,1234]，种子 8 为 [335,153,1234,1887]，重新使用种子 7 得到相同结果。这个复现结论限定在同一环境、模型和采样实现；并不保证跨硬件或软件版本完全一致。</p>
 <p><strong>怎样比较两组解码设置</strong>固定权重、提示、最大生成长度和停止规则。先用贪心生成一条参照，再只变温度，每个设置试多个种子。记录任务正确率、重复片段比例和生成长度。一次读起来流畅的回答无法说明整体更可靠。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
 <p>Temperature 调整概率分布的尖锐程度，Top-K 限定候选数，Top-P 根据累积概率截断候选集。采样改变输出多样性而不改变模型权重，参数顺序与随机性会影响最终文本。</p>

@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-a371396011"><span class="num">02</span><span>先量化一行权重</span></a><a class="" href="#s-3040754fab"><span class="num">03</span><span>权重误差怎样影响一个输出</span></a><a class="" href="#s-6300a3c68c"><span class="num">04</span><span>计算 3000 万参数模型的权重大小</span></a><a class="" href="#s-61d737c442"><span class="num">05</span><span>部署本地聊天 API</span></a><a class="" href="#s-47aa6c3414"><span class="num">06</span><span>量化前后的部署验收对照</span></a><a class="" href="#s-49faec3e36"><span class="num">07</span><span>补充实验与检查</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-a371396011"><span class="num">01</span><span>先量化一行权重</span></a><a class="" href="#s-3040754fab"><span class="num">02</span><span>权重误差怎样影响一个输出</span></a><a class="" href="#s-6300a3c68c"><span class="num">03</span><span>计算 3000 万参数模型的权重大小</span></a><a class="" href="#s-4828e38085"><span class="num">04</span><span>部署原精度 MiniMind 作为对照</span></a><a class="" href="#s-58f524b6fc"><span class="num">05</span><span>把同一份 SFT 权重转换、量化及注册</span></a><a class="" href="#s-3129f0c926"><span class="num">06</span><span>同一组请求的真实 API 验收</span></a><a class="" href="#s-0da0a4c9fc"><span class="num">07</span><span>最终验收：记录足以重现的证据</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">推理与部署 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">57</span><span>自回归生成：逐 Token 预测</span></a><a href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="num">58</span><span>KV Cache：缓存机制与推理加速</span></a><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="num">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="num">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="num">61</span><span>Ollama 与本地模型推理</span></a><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="num">62</span><span>vLLM 与高性能推理</span></a><a class="active" aria-current="page" href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="num">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -29,8 +29,6 @@
     <article class="lesson" data-lesson="63"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>前面已完成模型训练、微调、量化和推理。部署成服务时，怎样确保体积缩小后的模型仍通过原来的质量测试，且 API 实际加载的正是被评估过的那个版本？最终验收需要同时核对权重体积、误差和服务输出。</p>
 </section>
-<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>准备正确的模型权重、配置和分词器，部署推理服务，用可重复的实验检查部署效果。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -72,46 +70,197 @@
 | 只看 4 位编码 | 参数量 ÷ 2 字节 | 14.32 MiB |
 | 另加分组刻度 | 参数量 × 4.25 ÷ 8 字节 | 15.21 MiB |</p>
 <p>实际文件还可能保存零点、填充、词表和未量化层。权重、激活和 KV 缓存分别选择精度。如果长上下文导致 KV 缓存占用大部分显存，只缩小权重文件也可能无法同时容纳目标数量的请求。</p>
-<h2 id="s-61d737c442">部署本地聊天 API<a class="anchor" href="#s-61d737c442" aria-label="本节链接">#</a></h2>
-<p>固定提交的 <code>scripts/serve_openai_api.py</code> 提供 <code>/v1/chat/completions</code>。先读 <code>init_model</code>，它支持两条路径：</p>
-<ul>
-<li>原生路径用配置建模并严格加载检查点。</li>
-<li>另一条路径交给 Transformers 加载。</li>
-</ul>
-<p>脚本没有把上面自定义的四位整数列表还原成可运行模型的逻辑。先用已验证的原精度权重建立对照，再交给明确支持目标格式的后端验证量化版。</p>
-<p>准备本地实验时只使用可信的本地模型。项目脚本末尾的监听地址为 <code>0.0.0.0</code>，在自己的实验副本中改用 <code>127.0.0.1</code> 后再启动，端口沿用 8998。若从 <code>scripts</code> 目录按默认的原生权重规则加载 512 维八层模型，先确认 <code>../out/full_sft_512.pth</code> 与配置匹配。</p>
-<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">serve_openai_api.py</span> <span class="code-token">--load_from</span> <span class="code-token">../model</span> <span class="code-token">--hidden_size</span> <span class="code-token">512</span> <span class="code-token">\</span></span>
-<span class="code-line">  <span class="code-token">--num_hidden_layers</span> <span class="code-token">8</span> <span class="code-token">--weight</span> <span class="code-token">full_sft</span> <span class="code-token">--device</span> <span class="code-token">cpu</span></span>
+<h2 id="s-4828e38085">部署原精度 MiniMind 作为对照<a class="anchor" href="#s-4828e38085" aria-label="本节链接">#</a></h2>
+<p>固定提交的 <code>scripts/serve_openai_api.py</code> 实现 <code>/v1/chat/completions</code>。<code>init_model</code> 支持原生 MiniMind 权重和 Transformers 目录两种加载方式。这里用第46课真正训练好的 <code>library_sft_stronger_128.pth</code>。固定源码默认监听 0.0.0.0:8998，为不暴露本地测试服务，编写一个调用原版 app 的小入口，在 <code>scripts</code> 目录保存为 <code>serve_review_local.py</code>，不修改原始仓库实现。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">types</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">SimpleNamespace</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">uvicorn</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">serve_openai_api</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">api</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">api.device</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;cpu&quot;</span></span></span>
+<span class="code-line"><span class="code-token">args</span> <span class="code-token">=</span> <span class="code-token">SimpleNamespace(load_from=<span class="hljs-string">&quot;../model&quot;</span>,save_dir=<span class="hljs-string">&quot;out&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">weight=<span class="hljs-string">&quot;library_sft_stronger&quot;</span>,hidden_size=<span class="hljs-number">128</span>,</span></span>
+<span class="code-line">    <span class="code-token">num_hidden_layers=<span class="hljs-number">2</span>,max_seq_len=<span class="hljs-number">128</span>,use_moe=<span class="hljs-number">0</span>,</span></span>
+<span class="code-line">    <span class="code-token">inference_rope_scaling=<span class="hljs-literal">False</span>,lora_weight=<span class="hljs-string">&quot;None&quot;</span>,</span></span>
+<span class="code-line">    <span class="code-token">lora_rank=<span class="hljs-number">16</span>)</span></span>
+<span class="code-line"><span class="code-token">api.model,api.tokenizer=api.init_model(args)</span></span>
+<span class="code-line"><span class="code-token">uvicorn.run(api.app,host=<span class="hljs-string">&quot;127.0.0.1&quot;</span>,port=<span class="hljs-number">29463</span>)</span></span>
 </code></pre></div>
-<p>在另一个终端运行下列客户端，先关掉流式传输。用确定性问题验证消息结构、响应字段和中止条件。请求里的 <code>model</code> 字符串并不能证明服务加载了哪一份权重，仍要核对服务端的启动记录。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">在</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">MiniMind</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">根目录的独立虚拟环境</span></span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">-m</span> <span class="code-token">pip</span> <span class="code-token">install</span> <span class="code-token">fastapi==0.120.1</span> <span class="code-token">uvicorn==0.38.0</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">pydantic==2.11.5</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">cd</span></span> <span class="code-token">scripts</span></span>
+<span class="code-line"><span class="code-token">python</span> <span class="code-token">serve_review_local.py</span></span>
+</code></pre></div>
+<p>启动日志会显示约 1.26M 参数。原版服务实际将 <code>model</code> 请求字段当作接口参数，没有按该名称动态切换权重。服务程序还会把 <code>finish_reason</code> 固定写为 stop 或 tool_calls，即使用尽 max_tokens 也可能返回 stop；非流式响应没有 usage，流式没有 [DONE]，因此是部分 OpenAI 协议兼容，并非生产级完全兼容服务器。这些边界在下方真实客户端测试中都会检查。</p>
+<h2 id="s-58f524b6fc">把同一份 SFT 权重转换、量化及注册<a class="anchor" href="#s-58f524b6fc" aria-label="本节链接">#</a></h2>
+<p>与第60课天气模型不同，这里需要比较同一份指令微调模型的质量。按第49课的原版导出方法生成 <code>library_sft_hf</code>，再按第60课的命令转换：</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">python</span> <span class="code-token">convert_hf_to_gguf.py</span> <span class="code-token">/path/to/library_sft_hf</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--outtype</span> <span class="code-token">f32</span> <span class="code-token">--outfile</span> <span class="code-token">library-sft-f32.gguf</span></span>
+<span class="code-line"><span class="code-token">llama-quantize</span> <span class="code-token">library-sft-f32.gguf</span> <span class="code-token">library-sft-q8.gguf</span> <span class="code-token">Q8_0</span> <span class="code-token">4</span></span>
+<span class="code-line"><span class="code-token">llama-quantize</span> <span class="code-token">library-sft-f32.gguf</span> <span class="code-token">library-sft-q4.gguf</span> <span class="code-token">Q4_0</span> <span class="code-token">4</span></span>
+<span class="code-line"><span class="code-token">shasum</span> <span class="code-token">-a</span> <span class="code-token">256</span> <span class="code-token">library-sft-*.gguf</span></span>
+</code></pre></div>
+<p>第61课已用 Ollama 注册 F32 版本 <code>library-lab-review</code>。用相同方式创建 <code>library-q8-review</code>、<code>library-q4-review</code>，每份 Modelfile 只更换 FROM 路径，沿用 GGUF 中同一聊天模板、上下文大小 128 与贪心生成。使用已验证的本地 Ollama 0.40.26 OpenAI 兼容路由，仍监听 127.0.0.1:29461。不要覆盖 F32 对照文件或现有服务名称。</p>
+<p>本次实际文件记录：</p>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th align="right">大小（字节）</th>
+<th>SHA-256 前12位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>library-sft-f32.gguf</td>
+<td align="right">5,285,568</td>
+<td>76310ce5f3dd</td>
+</tr>
+<tr>
+<td>library-sft-q8.gguf</td>
+<td align="right">1,580,160</td>
+<td>4f2c2d579114</td>
+</tr>
+<tr>
+<td>library-sft-q4.gguf</td>
+<td align="right">1,358,976</td>
+<td>b35be7c21984</td>
+</tr>
+</tbody>
+</table></div>
+<p>原权重 SHA-256 前12位为 2edd9566417c，tokenizer.json 为 71f32c68cf63。复现实验不要求重新训练后的浮点文件 hash 完全相同，但每次实际评估和部署必须使用同一批已留存文件。完整 hash 由命令保存到本次发布记录，而不是仅凭可读模型名称判断。</p>
+<h2 id="s-3129f0c926">同一组请求的真实 API 验收<a class="anchor" href="#s-3129f0c926" aria-label="本节链接">#</a></h2>
+<p>先建立可检验的标准：一条已见训练题＋四条第46课陌生题。服务能返回 HTTP 200、流式和非流式一致只是接口验收；答案必须单独与标注比较。使用真实模型，不要求小模型解决训练以外的复杂问题。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json</span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">urllib.request</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Request,</span> <span class="code-token">urlopen</span></span>
-<span class="code-line"><span class="code-token">payload</span> <span class="code-token">=</span> <span class="code-token">{<span class="hljs-string">&quot;model&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;minimind&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;stream&quot;</span>:</span> <span class="code-token"><span class="hljs-literal">False</span>,</span></span>
-<span class="code-line">           <span class="code-token"><span class="hljs-string">&quot;temperature&quot;</span>:</span> <span class="code-token"><span class="hljs-number">0</span>,</span> <span class="code-token"><span class="hljs-string">&quot;max_tokens&quot;</span>:</span> <span class="code-token"><span class="hljs-number">32</span>,</span></span>
-<span class="code-line">           <span class="code-token"><span class="hljs-string">&quot;messages&quot;</span>:</span> <span class="code-token">[{<span class="hljs-string">&quot;role&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;user&quot;</span>,</span> <span class="code-token"><span class="hljs-string">&quot;content&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;只写出</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">3</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">加</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">4</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">的结果&quot;</span>}]}</span></span>
-<span class="code-line"><span class="code-token">req</span> <span class="code-token">=</span> <span class="code-token">Request(<span class="hljs-string">&quot;http://127.0.0.1:8998/v1/chat/completions&quot;</span>,</span></span>
-<span class="code-line">              <span class="code-token">data=json.dumps(payload).encode(),</span></span>
-<span class="code-line">              <span class="code-token">headers={<span class="hljs-string">&quot;Content-Type&quot;</span>:</span> <span class="code-token"><span class="hljs-string">&quot;application/json&quot;</span>})</span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">urlopen(req,</span> <span class="code-token">timeout=<span class="hljs-number">60</span>)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">r:</span></span>
-<span class="code-line">    <span class="code-token">answer</span> <span class="code-token">=</span> <span class="code-token">json.load(r)[<span class="hljs-string">&quot;choices&quot;</span>][<span class="hljs-number">0</span>][<span class="hljs-string">&quot;message&quot;</span>]</span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">answer[<span class="hljs-string">&quot;role&quot;</span>]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-string">&quot;assistant&quot;</span></span></span>
-<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(answer[<span class="hljs-string">&quot;content&quot;</span>])</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">urllib.request</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Request,urlopen</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">urllib.error</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">HTTPError</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">cases=[</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;公告：北馆周六7点开门，16点闭馆。\n&quot;</span></span></span>
+<span class="code-line">  <span class="code-token"><span class="hljs-string">&quot;周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;7&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;公告：新馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">8</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门，18</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。\n&quot;</span></span></span>
+<span class="code-line">  <span class="code-token"><span class="hljs-string">&quot;周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;8&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;公告：新馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">9</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点开门，18</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。\n&quot;</span></span></span>
+<span class="code-line">  <span class="code-token"><span class="hljs-string">&quot;周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;9&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;公告：湖畔馆周六</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">17</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点闭馆。\n&quot;</span></span></span>
+<span class="code-line">  <span class="code-token"><span class="hljs-string">&quot;周六几点开门？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;未知&quot;</span>),</span></span>
+<span class="code-line"> <span class="code-token">(<span class="hljs-string">&quot;公告：湖畔馆星期六营业到</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">16</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">点。\n&quot;</span></span></span>
+<span class="code-line">  <span class="code-token"><span class="hljs-string">&quot;几点闭馆？只写数字，未说明写未知。&quot;</span>,<span class="hljs-string">&quot;16&quot;</span>)]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">request</span>(<span class="hljs-params">url,payload</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">urlopen(Request(url,data=json.dumps(payload).encode(),</span></span>
+<span class="code-line">            <span class="code-token">headers={<span class="hljs-string">&quot;Content-Type&quot;</span>:<span class="hljs-string">&quot;application/json&quot;</span>}),timeout=<span class="hljs-number">60</span>)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">payload</span>(<span class="hljs-params">model,q,stream=</span><span class="hljs-params"><span class="hljs-literal">False</span></span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-built_in">dict</span>(model=model,</span></span>
+<span class="code-line">        <span class="code-token">messages=[<span class="hljs-built_in">dict</span>(role=<span class="hljs-string">&quot;user&quot;</span>,content=q)],</span></span>
+<span class="code-line">        <span class="code-token">max_tokens=<span class="hljs-number">12</span>,temperature=<span class="hljs-number">0</span>,stream=stream)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">test</span>(<span class="hljs-params">url,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">model</span>):</span></span>
+<span class="code-line">    <span class="code-token">answers=[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">q,y</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">cases:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">request(url,payload(model,q))</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">            <span class="code-token">obj=json.load(r)</span></span>
+<span class="code-line">        <span class="code-token">choice=obj[<span class="hljs-string">&quot;choices&quot;</span>][<span class="hljs-number">0</span>]</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">choice[<span class="hljs-string">&quot;message&quot;</span>][<span class="hljs-string">&quot;role&quot;</span>]==<span class="hljs-string">&quot;assistant&quot;</span></span></span>
+<span class="code-line">        <span class="code-token">ans=choice[<span class="hljs-string">&quot;message&quot;</span>][<span class="hljs-string">&quot;content&quot;</span>].strip()</span></span>
+<span class="code-line">        <span class="code-token">answers.append(ans)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(model,<span class="hljs-built_in">repr</span>(ans),<span class="hljs-built_in">repr</span>(y),<span class="hljs-built_in">bool</span>(obj.get(<span class="hljs-string">&quot;usage&quot;</span>)))</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;correct&quot;</span>,<span class="hljs-built_in">sum</span>(a==y</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">a,(_,y)</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token"><span class="hljs-built_in">zip</span>(answers,cases)))</span></span>
+<span class="code-line">    <span class="code-token">text=[]</span></span>
+<span class="code-line">    <span class="code-token">done=<span class="hljs-literal">False</span></span></span>
+<span class="code-line">    <span class="code-token">finish=<span class="hljs-literal">None</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">request(url,payload(model,cases[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>],<span class="hljs-literal">True</span>))</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">line</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">line.startswith(<span class="hljs-string">b&quot;data:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">&quot;</span>):</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">continue</span></span></span>
+<span class="code-line">            <span class="code-token">raw=line[<span class="hljs-number">6</span>:].strip()</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">raw==<span class="hljs-string">b&quot;[DONE]&quot;</span>:</span></span>
+<span class="code-line">                <span class="code-token">done=<span class="hljs-literal">True</span></span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">break</span></span></span>
+<span class="code-line">            <span class="code-token">chunk=json.loads(raw)</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-string">&quot;error&quot;</span></span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">chunk:</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(chunk[<span class="hljs-string">&quot;error&quot;</span>])</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">ch</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">chunk.get(<span class="hljs-string">&quot;choices&quot;</span>,[]):</span></span>
+<span class="code-line">                <span class="code-token">text.append(ch.get(<span class="hljs-string">&quot;delta&quot;</span>,{}).get(<span class="hljs-string">&quot;content&quot;</span>,<span class="hljs-string">&quot;&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">or</span></span> <span class="code-token"><span class="hljs-string">&quot;&quot;</span>)</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">ch.get(<span class="hljs-string">&quot;finish_reason&quot;</span>):</span></span>
+<span class="code-line">                    <span class="code-token">finish=ch[<span class="hljs-string">&quot;finish_reason&quot;</span>]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-string">&quot;&quot;</span>.join(text).strip()==answers[<span class="hljs-number">0</span>]</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">finish</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;stream</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">finish&quot;</span>,finish,<span class="hljs-string">&quot;DONE&quot;</span>,done)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">answers</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">native=<span class="hljs-string">&quot;http://127.0.0.1:29463/v1/chat/completions&quot;</span></span></span>
+<span class="code-line"><span class="code-token">ollama=<span class="hljs-string">&quot;http://127.0.0.1:29461/v1/chat/completions&quot;</span></span></span>
+<span class="code-line"><span class="code-token">test(native,<span class="hljs-string">&quot;minimind&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">name</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-string">&quot;library-lab-review&quot;</span>,<span class="hljs-string">&quot;library-q8-review&quot;</span>,<span class="hljs-string">&quot;library-q4-review&quot;</span>):</span></span>
+<span class="code-line">    <span class="code-token">test(ollama,name)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">请求中的名称不代表原生服务真会加载新模型</span></span></span>
+<span class="code-line"><span class="code-token">p=payload(<span class="hljs-string">&quot;not-a-real-model&quot;</span>,cases[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>])</span></span>
+<span class="code-line"><span class="code-token">p[<span class="hljs-string">&quot;max_tokens&quot;</span>]=<span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">request(native,p)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">    <span class="code-token">obj=json.load(r)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;actual&quot;</span>,obj[<span class="hljs-string">&quot;model&quot;</span>],obj[<span class="hljs-string">&quot;choices&quot;</span>][<span class="hljs-number">0</span>][<span class="hljs-string">&quot;finish_reason&quot;</span>])</span></span>
+<span class="code-line"><span class="code-token">p[<span class="hljs-string">&quot;temperature&quot;</span>]=-<span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">try</span>:</span></span>
+<span class="code-line">    <span class="code-token">request(native,p)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">except</span></span> <span class="code-token">HTTPError</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">e:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">e.code==<span class="hljs-number">422</span></span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;invalid</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">temperature&quot;</span>,e.code)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">AssertionError(<span class="hljs-string">&quot;invalid</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">parameter</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">accepted&quot;</span>)</span></span>
 </code></pre></div>
-<h2 id="s-47aa6c3414">量化前后的部署验收对照<a class="anchor" href="#s-47aa6c3414" aria-label="本节链接">#</a></h2>
-<p>准备一小组固定问题，覆盖数字、中文标点、长输入、结构化输出和提前终止。记录权重版本、量化方式、提示编号、解码参数、峰值内存、首词等待时间和任务结果。原精度与量化版使用相同测试条件，先排除模板和分词差异，再追究精度问题。若只有客户端而没有目标服务，就只报告数值实验。</p>
-<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
-<p>最终交付记录包括 git commit、模型配置、tokenizer hash、训练数据与验证数据版本、模型文件 hash、推理后端及参数、启动命令、固定验收样例与结果。先在本机回环地址测试，不默认开放到互联网；确认超时、上下文上限、请求大小等约束。</p>
+<p>本次实际四个部署版本均能响应 5 条请求，而且答案逐条相同：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>案例</th>
+<th>期望</th>
+<th>原生 FP32 / GGUF F32 / Q8_0 / Q4_0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已见：北馆开门</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>陌生：新馆开门</td>
+<td>8</td>
+<td>未知</td>
+</tr>
+<tr>
+<td>陌生：新馆另一公告</td>
+<td>9</td>
+<td>未知</td>
+</tr>
+<tr>
+<td>陌生：未给开门时间</td>
+<td>未知</td>
+<td>7</td>
+</tr>
+<tr>
+<td>陌生：湖畔闭馆</td>
+<td>16</td>
+<td>16</td>
+</tr>
+</tbody>
+</table></div>
+<p>总共答对 2/5（陌生题 1/4），各版都通过流式文字拼接测试。Q4_0 在这组案例中没有新增错误，但原模型本来就失败，不能为了将量化版本上线而把 2/5 称为质量合格。应回到第46课规范评估数据和训练设计，针对错误类别增加测试，而不是继续缩小模型。</p>
+<p>原生 API 非流式的结束标记不可作为完整 Token 计数的依据：实测 usage 未提供，流式最后有 finish_reason 但没有 [DONE]。Ollama 的三个版本都提供 usage，并在此次流式请求中给出 [DONE]。原生路由传入不存在的模型名称仍返回 minimind、预算为1仍报告 stop，负温度返回422。客户端需根据已验证的协议差异处理，不能拿字段名相同当作完全兼容。</p>
+<h2 id="s-0da0a4c9fc">最终验收：记录足以重现的证据<a class="anchor" href="#s-0da0a4c9fc" aria-label="本节链接">#</a></h2>
+<ul>
+<li>**模型与数据：**源码提交、架构参数、原始权重和转换文件完整 hash、分词器与模板、训练/验证数据 hash。</li>
+<li>**正确性：**固定且未泄露的验证集，原精度与各压缩版本分别统计准确率、格式、停止行为及失败原因；阈值应在看测试结果之前确定。</li>
+<li>**性能和安全：**第61–62课的首段延迟、并发吞吐和显存测试按实际目标设备执行。源代码示例只监听本机，不含鉴权、限流、严格输入/输出 Token 预算检查、取消机制与生产队列，不能直接开放到公网。</li>
+</ul>
+<p>完成本次实验后，在各自终端 Ctrl+C 停止两个本地服务。可以确认本书的原生训练、导出、量化和本地 API 链路确实走通；通用模型质量、大模型 GPU 性能和生产运维仍需要独立验证。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
 <ul>
-<li>
-<p><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/scripts/serve_openai_api.py">scripts/serve_openai_api.py</a></p>
-</li>
-<li>
-<p><a href="https://arxiv.org/abs/2210.17323">GPTQ 的训练后量化方法</a></p>
-</li>
-<li>
-<p><a href="https://docs.vllm.ai/en/stable/features/quantization/">vLLM 量化方案与硬件支持</a></p>
-</li>
+<li><a href="https://github.com/jingyaogong/minimind/blob/6c774d858ac7069e89c45c9968420438df8d0bb8/scripts/serve_openai_api.py">scripts/serve_openai_api.py</a></li>
+<li><a href="https://docs.ollama.com/api/openai-chat-completions">Ollama OpenAI 兼容接口</a></li>
+<li><a href="https://arxiv.org/abs/2210.17323">GPTQ 的训练后量化方法</a></li>
 </ul>
 </article>
     <nav class="pager" aria-label="上一课和下一课"><div><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><small>← 上一课 · 62</small>vLLM 与高性能推理</a></div><div style="text-align:right"><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><small>下一课 · 64 →</small>视觉语言模型：从文本到图文理解</a></div></nav>

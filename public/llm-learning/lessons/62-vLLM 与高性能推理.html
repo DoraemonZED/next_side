@@ -19,7 +19,7 @@
 </div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
-    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-170efa937f"><span class="num">01</span><span>本课目标</span></a><a class="" href="#s-10b662c9ee"><span class="num">02</span><span>从静态组批到连续批处理</span></a><a class="" href="#s-be82711970"><span class="num">03</span><span>为什么要把 KV 拆成块</span></a><a class="" href="#s-35218cbfad"><span class="num">04</span><span>用 Python 模拟连续批处理</span></a><a class="" href="#s-eed2099020"><span class="num">05</span><span>从 MiniMind 走到 vLLM</span></a><a class="" href="#s-49faec3e36"><span class="num">06</span><span>补充实验与检查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
+    <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-10b662c9ee"><span class="num">01</span><span>从静态组批到连续批处理</span></a><a class="" href="#s-be82711970"><span class="num">02</span><span>为什么要把 KV 拆成块</span></a><a class="" href="#s-35218cbfad"><span class="num">03</span><span>用 Python 模拟连续批处理</span></a><a class="" href="#s-e26ff08b63"><span class="num">04</span><span>块回收和共享：实际写一个最小缓存分配器</span></a><a class="sub" href="#s-89baaf8b80"><span>不只看请求数，还要看每轮 Token 预算</span></a><a class="" href="#s-eed2099020"><span class="num">05</span><span>从 MiniMind 走到 vLLM</span></a><a class="" href="#s-d772985bd0"><span class="num">06</span><span>实际测并发：吞吐量与首段延迟是不同指标</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">07</span><span>小结</span></a><a class="" href="#s-e4578660c4"><span class="num">08</span><span>源码与延伸阅读</span></a></nav>
     <div class="stage-list"><div class="label">推理与部署 · 同阶段课程</div><nav class="toc" aria-label="同阶段课程"><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="num">57</span><span>自回归生成：逐 Token 预测</span></a><a href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="num">58</span><span>KV Cache：缓存机制与推理加速</span></a><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="num">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="num">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="num">61</span><span>Ollama 与本地模型推理</span></a><a class="active" aria-current="page" href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="num">62</span><span>vLLM 与高性能推理</span></a><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="num">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></nav></div>
   </details></aside>
   <main class="content">
@@ -29,8 +29,6 @@
     <article class="lesson" data-lesson="62"><section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
 <p>如果三个用户同时请求生成，分别只需要 2、5、1 个词元，短请求结束后服务器是否要等最长请求完成才开始下一批？以下比较静态批处理与连续批处理，并进一步理解 vLLM 如何平衡吞吐、缓存容量和等待时间。</p>
 </section>
-<h2 id="s-170efa937f">本课目标<a class="anchor" href="#s-170efa937f" aria-label="本节链接">#</a></h2>
-<p>理解连续批处理和 PagedAttention 如何影响吞吐量与响应延迟。</p>
 <blockquote>
 <p>源码分析基于 MiniMind 提交 6c774d858ac7。其他版本的实现可能变化，运行示例前应检查 <code>git rev-parse HEAD</code> 与脚本参数；实验结果以实际运行环境为准。</p>
 </blockquote>
@@ -80,21 +78,206 @@
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>把三条长度都改成 5。前两条会同时结束，第三条仍要等到第 6 轮才能进入。两种方式的完成轮数相同。用这一组反例就能看出，不能把一种请求分布的收益当作通用的速度倍数。</p>
 </aside>
-<h2 id="s-eed2099020">从 MiniMind 走到 vLLM<a class="anchor" href="#s-eed2099020" aria-label="本节链接">#</a></h2>
-<p>固定版本的 <code>trainer/rollout_engine.py</code> 提供 Torch 与 SGLang 路径。这里另用 vLLM 学习服务调度，不把 SGLang 的调用参数套给它。若要部署自己的权重，先对照 <code>scripts/convert_model.py</code> 的转换路径，核验导出的配置类、权重、分词器以及当前 vLLM 后端的模型兼容表。</p>
-<p>下面用本机已有、确认受支持的模型目录作为输入。要求终端已有 vLLM、可用计算设备和足够内存。目录指向兼容的完整模型，<code>2048</code> 是本次实验选择的总上下文上限，需在模型支持范围内。先查看本地版本的帮助，再决定参数。</p>
-<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">vllm</span> <span class="code-token">serve</span> <span class="code-token">--<span class="hljs-built_in">help</span></span></span>
-<span class="code-line"><span class="code-token">vllm</span> <span class="code-token">serve</span> <span class="code-token">./local-model</span> <span class="code-token">--host</span> <span class="code-token">127.0.0.1</span> <span class="code-token">--port</span> <span class="code-token">8000</span> <span class="code-token">\</span></span>
-<span class="code-line">  <span class="code-token">--served-model-name</span> <span class="code-token">study</span> <span class="code-token">--max-model-len</span> <span class="code-token">2048</span></span>
+<h2 id="s-e26ff08b63">块回收和共享：实际写一个最小缓存分配器<a class="anchor" href="#s-e26ff08b63" aria-label="本节链接">#</a></h2>
+<p>设只剩 4 个物理块，每块 4 个 Token。A 和 B 的提示词开头恰好相同，前 4 个 Token 的 K/V 可以共享；各自接一个不同的 Token 后，必须拥有自己的第二块，否则会相互覆盖。引用计数决定什么时候物理块可以归还空闲池。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">class</span></span> <span class="code-token"><span class="hljs-title class_">BlockPool</span>:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">__init__</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">size</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.free</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(size))</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.refs</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-number">0</span>]</span> <span class="code-token">*</span> <span class="code-token">size</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">alloc</span>(<span class="hljs-params">self</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.free:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(<span class="hljs-string">&quot;no</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">free</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">KV</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">block&quot;</span>)</span></span>
+<span class="code-line">        <span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-variable language_">self</span>.free.pop(<span class="hljs-number">0</span>)</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.refs[b]</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">b</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">share</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">b</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.refs[b]</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.refs[b]</span> <span class="code-token">+=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">b</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">release</span>(<span class="hljs-params">self,</span></span><span class="hljs-params"> </span><span class="code-token"><span class="hljs-params">b</span>):</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.refs[b]</span> <span class="code-token">&gt;</span> <span class="code-token"><span class="hljs-number">0</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-variable language_">self</span>.refs[b]</span> <span class="code-token">-=</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-variable language_">self</span>.refs[b]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">0</span>:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-variable language_">self</span>.free.append(b)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">pool</span> <span class="code-token">=</span> <span class="code-token">BlockPool(<span class="hljs-number">4</span>)</span></span>
+<span class="code-line"><span class="code-token">a</span> <span class="code-token">=</span> <span class="code-token">[pool.alloc(),</span> <span class="code-token">pool.alloc()]</span>       <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">0,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">1</span></span></span>
+<span class="code-line"><span class="code-token">b</span> <span class="code-token">=</span> <span class="code-token">[pool.share(a[<span class="hljs-number">0</span>]),</span> <span class="code-token">pool.alloc()]</span>   <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">0,</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">2</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;A/B/free&quot;</span>,</span> <span class="code-token">a,</span> <span class="code-token">b,</span> <span class="code-token">pool.free)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">a:</span></span>
+<span class="code-line">    <span class="code-token">pool.release(i)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token">pool.refs[b[<span class="hljs-number">0</span>]]</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-number">1</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">set</span>(pool.free)</span> <span class="code-token">==</span> <span class="code-token">{<span class="hljs-number">1</span>,<span class="hljs-number">3</span>}</span></span>
+<span class="code-line"><span class="code-token">c</span> <span class="code-token">=</span> <span class="code-token">[pool.alloc(),</span> <span class="code-token">pool.alloc()]</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">set</span>(c).isdisjoint(b)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">try</span>:</span></span>
+<span class="code-line">    <span class="code-token">pool.alloc()</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">except</span></span> <span class="code-token">RuntimeError</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">e:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(e)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">else</span>:</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">AssertionError(<span class="hljs-string">&quot;unexpected</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">capacity&quot;</span>)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">i</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">b+c:</span></span>
+<span class="code-line">    <span class="code-token">pool.release(i)</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">assert</span></span> <span class="code-token"><span class="hljs-built_in">sorted</span>(pool.free)</span> <span class="code-token">==</span> <span class="code-token"><span class="hljs-built_in">list</span>(<span class="hljs-built_in">range</span>(<span class="hljs-number">4</span>))</span></span>
 </code></pre></div>
-<p>用相同的一批输入做两次实验。先逐条发送，再以固定并发发送。分别记录请求发出时刻、第一段有效输出时刻、结束时刻与生成词元数。两项重要指标的口径不同：</p>
+<p>这里的 A、B 分别使用两个逻辑块，但物理上只占三个块。A 退出时只归还 1，不能释放两者共享的 0。当 C 加入用完四块时，下一次申请会失败，调度器需要等待、调整接纳数量或回收可淘汰的缓存。真实 vLLM 的 <a href="https://docs.vllm.ai/en/stable/design/prefix_caching/">Automatic Prefix Caching</a> 用前缀和 Token 等信息构造块标识，管理引用与释放；这里的列表只模拟分配逻辑，不执行真实 GPU PagedAttention。</p>
+<h3 id="s-89baaf8b80">不只看请求数，还要看每轮 Token 预算<a class="anchor" href="#s-89baaf8b80" aria-label="本节链接">#</a></h3>
+<p>新请求的提示词可能有数千 Token，而正在 decode 的请求每轮一般只需一个新位置。如果允许一个长提示一次性占满本轮算力，会拉高其他用户的字间等待时间；若一直优先输出旧请求，新用户首词等待时间也会增大。Chunked prefill 把长提示分成部分计算，使预填充和解码有机会交错安排。</p>
+<p>vLLM 的两个资源约束因而不同：</p>
 <ul>
-<li>**首词等待时间：**包含排队和预填充。</li>
-<li>**整体吞吐：**所有输出词元之和除以从首个请求发出到最后一个完成的总时长。</li>
+<li><code>max-num-seqs</code>：单轮参与的序列上限。</li>
+<li><code>max-num-batched-tokens</code>：每轮可以处理多少 Token，包括 prefill 的多个位置与 decode 的新位置。</li>
+<li><code>gpu-memory-utilization</code>：模型实例目标使用的 GPU 内存比例；可用 KV 块仍受权重、激活、上下文及其他占用限制。</li>
 </ul>
-<p>延迟统计既要记录中位数，也要记录耗时较长的请求，避免平均结果掩盖排队问题。</p>
-<h2 id="s-49faec3e36">补充实验与检查<a class="anchor" href="#s-49faec3e36" aria-label="本节链接">#</a></h2>
-<p>实验：用同一批20条请求对比并发1与4，记录 TTFT、tokens/s、总吞吐和失败数量。</p>
+<p>例如有 3 条正在解码的短请求和一条 1000 Token 的新请求，若本轮预算只有 256，则在允许混合调度、每条旧请求各占 1 Token 的简化情况下，至多再处理新提示的 253 Token。这个算例用于解释预算，不代表某版本调度器永远按该顺序工作。</p>
+<h2 id="s-eed2099020">从 MiniMind 走到 vLLM<a class="anchor" href="#s-eed2099020" aria-label="本节链接">#</a></h2>
+<p>固定版本的 <code>trainer/rollout_engine.py</code> 提供 Torch 与 SGLang 两种在线 rollout 实现，是训练阶段采样加速的接口，而不是 vLLM 的训练代码。<code>SGLangRolloutEngine.update_policy</code> 还需要将新策略权重更新到采样后端，不能把训练时不停变化的策略当作固定部署模型。</p>
+<p>如果部署第49课的真实 <code>weather_qwen_hf</code>，它是 Qwen3 兼容 Transformers 目录。应先核对实际 vLLM 版本和设备对于该结构、头宽和数据类型的支持，不能把 GGUF 直接视为最通用的 vLLM 输入。生产通常选择支持的 Linux/CUDA 环境。macOS ARM CPU 有从源码构建的路线，另有 Metal 插件，但本课不在这台 Mac 上构建或跑 vLLM GPU。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">vllm</span> <span class="code-token">serve</span> <span class="code-token">--<span class="hljs-built_in">help</span></span></span>
+<span class="code-line"><span class="code-token">vllm</span> <span class="code-token">serve</span> <span class="code-token">/path/to/weather_qwen_hf</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--host</span> <span class="code-token">127.0.0.1</span> <span class="code-token">--port</span> <span class="code-token">29462</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--served-model-name</span> <span class="code-token">study</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--max-model-len</span> <span class="code-token">128</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--max-num-seqs</span> <span class="code-token">4</span> <span class="code-token">--max-num-batched-tokens</span> <span class="code-token">128</span></span>
+</code></pre></div>
+<p>此命令为 vLLM 设备兼容时使用的部署示例；没有在本次实验环境实测成功。本次实际使用已经校验的 llama.cpp b13839 CPU 推理服务进行同一 OpenAI API 的并发压测，后端不是 vLLM。它能验证压测程序如何记录延迟、输出 Token、错误和吞吐，但<strong>不能证明 vLLM 的吞吐倍数</strong>。</p>
+<div class="code-box"><div class="code-label"><span>bash</span></div><pre><code class="language-bash"><span class="code-line"><span class="code-token">llama-server</span> <span class="code-token">-m</span> <span class="code-token">weather-q4.gguf</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--host</span> <span class="code-token">127.0.0.1</span> <span class="code-token">--port</span> <span class="code-token">29462</span> <span class="code-token">--<span class="hljs-built_in">alias</span></span> <span class="code-token">study</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">-ngl</span> <span class="code-token">0</span> <span class="code-token">-c</span> <span class="code-token">512</span> <span class="code-token">-np</span> <span class="code-token">4</span> <span class="code-token">-t</span> <span class="code-token">4</span> <span class="code-token">\</span></span>
+<span class="code-line">  <span class="code-token">--cont-batching</span> <span class="code-token">--no-cache-prompt</span></span>
+</code></pre></div>
+<p>这里总上下文分配 512，并发 4 个槽位，每槽约 128。关闭 prompt cache 是为了减少重复提示造成的跨请求缓存命中；仍然保留单次生成内部必须的 KV Cache。结束测试后 Ctrl+C 停止实验服务。</p>
+<h2 id="s-d772985bd0">实际测并发：吞吐量与首段延迟是不同指标<a class="anchor" href="#s-d772985bd0" aria-label="本节链接">#</a></h2>
+<p>下面的压测程序使用 OpenAI 兼容的文本 completion SSE 接口。生成 20 条固定请求，逐条或用四个工作线程发送；每个工作线程只挂一个请求，前一个结束才发下一个。首段延迟从该线程发出请求开始计算，不包含它等待线程池空位的时间；整体吞吐时间包含全部队列调度开销。服务返回 usage 才能准确统计输出 Token，不能拿 SSE 块数替代。若模型直接选择 EOS，传输成功但没有可见内容，应单独记录空回复；首段延迟只对非空回复有定义。</p>
+<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">json,</span> <span class="code-token">time,</span> <span class="code-token">math,</span> <span class="code-token">statistics</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">concurrent.futures</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">ThreadPoolExecutor</span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">urllib.request</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">Request,</span> <span class="code-token">urlopen</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">url</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-string">&quot;http://127.0.0.1:29462/v1/completions&quot;</span></span></span>
+<span class="code-line"><span class="code-token">hours</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;清晨&quot;</span>,<span class="hljs-string">&quot;正午&quot;</span>,<span class="hljs-string">&quot;傍晚&quot;</span>,<span class="hljs-string">&quot;夜里&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">sites</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;河边&quot;</span>,<span class="hljs-string">&quot;桥头&quot;</span>,<span class="hljs-string">&quot;坡上&quot;</span>,<span class="hljs-string">&quot;湖畔&quot;</span>,<span class="hljs-string">&quot;树林&quot;</span>]</span></span>
+<span class="code-line"><span class="code-token">prompts</span> <span class="code-token">=</span> <span class="code-token">[<span class="hljs-string">&quot;&lt;|im_start|&gt;&quot;</span>+h+<span class="hljs-string">&quot;，&quot;</span>+s</span></span>
+<span class="code-line">           <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">h</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">hours</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">s</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">sites]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">once</span>(<span class="hljs-params">prompt</span>):</span></span>
+<span class="code-line">    <span class="code-token">payload</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-built_in">dict</span>(model=<span class="hljs-string">&quot;study&quot;</span>,prompt=prompt,max_tokens=<span class="hljs-number">12</span>,</span></span>
+<span class="code-line">                   <span class="code-token">temperature=<span class="hljs-number">0</span>,stream=<span class="hljs-literal">True</span>,</span></span>
+<span class="code-line">                   <span class="code-token">stream_options={<span class="hljs-string">&quot;include_usage&quot;</span>:<span class="hljs-literal">True</span>})</span></span>
+<span class="code-line">    <span class="code-token">req</span> <span class="code-token">=</span> <span class="code-token">Request(url,data=json.dumps(payload).encode(),</span></span>
+<span class="code-line">                  <span class="code-token">headers={<span class="hljs-string">&quot;Content-Type&quot;</span>:<span class="hljs-string">&quot;application/json&quot;</span>})</span></span>
+<span class="code-line">    <span class="code-token">start=time.monotonic()</span></span>
+<span class="code-line">    <span class="code-token">first=<span class="hljs-literal">None</span></span></span>
+<span class="code-line">    <span class="code-token">usage=<span class="hljs-literal">None</span></span></span>
+<span class="code-line">    <span class="code-token">pieces=[]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">urlopen(req,timeout=<span class="hljs-number">45</span>)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">line</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">r:</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">line.startswith(<span class="hljs-string">b&quot;data:</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">&quot;</span>):</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">continue</span></span></span>
+<span class="code-line">            <span class="code-token">raw=line[<span class="hljs-number">6</span>:].strip()</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">raw==<span class="hljs-string">b&quot;[DONE]&quot;</span>:</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">break</span></span></span>
+<span class="code-line">            <span class="code-token">obj=json.loads(raw)</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">obj.get(<span class="hljs-string">&quot;usage&quot;</span>)</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span>:</span></span>
+<span class="code-line">                <span class="code-token">usage=obj[<span class="hljs-string">&quot;usage&quot;</span>]</span></span>
+<span class="code-line">            <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">choice</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">obj.get(<span class="hljs-string">&quot;choices&quot;</span>,[]):</span></span>
+<span class="code-line">                <span class="code-token">part=choice.get(<span class="hljs-string">&quot;text&quot;</span>,<span class="hljs-string">&quot;&quot;</span>)</span></span>
+<span class="code-line">                <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">part</span> <span class="code-token"><span class="hljs-keyword">and</span></span> <span class="code-token">first</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span>:</span></span>
+<span class="code-line">                    <span class="code-token">first=time.monotonic()-start</span></span>
+<span class="code-line">                <span class="code-token">pieces.append(part)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">usage</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(<span class="hljs-string">&quot;missing</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">usage&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">first,time.monotonic()-start,usage[<span class="hljs-string">&quot;completion_tokens&quot;</span>],<span class="hljs-string">&quot;&quot;</span>.join(pieces)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">safe</span>(<span class="hljs-params">p</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">try</span>:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token">once(p)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">except</span></span> <span class="code-token">Exception</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">e:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;failed&quot;</span>,<span class="hljs-built_in">type</span>(e).__name__,<span class="hljs-built_in">str</span>(e)[:<span class="hljs-number">100</span>])</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-literal">None</span></span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">def</span></span> <span class="code-token"><span class="hljs-title function_">percentile</span>(<span class="hljs-params">xs,p</span>):</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">return</span></span> <span class="code-token"><span class="hljs-built_in">sorted</span>(xs)[math.ceil(p*<span class="hljs-built_in">len</span>(xs))-<span class="hljs-number">1</span>]</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-token">once(prompts[<span class="hljs-number">0</span>])</span> <span class="code-token"><span class="hljs-comment">#</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">warm</span></span><span class="hljs-comment"> </span><span class="code-token"><span class="hljs-comment">up</span></span></span>
+<span class="code-line"><span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">workers</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">(<span class="hljs-number">1</span>,<span class="hljs-number">4</span>):</span></span>
+<span class="code-line">    <span class="code-token">t=time.monotonic()</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">with</span></span> <span class="code-token">ThreadPoolExecutor(max_workers=workers)</span> <span class="code-token"><span class="hljs-keyword">as</span></span> <span class="code-token">ex:</span></span>
+<span class="code-line">        <span class="code-token">rows=<span class="hljs-built_in">list</span>(ex.<span class="hljs-built_in">map</span>(safe,prompts))</span></span>
+<span class="code-line">    <span class="code-token">wall=time.monotonic()-t</span></span>
+<span class="code-line">    <span class="code-token">good=[r</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">rows</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span>]</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">good:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(<span class="hljs-string">&quot;no</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">successful</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">requests&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">ttft=[r[<span class="hljs-number">0</span>]*<span class="hljs-number">1000</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">good</span> <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token">r[<span class="hljs-number">0</span>]</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token"><span class="hljs-literal">None</span>]</span></span>
+<span class="code-line">    <span class="code-token">empty=<span class="hljs-built_in">sum</span>(r[<span class="hljs-number">0</span>]</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token"><span class="hljs-literal">None</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">good)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-keyword">if</span></span> <span class="code-token"><span class="hljs-keyword">not</span></span> <span class="code-token">ttft:</span></span>
+<span class="code-line">        <span class="code-token"><span class="hljs-keyword">raise</span></span> <span class="code-token">RuntimeError(<span class="hljs-string">&quot;all</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">successful</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">responses</span></span><span class="hljs-string"> </span><span class="code-token"><span class="hljs-string">empty&quot;</span>)</span></span>
+<span class="code-line">    <span class="code-token">dur=[r[<span class="hljs-number">1</span>]*<span class="hljs-number">1000</span></span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">good]</span></span>
+<span class="code-line">    <span class="code-token">count=<span class="hljs-built_in">sum</span>(r[<span class="hljs-number">2</span>]</span> <span class="code-token"><span class="hljs-keyword">for</span></span> <span class="code-token">r</span> <span class="code-token"><span class="hljs-keyword">in</span></span> <span class="code-token">good)</span></span>
+<span class="code-line">    <span class="code-token"><span class="hljs-built_in">print</span>(workers,<span class="hljs-built_in">len</span>(good),empty,count,<span class="hljs-built_in">round</span>(wall,<span class="hljs-number">4</span>),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-built_in">round</span>(count/wall,<span class="hljs-number">1</span>),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-built_in">round</span>(statistics.median(ttft),<span class="hljs-number">2</span>),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-built_in">round</span>(percentile(ttft,<span class="hljs-number">.95</span>),<span class="hljs-number">2</span>),</span></span>
+<span class="code-line">          <span class="code-token"><span class="hljs-built_in">round</span>(percentile(dur,<span class="hljs-number">.95</span>),<span class="hljs-number">2</span>))</span></span>
+</code></pre></div>
+<p>实际 CPU 结果（同一服务、20 条固定输入，暖机一次）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="right">客户端并发</th>
+<th align="right">成功响应</th>
+<th align="right">空回复</th>
+<th align="right">输出 Token</th>
+<th align="right">总耗时 ms</th>
+<th align="right">总 tokens/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">1</td>
+<td align="right">20</td>
+<td align="right">2</td>
+<td align="right">157</td>
+<td align="right">23.0</td>
+<td align="right">6819.1</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">20</td>
+<td align="right">2</td>
+<td align="right">157</td>
+<td align="right">14.3</td>
+<td align="right">10946.9</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th align="right">客户端并发</th>
+<th align="right">首段延迟中位数 ms</th>
+<th align="right">首段 P95 ms</th>
+<th align="right">完整响应 P95 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">1</td>
+<td align="right">0.46</td>
+<td align="right">1.19</td>
+<td align="right">1.77</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">1.11</td>
+<td align="right">1.59</td>
+<td align="right">3.58</td>
+</tr>
+</tbody>
+</table></div>
+<p>这次并发四路整体完成更早，但单个请求首段和完整延迟均变长。20 条请求中两个直接停止没有可见文字，仍计入服务响应及生成计数。这个结果说明了吞吐与延迟可能发生取舍；因模型极小、每轮计时短，不能按表中数值预测真实大模型性能。生产压测还应重复多轮、统一提示长度分布、并发、模型精度和输出条件，监控请求队列、缓存使用、OOM 或超时。使用 vLLM 时可通过它的实际服务指标等方式核对调度及缓存情况。</p>
 <h2 id="s-6bf8bdb1f6">小结<a class="anchor" href="#s-6bf8bdb1f6" aria-label="本节链接">#</a></h2>
 <p>vLLM 通过分页 KV Cache、连续批处理等机制提升服务资源利用率和吞吐。请求块的分配、并发及调度会影响首 Token 延迟，不能只看 tokens/s 判断单次请求体验。</p>
 <h2 id="s-e4578660c4">源码与延伸阅读<a class="anchor" href="#s-e4578660c4" aria-label="本节链接">#</a></h2>
