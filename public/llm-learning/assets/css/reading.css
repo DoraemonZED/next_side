@@ -8,13 +8,20 @@ button{cursor:pointer}
 a:hover,button:hover{color:var(--gold)}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
-.mast{position:relative;background:var(--paper);border-bottom:1px solid var(--line)}
-.mast .bar{width:var(--book-width);margin:auto;padding:12px 24px;display:flex;gap:16px;align-items:center}
-.brand{font:italic 700 29px/1 var(--roman);letter-spacing:-.045em;text-decoration:none;color:var(--accent);white-space:nowrap}
-.brand small{font:600 14px var(--sans);letter-spacing:.08em;color:var(--ink);margin-left:8px}
-.mast .context{border-left:1px solid var(--line);padding-left:14px;color:var(--muted);font-size:12px;max-width:240px;overflow-wrap:anywhere}
-.mast .actions{margin-left:auto;display:flex;align-items:center;gap:14px}
-.mast .actions>a,.mast .actions>button{font-size:13px;color:var(--accent);text-decoration:none;border:0;background:none;white-space:nowrap}
+.mast{position:relative;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
+.mast .bar{width:var(--book-width);margin:auto;padding:8px var(--book-outer) 8px var(--book-inner);display:flex;justify-content:space-between;gap:16px;align-items:center}
+.catalog-home,.catalog-menu>summary{font:600 13px/1.5 var(--sans);color:var(--accent);text-decoration:none;white-space:nowrap}
+.catalog-menu{position:relative}
+.catalog-menu>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:4px 0}
+.catalog-menu>summary::-webkit-details-marker{display:none}
+.catalog-menu>summary::after{content:"";width:7px;height:7px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(45deg);margin:-3px 1px 0 3px}
+.catalog-menu[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.catalog-dropdown{position:absolute;top:calc(100% + 8px);right:0;width:378px;max-width:calc(var(--book-width) - var(--book-inner) - var(--book-outer));max-height:min(65vh,520px);overflow-y:auto;overscroll-behavior:contain;padding:9px 10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 22px #102f2720}
+.catalog-group+.catalog-group{border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+.catalog-group-name{font:600 11px/1.5 var(--sans);color:var(--gold);padding:5px 7px}
+.catalog-dropdown a{display:flex;gap:8px;padding:5px 7px;color:var(--ink);text-decoration:none;font:13px/1.5 var(--sans);border-radius:3px;overflow-wrap:anywhere}
+.catalog-dropdown a:hover,.catalog-dropdown a.current{color:var(--accent);background:var(--wash)}
+.catalog-number{font:italic 13px/1.5 var(--roman);color:var(--gold);flex:none;min-width:20px}
 .layout{width:var(--book-width);margin:18px auto 36px;position:relative}
 .side{padding:0 0 12px;color:var(--muted)}
 .side details>summary{display:block;padding:8px 14px;background:var(--paper);border:1px solid var(--line);color:var(--accent);font:600 13px/1.5 var(--sans);cursor:pointer}
@@ -31,7 +38,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .lessonhead{border-bottom:1px solid var(--line);padding-bottom:3mm;margin-bottom:5mm}
 .lessonhead .serial{display:flex;gap:12px;align-items:baseline;color:var(--muted);font-size:13px;letter-spacing:.07em}
 .lessonhead .serial .big{font:italic 32pt/1 var(--roman);color:var(--gold);letter-spacing:0}
-.lessonhead h1{font:700 var(--book-title-size)/1.3 var(--sans);margin:3mm 0;color:var(--ink);letter-spacing:-.015em}
+.lessonhead h1{font:700 18pt/1.35 var(--sans);margin:3mm 0;color:var(--ink);letter-spacing:-.015em}
 .lessonhead .meta{font:9pt/1.55 var(--sans);color:var(--muted);display:flex;gap:13px;flex-wrap:wrap}
 .badge{border:1px solid var(--line);border-radius:20px;padding:1px 10px;color:var(--accent);font-weight:600}
 .lesson{font:500 var(--reading-size)/var(--reading-line) var(--serif);overflow-wrap:anywhere}
@@ -80,7 +87,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .lesson .katex-display>.katex{white-space:normal}
 .lesson .math-fallback{display:block;background:var(--ochre);color:var(--ink);padding:.6em;font-family:var(--mono);white-space:pre-wrap}
 .pager{margin-top:40px;border-top:1px solid var(--accent);display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:24px;font:600 14px/1.5 var(--sans)}
-.pager a{text-decoration:none}.pager a:last-child{text-align:right}.pager small{display:block;font-weight:400;color:var(--muted)}
+.pager > div:first-child{text-align:left}.pager > div:last-child{text-align:right}.pager a{display:block;text-decoration:none}.pager small{display:block;font-weight:400;color:var(--muted)}
 .index{width:var(--book-width);margin:18px auto 36px;padding:var(--book-top) var(--book-outer) var(--book-bottom) var(--book-inner);background:var(--paper);box-shadow:0 4px 22px #102f2718}
 .hero{padding:14px 0 33px;border-bottom:2px solid var(--accent)}
 .hero h1{font:700 32pt/1.23 var(--sans);letter-spacing:-.04em;margin:10px 0 22px}
@@ -163,3 +170,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
    Deliberately wide/data-rich layouts can still use the whole paper column. */
 .lesson .table-wrap table{width:auto;max-width:100%;margin-inline:auto}
 .lesson .table-wide table{width:100%}
+
+/* 静态短输出/目录文本自然定宽；真实程序代码仍保留全列宽、字号和视觉换行。 */
+.lesson .code-box[data-sample-compact]{width:fit-content;max-width:100%;min-width:min(100%,36mm);margin-inline:auto}
+.lesson .code-box[data-sample-compact] .code-label{padding:.75mm 2.5mm}
+.lesson .code-box[data-sample-compact] pre{padding:1.7mm 2.5mm}

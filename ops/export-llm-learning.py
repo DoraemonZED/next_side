@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,20 +100,10 @@ def export(source, output):
     lesson_dir = output / "lessons"
     lesson_dir.mkdir(parents=True)
 
+    # The local reading header is the single source. No site-specific back
+    # link, blog link, branding, or extra navigation is injected.
     index = resolve_inside(source, "html/index.html").read_text()
-    index = replace_once(index, "<title>MiniMind 正式教材 · 课程目录</title>",
-                         "<title>大模型学习 · MiniMind 课程目录</title>")
-    index = replace_once(index, 'href="index.html">MiniMind<small>正式教材</small>',
-                         'href="/llm-learning/">MiniMind<small>大模型学习</small>')
-    index = replace_once(index, 'href="../README.md">编写说明</a>',
-                         'href="/">返回墨客</a>')
-    index = replace_once(index, 'href="../templates/a4/preview.html">A4 模板</a>',
-                         'href="/blog/">技术博客</a>')
     index = index.replace('href="../assets/', 'href="assets/').replace('src="../assets/', 'src="assets/')
-    index = replace_once(index, 'Markdown 为唯一正文源', '图文与代码实战')
-    index = replace_once(index, '连续阅读稿用于学习、编辑与审定。A4 打印版待正文审定后重新分页；不以浏览器自动分页代替最终排版。',
-                         '大模型学习 · MiniMind 连续阅读版 · 从原理到实践')
-    index = replace_once(index, '</head>', '<link rel="icon" href="/favicon.svg"></head>')
     (output / "index.html").write_text(index)
 
     for entry in entries:
@@ -125,18 +115,29 @@ def export(source, output):
             raise ValueError(f"Unexpected lesson path: {entry['html']}")
         original = html.read_text()
         text = original.replace('href="../../assets/', 'href="../assets/').replace('src="../../assets/', 'src="../assets/')
-        # Remove only the local editing link, keep original static navigation.
-        text, n = re.subn(r'<a href="\.\./\.\./md/[^"]+">Markdown 源稿</a>',
-                          '<a href="/">返回墨客</a>', text)
-        if n != 1:
-            raise ValueError(f"Unexpected Markdown link: {html.name}")
-        text = text.replace('href="../index.html"', 'href="/llm-learning/"')
-        text = replace_once(text, ' · MiniMind 正式教材</title>', ' · 大模型学习</title>')
-        text = replace_once(text, '</head>', '<link rel="icon" href="/favicon.svg">\n</head>')
         expected = article(original).replace('href="../../assets/', 'href="../assets/').replace('src="../../assets/', 'src="../assets/')
         if article(text) != expected:
             raise ValueError(f"Lesson body changed unexpectedly: {html.name}")
         (lesson_dir / html.name).write_text(text)
+
+    # Keep old shared lesson URLs after the Agent reorganization. Targets
+    # must be canonical public lessons; no external redirects.
+    aliases = manifest.get("aliases", {})
+    canonical = {Path(e["html"]).name for e in entries}
+    if not isinstance(aliases, dict):
+        raise ValueError("Invalid lesson alias map")
+    for old, new in aliases.items():
+        if (Path(old).name != old or not re.fullmatch(r"\d{2,3}-.+\.html", old)
+                or old in canonical or new not in canonical):
+            raise ValueError(f"Unsafe or invalid lesson alias: {old}")
+        href = quote(new, safe="")
+        (lesson_dir / old).write_text(
+            '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0;url='+href+'">'
+            '<title>课时已重编 · 大模型学习</title></head><body>'
+            '<p>此课已重新编排。<a href="'+href+'">打开新版课时</a>'
+            ' · <a href="../index.html">全书目录</a></p></body></html>'
+        )
 
     # Whitelist reading assets. Never copy Markdown, A4 samples, local process
     # notes, Java build libraries, or other arbitrary local files.
@@ -146,7 +147,8 @@ def export(source, output):
     for file in [output / "index.html", *sorted(lesson_dir.glob("*.html"))]:
         parsed = Page()
         parsed.feed(file.read_text())
-        if len(parsed.scripts) != 1:
+        expected_scripts = 0 if file.name in aliases else 1
+        if len(parsed.scripts) != expected_scripts:
             raise ValueError(f"Missing or unexpected reading script: {file.name}")
         relative = file.relative_to(output).as_posix()
         pages[relative] = parsed
@@ -202,6 +204,7 @@ def export(source, output):
     snapshot = {
         "edition": "MiniMind",
         "lessons": len(entries),
+        "aliases": aliases,
         "figures": report["figures"],
         "math": report["math"],
         "code_blocks": report["code_blocks"],

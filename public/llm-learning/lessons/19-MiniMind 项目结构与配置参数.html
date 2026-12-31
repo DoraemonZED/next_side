@@ -9,14 +9,9 @@
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/reading.css">
   <script defer src="../assets/js/reader.js"></script>
-<link rel="icon" href="/favicon.svg">
 </head>
 <body>
-<header class="mast"><div class="bar">
-  <a class="brand" href="/llm-learning/">MiniMind<small>大模型训练与应用</small></a>
-  <span class="context">MiniMind 源码阅读　/　第 19 课</span>
-  <div class="actions"><a href="/llm-learning/">全书目录</a><a href="/">返回墨客</a></div>
-</div></header>
+<header class="mast"><div class="bar"><a class="catalog-home" href="../index.html">全书目录</a><details class="catalog-menu"><summary>课时目录</summary><nav class="catalog-dropdown" aria-label="课时目录"><section class="catalog-group"><div class="catalog-group-name">神经网络基础</div><a href="01-%E7%A5%9E%E7%BB%8F%E5%85%83%E3%80%81%E6%9D%83%E9%87%8D%E4%B8%8E%E5%81%8F%E7%BD%AE.html"><span class="catalog-number">01</span><span>神经元、权重与偏置</span></a><a href="02-%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0.html"><span class="catalog-number">02</span><span>激活函数</span></a><a href="03-%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0%EF%BC%9AMSE%20%E4%B8%8E%E4%BA%A4%E5%8F%89%E7%86%B5.html"><span class="catalog-number">03</span><span>损失函数：MSE 与交叉熵</span></a><a href="04-%E5%AF%BC%E6%95%B0%E3%80%81%E5%81%8F%E5%AF%BC%E6%95%B0%E4%B8%8E%E6%A2%AF%E5%BA%A6.html"><span class="catalog-number">04</span><span>导数、偏导数与梯度</span></a><a href="05-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%88Backpropagation%EF%BC%89.html"><span class="catalog-number">05</span><span>反向传播（Backpropagation）</span></a><a href="06-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%88Gradient%20Descent%20%26%20Optimizers%EF%BC%89.html"><span class="catalog-number">06</span><span>梯度下降与优化器（Gradient Descent &amp; Optimizers）</span></a><a href="07-%E5%A4%9A%E5%B1%82%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88MLP%EF%BC%89.html"><span class="catalog-number">07</span><span>多层神经网络（MLP）</span></a><a href="08-MNIST%20%E6%89%8B%E5%86%99%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E5%AE%9E%E6%88%98.html"><span class="catalog-number">08</span><span>MNIST 手写数字识别实战</span></a></section><section class="catalog-group"><div class="catalog-group-name">Transformer 原理</div><a href="09-Tokenizer%EF%BC%9A%E6%96%87%E5%AD%97%E5%A6%82%E4%BD%95%E8%BD%AC%E6%8D%A2%E6%88%90%20Token.html"><span class="catalog-number">09</span><span>Tokenizer：文字如何转换成 Token</span></a><a href="10-Embedding%EF%BC%9AToken%20ID%20%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E5%90%91%E9%87%8F.html"><span class="catalog-number">10</span><span>Embedding：Token ID 如何变成向量</span></a><a href="11-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8E%20RoPE.html"><span class="catalog-number">11</span><span>位置编码与 RoPE</span></a><a href="12-Self-Attention%EF%BC%9A%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6.html"><span class="catalog-number">12</span><span>Self-Attention：注意力机制</span></a><a href="13-Q%E3%80%81K%E3%80%81V%20%E7%9A%84%E7%94%B1%E6%9D%A5%E5%92%8C%E8%AE%A1%E7%AE%97.html"><span class="catalog-number">13</span><span>Q、K、V 的由来和计算</span></a><a href="14-Multi-Head%20Attention%20%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B.html"><span class="catalog-number">14</span><span>Multi-Head Attention 多头注意力</span></a><a href="15-FFN%E2%80%94%E2%80%94%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E3%80%81%E5%8D%87%E7%BB%B4%E4%B8%8E%E9%99%8D%E7%BB%B4%E3%80%81SwiGLU.html"><span class="catalog-number">15</span><span>FFN——前馈网络、升维与降维、SwiGLU</span></a><a href="16-%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5%E4%B8%8E%20LayerNorm%20_%20RMSNorm.html"><span class="catalog-number">16</span><span>残差连接与 LayerNorm _ RMSNorm</span></a><a href="17-Transformer%20Block%20%E5%AE%8C%E6%95%B4%E7%BB%93%E6%9E%84.html"><span class="catalog-number">17</span><span>Transformer Block 完整结构</span></a><a href="18-GPT%20%E7%B1%BB%20Decoder-only%20Transformer%20%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%9E%84.html"><span class="catalog-number">18</span><span>GPT 类 Decoder-only Transformer 完整架构</span></a></section><section class="catalog-group"><div class="catalog-group-name">MiniMind 源码阅读</div><a href="19-MiniMind%20%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0.html" class="current" aria-current="page"><span class="catalog-number">19</span><span>MiniMind 项目结构与配置参数</span></a><a href="20-MiniMind%20Tokenizer%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%96%E7%A0%81%E6%BA%90%E7%A0%81.html"><span class="catalog-number">20</span><span>MiniMind Tokenizer 与数据编码源码</span></a><a href="21-Embedding%20%E4%B8%8E%20LM%20Head%20%E6%9D%83%E9%87%8D%E5%85%B1%E4%BA%AB.html"><span class="catalog-number">21</span><span>Embedding 与 LM Head 权重共享</span></a><a href="22-RMSNorm%20%E6%BA%90%E7%A0%81%E4%B8%8E%20Pre-Norm%20%E6%95%B0%E6%8D%AE%E6%B5%81.html"><span class="catalog-number">22</span><span>RMSNorm 源码与 Pre-Norm 数据流</span></a><a href="23-RoPE%20%E6%BA%90%E7%A0%81%EF%BC%9A%E9%A2%91%E7%8E%87%E3%80%81%E6%97%8B%E8%BD%AC%E4%B8%8E%E7%9B%B8%E5%AF%B9%E4%BD%8D%E7%BD%AE.html"><span class="catalog-number">23</span><span>RoPE 源码：频率、旋转与相对位置</span></a><a href="24-Attention%20%E6%BA%90%E7%A0%81%EF%BC%9AGQA%E3%80%81Mask%20%E4%B8%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97.html"><span class="catalog-number">24</span><span>Attention 源码：GQA、Mask 与注意力计算</span></a><a href="25-KV%20Cache%20%E6%BA%90%E7%A0%81%EF%BC%9A%E4%BB%8E%20Prefill%20%E5%88%B0%20Decode.html"><span class="catalog-number">25</span><span>KV Cache 源码：从 Prefill 到 Decode</span></a><a href="26-FFN%20%E6%BA%90%E7%A0%81%EF%BC%9ASwiGLU%20%E4%B8%8E%E9%97%A8%E6%8E%A7%E5%8D%87%E9%99%8D%E7%BB%B4.html"><span class="catalog-number">26</span><span>FFN 源码：SwiGLU 与门控升降维</span></a><a href="27-Transformer%20Block%20%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90.html"><span class="catalog-number">27</span><span>Transformer Block 源码分析</span></a><a href="28-%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%95%B4%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%EF%BC%9AForward.html"><span class="catalog-number">28</span><span>模型完整前向传播：Forward</span></a><a href="29-Logits%20%E4%B8%8E%E4%B8%8B%E4%B8%80%E4%B8%AA%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="catalog-number">29</span><span>Logits 与下一个 Token 预测</span></a></section><section class="catalog-group"><div class="catalog-group-name">从零预训练</div><a href="30-%E9%A2%84%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9A%E6%9D%A5%E6%BA%90%E3%80%81%E6%B8%85%E6%B4%97%E4%B8%8E%E5%87%86%E5%A4%87.html"><span class="catalog-number">30</span><span>预训练数据集：来源、清洗与准备</span></a><a href="31-%E6%96%87%E6%9C%AC%20Token%20%E5%8C%96%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0.html"><span class="catalog-number">31</span><span>文本 Token 化与训练数据构造</span></a><a href="32-Dataset%E3%80%81DataLoader%20%E4%B8%8E%20Batch.html"><span class="catalog-number">32</span><span>Dataset、DataLoader 与 Batch</span></a><a href="33-Epoch%E3%80%81Step%E3%80%81%E5%BE%AE%E6%89%B9%E4%B8%8E%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF.html"><span class="catalog-number">33</span><span>Epoch、Step、微批与训练循环</span></a><a href="34-Next%20Token%20Prediction%20%E4%B8%8E%20Cross%20Entropy.html"><span class="catalog-number">34</span><span>Next Token Prediction 与 Cross Entropy</span></a><a href="35-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD%E4%B8%8E%E4%BC%98%E5%8C%96%E5%99%A8%E5%AE%9E%E6%88%98.html"><span class="catalog-number">35</span><span>反向传播与优化器实战</span></a><a href="36-%E5%AD%A6%E4%B9%A0%E7%8E%87%E8%B0%83%E5%BA%A6%E3%80%81Checkpoint%20%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%AE%AD.html"><span class="catalog-number">36</span><span>学习率调度、Checkpoint 与断点续训</span></a><a href="37-%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E4%B8%8E%E6%98%BE%E5%AD%98%E9%A2%84%E7%AE%97.html"><span class="catalog-number">37</span><span>混合精度、梯度累积与显存预算</span></a><a href="38-%E9%AA%8C%E8%AF%81%E9%9B%86%E3%80%81Perplexity%20%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.html"><span class="catalog-number">38</span><span>验证集、Perplexity 与训练曲线</span></a><a href="39-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E9%9B%B6%E8%AE%AD%E7%BB%83%20MiniMind%20%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="catalog-number">39</span><span>实战：从零训练 MiniMind 小模型</span></a><a href="40-%E8%AE%AD%E7%BB%83%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ALoss%E3%80%81NaN%E3%80%81OOM%20%E4%B8%8E%E6%80%A7%E8%83%BD.html"><span class="catalog-number">40</span><span>训练故障定位：Loss、NaN、OOM 与性能</span></a></section><section class="catalog-group"><div class="catalog-group-name">SFT 监督微调</div><a href="41-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%81%8A%E5%A4%A9.html"><span class="catalog-number">41</span><span>为什么预训练模型不一定会聊天</span></a><a href="42-%E6%8C%87%E4%BB%A4%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%9AInstruction%E3%80%81Input%E3%80%81Output.html"><span class="catalog-number">42</span><span>指令数据集：Instruction、Input、Output</span></a><a href="43-Chat%20Template%20%E4%B8%8E%E5%AF%B9%E8%AF%9D%E6%A0%BC%E5%BC%8F%E6%BA%90%E7%A0%81.html"><span class="catalog-number">43</span><span>Chat Template 与对话格式源码</span></a><a href="44-Padding%E3%80%81Attention%20Mask%20%E4%B8%8E%20Loss%20Mask.html"><span class="catalog-number">44</span><span>Padding、Attention Mask 与 Loss Mask</span></a><a href="45-SFT%20%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83.html"><span class="catalog-number">45</span><span>SFT 监督微调原理与训练</span></a><a href="46-%E5%AE%9E%E6%88%98%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%80%E4%B8%AA%E8%83%BD%E5%AF%B9%E8%AF%9D%E7%9A%84%E5%B0%8F%E6%A8%A1%E5%9E%8B.html"><span class="catalog-number">46</span><span>实战：完成一个能对话的小模型</span></a><a href="47-SFT%20%E6%95%88%E6%9E%9C%E8%AF%84%E4%BC%B0%E3%80%81%E7%81%BE%E9%9A%BE%E6%80%A7%E9%81%97%E5%BF%98%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%B7%B7%E5%90%88.html"><span class="catalog-number">47</span><span>SFT 效果评估、灾难性遗忘与数据混合</span></a></section><section class="catalog-group"><div class="catalog-group-name">进阶训练技术</div><a href="48-LoRA%EF%BC%9A%E4%BD%8E%E7%A7%A9%E9%80%82%E9%85%8D%E4%B8%8E%E5%B0%91%E9%87%8F%E5%8F%82%E6%95%B0%E8%AE%AD%E7%BB%83.html"><span class="catalog-number">48</span><span>LoRA：低秩适配与少量参数训练</span></a><a href="49-QLoRA%EF%BC%9A%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E6%88%90%E6%9C%AC%E5%BE%AE%E8%B0%83.html"><span class="catalog-number">49</span><span>QLoRA：量化与低成本微调</span></a><a href="50-LoRA%20%E6%9D%83%E9%87%8D%E4%BF%9D%E5%AD%98%E3%80%81%E5%90%88%E5%B9%B6%E5%92%8C%E5%A4%9A%E9%80%82%E9%85%8D%E5%99%A8%E5%AE%9E%E9%AA%8C.html"><span class="catalog-number">50</span><span>LoRA 权重保存、合并和多适配器实验</span></a><a href="51-MoE%EF%BC%9A%E6%B7%B7%E5%90%88%E4%B8%93%E5%AE%B6%E6%A8%A1%E5%9E%8B%E4%B8%8E%20Router%20%E6%BA%90%E7%A0%81.html"><span class="catalog-number">51</span><span>MoE：混合专家模型与 Router 源码</span></a><a href="52-DPO%EF%BC%9A%E7%9B%B4%E6%8E%A5%E5%81%8F%E5%A5%BD%E4%BC%98%E5%8C%96.html"><span class="catalog-number">52</span><span>DPO：直接偏好优化</span></a><a href="53-PPO%EF%BC%9A%E7%AD%96%E7%95%A5%E3%80%81%E4%BB%B7%E5%80%BC%E7%BD%91%E7%BB%9C%E4%B8%8E%E4%BC%98%E5%8A%BF%E4%BC%B0%E8%AE%A1.html"><span class="catalog-number">53</span><span>PPO：策略、价值网络与优势估计</span></a><a href="54-GRPO%EF%BC%9A%E7%BB%84%E5%86%85%E5%A5%96%E5%8A%B1%E3%80%81%E7%AD%96%E7%95%A5%E6%9B%B4%E6%96%B0%E4%B8%8E%E9%AA%8C%E8%AF%81.html"><span class="catalog-number">54</span><span>GRPO：组内奖励、策略更新与验证</span></a><a href="55-Knowledge%20Distillation%EF%BC%9A%E7%9F%A5%E8%AF%86%E8%92%B8%E9%A6%8F.html"><span class="catalog-number">55</span><span>Knowledge Distillation：知识蒸馏</span></a><a href="56-%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%EF%BC%9ADDP%E3%80%81ZeRO%20%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%B9%B6%E8%A1%8C.html"><span class="catalog-number">56</span><span>分布式训练：DDP、ZeRO 与数据并行</span></a></section><section class="catalog-group"><div class="catalog-group-name">推理与部署</div><a href="57-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%EF%BC%9A%E9%80%90%20Token%20%E9%A2%84%E6%B5%8B.html"><span class="catalog-number">57</span><span>自回归生成：逐 Token 预测</span></a><a href="58-KV%20Cache%EF%BC%9A%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F.html"><span class="catalog-number">58</span><span>KV Cache：缓存机制与推理加速</span></a><a href="59-Temperature%E3%80%81Top-K%E3%80%81Top-P%20%E4%B8%8E%E7%94%9F%E6%88%90%E6%8E%A7%E5%88%B6.html"><span class="catalog-number">59</span><span>Temperature、Top-K、Top-P 与生成控制</span></a><a href="60-%E6%8E%A8%E7%90%86%E9%87%8F%E5%8C%96%EF%BC%9AINT8%E3%80%81INT4%20%E4%B8%8E%20GGUF.html"><span class="catalog-number">60</span><span>推理量化：INT8、INT4 与 GGUF</span></a><a href="61-Ollama%20%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86.html"><span class="catalog-number">61</span><span>Ollama 与本地模型推理</span></a><a href="62-vLLM%20%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E6%8E%A8%E7%90%86.html"><span class="catalog-number">62</span><span>vLLM 与高性能推理</span></a><a href="63-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E9%87%8F%E5%8C%96%E3%80%81API%20%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%9C%80%E7%BB%88%E9%AA%8C%E6%94%B6.html"><span class="catalog-number">63</span><span>综合实战：量化、API 服务部署与最终验收</span></a></section><section class="catalog-group"><div class="catalog-group-name">视觉多模态</div><a href="64-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BB%8E%E6%96%87%E6%9C%AC%E5%88%B0%E5%9B%BE%E6%96%87%E7%90%86%E8%A7%A3.html"><span class="catalog-number">64</span><span>视觉语言模型：从文本到图文理解</span></a><a href="65-%E8%A7%86%E8%A7%89%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%88%86%E5%9D%97%E3%80%81Patch%20%E4%B8%8E%20SigLIP2.html"><span class="catalog-number">65</span><span>视觉编码器：图像分块、Patch 与 SigLIP2</span></a><a href="66-Projector%EF%BC%9A%E8%A7%86%E8%A7%89%E7%89%B9%E5%BE%81%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5%E8%AF%AD%E8%A8%80%E7%A9%BA%E9%97%B4.html"><span class="catalog-number">66</span><span>Projector：视觉特征如何进入语言空间</span></a><a href="67-%E5%9B%BE%E6%96%87%E8%9E%8D%E5%90%88%EF%BC%9A%E5%9B%BE%E5%83%8F%E5%8D%A0%E4%BD%8D%E7%AC%A6%E3%80%81Attention%20Mask%20%E4%B8%8E%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD.html"><span class="catalog-number">67</span><span>图文融合：图像占位符、Attention Mask 与前向传播</span></a><a href="68-%E8%A7%86%E8%A7%89%E8%AF%AD%E8%A8%80%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%9B%BE%E6%96%87%E6%A0%B7%E6%9C%AC%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8D%9F%E5%A4%B1.html"><span class="catalog-number">68</span><span>视觉语言训练数据：图文样本、标签与损失</span></a><a href="69-MiniMind-V%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%A7%86%E8%A7%89%E5%AF%B9%E9%BD%90%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83.html"><span class="catalog-number">69</span><span>MiniMind-V 训练：视觉对齐与监督微调</span></a><a href="70-MiniMind-V%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%9B%BE%E6%96%87%E6%8E%A8%E7%90%86%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%83%A8%E7%BD%B2.html"><span class="catalog-number">70</span><span>MiniMind-V 实战：图文推理、评估与部署</span></a></section><section class="catalog-group"><div class="catalog-group-name">全模态模型</div><a href="71-%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%96%87%E6%9C%AC%E3%80%81%E8%A7%86%E8%A7%89%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%9A%84%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86.html"><span class="catalog-number">71</span><span>全模态模型：文本、视觉与语音的统一处理</span></a><a href="72-%E8%AF%AD%E9%9F%B3%E8%BE%93%E5%85%A5%EF%BC%9A%E9%87%87%E6%A0%B7%E3%80%81%E9%A2%91%E8%B0%B1%E4%B8%8E%20Audio%20Encoder.html"><span class="catalog-number">72</span><span>语音输入：采样、频谱与 Audio Encoder</span></a><a href="73-Thinker%EF%BC%9A%E8%AF%AD%E9%9F%B3%E3%80%81%E5%9B%BE%E5%83%8F%E5%92%8C%E6%96%87%E6%9C%AC%E7%89%B9%E5%BE%81%E5%AF%B9%E9%BD%90.html"><span class="catalog-number">73</span><span>Thinker：语音、图像和文本特征对齐</span></a><a href="74-Talker%EF%BC%9ASpeech%20Codec%E3%80%81%E9%9F%B3%E9%A2%91%E7%A0%81%E6%9C%AC%E4%B8%8E%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90.html"><span class="catalog-number">74</span><span>Talker：Speech Codec、音频码本与语音生成</span></a><a href="75-%E5%85%A8%E6%A8%A1%E6%80%81%E8%AE%AD%E7%BB%83%EF%BC%9A%E8%81%94%E5%90%88%E5%BA%8F%E5%88%97%E3%80%81%E6%8E%A9%E7%A0%81%E4%B8%8E%E5%A4%9A%E4%BB%BB%E5%8A%A1%E6%8D%9F%E5%A4%B1.html"><span class="catalog-number">75</span><span>全模态训练：联合序列、掩码与多任务损失</span></a><a href="76-%E6%B5%81%E5%BC%8F%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%EF%BC%9A%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E3%80%81VAD%20%E4%B8%8E%E6%89%93%E6%96%AD.html"><span class="catalog-number">76</span><span>流式语音交互：分块解码、VAD 与打断</span></a><a href="77-MiniMind-O%20%E5%AE%9E%E6%88%98%EF%BC%9A%E5%90%AC%E3%80%81%E7%9C%8B%E3%80%81%E8%AF%B4%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E6%94%B6.html"><span class="catalog-number">77</span><span>MiniMind-O 实战：听、看、说与端到端验收</span></a></section><section class="catalog-group"><div class="catalog-group-name">Agent开发</div><a href="78-%E4%BB%8E%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AF%B9%E8%AF%9D%E5%88%B0%E6%99%BA%E8%83%BD%E5%AE%A2%E6%9C%8D.html"><span class="catalog-number">78</span><span>从大模型对话到智能客服</span></a><a href="79-%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%EF%BC%9A%E8%AE%A9%E5%AE%A2%E6%9C%8D%E6%9F%A5%E8%AF%A2%E8%AE%A2%E5%8D%95.html"><span class="catalog-number">79</span><span>工具调用：让客服查询订单</span></a><a href="80-Agent%20%E5%BE%AA%E7%8E%AF%EF%BC%9A%E6%9F%A5%E5%AE%8C%E8%AE%A2%E5%8D%95%E5%86%8D%E6%9F%A5%E5%BA%93%E5%AD%98.html"><span class="catalog-number">80</span><span>Agent 循环：查完订单再查库存</span></a><a href="81-LangChain%20%E5%85%A5%E9%97%A8%EF%BC%9A%E6%A8%A1%E5%9E%8B%E3%80%81%E5%B7%A5%E5%85%B7%E4%B8%8E%20Agent.html"><span class="catalog-number">81</span><span>LangChain 入门：模型、工具与 Agent</span></a><a href="82-%E4%BC%9A%E8%AF%9D%E8%AE%B0%E5%BF%86%EF%BC%9A%E8%AE%B0%E4%BD%8F%E4%B8%8A%E4%B8%80%E8%BD%AE%E7%9A%84%E8%AE%A2%E5%8D%95.html"><span class="catalog-number">82</span><span>会话记忆：记住上一轮的订单</span></a><a href="83-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86%EF%BC%9A%E8%A3%81%E5%89%AA%E3%80%81%E6%91%98%E8%A6%81%E4%B8%8E%E7%BC%93%E5%AD%98.html"><span class="catalog-number">83</span><span>上下文管理：裁剪、摘要与缓存</span></a><a href="84-%E7%9F%A5%E8%AF%86%E5%BA%93%EF%BC%9A%E6%96%87%E6%A1%A3%E5%88%86%E5%9D%97%E4%B8%8E%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2.html"><span class="catalog-number">84</span><span>知识库：文档分块与向量检索</span></a><a href="85-RAG%EF%BC%9A%E8%AE%A9%E5%AE%A2%E6%9C%8D%E4%BE%9D%E6%8D%AE%E7%9F%A5%E8%AF%86%E5%BA%93%E5%9B%9E%E7%AD%94.html"><span class="catalog-number">85</span><span>RAG：让客服依据知识库回答</span></a><a href="86-LangGraph%20%E5%85%A5%E9%97%A8%EF%BC%9A%E7%8A%B6%E6%80%81%E3%80%81%E8%8A%82%E7%82%B9%E4%B8%8E%E8%BE%B9.html"><span class="catalog-number">86</span><span>LangGraph 入门：状态、节点与边</span></a><a href="87-LangGraph%20%E8%BF%9B%E9%98%B6%EF%BC%9A%E6%9D%A1%E4%BB%B6%E8%B7%AF%E7%94%B1%E4%B8%8E%E5%B9%B6%E8%A1%8C.html"><span class="catalog-number">87</span><span>LangGraph 进阶：条件路由与并行</span></a><a href="88-%E5%AD%90%20Agent%EF%BC%9A%E4%B8%93%E4%B8%9A%E5%88%86%E5%B7%A5%E4%B8%8E%E4%BB%BB%E5%8A%A1%E5%A7%94%E6%B4%BE.html"><span class="catalog-number">88</span><span>子 Agent：专业分工与任务委派</span></a><a href="89-%E5%8F%8D%E6%80%9D%E4%B8%8E%E9%AA%8C%E8%AF%81%EF%BC%9A%E8%AE%A9%E5%AE%A2%E6%9C%8D%E6%A3%80%E6%9F%A5%E7%AD%94%E6%A1%88.html"><span class="catalog-number">89</span><span>反思与验证：让客服检查答案</span></a><a href="90-Agent%20Harness%EF%BC%9A%E5%AE%A1%E6%89%B9%E3%80%81%E5%B9%82%E7%AD%89%E4%B8%8E%E6%95%85%E9%9A%9C%E5%9B%9E%E6%94%BE.html"><span class="catalog-number">90</span><span>Agent Harness：审批、幂等与故障回放</span></a><a href="91-%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98%EF%BC%9A%E5%8F%AF%E8%BF%90%E8%A1%8C%E7%9A%84%E6%99%BA%E8%83%BD%E8%AE%A2%E5%8D%95%E5%AE%A2%E6%9C%8D.html"><span class="catalog-number">91</span><span>综合实战：可运行的智能订单客服</span></a></section></nav></details></div></header>
 <div class="layout">
   <aside class="side"><details open><summary>本课目录</summary>
     <div class="label">本课小节</div><nav class="toc" aria-label="本课小节"><a class="" href="#s-cc3752bf4b"><span class="num">01</span><span>一、MiniMind 是什么？</span></a><a class="" href="#s-fcb0a8879b"><span class="num">02</span><span>二、下载 MiniMind 源码</span></a><a class="sub" href="#s-48306cd190"><span>1. 克隆项目</span></a><a class="sub" href="#s-06e350f44e"><span>2. 创建 Python 虚拟环境</span></a><a class="sub" href="#s-ed22586670"><span>3. 检查 CUDA</span></a><a class="" href="#s-e14948e4c1"><span class="num">03</span><span>三、MiniMind 项目目录结构</span></a><a class="sub" href="#s-585e32e0fb"><span>各目录的职责</span></a><a class="" href="#s-1846b3f60c"><span class="num">04</span><span>四、整个项目是如何协作的？</span></a><a class="" href="#s-96df4b2533"><span class="num">05</span><span>五、最重要的文件：model_minimind.py</span></a><a class="sub" href="#s-6208e73a4d"><span>类之间的关系</span></a><a class="" href="#s-d8e4289a15"><span class="num">06</span><span>六、MiniMindConfig：模型的配置中心</span></a><a class="sub" href="#s-22bdd0e1a6"><span>1. 认识主要配置参数</span></a><a class="sub" href="#s-e6faabe1e6"><span>配置为什么不能随意拼接？</span></a><a class="" href="#s-9d600834f0"><span class="num">07</span><span>七、hidden_size：模型的隐藏维度</span></a><a class="" href="#s-34d4d9c040"><span class="num">08</span><span>八、num_hidden_layers：模型深度</span></a><a class="sub" href="#s-17c6a42587"><span>ModuleList 是什么？</span></a><a class="" href="#s-48ff24d511"><span class="num">09</span><span>九、num_attention_heads 和 num_key_value_heads</span></a><a class="sub" href="#s-00a116d91b"><span>为什么要这么做？</span></a><a class="" href="#s-b250e8ccdc"><span class="num">10</span><span>十、intermediate_size：FFN 中间维度</span></a><a class="" href="#s-1807a8403c"><span class="num">11</span><span>十一、其他配置参数</span></a><a class="sub" href="#s-3f52f986c1"><span>1. vocab_size</span></a><a class="sub" href="#s-1b10af514e"><span>2. tie_word_embeddings</span></a><a class="sub" href="#s-b1332c6c94"><span>3. rope_theta</span></a><a class="sub" href="#s-482a2ac421"><span>4. max_position_embeddings</span></a><a class="sub" href="#s-a03b1ffa8b"><span>5. rms_norm_eps</span></a><a class="sub" href="#s-961165aa29"><span>6. use_moe</span></a><a class="" href="#s-5941f819e3"><span class="num">12</span><span>十二、计算 MiniMind 模型参数量</span></a><a class="sub" href="#s-d90a7229f0"><span>第一步：Embedding</span></a><a class="sub" href="#s-2fb8a3e040"><span>第二步：单个 Block 的 Attention</span></a><a class="sub" href="#s-1b86bda8b4"><span>第三步：单个 Block 的 FFN</span></a><a class="sub" href="#s-875493ef73"><span>第四步：归一化参数</span></a><a class="sub" href="#s-44f64881b0"><span>第五步：单个 Block 总参数</span></a><a class="sub" href="#s-be7eddfdcb"><span>第六步：8 个 Block</span></a><a class="sub" href="#s-b642ca783c"><span>第七步：整个模型</span></a><a class="" href="#s-4c9a77844c"><span class="num">13</span><span>十三、动手调整模型配置</span></a><a class="" href="#s-3849642f8f"><span class="num">14</span><span>十四、实践：真正创建一个 MiniMind 模型</span></a><a class="sub" href="#s-a7f8a90230"><span>为什么预测出来的 Token 没有意义？</span></a><a class="" href="#s-3b5cefd49f"><span class="num">15</span><span>十五、查看真实的模型权重</span></a><a class="sub" href="#s-f4e51e97e6"><span>验证 Embedding 权重共享</span></a><a class="sub" href="#s-7435adc33b"><span>权重、缓冲区和中间计算结果不是一回事</span></a><a class="sub" href="#s-8af534cbf3"><span>第一次真实的训练更新：把配置与权重联系起来</span></a><a class="" href="#s-b2ef51aaf9"><span class="num">16</span><span>十六、Config、Parameter、Hyperparameter 的区别</span></a><a class="" href="#s-17a0f9e25e"><span class="num">17</span><span>十七、配置、源码类与参数接口速查</span></a><a class="" href="#s-6bf8bdb1f6"><span class="num">18</span><span>小结</span></a></nav>
@@ -24,7 +19,7 @@
   </details></aside>
   <main class="content">
     <div class="lessonhead"><div class="serial"><span class="big">19</span><span>/ MiniMind 源码阅读</span></div>
-      <h1>MiniMind 项目结构与配置参数</h1><div class="meta"><span class="badge">连续阅读版</span><span>第 19 / 86 课</span><span>原理、公式与实现</span></div>
+      <h1>MiniMind 项目结构与配置参数</h1><div class="meta"><span>第 19 / 91 课</span><span>原理、公式与实现</span></div>
     </div>
     <article class="lesson" data-lesson="19">
 <section class="reading-box reading-guide" aria-label="导读"><div class="reading-box-label" aria-hidden="true">导读</div>
@@ -35,24 +30,7 @@
 <p>官方项目地址：</p>
 <p><a href="https://github.com/jingyaogong/minimind">GitHub：jingyaogong/minimind</a></p>
 <p>模型训练流程：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">定义神经网络结构</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">准备训练数据</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">随机初始化模型参数</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">前向传播</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">计算</span> <span class="code-token">Loss</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">反向传播</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">更新模型参数</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">保存模型权重</span></span>
-<span class="code-line">       <span class="code-token">↓</span></span>
-<span class="code-line"><span class="code-token">微调与推理</span></span>
-</code></pre></div>
+<figure><img src="../assets/images/compact-19-training.svg" alt="MiniMind 训练与后续使用的基本流程" /><figcaption><span class="figure-no">图 19-01</span>MiniMind 训练与后续使用的基本流程</figcaption></figure>
 <p>大型商业语言模型也遵循这样的基本训练流程，但模型规模、数据质量、分布式训练、架构细节和工程复杂度差别很大。</p>
 <h2 id="s-fcb0a8879b">二、下载 MiniMind 源码<a class="anchor" href="#s-fcb0a8879b" aria-label="本节链接">#</a></h2>
 <aside class="reading-box reading-note" aria-label="补充说明"><div class="reading-box-label" aria-hidden="true">补充说明</div>
@@ -103,76 +81,61 @@
 <p>本节暂时不需要下载训练数据，也不需要下载已经训练好的模型权重。</p>
 <h2 id="s-e14948e4c1">三、MiniMind 项目目录结构<a class="anchor" href="#s-e14948e4c1" aria-label="本节链接">#</a></h2>
 <p>主要目录及文件（非完整清单）：</p>
-<p><strong>minimind/</strong></p>
-<p><strong>model/</strong></p>
-<p>模型架构与 Tokenizer</p>
-<p>model_minimind.py</p>
-<p>tokenizer.json</p>
-<p>tokenizer_config.json</p>
-<p><strong>dataset/</strong></p>
-<p>数据集加载与处理</p>
-<p>lm_dataset.py</p>
-<p><strong>trainer/</strong></p>
-<p>各种训练算法的入口</p>
-<p>train_pretrain.py</p>
-<p>train_full_sft.py</p>
-<p>train_lora.py</p>
-<p>trainer_utils.py</p>
-<p><strong>scripts/</strong></p>
-<p>辅助脚本、模型转换等</p>
-<p>eval_llm.py</p>
-<p>requirements.txt</p>
-<p>README.md</p>
-<p>不同版本还会包含强化学习、蒸馏等其他训练脚本，以及训练后生成的权重和检查点目录。</p>
+<p>根目录：<code>minimind/</code>。</p>
 <h3 id="s-585e32e0fb">各目录的职责<a class="anchor" href="#s-585e32e0fb" aria-label="本节链接">#</a></h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>文件或目录</th>
+<th>目录</th>
+<th>主要文件（非完整清单）</th>
 <th>作用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>model/</code></td>
-<td>定义神经网络结构</td>
+<td><code>model_minimind.py</code>、<code>tokenizer.json</code>、<code>tokenizer_config.json</code></td>
+<td>模型架构、Tokenizer</td>
 </tr>
 <tr>
 <td><code>dataset/</code></td>
-<td>将训练文本转换成模型需要的 Tensor</td>
+<td><code>lm_dataset.py</code></td>
+<td>数据加载，将训练文本转换为模型所需 Tensor</td>
 </tr>
 <tr>
 <td><code>trainer/</code></td>
-<td>实现训练流程、Loss、参数更新等</td>
+<td><code>train_pretrain.py</code>、<code>train_full_sft.py</code>、<code>train_lora.py</code>、<code>trainer_utils.py</code></td>
+<td>训练入口、Loss 和参数更新</td>
 </tr>
 <tr>
 <td><code>scripts/</code></td>
-<td>辅助工具与模型转换</td>
+<td>辅助脚本</td>
+<td>工具与模型转换</td>
 </tr>
 <tr>
-<td><code>eval_llm.py</code></td>
-<td>模型推理入口</td>
+<td>根目录</td>
+<td><code>eval_llm.py</code>、<code>requirements.txt</code>、<code>README.md</code></td>
+<td>模型推理入口、依赖配置、项目说明</td>
 </tr>
 <tr>
 <td><code>out/</code></td>
-<td>通常用于保存训练后的模型权重</td>
+<td>训练权重</td>
+<td>保存训练后的模型权重</td>
 </tr>
 <tr>
 <td><code>checkpoints/</code></td>
-<td>用于保存断点续训所需的状态</td>
-</tr>
-<tr>
-<td><code>requirements.txt</code></td>
-<td>Python 依赖配置</td>
+<td>断点状态</td>
+<td>断点续训</td>
 </tr>
 </tbody>
 </table></div>
+<p>不同版本还会包含强化学习、蒸馏等其他训练脚本，以及训练后的权重和检查点目录。</p>
 <aside class="reading-box reading-example" aria-label="例子"><div class="reading-box-label" aria-hidden="true">例子</div>
 <p>职责上类比 Spring Boot：<code>model/</code> 是核心业务模块，<code>trainer/</code> 组织训练流程，<code>dataset/</code> 处理数据。</p>
 </aside>
 <h2 id="s-1846b3f60c">四、整个项目是如何协作的？<a class="anchor" href="#s-1846b3f60c" aria-label="本节链接">#</a></h2>
 <p>以预训练为例：</p>
-<figure class="figure-compact" style="--figure-width:120mm"><img src="../assets/images/concept-19-project-training.svg" alt="预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重" /><figcaption><span class="figure-no">图 19-01</span>预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重</figcaption></figure>
+<figure class="figure-compact" style="--figure-width:120mm"><img src="../assets/images/concept-19-project-training.svg" alt="预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重" /><figcaption><span class="figure-no">图 19-02</span>预训练入口组织模型和数据、计算损失与更新参数，并保存模型权重</figcaption></figure>
 <p>训练程序的执行顺序与第一课的简化训练循环对应：</p>
 <ol>
 <li>读取 <strong>Config（模型配置）</strong>，创建 Model（神经网络）。</li>
@@ -262,16 +225,13 @@
 </tbody>
 </table></div>
 <h3 id="s-6208e73a4d">类之间的关系<a class="anchor" href="#s-6208e73a4d" aria-label="本节链接">#</a></h3>
-<figure class="figure-compact" style="--figure-width:118mm"><img src="../assets/images/c007ac928bf7e2f4e7ca.svg" alt="本课示意图 2" /><figcaption><span class="figure-no">图 19-02</span>本课示意图 2</figcaption></figure>
+<figure class="figure-compact" style="--figure-width:118mm"><img src="../assets/images/c007ac928bf7e2f4e7ca.svg" alt="本课示意图 3" /><figcaption><span class="figure-no">图 19-03</span>本课示意图 3</figcaption></figure>
 <p>主要类的包含关系，省略了部分归一化、缓存及 MoE 组件。</p>
 <p>区分两个类：</p>
-<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">MiniMindModel</span></span>
-</code></pre></div>
-<p>和：</p>
-<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">MiniMindForCausalLM</span></span>
-</code></pre></div>
-<p><code>MiniMindModel</code> 负责生成最终隐藏状态。</p>
-<p><code>MiniMindForCausalLM</code> 在它的基础上增加 LM Head、语言模型 Loss 和生成能力。</p>
+<ul>
+<li><code>MiniMindModel</code>：负责生成最终隐藏状态。</li>
+<li><code>MiniMindForCausalLM</code>：在它的基础上增加 LM Head、语言模型 Loss 和生成能力。</li>
+</ul>
 <h2 id="s-d8e4289a15">六、MiniMindConfig：模型的配置中心<a class="anchor" href="#s-d8e4289a15" aria-label="本节链接">#</a></h2>
 <p>Config 定义模型结构规格：</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">from</span></span> <span class="code-token">model.model_minimind</span> <span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">MiniMindConfig</span></span>
@@ -405,21 +365,9 @@
 </code></pre></div>
 <p>代表每个 Token 在 Transformer 主干网络中使用一个 512 维向量表示。</p>
 <p>假设输入 5 个 Token：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span> <span class="code-token">输出：[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">Block</span> <span class="code-token">1</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">Block</span> <span class="code-token">2</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">Block</span> <span class="code-token">8</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">512]</span></span>
-</code></pre></div>
+<p>Embedding → Block 1 → Block 2 → … → Block 8，各层输出均为 <code>[1, 5, 512]</code>。</p>
 <p>如果将 hidden_size 改成 1024：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span> <span class="code-token">输出：[1,</span> <span class="code-token">5,</span> <span class="code-token">1024]</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">Block</span> <span class="code-token">1</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">1024]</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">Block</span> <span class="code-token">8</span> <span class="code-token">输出：</span>  <span class="code-token">[1,</span> <span class="code-token">5,</span> <span class="code-token">1024]</span></span>
-</code></pre></div>
+<p>Embedding → Block 1 → … → Block 8，各层输出均为 <code>[1, 5, 1024]</code>。</p>
 <p><strong>hidden_size 增加一倍，模型参数量不一定只增加一倍。</strong></p>
 <p>例如一个普通的线性投影矩阵：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">W\in\mathbb{R}^{512\times512}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">512</span><span class="mbin mtight">×</span><span class="mord mtight">512</span></span></span></span></span></span></span></span></span></span></span></span></span>
@@ -431,7 +379,7 @@
 <p>无偏置线性层的<strong>权重形状为 [输出宽度, 输入宽度]</strong>，每个输出对应一组输入权重。</p>
 <p>方形矩阵的输入、输出宽度同时翻倍，因此参数量从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">512\times512</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">512</span></span></span></span> 变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>×</mo><msup><mn>512</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(2\times512)(2\times512)=4\times512^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">51</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。</p>
 <p><strong>单个方形投影矩阵的参数量</strong></p>
-<figure class="figure-compact" style="--figure-width:108mm"><img src="../assets/images/8290293580fc3cfc3edd.svg" alt="本课示意图 3" /><figcaption><span class="figure-no">图 19-03</span>本课示意图 3</figcaption></figure>
+<figure class="figure-compact" style="--figure-width:108mm"><img src="../assets/images/8290293580fc3cfc3edd.svg" alt="本课示意图 4" /><figcaption><span class="figure-no">图 19-04</span>本课示意图 4</figcaption></figure>
 <p>这也是为什么增大模型宽度会显著增加训练成本。</p>
 <h2 id="s-34d4d9c040">八、num_hidden_layers：模型深度<a class="anchor" href="#s-34d4d9c040" aria-label="本节链接">#</a></h2>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">num_hidden_layers</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">8</span></span></span>
@@ -477,12 +425,12 @@
 <span class="code-line"><span class="code-token">num_key_value_heads</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">4</span></span></span>
 </code></pre></div>
 <p>意味着：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q：8</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
+<div class="code-box" data-sample-compact="true"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Q：8</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
 <span class="code-line"><span class="code-token">K：4</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
 <span class="code-line"><span class="code-token">V：4</span> <span class="code-token">个</span> <span class="code-token">Head</span></span>
 </code></pre></div>
 <p>每两个 Q Head 共享一组 K、V Head。</p>
-<figure class="figure-compact" style="--figure-width:120mm"><img src="../assets/images/7656775206ece0cdcf22.svg" alt="本课示意图 4" /><figcaption><span class="figure-no">图 19-04</span>本课示意图 4</figcaption></figure>
+<figure class="figure-compact" style="--figure-width:120mm"><img src="../assets/images/7656775206ece0cdcf22.svg" alt="本课示意图 5" /><figcaption><span class="figure-no">图 19-05</span>本课示意图 5</figcaption></figure>
 <p>KV 方块代表一组 K Head 和 V Head。</p>
 <h3 id="s-00a116d91b">为什么要这么做？<a class="anchor" href="#s-00a116d91b" aria-label="本节链接">#</a></h3>
 <p>K、V 头变少，投影矩阵就更小；推理时每个历史词元需要保存的 K、V 也更少。</p>
@@ -542,35 +490,14 @@
 </table></div>
 <p>Attention 投影参数减少了 25%。</p>
 <h2 id="s-b250e8ccdc">十、intermediate_size：FFN 中间维度<a class="anchor" href="#s-b250e8ccdc" aria-label="本节链接">#</a></h2>
-<p>普通 FFN 示例：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">512</span> <span class="code-token">→</span> <span class="code-token">2048</span> <span class="code-token">→</span> <span class="code-token">512</span></span>
-</code></pre></div>
-<p>而 SwiGLU 有三个投影矩阵：</p>
-<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">gate_proj</span></span>
-<span class="code-line"><span class="code-token">up_proj</span></span>
-<span class="code-line"><span class="code-token">down_proj</span></span>
-</code></pre></div>
+<p>普通 FFN 示例：512 → 2048 → 512。SwiGLU 则有三个投影矩阵：<code>gate_proj</code>、<code>up_proj</code>、<code>down_proj</code>。</p>
 <p>因此 <code>intermediate_size</code> 不一定是 hidden_size 的 4 倍。</p>
 <p>本课选择：</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
 <span class="code-line"><span class="code-token">intermediate_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">1664</span></span></span>
 </code></pre></div>
 <p>对应：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line">                  <span class="code-token">输入</span> <span class="code-token">512</span> <span class="code-token">维</span></span>
-<span class="code-line">                  <span class="code-token">/</span>        <span class="code-token">\</span></span>
-<span class="code-line">                 <span class="code-token">/</span>          <span class="code-token">\</span></span>
-<span class="code-line">          <span class="code-token">gate_proj</span>        <span class="code-token">up_proj</span></span>
-<span class="code-line">            <span class="code-token">1664</span>             <span class="code-token">1664</span></span>
-<span class="code-line">              <span class="code-token">↓</span>                <span class="code-token">│</span></span>
-<span class="code-line">             <span class="code-token">SiLU</span>              <span class="code-token">│</span></span>
-<span class="code-line">              <span class="code-token">└──────</span> <span class="code-token">×</span> <span class="code-token">───────┘</span></span>
-<span class="code-line">                      <span class="code-token">↓</span></span>
-<span class="code-line">                    <span class="code-token">1664</span></span>
-<span class="code-line">                      <span class="code-token">↓</span></span>
-<span class="code-line">                  <span class="code-token">down_proj</span></span>
-<span class="code-line">                      <span class="code-token">↓</span></span>
-<span class="code-line">                     <span class="code-token">512</span></span>
-</code></pre></div>
+<figure><img src="../assets/images/compact-19-swiglu.svg" alt="MiniMind 的 512→1664→512 门控投影" /><figcaption><span class="figure-no">图 19-06</span>MiniMind 的 512→1664→512 门控投影</figcaption></figure>
 <p>FFN 参数量为：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mrow><mi>F</mi><mi>F</mi><mi>N</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>×</mo><mi>C</mi><mo>×</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">P_{FFN}=3\times C\times I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">FFN</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span></span>
 <p>其中 C 是 hidden_size，I 是 intermediate_size。</p>
@@ -598,7 +525,7 @@
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">lm_head.weight</span> <span class="code-token">=</span> <span class="code-token">embedding.weight</span></span>
 </code></pre></div>
 <p>两个模块指向同一个参数对象，内存中不再各自保存一份独立权重。</p>
-<figure class="figure-compact" style="--figure-width:108mm"><img src="../assets/images/f161be13ec717e8f1ae6.svg" alt="本课示意图 5" /><figcaption><span class="figure-no">图 19-05</span>本课示意图 5</figcaption></figure>
+<figure class="figure-compact" style="--figure-width:108mm"><img src="../assets/images/f161be13ec717e8f1ae6.svg" alt="本课示意图 7" /><figcaption><span class="figure-no">图 19-07</span>本课示意图 7</figcaption></figure>
 <p>如果不共享：</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>6400</mn><mo>×</mo><mn>512</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>6553600</mn></mrow><annotation encoding="application/x-tex">6400\times512\times2=6553600</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">512</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6553600</span></span></span></span></span>
 <p>如果共享：</p>
@@ -671,17 +598,26 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>=</mo><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mn>30025216</mn></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">=\boxed{30025216}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3244em;vertical-align:-0.34em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9844em;"><span style="top:-3.3244em;"><span class="pstrut" style="height:3.3244em;"></span><span class="boxpad"><span class="mord"><span class="mord"><span class="mord">30025216</span></span></span></span></span><span style="top:-2.9844em;"><span class="pstrut" style="height:3.3244em;"></span><span class="stretchy fbox" style="height:1.3244em;border-style:solid;border-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.34em;"><span></span></span></span></span></span></span></span></span></span>
 <p>约 30M 参数。</p>
 <p>这是基于上述明确配置的估算，不是所有 MiniMind 版本的固定参数量。</p>
-<p>模型参数构成</p>
-<p><strong>30.03M</strong></p>
-<figure><img src="../assets/images/5cdb49ac4e18b81ea0f9.svg" alt="本课示意图 6" /><figcaption><span class="figure-no">图 19-06</span>本课示意图 6</figcaption></figure>
-<p>FFN</p>
-<p>68.1%</p>
-<p>Attention 投影</p>
-<p>21.0%</p>
-<p>Embedding</p>
-<p>10.9%</p>
-<p>Norm</p>
-<p>0.03%</p>
+<p><strong>模型参数构成：30.03M</strong></p>
+<figure><img src="../assets/images/5cdb49ac4e18b81ea0f9.svg" alt="本课示意图 8" /><figcaption><span class="figure-no">图 19-08</span>本课示意图 8</figcaption></figure>
+<div class="table-wrap table-compact"><table>
+<thead>
+<tr>
+<th align="right">FFN</th>
+<th align="right">Attention 投影</th>
+<th align="right">Embedding</th>
+<th align="right">Norm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">68.1%</td>
+<td align="right">21.0%</td>
+<td align="right">10.9%</td>
+<td align="right">0.03%</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="s-4c9a77844c">十三、动手调整模型配置<a class="anchor" href="#s-4c9a77844c" aria-label="本节链接">#</a></h2>
 <p>Dense 模型基准配置：</p>
 <div class="table-wrap table-compact"><table>
@@ -805,13 +741,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </aside>
 <p>分别将 hidden_size 从 512 改成 1024、层数从 8 改成 16，比较模型参数量的变化。</p>
 <h2 id="s-3849642f8f">十四、实践：真正创建一个 MiniMind 模型<a class="anchor" href="#s-3849642f8f" aria-label="本节链接">#</a></h2>
-<p>在 MiniMind 仓库根目录创建实验脚本：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">minimind/</span></span>
-<span class="code-line">    <span class="code-token">model/</span></span>
-<span class="code-line">    <span class="code-token">dataset/</span></span>
-<span class="code-line">    <span class="code-token">trainer/</span></span>
-<span class="code-line">    <span class="code-token">study_19.py</span>    <span class="code-token">←</span> <span class="code-token">新建这个文件</span></span>
-</code></pre></div>
+<p>在 <code>minimind/</code> 根目录（与 <code>model/</code>、<code>dataset/</code>、<code>trainer/</code> 同级）新建 <code>study_19.py</code>。</p>
 <p>写入以下代码。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token"><span class="hljs-keyword">import</span></span> <span class="code-token">torch</span></span>
 <span class="code-line"></span>
@@ -889,7 +819,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="code-box"><div class="code-label"><span>powershell</span></div><pre><code class="language-powershell"><span class="code-line"><span class="code-token">python</span> <span class="code-token">study_19.py</span></span>
 </code></pre></div>
 <p>预期核心输出：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入形状:</span> <span class="code-token">torch.Size([1,</span> <span class="code-token">4])</span></span>
+<div class="code-box" data-sample-compact="true"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">输入形状:</span> <span class="code-token">torch.Size([1,</span> <span class="code-token">4])</span></span>
 <span class="code-line"><span class="code-token">输出形状:</span> <span class="code-token">torch.Size([1,</span> <span class="code-token">4,</span> <span class="code-token">6400])</span></span>
 <span class="code-line"><span class="code-token">预测</span> <span class="code-token">Token</span> <span class="code-token">ID:</span> <span class="code-token">某个整数</span></span>
 </code></pre></div>
@@ -899,13 +829,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">model</span> <span class="code-token">=</span> <span class="code-token">MiniMindForCausalLM(config)</span></span>
 </code></pre></div>
 <p>本实验既没有加载训练好的权重，也没有更新参数。因此权重仍是随机值，但网络结构已经完整，包含：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">Embedding</span></span>
-<span class="code-line"><span class="code-token">Attention</span></span>
-<span class="code-line"><span class="code-token">RoPE</span></span>
-<span class="code-line"><span class="code-token">FFN</span></span>
-<span class="code-line"><span class="code-token">RMSNorm</span></span>
-<span class="code-line"><span class="code-token">LM</span> <span class="code-token">Head</span></span>
-</code></pre></div>
+<p>涉及的模块包括 Embedding、Attention、RoPE、FFN、RMSNorm 与 LM Head。</p>
 <p><strong>架构决定计算方式，训练决定权重及学到的规律。</strong></p>
 <h2 id="s-3b5cefd49f">十五、查看真实的模型权重<a class="anchor" href="#s-3b5cefd49f" aria-label="本节链接">#</a></h2>
 <p>继续在刚才的代码后面添加：</p>
@@ -917,30 +841,48 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line">    <span class="code-token">)</span></span>
 </code></pre></div>
 <p>你将看到类似下面的内容：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">model.embed_tokens.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([6400,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.self_attn.q_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([512,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.self_attn.k_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([256,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.self_attn.v_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([256,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.self_attn.o_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([512,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.mlp.gate_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([1664,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.mlp.up_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([1664,</span> <span class="code-token">512])</span></span>
-<span class="code-line"></span>
-<span class="code-line"><span class="code-token">model.layers.0.mlp.down_proj.weight</span></span>
-<span class="code-line"><span class="code-token">torch.Size([512,</span> <span class="code-token">1664])</span></span>
-</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数名（示例）</th>
+<th>张量形状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.embed_tokens.weight</code></td>
+<td><code>torch.Size([6400, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.self_attn.q_proj.weight</code></td>
+<td><code>torch.Size([512, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.self_attn.k_proj.weight</code></td>
+<td><code>torch.Size([256, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.self_attn.v_proj.weight</code></td>
+<td><code>torch.Size([256, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.self_attn.o_proj.weight</code></td>
+<td><code>torch.Size([512, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.mlp.gate_proj.weight</code></td>
+<td><code>torch.Size([1664, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.mlp.up_proj.weight</code></td>
+<td><code>torch.Size([1664, 512])</code></td>
+</tr>
+<tr>
+<td><code>model.layers.0.mlp.down_proj.weight</code></td>
+<td><code>torch.Size([512, 1664])</code></td>
+</tr>
+</tbody>
+</table></div>
 <p>查看第一个 Block 的 Q 投影矩阵：</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">weight</span> <span class="code-token">=</span> <span class="code-token">model.model.layers[<span class="hljs-number">0</span>].self_attn.q_proj.weight</span></span>
 <span class="code-line"></span>
@@ -949,7 +891,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(weight[:<span class="hljs-number">3</span>,</span> <span class="code-token">:<span class="hljs-number">5</span>])</span></span>
 </code></pre></div>
 <p>输出可能类似：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">tensor([</span></span>
+<div class="code-box" data-sample-compact="true"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">tensor([</span></span>
 <span class="code-line">    <span class="code-token">[</span> <span class="code-token">0.0123,</span> <span class="code-token">-0.0251,</span>  <span class="code-token">0.0182,</span> <span class="code-token">...],</span></span>
 <span class="code-line">    <span class="code-token">[-0.0031,</span>  <span class="code-token">0.0212,</span> <span class="code-token">-0.0101,</span> <span class="code-token">...],</span></span>
 <span class="code-line">    <span class="code-token">[</span> <span class="code-token">0.0082,</span>  <span class="code-token">0.0012,</span>  <span class="code-token">0.0312,</span> <span class="code-token">...]</span></span>
@@ -965,7 +907,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="code-line"><span class="code-token"><span class="hljs-built_in">print</span>(embedding_weight</span> <span class="code-token"><span class="hljs-keyword">is</span></span> <span class="code-token">lm_head_weight)</span></span>
 </code></pre></div>
 <p>如果权重共享成功：</p>
-<div class="code-box"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">True</span></span>
+<div class="code-box" data-sample-compact="true"><div class="code-label"><span>text</span></div><pre><code class="language-text"><span class="code-line"><span class="code-token">True</span></span>
 </code></pre></div>
 <p>注意这里使用的是 <code>is</code>，验证的是两个变量是否引用同一个参数对象，而不只是两个矩阵的数值是否相等。</p>
 <h3 id="s-7435adc33b">权重、缓冲区和中间计算结果不是一回事<a class="anchor" href="#s-7435adc33b" aria-label="本节链接">#</a></h3>
@@ -1046,9 +988,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">config.hidden_size</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">512</span></span></span>
 </code></pre></div>
 <p>这是人为选择的结构配置。</p>
-<div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">q_proj.weight</span></span>
-</code></pre></div>
-<p>这是模型训练过程中学习的参数。</p>
+<p>而 <code>q_proj.weight</code> 是模型训练过程中学习的参数。</p>
 <div class="code-box"><div class="code-label"><span>python</span></div><pre><code class="language-python"><span class="code-line"><span class="code-token">learning_rate</span> <span class="code-token">=</span> <span class="code-token"><span class="hljs-number">0.0005</span></span></span>
 </code></pre></div>
 <p>这是人为设置的训练超参数。</p>

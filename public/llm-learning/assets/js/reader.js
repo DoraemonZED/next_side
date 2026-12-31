@@ -1,6 +1,13 @@
 /* Static generated pages: local interactions only. */
 (()=> {
  // Navigation is outside the paper. No per-code copy controls or size switching.
+ const catalog=document.querySelector('.catalog-menu');
+ if(catalog){
+   const menu=catalog.querySelector('.catalog-dropdown'),summary=catalog.querySelector('summary');
+   catalog.addEventListener('toggle',()=>{if(catalog.open){const current=menu.querySelector('[aria-current="page"]');if(current)menu.scrollTop=Math.max(0,current.offsetTop-menu.clientHeight/2);}});
+   document.addEventListener('click',event=>{if(catalog.open&&!catalog.contains(event.target))catalog.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&catalog.open){catalog.open=false;summary.focus();}});
+ }
  const detail=document.querySelector('.side details');
  if(detail && matchMedia('(max-width:1279px)').matches)detail.removeAttribute('open');
  const links=[...document.querySelectorAll('.side a[href^="#"]')];
