@@ -40,7 +40,7 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE"
 
 # First acquire TLS on 443 while the existing HTTP site is still available.
 config() {
-  local file="$1" port="$2" stage="$3"
+  local file="$PROXY_DIR/$1" port="$2" stage="$3"
   {
     echo '{'
     echo '  acme_ca https://acme-v02.api.letsencrypt.org/directory'
