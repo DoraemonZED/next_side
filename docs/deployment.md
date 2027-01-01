@@ -119,7 +119,7 @@ test ! -f /root/db/db.sqlite3 || chmod 600 /root/db/db.sqlite3
 | `QQ_EMAIL_PASS` | **必填**；SMTP 授权码，不是普通登录密码 |
 | `QQ_SMTP_HOST` | 默认 `smtp.qq.com` |
 | `QQ_SMTP_PORT` | 默认 587（STARTTLS）；按邮箱服务商配置 |
-| `LOGIN_VERIFICATION_EMAIL` | 验证码、简历访客提醒及备份收件邮箱，不填默认发件账号 |
+| `LOGIN_VERIFICATION_EMAIL` | 验证码、简历访客提醒及完整恢复包唯一收件邮箱，不填默认发件账号 |
 | `QQ_RESUME_VISIT_ENABLED` | 默认 true；设 false 停用简历访客每日首次访问提醒 |
 | `INITIAL_ADMIN_USERNAME` | 默认 admin，空用户表首次初始化使用 |
 | `INITIAL_ADMIN_PASSWORD` | **必填**；首次创建管理员的密码，已有用户时不会重置 |
@@ -264,6 +264,8 @@ tar -C /root -czf /root/moke-db-backup-$(date +%Y%m%d-%H%M%S).tar.gz db
 docker start next
 systemctl start next-site-auto-update.timer
 ```
+
+管理菜单的「发送完整备份到邮箱」生成普通 ZIP，内含 `db/db.sqlite3`（一致性快照）与 `db/.env`（简历恢复副本同一版本）。不包含历史回滚包；仅发送配置的管理员邮箱，邮件采用 TLS，不设解压密码。
 
 备份归档含凭据与简历，不要上传公开 Git 或长期仅保存在原服务器；传输前加密。新服务器在创建任何应用容器前解包到 `/root/`，恢复权限。2027-01-01 结构化简历改造之前的旧数据库需要按当时迁移流程升级，不能直接当作当前版本恢复。只剩 `.env` 时可重建简历，无法恢复访问统计及已有账号变更。
 

@@ -48,6 +48,7 @@ pnpm dev
 
 ## 备份 / 回滚
 
+- 管理员菜单「发送完整备份到邮箱」生成普通 ZIP，含 `db/db.sqlite3` 与 `db/.env`，仅发送配置的管理员邮箱。SQLite 数据与简历恢复副本已对齐；不包括历史回滚备份或 WAL 临时文件。解压可直接恢复，附件含密钥，不要转发。
 - 常规部署在私有 `db/deploy-backups/` 留下旧数据库和配置副本；建议把 `db/` 的一致性备份加密保存在另一台设备。在线 SQLite 应使用 SQLite backup API，或者停止应用后复制 DB、WAL 和 SHM。
 - `bash recover-deploy.sh --dry-run` 查看中断部署恢复步骤；必要时无参数执行。失败的常规部署会恢复旧容器及部署前 SQLite；失败候选版本的数据也保留在私有备份中，避免丢失切换期间的写入。
 - `bash reset-init.sh --yes --dry-run` 预览数据库重建；去掉 dry-run 会备份旧库并重置账户和文章互动指标，简历从私有快照恢复。不要删除资源仓库。

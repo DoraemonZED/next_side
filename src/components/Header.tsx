@@ -57,7 +57,6 @@ export function Header({ initialAuthState }: HeaderProps) {
   const { theme, setTheme } = useTheme()
   const [isOpen, setIsOpen] = React.useState(false)
   const [isBackupDialogOpen, setIsBackupDialogOpen] = React.useState(false)
-  const [recipientEmail, setRecipientEmail] = React.useState('')
   const [isBackingUp, setIsBackingUp] = React.useState(false)
   const [accountAction, setAccountAction] = React.useState<'username' | 'password' | null>(null)
   const [accountUsername, setAccountUsername] = React.useState('')
@@ -101,36 +100,15 @@ export function Header({ initialAuthState }: HeaderProps) {
   }, [checkAuth, isAuthenticated])
 
   const handleBackup = async () => {
-    if (!recipientEmail) {
-      showToast('请输入接收邮箱地址', 'error')
-      return
-    }
-
-    // 简单的邮箱格式验证
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(recipientEmail)) {
-      showToast('请输入有效的邮箱地址', 'error')
-      return
-    }
-
     setIsBackingUp(true)
     try {
-      const response = await fetch('/api/backup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          recipientEmail,
-        }),
-      })
+      const response = await fetch('/api/backup/', { method: 'POST' })
 
       const data = await response.json()
 
       if (response.ok) {
-        showToast(`数据库已发送${data.fileSize ? ` · ${data.fileSize}` : ''}`, 'success')
+        showToast(`完整恢复包已发送${data.fileSize ? ` · ${data.fileSize}` : ''}`, 'success')
         setIsBackupDialogOpen(false)
-        setRecipientEmail('')
       } else {
         showToast(data.message || '备份失败', 'error')
       }
@@ -144,8 +122,8 @@ export function Header({ initialAuthState }: HeaderProps) {
 
   const confirmDatabaseEmail = () => {
     showConfirm({
-      title: '发送数据库到邮箱？',
-      message: `将把当前的 db.sqlite3 数据库文件作为附件发送到 ${recipientEmail}。发送后请妥善保管该文件。`,
+      title: '发送完整恢复包到管理员邮箱？',
+      message: '附件包含 db/db.sqlite3 和 db/.env（含邮箱授权码、GitHub 凭据和简历数据），不设置解压密码。请仅在私有设备保管，不要转发。',
       onConfirm: () => void handleBackup(),
     })
   }
@@ -299,45 +277,35 @@ export function Header({ initialAuthState }: HeaderProps) {
                       setIsBackupDialogOpen(true)
                     }}>
                       <Database className="mr-2 h-4 w-4" />
-                      <span>发送数据库到邮箱</span>
+                      <span>发送完整备份到邮箱</span>
                     </DropdownMenuItem>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>发送数据库</DialogTitle>
+                      <DialogTitle>发送完整恢复包</DialogTitle>
                       <DialogDescription>
-                        系统将把当前的 SQLite 数据库文件作为附件发送到指定邮箱。
+                        将当前 db/ 数据及启动配置打包为 ZIP，仅发送到服务器配置的管理员邮箱。
                       </DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-4 py-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="recipient-email">接收邮箱 *</Label>
-                        <Input
-                          id="recipient-email"
-                          type="email"
-                          placeholder="your-email@example.com"
-                          value={recipientEmail}
-                          onChange={(e) => setRecipientEmail(e.target.value)}
-                          disabled={isBackingUp}
-                        />
-                      </div>
+                    <div className="space-y-2 rounded-xl border border-border bg-muted/25 p-4 text-sm">
+                      <p className="font-medium">恢复包包含</p>
+                      <p className="font-mono text-muted-foreground">db/db.sqlite3</p>
+                      <p className="font-mono text-muted-foreground">db/.env</p>
+                      <p className="text-muted-foreground">普通 ZIP，无需解密。文件含私人数据及密钥，请勿转发。</p>
                     </div>
                     <div className="flex justify-end gap-2">
                       <Button
                         variant="outline"
-                        onClick={() => {
-                          setIsBackupDialogOpen(false)
-                          setRecipientEmail('')
-                        }}
+                        onClick={() => setIsBackupDialogOpen(false)}
                         disabled={isBackingUp}
                       >
                         取消
                       </Button>
                       <Button
                         onClick={confirmDatabaseEmail}
-                        disabled={isBackingUp || !recipientEmail}
+                        disabled={isBackingUp}
                       >
-                        {isBackingUp ? '发送中...' : '发送数据库'}
+                        {isBackingUp ? '发送中...' : '发送恢复包'}
                       </Button>
                     </div>
                   </DialogContent>
