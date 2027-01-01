@@ -1,11 +1,6 @@
-/* Touch devices can use the desktop-style stage in landscape, regardless
-   of whether Safari/Chrome sends a mobile or desktop user-agent. */
+/* Touch controls only; the established responsive layout is unchanged. */
 .particle-touch-controls { display:none }
 
-.lab-home[data-touch-layout="true"] .particle-arena { display:block }
-.lab-home[data-touch-layout="true"] .hero-art { display:block }
-.lab-home[data-touch-layout="true"]:has(.particle-canvas[data-game-state="active"]) .hero-art,
-.lab-home[data-touch-layout="true"]:has(.particle-canvas[data-game-state="recovering"]) .hero-art { opacity:0 }
 .lab-home[data-touch-layout="true"] .particle-arena[data-touch-active="true"] {
   pointer-events:auto;
   touch-action:none;
@@ -24,7 +19,7 @@
   align-items:center;
   gap:10px;
   right:5.5%;
-  bottom:63px;
+  top:58px;
   width:43%;
   z-index:4;
   pointer-events:none;
@@ -44,80 +39,6 @@
 .particle-touch-controls button[aria-pressed="true"] { color:var(--foreground) }
 .particle-touch-help { display:none; color:var(--muted-foreground); font-size:11px }
 .lab-home[data-touch-playing="true"] .particle-touch-help { display:block }
-
-@media (orientation: landscape) and (max-height: 620px) {
-  .lab-home[data-touch-layout="true"] .lab-hero {
-    height:calc(100svh - var(--site-header-height));
-    min-height:254px;
-    max-height:none;
-    padding:0 4.5%;
-  }
-  .lab-home[data-touch-layout="true"] .lab-topline {
-    padding-top:10px;
-    font-size:8px;
-    letter-spacing:1px;
-  }
-  .lab-home[data-touch-layout="true"] .lab-topline>span:last-child { display:block }
-  .lab-home[data-touch-layout="true"] .hero-copy {
-    width:49%;
-    padding-top:clamp(14px,5vh,32px);
-    text-align:left;
-    display:block;
-  }
-  .lab-home[data-touch-layout="true"] .lab-eyebrow { font-size:8px; letter-spacing:1px; gap:6px }
-  .lab-home[data-touch-layout="true"] .hero-copy h1 {
-    font-size:clamp(28px,5vw,58px);
-    letter-spacing:-2px;
-    margin:8px 0 6px;
-  }
-  .lab-home[data-touch-layout="true"] .hero-english {
-    font-size:clamp(12px,2vw,20px);
-    letter-spacing:1.2px;
-    margin-bottom:9px;
-  }
-  .lab-home[data-touch-layout="true"] .hero-description { font-size:10px; line-height:1.65 }
-  .lab-home[data-touch-layout="true"] .hero-actions { margin-top:12px; gap:14px; justify-content:flex-start }
-  .lab-home[data-touch-layout="true"] .lab-button { font-size:11px; padding:9px 12px; gap:14px }
-  .lab-home[data-touch-layout="true"] .lab-text-link { font-size:11px; gap:5px }
-  .lab-home[data-touch-layout="true"] .hero-stack { display:none }
-  .lab-home[data-touch-layout="true"] .particle-arena { top:26px; right:4.5%; bottom:43px; width:45% }
-  .lab-home[data-touch-layout="true"] .hero-art { top:14px; right:4%; height:calc(100% - 58px); width:46%; opacity:1 }
-  .lab-home[data-touch-layout="true"] .hero-art .orb-orbit { left:8%; width:84% }
-  .lab-home[data-touch-layout="true"] .coordinate-left,
-  .lab-home[data-touch-layout="true"] .coordinate-right,
-  .lab-home[data-touch-layout="true"] .object-caption { display:none }
-  .lab-home[data-touch-layout="true"] .coordinate-top { top:2%; left:8%; font-size:7px; gap:6px }
-  .lab-home[data-touch-layout="true"] .particle-touch-controls {
-    right:4.5%; bottom:4px; width:45%;
-  }
-  .lab-home[data-touch-layout="true"] .particle-canvas,
-  .lab-home[data-touch-layout="true"] .field-vignette {
-    inset:var(--site-header-height) 0 0;
-    height:calc(100svh - var(--site-header-height));
-  }
-  .lab-home[data-touch-layout="true"] .field-vignette {
-    background:linear-gradient(90deg,#080c0b 0%,#080c0be8 30%,transparent 60%);
-  }
-  html:not(.dark) .lab-home[data-touch-layout="true"] .field-vignette {
-    background:linear-gradient(90deg,var(--background) 0%,color-mix(in srgb,var(--background) 80%,transparent) 30%,transparent 60%);
-  }
-  .lab-home[data-touch-layout="true"] .portal-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
-  .lab-home[data-touch-layout="true"] .portal-visual { height:clamp(100px,20vw,210px) }
-  .lab-home[data-touch-layout="true"] .portal-top,.lab-home[data-touch-layout="true"] .portal-content { padding:12px }
-  .lab-home[data-touch-layout="true"] .portal-content h3 { font-size:1rem }
-}
-
-/* Browser toolbars can leave very little height in landscape. Keep the
-   complete interactive stage visible rather than pushing the button below it. */
-@media (orientation:landscape) and (max-height:350px) {
-  .lab-home[data-touch-layout="true"] .lab-hero { min-height:215px }
-  .lab-home[data-touch-layout="true"] .hero-copy { padding-top:10px }
-  .lab-home[data-touch-layout="true"] .hero-copy h1 { font-size:clamp(26px,4.7vw,40px) }
-  .lab-home[data-touch-layout="true"] .hero-description { display:none }
-  .lab-home[data-touch-layout="true"] .particle-arena { top:22px; bottom:40px }
-  .lab-home[data-touch-layout="true"] .particle-touch-controls { bottom:3px }
-  .lab-home[data-touch-layout="true"] .particle-touch-controls button { min-height:36px }
-}
 
 @media (prefers-reduced-motion:reduce) {
   .lab-home[data-touch-layout="true"] .particle-touch-controls { display:none }

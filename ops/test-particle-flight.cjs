@@ -16,7 +16,7 @@ const points = () => {
   return Array.from({length: FLIGHT_PARTICLES}, (_, index) => data.slice(index * 4, index * 4 + 4)).filter(p => p[3] > 0);
 };
 game.start(600, 480, 300, 360);
-game.enemies.push({x:300,y:160,phase:0,fireIn:10});
+game.enemies.push({x:300,y:160,phase:0,fireIn:10,kind:'scout',hp:1,hit:0});
 assert.ok(points().some(p => p[2] < 0), 'enemy formed from particles');
 game.shots.push({x:300,y:180,vx:0,vy:-340,hostile:false});
 game.update(.05);
@@ -35,4 +35,29 @@ assert.equal(game.exploding,false,'effect expires');
 game.stop();game.start(600,480,300,360);
 assert.equal(game.score,0);assert.equal(game.sparks.length,0);
 assert.equal(game.running,true);
-console.log('Particle flight: enemy collision, score, flash, ring, motion, fade and restart passed.');
+// Carrier needs three hits and drops energy on the third destroyed enemy.
+game.kills=2;
+game.enemies.push({x:300,y:160,phase:0,fireIn:10,kind:'carrier',hp:3,hit:0});
+for(let hit=1;hit<=3;hit++) {
+  game.shots.push({x:300,y:180,vx:0,vy:-340,hostile:false});
+  game.update(.05);
+  if(hit<3) {assert.equal(game.enemies[0].hp,3-hit); assert.equal(game.score,0);}
+}
+assert.equal(game.score,300);assert.equal(game.energy.length,1);
+game.target=game.player={x:game.energy[0].x,y:game.energy[0].y};
+game.update(.016);assert.ok(game.power>6);assert.equal(game.energy.length,0);
+for(let i=0;i<16;i++) game.update(.025);
+assert.ok(game.shots.some(s=>!s.hostile && s.vx<0));assert.ok(game.shots.some(s=>!s.hostile && s.vx>0));
+// Wave patterns have multiple shapes and can spawn more than one enemy.
+game.stop();game.start(600,480,300,420);
+const kinds=new Set();let paired=false;
+for(let i=0;i<700;i++) {
+  game.update(.025);
+  game.enemies.forEach(e=>kinds.add(e.kind));
+  if(game.enemies.length>1)paired=true;
+  // Isolate waves from score/fire-outcomes without bypassing spawn logic.
+  game.shots=[];game.target={x:15,y:450};
+  if(!game.running)break;
+}
+assert.ok(kinds.has('scout')&&kinds.has('weaver')&&kinds.has('carrier'));assert.ok(paired);
+console.log('Particle flight: waves, enemy types, carrier HP, pickup, double fire, collision, score and burst passed.');

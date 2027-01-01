@@ -1,4 +1,4 @@
-/* Verify touch input in both the ordinary and desktop-requested landscape layouts. */
+/* Verify tablet touch input; original phone responsive layout must remain untouched. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,7 +11,7 @@ if(screenshots) fs.mkdirSync(screenshots,{recursive:true});
 (async()=>{
  const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-unsafe-swiftshader','--no-proxy-server']});
  try {
-  for(const [desktop,width,height] of [[false,844,390],[true,844,390],[true,667,300]]){
+  for(const [desktop,width,height] of [[false,1180,820],[true,1024,768]]){
    const page=await browser.newPage();
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -47,8 +47,8 @@ if(screenshots) fs.mkdirSync(screenshots,{recursive:true});
     const r=sel=>{const {left,top,right,bottom,width,height}=document.querySelector(sel).getBoundingClientRect();return {left,top,right,bottom,width,height}};
     return {copy:r('.hero-copy'),arena:r('.particle-arena'),button:r('.particle-touch-controls button'),vw:innerWidth,vh:innerHeight,overflow:document.documentElement.scrollWidth-innerWidth};
    });
-   assert.ok(geometry.copy.right<=geometry.arena.left+4,'landscape left and right content must not overlap');
-   assert.ok(geometry.arena.height>100 && geometry.button.bottom<=geometry.vh+1,'game and button must fit in landscape viewport');
+   assert.ok(geometry.copy.left<geometry.arena.left,'existing wide layout stays side-by-side');
+   assert.ok(geometry.arena.height>100 && geometry.button.bottom<=geometry.vh+1,'tablet can reach game controls');
    assert.ok(geometry.overflow<=1,'no horizontal page overflow');
    if(screenshots) await page.screenshot({path:path.join(screenshots,(desktop?'desktop-request':'mobile-request')+'-'+width+'x'+height+'-idle.png')});
    const b=geometry.button,a=geometry.arena;
@@ -86,15 +86,19 @@ if(screenshots) fs.mkdirSync(screenshots,{recursive:true});
    await page.touchscreen.tap(b.left+b.width/2,b.top+b.height/2);
    await page.waitForFunction(()=>document.querySelector('.particle-arena')?.dataset.touchActive==='false');
    // Rotation back to portrait restores normal mobile layout and browsing.
-   await page.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:!desktop,hasTouch:true,isLandscape:false});
+   await page.setViewport({width:667,height:300,deviceScaleFactor:2,isMobile:!desktop,hasTouch:true,isLandscape:true});
    await page.waitForFunction(()=>document.querySelector('.lab-home')?.dataset.touchLayout==='false');
    assert.equal(await page.$eval('.particle-touch-controls',e=>getComputedStyle(e).display),'none');
    assert.equal(await page.$eval('.particle-arena',e=>getComputedStyle(e).display),'none');
+   assert.equal(await page.$eval('.hero-copy',e=>getComputedStyle(e).textAlign),'center');
+   assert.equal(await page.$eval('.portal-grid',e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),1);
+   await page.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:!desktop,hasTouch:true,isLandscape:false});
+   assert.equal(await page.$eval('.particle-touch-controls',e=>getComputedStyle(e).display),'none');
    assert.deepEqual(errors,[]);
    assert.deepEqual(await page.evaluate(()=>window.__scene.errors),[]);
    console.log(desktop?'desktop request with touch':'ordinary mobile landscape', {geometry,moved,portraitRestored:true});
    await page.close();
   }
-  console.log('LANDSCAPE_TOUCH_CHECKS_PASSED');
+  console.log('TABLET_TOUCH_AND_PHONE_LAYOUT_CHECKS_PASSED');
  } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

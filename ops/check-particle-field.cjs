@@ -53,7 +53,7 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
    await page.mouse.move(arena.x+arena.w*.13,arena.y+arena.h*.78);
    await page.waitForFunction(()=>document.querySelector('.particle-canvas')?.dataset.gameState==='active');
    await page.waitForFunction(()=>window.__galaxy.enemy!==null,{timeout:12000});
-   await page.waitForFunction(()=>window.__galaxy.vertices===3320,{timeout:5000});
+   await page.waitForFunction(()=>window.__galaxy.vertices===3780,{timeout:5000});
    const activeBefore=await page.evaluate(()=>window.__galaxy.draws);
    await wait(500);
    const active=2*(await page.evaluate(()=>window.__galaxy.draws)-activeBefore);
@@ -71,7 +71,7 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
    await page.mouse.move(10,180);
    await page.waitForFunction(()=>document.querySelector('.particle-canvas')?.dataset.gameState==='idle',{timeout:10000});
    assert.deepEqual(errors,[]);
-   console.log(theme, {idle,active,gameVertices:3320,enemyExplosion:true, restored:true,vertices:await page.evaluate(()=>window.__galaxy.vertices)});
+   console.log(theme, {idle,active,gameVertices:3780,enemyExplosion:true, restored:true,vertices:await page.evaluate(()=>window.__galaxy.vertices)});
    await page.close();
   }
   const mobile=await browser.newPage();await mobile.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});

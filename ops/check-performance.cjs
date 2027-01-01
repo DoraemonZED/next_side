@@ -57,7 +57,7 @@ const article = process.env.PERF_ARTICLE || '/blog/agent-development/agent-loop/
     assert.ok(await page.evaluate(() => window.perfCheck.masks > 0), 'Intentional page transition must remain visible');
     const reading = await load(article, '.article-markdown');
     assert.ok(reading.jsCssBytes < 450 * 1024, 'Guest article bundle unexpectedly includes heavy editing/rendering code');
-    assert.equal(reading.drawsPerSecond, 0, 'Mobile starfield should remain still during reading');
+    assert.ok(reading.drawsPerSecond <= 7, 'Mobile starfield twinkles must stay at the low-framerate reading budget');
     assert.ok(await page.$('.article-markdown h2, .article-markdown h3'), 'Server-rendered article must contain its body');
     assert.equal(await page.$('.article-editor__content'), null);
     await page.goBack({ waitUntil: 'domcontentloaded' });

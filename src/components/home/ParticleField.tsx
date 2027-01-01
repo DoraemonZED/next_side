@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { FLIGHT_PARTICLES, ParticleFlight, flightTargets } from './particleFlight'
 
-const GAME_STARS = 920
+const GAME_STARS = 1380
 
 const vertex = `
 attribute vec3 aPosition;
@@ -28,6 +28,7 @@ varying float vEnemy;
 varying float vObject;
 varying float vFlash;
 varying float vDepth;
+varying float vNebula;
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 void main() {
   // The disk turns around its own axis, not around the camera.
@@ -55,27 +56,43 @@ void main() {
   clipPosition.y += uScroll * .013 * (1.0 - isField);
   float core = exp(-r * 4.5);
   float twinkle = .83 + .17 * sin(uTime * (.5 + aSeed) + aSeed * 73.0);
+  // Soft luminous dust traces the arms, without hiding the individual stars.
+  // A warmer central bulge and cooler outskirts give the galaxy more depth.
+  float idleHaze = step(.91, hash(aIndex * 2.93 + .7)) * (1.0 - isField);
   float initialSize = mix((1.05 + depth * .65 + rarity * 1.75) * perspective, .95 + rarity * 2.1, isField);
-  float initialAlpha = mix((.28 + depth * .24 + core * .34) * twinkle, .20 + rarity * .48, isField);
+  initialSize = mix(initialSize, (9.0 + core * 15.0 + rarity * 6.0) * perspective, idleHaze);
+  float initialAlpha = mix((.25 + depth * .22 + core * .31) * twinkle, .20 + rarity * .48, isField);
+  initialAlpha = mix(initialAlpha, .037 + core * .059, idleHaze);
 
-  // Game starfield: about 75% far, 22% mid, 3% near. Near stars drift
-  // faster and occupy fewer pixels in total, leaving space around the craft.
+  // Continuous depth, not discrete layers: a skewed distribution leaves
+  // many small distant stars and increasingly fewer, larger foreground ones.
   float i = aIndex;
-  float layer = hash(i * 5.73 + 2.1);
+  float distanceSeed = hash(i * 5.73 + 2.1);
   float variation = hash(i * 7.37 + 3.8);
-  float mid = step(.75, layer);
-  float near = step(.97, layer);
-  float speed = mix(.014, .027, variation) + mid * .043 + near * .13;
-  float side = (hash(i * 3.91 + 8.4) - .5) * (.004 + mid * .007 + near * .02);
+  float starDepth = pow(distanceSeed, 4.4);
+  float speed = .008 + variation * .008 + pow(starDepth, 1.15) * .062;
+  float side = (hash(i * 3.91 + 8.4) - .5) * (.003 + starDepth * .009);
   vec2 rock = vec2(
     fract(hash(i * 11.3) + uGameTime * side),
     1.0 - fract(hash(i * 17.7) + uGameTime * speed)
   );
-  float edgeFade = smoothstep(0.0, .06, rock.y) * smoothstep(0.0, .06, 1.0 - rock.y);
-  float rockSize = mix(1.0, 1.45, variation) + mid * 1.30 + near * 2.55;
-  float rockAlpha = (.28 + mid * .30 + near * .27) * edgeFade * twinkle;
-  // Only 920 of the thousands of decorative particles become background
-  // stars. Other reserved particles become ships, bullets, HUD and sparks.
+  float edgeFade = smoothstep(0.0, .08, rock.y) * smoothstep(0.0, .08, 1.0 - rock.y);
+  float rockSize = .78 + variation * .46 + pow(starDepth, 1.05) * 3.8;
+  float rockAlpha = (.22 + starDepth * .48) * edgeFade * twinkle;
+  // Two diffuse, uneven filaments drift behind the stars. Still individual
+  // point sprites; no bitmap or expensive fullscreen post-processing.
+  float cloudIndex = i - ${FLIGHT_PARTICLES}.0;
+  float cloud = step(850.0, cloudIndex) * (1.0 - step(${GAME_STARS}.0, cloudIndex));
+  float cloudBand = step(.58, hash(i * 8.41));
+  float cloudX = hash(i * 1.71 + 8.0);
+  float cloudNoise = hash(i * 2.48) + hash(i * 9.73) + hash(i * 12.37) - 1.5;
+  float cloudRidge = mix(.16 + .66 * cloudX + .085 * sin(cloudX * 9.0),
+                         .84 - .56 * cloudX + .10 * sin(cloudX * 8.0 + 2.0), cloudBand);
+  vec2 cloudPosition = vec2(cloudX, fract(cloudRidge + cloudNoise * .24 - uGameTime * (.004 + .003 * cloudBand)));
+  float cloudFade = smoothstep(0.0, .12, cloudPosition.y) * smoothstep(0.0, .12, 1.0-cloudPosition.y);
+  rock = mix(rock, cloudPosition, cloud);
+  rockSize = mix(rockSize, 5.5 + variation * 22.0, cloud);
+  rockAlpha = mix(rockAlpha, (.05 + variation * .075) * cloudFade, cloud);
   rockAlpha *= step(${FLIGHT_PARTICLES}.0, aIndex) * (1.0 - step(${FLIGHT_PARTICLES + GAME_STARS}.0, aIndex));
   float isObject = step(.001, aGame.w);
   vec2 target = mix(rock, aGame.xy, isObject);
@@ -88,12 +105,13 @@ void main() {
   float targetSize = mix(rockSize, max(1.0, abs(aGame.z)), isObject);
   gl_PointSize = mix(initialSize, targetSize, blend) * uPixelRatio;
   vAlpha = mix(initialAlpha, targetAlpha, blend);
-  vSeed = aSeed;
+  vSeed = mix(aSeed, .12 + variation * .32 + cloudBand * .50, cloud * blend * (1.0 - isObject));
   vInfluence = influence * (1.0 - blend);
   vEnemy = step(aGame.z, -.1) * blend;
   vObject = isObject * blend;
   vFlash = step(5.0, abs(aGame.z)) * vObject;
-  vDepth = mix(depth, mid * .62 + near * .38, blend);
+  vDepth = mix(depth, starDepth, blend);
+  vNebula = mix(idleHaze * (1.0 - core * .60), cloud * (1.0 - isObject), blend);
 }`
 const fragment = `
 precision mediump float;
@@ -104,17 +122,20 @@ varying float vEnemy;
 varying float vObject;
 varying float vFlash;
 varying float vDepth;
+varying float vNebula;
 uniform float uDark;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.0;
   if (d > 1.0) discard;
   vec3 lightColor = mix(vec3(.36, .65, .89), vec3(.68, .93, .91), vDepth);
-  vec3 darkColor = mix(vec3(.35, .58, .80), vec3(.67, .98, .86), vDepth);
+  vec3 darkColor = mix(vec3(.37, .58, .85), vec3(.68, .96, .88), vDepth);
   float gold = smoothstep(.81, .96, vSeed);
   darkColor = mix(darkColor, vec3(.97, .88, .71), gold * .43);
   vec3 color = mix(lightColor, darkColor, uDark);
+  vec3 nebula = mix(vec3(.24, .60, .69), vec3(.57, .38, .86), smoothstep(.28, .79, vSeed));
+  color = mix(color, nebula, vNebula * .78);
   vec3 friendly = mix(vec3(.73, .99, 1.0), vec3(.70, 1.0, .92), uDark);
-  vec3 hostile = mix(vec3(1.0, .55, .30), vec3(1.0, .40, .24), uDark);
+  vec3 hostile = mix(vec3(.95, .56, .40), vec3(.95, .48, .34), uDark);
   color = mix(color, friendly, vObject);
   color = mix(color, hostile, vEnemy);
   // A fading broad flash around a bright core; no large post-process pass.
@@ -123,6 +144,7 @@ void main() {
   float halo = pow(max(0.0, 1.0 - d), 2.8);
   float shape = mix(halo * .35 + core * .65, 1.0 - smoothstep(.3, 1.0, d), vObject);
   shape = mix(shape, halo * .70 + core * .30, vFlash);
+  shape = mix(shape, pow(max(0.0, 1.0 - d), 2.0), vNebula);
   gl_FragColor = vec4(color, shape * (vAlpha + vInfluence * .18));
 }`
 
@@ -159,12 +181,12 @@ export function ParticleField() {
     }
     gl.useProgram(program)
     const touchDevice = navigator.maxTouchPoints > 0 || window.matchMedia('(any-pointer: coarse)').matches
-    const landscape = window.matchMedia('(orientation: landscape) and (min-width: 600px)')
+    const touchWide = window.matchMedia('(min-width: 768px) and (min-height: 600px)')
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)')
     const mobileDevice = touchDevice || window.matchMedia('(max-width: 767px)').matches
-    home.dataset.touchLayout = String(touchDevice && landscape.matches && !reducedMotion.matches)
-    const count = mobileDevice ? 3600 : 12500
+    home.dataset.touchLayout = String(touchDevice && touchWide.matches && !reducedMotion.matches)
+    const count = mobileDevice ? 4600 : 12500
     const data = new Float32Array(count * 5)
     // Seeded spiral arms with a thicker central bulge and scattered clusters.
     // The independent point seeds drive size, warmth and twinkling in the GPU.
@@ -229,19 +251,13 @@ export function ParticleField() {
       arenaBounds = arena.getBoundingClientRect()
       game.width = Math.max(1, arenaBounds.width)
       game.height = Math.max(1, arenaBounds.height)
-      if (home.dataset.touchLayout === 'true') {
-        const x = (arenaBounds.left + arenaBounds.width / 2 - canvasBounds.left) / canvasBounds.width * 2 - 1
-        const y = 1 - (arenaBounds.top + arenaBounds.height / 2 - canvasBounds.top) / canvasBounds.height * 2
-        gl.uniform2f(uniforms.uOffset, x, y)
-        gl.uniform1f(uniforms.uScale, Math.min(1.02, arenaBounds.height / Math.max(canvasBounds.height, 1) * 1.12))
-      }
       gl.uniform4f(uniforms.uArena,
         (arenaBounds.left - canvasBounds.left) / canvasBounds.width * 2 - 1,
         1 - (arenaBounds.bottom - canvasBounds.top) / canvasBounds.height * 2,
         arenaBounds.width / canvasBounds.width * 2, arenaBounds.height / canvasBounds.height * 2)
     }
     const resize = () => {
-      home.dataset.touchLayout = String(touchDevice && landscape.matches && !reducedMotion.matches)
+      home.dataset.touchLayout = String(touchDevice && touchWide.matches && !reducedMotion.matches)
       const bounds = canvas.getBoundingClientRect()
       const dpr = Math.min(window.devicePixelRatio || 1, mobileDevice && home.dataset.touchLayout !== 'true' ? 1 : 1.5)
       canvas.width = Math.max(1, Math.round(bounds.width * dpr))
@@ -363,7 +379,7 @@ export function ParticleField() {
         if (touchPlaying && !game.running && !game.exploding) stop()
         if (game.running || gameMix > .001) game.update(frozen ? 0 : delta)
         const targetMix = game.running || (inside && game.exploding) ? 1 : 0
-        const morphRate = home.dataset.touchLayout === 'true' ? (targetMix ? 3.7 : 1.8) : (targetMix ? 1.7 : .9)
+        const morphRate = targetMix ? 1.7 : .9
         gameMix += (targetMix - gameMix) * (1 - Math.exp(-delta * morphRate))
         if (frozen) gameMix = 0
         if (gameMix > .001) gameTime += delta
@@ -410,7 +426,7 @@ export function ParticleField() {
     document.addEventListener('visibilitychange', wake)
     const onTouchLayoutChange = () => { resize(); wake() }
     reducedMotion.addEventListener('change', onTouchLayoutChange)
-    landscape.addEventListener('change', onTouchLayoutChange)
+    touchWide.addEventListener('change', onTouchLayoutChange)
     window.addEventListener('resize', wake)
     const renderTheme = new MutationObserver(() => {
       isDark = document.documentElement.classList.contains('dark')
@@ -427,7 +443,7 @@ export function ParticleField() {
       renderTheme.disconnect()
       document.removeEventListener('visibilitychange', wake)
       reducedMotion.removeEventListener('change', onTouchLayoutChange)
-      landscape.removeEventListener('change', onTouchLayoutChange)
+      touchWide.removeEventListener('change', onTouchLayoutChange)
       window.removeEventListener('resize', wake)
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('pointerdown', onContact)

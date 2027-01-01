@@ -91,7 +91,7 @@ export async function BlogListing({ category, searchParams }: {
           </div>
           <PostFilters />
 
-          <div className="blog-feed__list grid gap-6">
+          <div className="blog-feed__list">
             {posts.length > 0 ? (
               posts.map((article) => (
                 <PostCard key={isRoot ? `${article.category}-${article.id}` : article.id} article={article} />

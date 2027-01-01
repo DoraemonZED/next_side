@@ -41,7 +41,7 @@ export function PostCard({ article }: PostCardProps) {
   const router = useRouter();
   const date = new Date(article.date);
   const year = Number.isNaN(date.getTime()) ? '—' : String(date.getFullYear());
-  const issue = Number.isNaN(date.getTime()) ? 'NOTE' : `${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+  const issue = Number.isNaN(date.getTime()) ? '—' : `${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -74,20 +74,13 @@ export function PostCard({ article }: PostCardProps) {
 
   return (
     <article className="blog-post-card group">
-      <div className="blog-post-card__index" aria-hidden="true">
-        <span>{year}</span><strong>{issue}</strong><i />
-      </div>
       <div className="blog-post-card__body">
         <div className="blog-post-card__top">
-          <div className="blog-post-card__labels">
-            <span className="blog-post-card__category text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium whitespace-nowrap shrink-0">
-              {article.categoryName}
-            </span>
-            {article.tags && article.tags.split(',').map(tag => (
-              <span key={tag} className="blog-post-card__tag text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium whitespace-nowrap shrink-0">
-                {tag.trim()}
-              </span>
-            ))}
+          <div className="blog-post-card__byline">
+            <span className="blog-post-card__category">{article.categoryName}</span>
+            <time dateTime={year === '—' ? undefined : `${year}-${issue.replace('.', '-')}`}>
+              {year === '—' ? '—' : `${year}.${issue}`}
+            </time>
           </div>
 
           {isAuthenticated && (
@@ -95,7 +88,8 @@ export function PostCard({ article }: PostCardProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity"
+                className="h-7 w-7 text-muted-foreground hover:text-primary"
+                aria-label="编辑文章"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -107,7 +101,8 @@ export function PostCard({ article }: PostCardProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                aria-label="删除文章"
                 onClick={handleDelete}
               >
                 <Trash2 className="h-4 w-4" />
@@ -116,13 +111,21 @@ export function PostCard({ article }: PostCardProps) {
           )}
         </div>
 
-        <h2 className="blog-post-card__title text-xl md:text-2xl font-bold group-hover:text-primary transition-colors leading-tight">
+        <h2 className="blog-post-card__title">
           <Link prefetch={false} href={`/blog/${article.category}/${article.id}`}>{article.title}</Link>
         </h2>
 
-        <p className="blog-post-card__summary text-sm md:text-base text-muted-foreground leading-relaxed line-clamp-3">
+        <p className="blog-post-card__summary">
           {article.summary}
         </p>
+
+        {article.tags && (
+          <div className="blog-post-card__labels" aria-label="文章标签">
+            {article.tags.split(',').map(tag => tag.trim()).filter(Boolean).map((tag, index) => (
+              <span key={`${tag}-${index}`} className="blog-post-card__tag">{tag}</span>
+            ))}
+          </div>
+        )}
 
         <div className="blog-post-card__footer">
           <Button variant="link" className="blog-post-card__read w-fit p-0 h-auto text-primary" asChild>

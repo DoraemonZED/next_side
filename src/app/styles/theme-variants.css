@@ -82,10 +82,6 @@ html:not(.dark) .site-page__hero { border-color: var(--line); }
 
 html:not(.dark) .site-empty { border-color: var(--line); background: var(--surface-glass); }
 
-html:not(.dark) .blog-page article.group { border-color: var(--line); background: var(--surface-glass); }
-
-html:not(.dark) .blog-page article.group:hover { border-color: var(--line-strong); background: var(--surface-raised); }
-
 html:not(.dark) .blog-filters,
 html:not(.dark) .blog-category-list__nav,
 html:not(.dark) .post-detail__head {
@@ -154,13 +150,7 @@ html:not(.dark) .post-detail__head, html:not(.dark) .post-detail__tags { border-
 
 .blog-feed__masthead::after { background: linear-gradient(90deg, var(--info), var(--violet), var(--warning)) !important; }
 
-.blog-feed__masthead small, .blog-post-card__read, .blog-post-card__meta svg { color: var(--info) !important; }
-
-.blog-post-card::before { background: linear-gradient(105deg, color-mix(in srgb, var(--info-soft) 76%, var(--violet-soft)), transparent 58%) !important; }
-
-.blog-post-card:hover { border-color: color-mix(in srgb, var(--info) 34%, var(--line)) !important; }
-
-.blog-post-card__index strong, .blog-post-card__title a:hover { color: var(--info) !important; }
+.blog-feed__masthead small { color: var(--info) !important; }
 
 .blog-filters { border-color: color-mix(in srgb, var(--info) 20%, var(--line)); background: linear-gradient(110deg, color-mix(in srgb, var(--info-soft) 38%, var(--surface-raised)), color-mix(in srgb, var(--violet-soft) 24%, var(--surface-raised))); }
 
@@ -187,11 +177,3 @@ html:not(.dark) .post-detail__head, html:not(.dark) .post-detail__tags { border-
 [data-slot="dropdown-menu-content"] [data-sort="views"] { color: var(--violet); }
 
 [data-slot="dropdown-menu-content"] [data-sort="likes"] { color: var(--warning); }
-
-.blog-post-card__meta span:first-child { color: var(--info); }
-
-.blog-post-card__meta span:first-child svg { color: var(--info) !important; }
-
-.blog-post-card__meta span:last-child { color: var(--ink-subtle); }
-
-.blog-post-card__meta span:last-child svg { color: var(--violet) !important; }
