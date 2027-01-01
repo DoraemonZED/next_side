@@ -4,6 +4,7 @@ import db from '@/lib/db';
 import { blogGitService } from '@/lib/blogGitService';
 import { withBlogLock } from '@/lib/blogLock';
 import { requiredPathSegment, runtimeDataDirectory } from '@/lib/runtimePaths';
+import { readContentFile, requiredContentSegment, resolveContentFile, safeContentSegment } from './contentPaths';
 
 const root = runtimeDataDirectory('blog');
 const categoriesPath = path.join(root, 'categories.json');
@@ -28,7 +29,7 @@ type IndexRow = { category_id: string; metric_category_id: string; post_id: stri
 
 async function store(): Promise<Store> {
   try {
-    const value = JSON.parse(await fs.readFile(categoriesPath, 'utf8')) as Store | { version: 1; categories: Array<Omit<StoredCategory, 'directoryId'>> };
+    const value = JSON.parse((await readContentFile(root, ['categories.json'])).toString('utf8')) as Store | { version: 1; categories: Array<Omit<StoredCategory, 'directoryId'>> };
     if (value.version === 2) return value;
     if (value.version === 1) return { version: 2, categories: value.categories.map((c) => ({ ...c, directoryId: c.slug, description: c.description || '' })) };
     throw new Error('categories.json 格式无效');
@@ -38,7 +39,7 @@ const saveStore = async (s: Store) => { await fs.mkdir(root, { recursive: true }
 const categoryDir = (c: StoredCategory) => path.join(root, id(c.directoryId, '分类目录 ID'));
 const postDir = (c: StoredCategory, postId: string) => path.join(categoryDir(c), id(postId, '文章目录 ID'));
 const assetName = (value: unknown) => {
-  const name = requiredPathSegment(String(value || ''), '文件名');
+  const name = requiredContentSegment(String(value || ''), '文件名');
   if (name === 'index.md') throw new Error('index.md 是文章正文，不能通过文件管理器操作');
   return name;
 };
@@ -84,7 +85,7 @@ const upsertIndex = db.prepare(`INSERT INTO post_index (category_id, metric_cate
 const removeIndex = db.prepare('DELETE FROM post_index WHERE category_id = ? AND post_id = ?');
 async function post(c: StoredCategory, postId: string): Promise<Post | null> {
   try {
-    const dir = postDir(c, postId), source = await fs.readFile(path.join(dir, 'index.md'), 'utf8'), parsed = frontMatter(source);
+    const source = (await readContentFile(root, [c.directoryId, id(postId, '文章目录 ID'), 'index.md'])).toString('utf8'), parsed = frontMatter(source);
     const now = new Date().toISOString(), meta = { title: parsed.meta.title || titleFromId(postId), date: parsed.meta.date || now.slice(0,10), updatedAt: parsed.meta.updatedAt || now, author: parsed.meta.author || 'Admin', summary: parsed.meta.summary || summary(parsed.content), tags: parsed.meta.tags || '' };
     return { id: postId, category: c.directoryId, directoryId: postId, ...meta, content: parsed.content };
   } catch (e) { if (isMissing(e)) return null; throw e; }
@@ -161,7 +162,7 @@ export const blogService = {
         // Stage every article first. Renames make individual article publication atomic.
         for (const file of files) {
           const [category, postId, filename] = file.path.split('/');
-          if (category !== dir || !postId || !filename || file.path.split('/').length !== 3) throw new Error('ZIP 文件路径无效');
+          if (category !== dir || !postId || !safeContentSegment(filename) || file.path.split('/').length !== 3) throw new Error('ZIP 文件路径无效');
           const target = path.join(stage, postId, filename);
           await fs.mkdir(path.dirname(target), { recursive: true });
           await fs.writeFile(target, normalized.get(file.path) ?? file.data);
@@ -205,7 +206,7 @@ export const blogService = {
     if (!c || !await post(c, id(postId, '文章目录 ID'))) throw new Error('文章不存在');
     const dir = postDir(c, postId);
     const entries = await fs.readdir(dir, { withFileTypes: true });
-    return Promise.all(entries.filter((entry) => entry.isFile() && entry.name !== 'index.md').map(async (entry) => {
+    return Promise.all(entries.filter((entry) => entry.isFile() && safeContentSegment(entry.name) && entry.name !== 'index.md').map(async (entry) => {
       const stat = await fs.stat(path.join(dir, entry.name));
       return { name: entry.name, size: stat.size, updatedAt: stat.mtime.toISOString() };
     })).then((assets) => assets.sort((a, b) => a.name.localeCompare(b.name)));
@@ -218,8 +219,8 @@ export const blogService = {
       const safePostId = id(postId, '文章目录 ID'), safeName = assetName(name);
       if (!c || !await post(c, safePostId)) throw new Error('文章不存在');
       const target = path.join(postDir(c, safePostId), safeName);
-      try { await fs.access(target); throw new Error('已存在同名文件，请先重命名或删除旧文件'); } catch (e) { if (!isMissing(e)) throw e; }
-      await fs.writeFile(target, data);
+      try { await fs.lstat(target); throw new Error('已存在同名文件，请先重命名或删除旧文件'); } catch (e) { if (!isMissing(e)) throw e; }
+      await fs.writeFile(target, data, { flag: 'wx' });
       return true;
     });
   },
@@ -230,7 +231,8 @@ export const blogService = {
       if (!c || !await post(c, safePostId)) throw new Error('文章不存在');
       if (from === to) return true;
       const dir = postDir(c, safePostId), source = path.join(dir, from), target = path.join(dir, to);
-      try { await fs.access(target); throw new Error('目标文件名已存在'); } catch (e) { if (!isMissing(e)) throw e; }
+      try { await fs.lstat(target); throw new Error('目标文件名已存在'); } catch (e) { if (!isMissing(e)) throw e; }
+      await resolveContentFile(root, [c.directoryId, safePostId, from]);
       await fs.rename(source, target);
       const markdownPath = path.join(dir, 'index.md'), current = await fs.readFile(markdownPath, 'utf8');
       const updated = replaceAssetReferences(current, from, to);
@@ -243,11 +245,12 @@ export const blogService = {
       const c = findCategory(s, requiredPathSegment(category, '分类路径'));
       const safePostId = id(postId, '文章目录 ID'), safeName = assetName(name);
       if (!c || !await post(c, safePostId)) throw new Error('文章不存在');
+      await resolveContentFile(root, [c.directoryId, safePostId, safeName]);
       await fs.unlink(path.join(postDir(c, safePostId), safeName));
       return true;
     });
   },
-  async readAsset(category:string,postId:string,file:string){try{const s=await store(),c=findCategory(s,category);return c?await fs.readFile(path.join(postDir(c,id(postId,'文章目录 ID')),requiredPathSegment(file,'资源文件名'))):null;}catch{return null;}},
+  async readAsset(category:string,postId:string,file:string){try{const s=await store(),c=findCategory(s,category);return c?await readContentFile(root,[c.directoryId,id(postId,'文章目录 ID'),requiredContentSegment(file,'资源文件名')]):null;}catch{return null;}},
   async incrementViews(category:string,postId:string){const safe=id(postId,'文章目录 ID'),c=findCategory(await store(),id(category,'分类目录 ID'));if(!c)return 0;metricRow(c.slug,safe);db.prepare('UPDATE post_metrics SET views=views+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?').run(c.slug,safe);return metric(c.slug,safe).views;},
   async incrementLikes(category:string,postId:string){const safe=id(postId,'文章目录 ID'),c=findCategory(await store(),id(category,'分类目录 ID'));if(!c)return 0;metricRow(c.slug,safe);db.prepare('UPDATE post_metrics SET likes=likes+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?').run(c.slug,safe);return metric(c.slug,safe).likes;},
   async incrementShares(category:string,postId:string){const safe=id(postId,'文章目录 ID'),c=findCategory(await store(),id(category,'分类目录 ID'));if(!c)return 0;metricRow(c.slug,safe);db.prepare('UPDATE post_metrics SET shares=shares+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?').run(c.slug,safe);return metric(c.slug,safe).shares;},

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { loadRuntimeEnv } from "./src/lib/runtimeEnv";
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
@@ -21,4 +22,8 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_BUILD_SINGLE_WORKER === '1' ? { experimental: { cpus: 1 } } : {}),
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase === "phase-production-build") process.env.SITE_BUILD = "1";
+  else loadRuntimeEnv();
+  return nextConfig;
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Recreate the application's SQLite data from its versioned initial seed.
+# Recreate the application's SQLite data from migrations and the private .env resume snapshot.
 # Blog and game repositories are deliberately left untouched.
 
 if [[ -z "${BASH_VERSION:-}" ]]; then
@@ -20,7 +20,7 @@ for argument in "$@"; do
 用法：bash reset-init.sh --yes [--dry-run]
 
 将本项目的 SQLite 数据库移入带时间戳的备份目录；下次服务启动时会自动创建
-管理员、简历内容和数据库表的初始数据。博客与游戏目录不会被修改。
+管理员、数据库表，并从 db/.env 恢复简历（如有）。博客与游戏目录不会被修改。
 
 --yes      确认执行重置（必须）
 --dry-run  仅显示会执行的操作
@@ -32,7 +32,7 @@ EOF
 done
 
 [[ "$CONFIRMED" == true ]] || {
-  echo '这是会重置登录账号、简历编辑内容和站内统计数据的操作。确认后请执行：bash reset-init.sh --yes' >&2
+  echo '这是会重置登录账号和站内统计数据；简历从 db/.env 恢复的操作。确认后请执行：bash reset-init.sh --yes' >&2
   exit 2
 }
 
@@ -76,7 +76,8 @@ fi
 backup_dir="$DATA_DIR/reset-backup-$(date +%Y%m%d-%H%M%S)"
 if [[ -e "$DATABASE_FILE" || -e "$DATABASE_FILE-wal" || -e "$DATABASE_FILE-shm" ]]; then
   echo "保留当前数据库副本：$backup_dir"
-  run mkdir -p "$backup_dir"
+  run mkdir -p -m 700 "$backup_dir"
+  [[ ! -f "$DATA_DIR/.env" ]] || run cp -p "$DATA_DIR/.env" "$backup_dir/.env"
   for database_part in "$DATABASE_FILE" "$DATABASE_FILE-wal" "$DATABASE_FILE-shm"; do
     [[ -e "$database_part" ]] && run mv "$database_part" "$backup_dir/"
   done

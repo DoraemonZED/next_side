@@ -6,6 +6,7 @@ export async function register() {
     process.env.NEXT_PHASE === 'phase-production-build'
   ) return;
 
-  const { startBlogAutoSync } = await import('./lib/blogAutoSync');
-  startBlogAutoSync();
+  const { startContentAutoSync } = await import('./lib/contentAutoSync');
+  startContentAutoSync('blog');
+  startContentAutoSync('game');
 }

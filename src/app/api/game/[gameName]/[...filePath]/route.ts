@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import fs from 'node:fs/promises';
 import path from 'node:path';
-import { runtimeDataDirectory, safePathSegment } from '@/lib/runtimePaths';
+import { runtimeDataDirectory } from '@/lib/runtimePaths';
+import { readContentFile } from '@/lib/contentPaths';
 
 const MIME_TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8',
@@ -13,18 +13,12 @@ const MIME_TYPES: Record<string, string> = {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ gameName: string; filePath: string[] }> }) {
   const { gameName, filePath } = await params;
-  const safeGameName = safePathSegment(gameName);
-  const safeParts = filePath.map(safePathSegment);
-  if (!safeGameName || safeParts.some((part) => !part)) return new NextResponse('Game asset not found', { status: 404 });
-  const root = path.resolve(runtimeDataDirectory('game'), safeGameName);
-  const filePathOnDisk = path.resolve(root, ...(safeParts as string[]));
-  if (!filePathOnDisk.startsWith(`${root}${path.sep}`)) return new NextResponse('Game asset not found', { status: 404 });
   try {
-    const file = await fs.readFile(filePathOnDisk);
-    return new NextResponse(file, {
+    const file = await readContentFile(runtimeDataDirectory('game'), [gameName, ...filePath]);
+    return new NextResponse(new Uint8Array(file), {
       headers: {
-        'Content-Type': MIME_TYPES[path.extname(filePathOnDisk).toLowerCase()] || 'application/octet-stream',
-        'Cache-Control': 'public, max-age=3600',
+        'Content-Type': MIME_TYPES[path.extname(filePath[filePath.length - 1]).toLowerCase()] || 'application/octet-stream',
+        'Cache-Control': 'no-cache',
         'X-Content-Type-Options': 'nosniff',
       },
     });

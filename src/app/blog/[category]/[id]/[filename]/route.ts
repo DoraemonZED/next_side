@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import path from 'node:path';
-import { safePathSegment } from '@/lib/runtimePaths';
+import { safeContentSegment } from '@/lib/contentPaths';
 import { blogService } from '@/lib/blogService';
 
 export async function GET(
@@ -8,9 +8,9 @@ export async function GET(
   { params }: { params: Promise<{ category: string; id: string; filename: string }> }
 ) {
   const { category, id, filename } = await params;
-  const safeCategory = safePathSegment(category);
-  const safeId = safePathSegment(id);
-  const safeFilename = safePathSegment(filename);
+  const safeCategory = safeContentSegment(category);
+  const safeId = safeContentSegment(id);
+  const safeFilename = safeContentSegment(filename);
   if (!safeCategory || !safeId || !safeFilename) return new NextResponse('Asset not found', { status: 404 });
 
   const ext = path.extname(safeFilename).toLowerCase();
@@ -36,10 +36,11 @@ export async function GET(
     const fileBuffer = await blogService.readAsset(safeCategory, safeId, safeFilename);
     if (!fileBuffer) return new NextResponse('Asset not found', { status: 404 });
 
-    return new NextResponse(fileBuffer, {
+    return new NextResponse(new Uint8Array(fileBuffer), {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch {

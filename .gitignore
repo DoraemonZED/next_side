@@ -29,8 +29,12 @@
 .pnpm-debug.log*
 
 # 网站运行配置仅保存在本地或服务器
-.env.local
-.env.deploy
+.env*
+!.env.example
+/output/resume/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 
 # Docker 镜像压缩包
 *.tar

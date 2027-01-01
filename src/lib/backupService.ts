@@ -1,7 +1,8 @@
-import { access, constants, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
-import { runtimeDataDirectory } from '@/lib/runtimePaths';
+import db from '@/lib/db';
 
 interface DatabaseBackup {
   buffer: Buffer;
@@ -25,19 +26,18 @@ function createMailTransport() {
   };
 }
 
-/** Reads the persistent SQLite file into memory so no temporary backup file is left behind. */
+/** Snapshot SQLite consistently, including committed WAL contents. Never attach .env. */
 export async function createDatabaseBackup(): Promise<DatabaseBackup> {
-  const filePath = path.join(runtimeDataDirectory('db'), 'db.sqlite3');
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'moke-db-backup-'));
   try {
-    await access(filePath, constants.R_OK);
-    const buffer = await readFile(filePath);
-    return {
-      buffer,
-      filename: 'db.sqlite3',
-      sizeInBytes: buffer.length,
-    };
-  } catch (error) {
-    throw new Error(`无法读取数据库文件：${error instanceof Error ? error.message : '未知错误'}`);
+    const file = path.join(directory, 'db.sqlite3');
+    await db.backup(file);
+    const buffer = await readFile(file);
+    return { buffer, filename: 'db.sqlite3', sizeInBytes: buffer.length };
+  } catch {
+    throw new Error('无法生成数据库一致性备份');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 }
 

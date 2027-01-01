@@ -77,7 +77,13 @@ export function GamesClient({ initialGames }: { initialGames: GameInfo[] }) {
       const response = await fetch('/api/game/git-sync/', { method: 'POST' })
       const data = await response.json()
       showToast(data.message || (response.ok ? '游戏已同步到 GitHub' : 'GitHub 同步失败'), response.ok ? 'success' : 'error')
-      if (response.ok) router.refresh()
+      if (response.ok) {
+        const fresh = await fetch('/api/games/', { cache: 'no-store' })
+        if (!fresh.ok) throw new Error('读取最新游戏列表失败')
+        const list = await fresh.json()
+        setGames(list.games)
+        router.refresh()
+      }
     } catch {
       showToast('网络错误', 'error')
     } finally {

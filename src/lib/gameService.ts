@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import AdmZip from 'adm-zip';
-import { requiredPathSegment, runtimeDataDirectory } from '@/lib/runtimePaths';
+import { runtimeDataDirectory } from '@/lib/runtimePaths';
+import { contentRoot, readContentFile, requiredContentSegment, safeContentSegment } from './contentPaths';
 
 const GAME_ROOT = runtimeDataDirectory('game');
 const GAME_LIST_PATH = path.join(GAME_ROOT, 'games.json');
@@ -38,15 +39,16 @@ function validateGameStore(value: unknown): GameStore {
       if (!game || typeof game !== 'object') throw new Error('games.json 包含无效游戏记录');
       const item = game as Partial<GameInfo>;
       if (typeof item.name !== 'string' || typeof item.title !== 'string' || typeof item.description !== 'string') throw new Error('games.json 包含无效游戏记录');
-      return { name: requiredPathSegment(item.name, '游戏目录'), title: item.title.trim(), description: item.description.trim(), uploadedAt: typeof item.uploadedAt === 'string' ? item.uploadedAt : undefined };
+      return { name: requiredContentSegment(item.name, '游戏目录'), title: item.title.trim(), description: item.description.trim(), uploadedAt: typeof item.uploadedAt === 'string' ? item.uploadedAt : undefined };
     }),
   };
 }
 
 async function ensureGameStore(): Promise<GameStore> {
   await fs.mkdir(GAME_ROOT, { recursive: true });
+  await contentRoot(GAME_ROOT);
   try {
-    return validateGameStore(JSON.parse(await fs.readFile(GAME_LIST_PATH, 'utf8')));
+    return validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8')));
   } catch (error) {
     if (!isMissingFile(error)) throw error;
     const initial: GameStore = { version: 1, games: [] };
@@ -56,7 +58,7 @@ async function ensureGameStore(): Promise<GameStore> {
 }
 
 function gameDirectory(name: string): string {
-  return path.join(GAME_ROOT, requiredPathSegment(name, '游戏目录'));
+  return path.join(GAME_ROOT, requiredContentSegment(name, '游戏目录'));
 }
 
 function zipEntryPath(value: string): string | null {
@@ -87,7 +89,8 @@ async function extractZip(buffer: Buffer, destination: string): Promise<void> {
     const original = zipEntryPath(file.entryName);
     if (!original || !original.startsWith(prefix)) throw new Error('压缩包中存在非法文件路径');
     const relative = original.slice(prefix.length);
-    if (!relative || relative.startsWith('__MACOSX/')) continue;
+    if (!relative || relative.startsWith('__MACOSX/') || relative.endsWith('/.DS_Store') || relative === '.DS_Store') continue;
+    if (relative.split('/').some(part => !safeContentSegment(part))) throw new Error('压缩包中包含隐藏或非法文件路径');
     const output = path.resolve(destination, relative);
     if (!output.startsWith(`${destination}${path.sep}`)) throw new Error('压缩包中存在非法文件路径');
     await fs.mkdir(path.dirname(output), { recursive: true });
@@ -98,11 +101,13 @@ async function extractZip(buffer: Buffer, destination: string): Promise<void> {
 
 export const gameService = {
   async getGames(): Promise<GameInfo[]> {
-    return (await ensureGameStore()).games;
+    // Read-only requests must not create an untracked manifest during startup/sync.
+    try { return validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8'))).games; }
+    catch (error) { if (isMissingFile(error)) return []; throw error; }
   },
 
   async uploadGame(input: { name: string; title: string; description: string; filename: string; content: Buffer }): Promise<GameInfo> {
-    const name = requiredPathSegment(input.name, '游戏目录');
+    const name = requiredContentSegment(input.name, '游戏目录');
     const title = input.title.trim() || name;
     if (!input.filename.toLowerCase().endsWith('.zip')) throw new Error('仅支持 ZIP 压缩包');
     if (!input.content.length || input.content.length > MAX_ZIP_BYTES) throw new Error('ZIP 文件大小必须在 1 B 到 50 MB 之间');
@@ -135,10 +140,11 @@ export const gameService = {
   },
 
   async deleteGame(name: string): Promise<void> {
-    const normalizedName = requiredPathSegment(name, '游戏目录');
+    const normalizedName = requiredContentSegment(name, '游戏目录');
+    const store = validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8')));
+    if (!store.games.some(game => game.name === normalizedName)) throw new Error('游戏不存在于清单');
     await fs.rm(gameDirectory(normalizedName), { recursive: true, force: true });
     await fs.rm(path.join(GAME_ROOT, `${normalizedName}.zip`), { force: true });
-    const store = await ensureGameStore();
     store.games = store.games.filter((game) => game.name !== normalizedName);
     await writeGameStore(store);
   },

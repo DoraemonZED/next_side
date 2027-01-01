@@ -9,8 +9,8 @@ fi
 #
 # 1. 检查 Git、Docker 和部署锁，避免两个部署同时操作同一个容器。
 # 2. 拉取当前代码仓库的最新提交；构建失败时，线上旧服务不会停止。
-# 3. 读取 .env.local，并确认网站运行配置和首次管理员密码存在。
-# 4. 首次部署时创建 blog、game、db 三个持久化目录；若配置了博客仓库，克隆它。
+# 3. 读取 db/.env（首次迁移旧配置），确认启动所需变量存在。
+# 4. 首次部署时创建 blog、game、db 三个持久化目录；按配置克隆两个资源仓库。
 # 5. 构建一个带时间戳的候选镜像。
 # 6. 将旧 next 容器改名为 next-deploy-backup，再启动新的 next 容器。
 # 7. 在容器内访问首页；成功后标记候选镜像为 next-site:latest，并删除旧容器。
@@ -31,6 +31,7 @@ BACKUP_CONTAINER='next-deploy-backup'
 CANDIDATE_IMAGE=''
 LOCK_DIR=''
 TEMP_ENV_FILE=''
+LEGACY_TEMP_ENV_FILE=''
 OLD_CONTAINER_RUNNING=false
 OLD_CONTAINER_RENAMED=false
 NEW_CONTAINER_STARTED=false
@@ -59,32 +60,30 @@ cleanup() {
 
   # 临时环境文件、候选镜像和目录锁都不应该遗留。
   [[ -z "$TEMP_ENV_FILE" ]] || rm -f "$TEMP_ENV_FILE"
+  [[ -z "$LEGACY_TEMP_ENV_FILE" ]] || rm -f "$LEGACY_TEMP_ENV_FILE"
   [[ -z "$CANDIDATE_IMAGE" ]] || docker image rm "$CANDIDATE_IMAGE" >/dev/null 2>&1
   [[ -z "$LOCK_DIR" ]] || rmdir "$LOCK_DIR"
   exit "$exit_status"
 }
 
-# 从 .env.local 读取一个 KEY=value。该文件不是 shell 脚本，绝不 source 执行。
+# 从私有配置文件读取一个 KEY=value。该文件不是 shell 脚本，绝不 source 执行。
 env_value() {
   awk -v key="$1" 'index($0, key "=") == 1 { sub(/^[^=]*=/, ""); print; exit }' "$ENV_FILE"
 }
 
-# 为 Git HTTPS 操作临时提供用户名和 PAT；令牌不会写入 Git 远程地址或日志。
-git_with_blog_credentials() {
-  local username token askpass exit_status
-  username='x-access-token'
+# Both resource repositories use the same setup and authentication rules.
+# Public resources can be cloned anonymously; the editor needs a PAT to write blog updates.
+git_with_content_credentials() {
+  local token askpass exit_status
   token="$(env_value GITHUB_PAT)"
-
-  [[ -n "$token" ]] || {
-    echo '配置 BLOG_REPO 时必须设置 GITHUB_PAT。' >&2
-    return 1
-  }
-
+  if [[ -z "$token" ]]; then
+    GIT_TERMINAL_PROMPT=0 git "$@"
+    return
+  fi
   askpass="$(mktemp)"
   chmod 700 "$askpass"
-  printf '%s\n' '#!/bin/sh' 'case "$1" in' '  *Username*|*username*) printf "%s\\n" "$GIT_USERNAME" ;;' '  *) printf "%s\\n" "$GITHUB_PAT" ;;' 'esac' > "$askpass"
-
-  if GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 GIT_USERNAME="$username" GITHUB_PAT="$token" git "$@"; then
+  printf '%s\n' '#!/bin/sh' 'case "$1" in' '  *Username*|*username*) printf "%s\n" x-access-token ;;' '  *) printf "%s\n" "$GITHUB_PAT" ;;' 'esac' > "$askpass"
+  if GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 GITHUB_PAT="$token" git "$@"; then
     exit_status=0
   else
     exit_status=$?
@@ -93,65 +92,58 @@ git_with_blog_credentials() {
   return "$exit_status"
 }
 
-git_with_game_credentials() {
-  local username token askpass exit_status
-  username='x-access-token'
-  token="$(env_value GITHUB_PAT)"
-
-  [[ -n "$token" ]] || {
-    echo '配置 GAME_REPO 时必须设置 GITHUB_PAT。' >&2
-    return 1
-  }
-
-  askpass="$(mktemp)"
-  chmod 700 "$askpass"
-  printf '%s\n' '#!/bin/sh' 'case "$1" in' '  *Username*|*username*) printf "%s\\n" "$GIT_USERNAME" ;;' '  *) printf "%s\\n" "$GITHUB_PAT" ;;' 'esac' > "$askpass"
-
-  if GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 GIT_USERNAME="$username" GITHUB_PAT="$token" git "$@"; then
-    exit_status=0
-  else
-    exit_status=$?
+initialize_content_repository() {
+  local kind="$1" directory="$2" repository branch origin
+  repository="$(env_value "${kind}_REPO")"
+  branch="$(env_value "${kind}_GIT_BRANCH")"
+  branch="${branch:-main}"
+  [[ -n "$repository" ]] || { mkdir -p "$directory"; return; }
+  [[ "$repository" == https://* && "$repository" != *'@'* ]] || { echo "$kind 仓库需配置不含凭据的 HTTPS 地址。" >&2; return 1; }
+  git check-ref-format --branch "$branch" >/dev/null
+  if [[ -d "$directory/.git" ]]; then
+    origin="$(git -C "$directory" remote get-url origin)"
+    [[ "${origin%.git}" == "${repository%.git}" && "$(git -C "$directory" branch --show-current)" == "$branch" ]] || {
+      echo "$kind 目录的远端或分支与配置不一致，未覆盖。" >&2; return 1;
+    }
+    # Existing content sync happens inside the app under its process lock.
+    if [[ -n "$(git -C "$directory" status --porcelain --untracked-files=normal)" ]]; then
+      echo "$kind 存在未提交修改，将保留原样；应用不会自动覆盖。" >&2
+    fi
+    return
   fi
-  rm -f "$askpass"
-  return "$exit_status"
+  if [[ -d "$directory" ]] && [[ -n "$(find "$directory" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+    echo "$kind 目录非空且不是 Git 仓库，未覆盖。" >&2
+    return 1
+  fi
+  rmdir "$directory" 2>/dev/null || true
+  git_with_content_credentials clone --single-branch --branch "$branch" "$repository" "$directory"
 }
 
-# 首次部署可选地初始化博客 Git 仓库；已有 Git 仓库或无仓库配置时不做覆盖。
-initialize_blog_repository() {
-  local repository
-  repository="$(env_value BLOG_REPO)"
-
-  [[ -n "$repository" ]] || { mkdir -p "$BLOG_DIR"; return; }
-  [[ "$repository" == https://* ]] || { echo 'BLOG_REPO 必须是 HTTPS 地址。' >&2; return 1; }
-  [[ -d "$BLOG_DIR/.git" ]] && return
-
-  if [[ -d "$BLOG_DIR" ]] && [[ -n "$(find "$BLOG_DIR" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-    echo "博客目录 $BLOG_DIR 已存在且不是 Git 仓库；为保护本地数据，未自动覆盖。" >&2
-    return 1
+# Migrate startup configuration once into the private database volume.
+# The resume snapshot is never copied into the container environment.
+prepare_runtime_env() {
+  local legacy="$ENV_FILE" destination="$DB_DIR/.env"
+  mkdir -p "$DB_DIR"
+  chmod 700 "$DB_DIR"
+  if [[ ! -f "$destination" ]]; then
+    [[ -r "$legacy" ]] || { echo "首次部署请将 .env.example 填写为 $destination（或提供 DEPLOY_ENV_FILE）。" >&2; return 1; }
+    (umask 077; cp "$legacy" "$destination.tmp"; chmod 600 "$destination.tmp"; mv "$destination.tmp" "$destination")
   fi
-
-  rmdir "$BLOG_DIR" 2>/dev/null || true
-  echo '初始化博客 Git 仓库……'
-  git_with_blog_credentials clone "$repository" "$BLOG_DIR"
+  chmod 600 "$destination"
+  ENV_FILE="$destination"
+  for key in JWT_SECRET QQ_EMAIL_USER QQ_EMAIL_PASS INITIAL_ADMIN_PASSWORD; do
+    grep -Eq "^${key}=.+" "$ENV_FILE" || { echo "运行配置缺少非空的 $key。" >&2; return 1; }
+  done
 }
 
-# 首次部署可选地初始化游戏 Git 仓库；已有 Git 仓库或无仓库配置时不做覆盖。
-initialize_game_repository() {
-  local repository
-  repository="$(env_value GAME_REPO)"
-
-  [[ -n "$repository" ]] || { mkdir -p "$GAME_DIR"; return; }
-  [[ "$repository" == https://* ]] || { echo 'GAME_REPO 必须是 HTTPS 地址。' >&2; return 1; }
-  [[ -d "$GAME_DIR/.git" ]] && return
-
-  if [[ -d "$GAME_DIR" ]] && [[ -n "$(find "$GAME_DIR" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-    echo "游戏目录 $GAME_DIR 已存在且不是 Git 仓库；为保护本地数据，未自动覆盖。" >&2
-    return 1
-  fi
-
-  rmdir "$GAME_DIR" 2>/dev/null || true
-  echo '初始化游戏 Git 仓库……'
-  git_with_game_credentials clone "$repository" "$GAME_DIR"
+# Copy a coherent rollback backup while the old container is stopped.
+backup_runtime_database() {
+  local backup="$DB_DIR/deploy-backups/$(date +%Y%m%d-%H%M%S)-$$"
+  [[ -f "$DB_DIR/db.sqlite3" ]] || return 0
+  (umask 077; mkdir -p "$backup"; for part in db.sqlite3 db.sqlite3-wal db.sqlite3-shm .env; do
+    [[ ! -f "$DB_DIR/$part" ]] || { cp "$DB_DIR/$part" "$backup/$part"; chmod 600 "$backup/$part"; }
+  done)
+  echo "已保存私有部署前备份。"
 }
 
 # 使用容器内的 HTTP 请求检查 Next.js 已经就绪。
@@ -160,12 +152,18 @@ wait_for_service() {
   while (( SECONDS < deadline )); do
     if docker exec "$CONTAINER_NAME" node -e '
       const http = require("node:http");
-      const req = http.get("http://127.0.0.1:3000/", res => {
-        res.resume();
-        process.exit(res.statusCode >= 200 && res.statusCode < 400 ? 0 : 1);
-      });
-      req.setTimeout(2000, () => req.destroy());
-      req.on("error", () => process.exit(1));
+      async function check(path, expected) {
+        return new Promise((resolve, reject) => {
+          const req = http.get("http://127.0.0.1:3000" + path, res => {
+            res.resume();
+            res.on("end", () => res.statusCode === expected ? resolve() : reject(new Error("health check")));
+          });
+          req.setTimeout(3000, () => req.destroy());
+          req.on("error", reject);
+        });
+      }
+      Promise.all([check("/",200),check("/resume/",200),check("/api/resume/content/",401)])
+        .then(() => process.exit(0)).catch(() => process.exit(1));
     ' >/dev/null 2>&1; then
       return 0
     fi
@@ -223,21 +221,18 @@ main() {
     OLD_CONTAINER_RUNNING="$(docker inspect --format '{{.State.Running}}' "$CONTAINER_NAME")"
   fi
 
-  if [[ ! -f "$ENV_FILE" && "$old_container_exists" == true && -z "${DEPLOY_ENV_FILE:-}" ]]; then
+  if [[ ! -f "$DB_DIR/.env" && ! -f "$ENV_FILE" && "$old_container_exists" == true && -z "${DEPLOY_ENV_FILE:-}" ]]; then
     echo '未找到 .env.local，沿用旧容器的环境变量。'
-    TEMP_ENV_FILE="$(mktemp)"
-    chmod 600 "$TEMP_ENV_FILE"
-    docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME" > "$TEMP_ENV_FILE"
-    ENV_FILE="$TEMP_ENV_FILE"
+    LEGACY_TEMP_ENV_FILE="$(mktemp)"
+    chmod 600 "$LEGACY_TEMP_ENV_FILE"
+    docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME" | grep -E '^(JWT_|QQ_|LOGIN_VERIFICATION_EMAIL=|INITIAL_ADMIN_|GITHUB_PAT=|BLOG_|GAME_)' > "$LEGACY_TEMP_ENV_FILE"
+    ENV_FILE="$LEGACY_TEMP_ENV_FILE"
   fi
-  [[ -r "$ENV_FILE" ]] || { echo "首次部署请填写 .env.local；找不到：$ENV_FILE" >&2; exit 1; }
-  for key in JWT_SECRET QQ_EMAIL_USER QQ_EMAIL_PASS INITIAL_ADMIN_PASSWORD; do
-    grep -Eq "^${key}=.+" "$ENV_FILE" || { echo "配置文件缺少非空的 $key。" >&2; exit 1; }
-  done
+  prepare_runtime_env
 
-  # ----- 5. 准备持久化目录，并按需克隆内容仓库。 -----
-  initialize_blog_repository
-  initialize_game_repository
+  # ----- 5. 准备独立资源目录 -----
+  initialize_content_repository BLOG "$BLOG_DIR"
+  initialize_content_repository GAME "$GAME_DIR"
   mkdir -p "$BLOG_DIR" "$GAME_DIR" "$DB_DIR"
   BLOG_DIR="$(cd "$BLOG_DIR" && pwd)"
   GAME_DIR="$(cd "$GAME_DIR" && pwd)"
@@ -250,17 +245,22 @@ main() {
   # ----- 7. 切换容器：先保留旧容器作回退，再启动新容器。 -----
   if [[ "$old_container_exists" == true ]]; then
     docker stop "$CONTAINER_NAME"
+    backup_runtime_database
     docker rename "$CONTAINER_NAME" "$BACKUP_CONTAINER"
     OLD_CONTAINER_RENAMED=true
   fi
 
+  # Do not pass private resume content through docker inspect or into app process env.
+  TEMP_ENV_FILE="$(mktemp)"
+  chmod 600 "$TEMP_ENV_FILE"
+  grep -E '^(JWT_|QQ_|LOGIN_VERIFICATION_EMAIL=|INITIAL_ADMIN_|GITHUB_PAT=|BLOG_|GAME_)' "$ENV_FILE" > "$TEMP_ENV_FILE"
   echo '启动新服务……'
   NEW_CONTAINER_STARTED=true
   docker run -d --name "$CONTAINER_NAME" -u root -p "$HOST_PORT:3000" \
     --mount "type=bind,source=$BLOG_DIR,target=/app/blog" \
     --mount "type=bind,source=$GAME_DIR,target=/app/game" \
     --mount "type=bind,source=$DB_DIR,target=/app/db" \
-    --env-file "$ENV_FILE" \
+    --env-file "$TEMP_ENV_FILE" \
     -e PORT=3000 \
     -e HOSTNAME=0.0.0.0 \
     --restart always \

@@ -1,5 +1,2 @@
-CREATE TABLE IF NOT EXISTS resume_content (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  content TEXT NOT NULL,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+-- Legacy migration slot. Older databases already have resume_content; fresh databases do not need it.
+SELECT 1;

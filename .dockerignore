@@ -22,3 +22,8 @@ db
 .deploy.lock
 *.tsbuildinfo
 next-env.d.ts
+
+output/resume
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

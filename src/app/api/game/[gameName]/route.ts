@@ -1,29 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
-import { runtimeDataDirectory, safePathSegment } from '@/lib/runtimePaths';
+import { runtimeDataDirectory } from '@/lib/runtimePaths';
+import { readContentFile } from '@/lib/contentPaths';
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ gameName: string }> }
 ) {
   const { gameName } = await params;
-  const safeGameName = safePathSegment(gameName);
-  if (!safeGameName) return new NextResponse('Game not found', { status: 404 });
-  
-  const filePath = path.join(runtimeDataDirectory('game'), safeGameName, 'index.html');
-
   try {
-    const fileContent = await fs.readFile(filePath, 'utf-8');
-    
-    return new NextResponse(fileContent, {
+    const file = await readContentFile(runtimeDataDirectory('game'), [gameName, 'index.html']);
+    return new NextResponse(file.toString('utf8'), {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch {
-    // 如果文件不存在，返回 404
     return new NextResponse('Game not found', { status: 404 });
   }
 }

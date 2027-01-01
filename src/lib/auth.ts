@@ -1,10 +1,18 @@
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import { cookies } from 'next/headers';
 
-const SECRET_KEY = process.env.JWT_SECRET || 'your-secret-key-at-least-32-chars-long-!!!';
-const key = new TextEncoder().encode(SECRET_KEY);
+import { loadRuntimeEnv } from './runtimeEnv';
 
-const JWT_EXPIRES_HOURS = parseInt(process.env.JWT_EXPIRES_HOURS || '24', 10);
+function signingKey() {
+  loadRuntimeEnv();
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('缺少 JWT_SECRET');
+  return new TextEncoder().encode(secret);
+}
+function expiryHours() {
+  const hours = Number(process.env.JWT_EXPIRES_HOURS || '24');
+  return Number.isFinite(hours) && hours > 0 ? hours : 24;
+}
 
 export interface SessionPayload extends JWTPayload {
   user: { id: number; username: string };
@@ -20,8 +28,8 @@ export async function createSessionToken(payload: SessionPayload): Promise<strin
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime(`${JWT_EXPIRES_HOURS}h`)
-    .sign(key);
+    .setExpirationTime(`${expiryHours()}h`)
+    .sign(signingKey());
 }
 
 /** Creates a short-lived signed marker used between password and email-code verification. */
@@ -30,13 +38,14 @@ export async function createLoginChallengeToken(user: SessionPayload['user']): P
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('10m')
-    .sign(key);
+    .sign(signingKey());
 }
 
 async function verifySessionToken(input: string): Promise<SessionPayload> {
-  const { payload } = await jwtVerify(input, key, {
+  const { payload } = await jwtVerify(input, signingKey(), {
     algorithms: ['HS256'],
   });
+  if (payload.purpose !== undefined) throw new Error('登录挑战不能作为会话');
   if (!payload.user || typeof payload.user !== 'object') throw new Error('会话中缺少用户信息');
 
   const user = payload.user as { id?: unknown; username?: unknown };
@@ -62,7 +71,7 @@ export async function getLoginChallenge(): Promise<LoginChallengePayload | null>
   const challenge = (await cookies()).get('login_challenge')?.value;
   if (!challenge) return null;
   try {
-    const { payload } = await jwtVerify(challenge, key, { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(challenge, signingKey(), { algorithms: ['HS256'] });
     if (payload.purpose !== 'login-challenge' || !payload.user || typeof payload.user !== 'object') return null;
     const user = payload.user as { id?: unknown; username?: unknown };
     if (typeof user.id !== 'number' || typeof user.username !== 'string') return null;
@@ -74,5 +83,5 @@ export async function getLoginChallenge(): Promise<LoginChallengePayload | null>
 
 /** Session lifetime in milliseconds; used to set the browser cookie expiry. */
 export function getTokenExpiresIn(): number {
-  return JWT_EXPIRES_HOURS * 60 * 60 * 1000;
+  return expiryHours() * 60 * 60 * 1000;
 }

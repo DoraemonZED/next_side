@@ -19,7 +19,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # runner-stage COPY even when no static assets are tracked.
 # Build workers otherwise race while initializing the fresh builder-only SQLite.
 # These flags only apply to this command, never to the standalone runner.
-RUN mkdir -p blog game db public && NEXT_BUILD_SINGLE_WORKER=1 BLOG_AUTO_SYNC_ENABLED=0 pnpm build
+RUN mkdir -p blog game db public && NEXT_BUILD_SINGLE_WORKER=1 SITE_BUILD=1 BLOG_AUTO_SYNC_ENABLED=0 GAME_AUTO_SYNC_ENABLED=0 pnpm build
 
 # Stage 2: Runner
 FROM node:24-alpine AS runner
@@ -28,9 +28,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN apk add --no-cache git chromium nss freetype harfbuzz ca-certificates ttf-freefont
-
-ENV PUPPETEER_EXECUTABLE_PATH="/usr/bin/chromium-browser"
+RUN apk add --no-cache git ca-certificates
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs

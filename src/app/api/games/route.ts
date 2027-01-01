@@ -3,7 +3,7 @@ import { gameService } from '@/lib/gameService';
 
 export const runtime = 'nodejs';
 
-/** Returns the game list; an empty deployment initializes game/games.json. */
+/** Reads the current mounted game manifest without modifying the checkout. */
 export async function GET() {
   try {
     return NextResponse.json({ games: await gameService.getGames() });
