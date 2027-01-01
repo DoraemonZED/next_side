@@ -1,0 +1,85 @@
+/* Local production preview only. Optional GALAXY_SCREENSHOTS dir for visual review. */
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const puppeteer = require('puppeteer-core');
+const base = process.env.GALAXY_BASE_URL || 'http://127.0.0.1:18447';
+assert.ok(['127.0.0.1','localhost'].includes(new URL(base).hostname));
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const shots = process.env.GALAXY_SCREENSHOTS;
+if (shots) fs.mkdirSync(shots,{recursive:true});
+(async()=>{
+ const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-unsafe-swiftshader','--no-proxy-server']});
+ try {
+  for (const theme of ['dark','light']) {
+   const page=await browser.newPage();
+   const errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
+   await page.evaluateOnNewDocument(theme=>{
+    localStorage.setItem('theme',theme);
+    window.__galaxy={draws:0,vertices:0,flash:false,enemy:null,shaderErrors:[]};
+    const proto=WebGLRenderingContext.prototype;
+    const compile=proto.compileShader;
+    proto.compileShader=function(shader) {
+     compile.call(this,shader);
+     if(!this.getShaderParameter(shader,this.COMPILE_STATUS)) window.__galaxy.shaderErrors.push(this.getShaderInfoLog(shader));
+    };
+    const draw=proto.drawArrays;
+    proto.drawArrays=function(...args) { window.__galaxy.draws++;window.__galaxy.vertices=args[2];return draw.apply(this,args); };
+    const update=proto.bufferSubData;
+    proto.bufferSubData=function(target,offset,data) {
+     if(data?.length===9600 && offset===0){
+      const v=window.__galaxy;
+      v.enemy=null;
+      for(let i=0;i<data.length;i+=4){
+       if(data[i+3]>0 && Math.abs(data[i+2]+4.6)<.01) v.enemy=[data[i],data[i+1]];
+       if(data[i+3]>.05 && data[i+2]<=-5) v.flash=true;
+      }
+     }
+     return update.apply(this,arguments);
+    };
+   },theme);
+   await page.goto(base+'/',{waitUntil:'networkidle0'});
+   await page.waitForFunction(()=>window.__galaxy.draws>=4);
+   assert.deepEqual(await page.evaluate(()=>window.__galaxy.shaderErrors),[]);
+   await wait(500);
+   const before=await page.evaluate(()=>window.__galaxy.draws);
+   await wait(1000);
+   const idle=await page.evaluate(before=>window.__galaxy.draws-before,before);
+   assert.ok(idle<=35&&idle>=18,'idle decorative frame cap');
+   if(shots) await page.screenshot({path:path.join(shots,theme+'-idle.png')});
+   const arena=await page.$eval('.particle-arena',e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}});
+   await page.mouse.move(arena.x+arena.w*.13,arena.y+arena.h*.78);
+   await page.waitForFunction(()=>document.querySelector('.particle-canvas')?.dataset.gameState==='active');
+   await page.waitForFunction(()=>window.__galaxy.enemy!==null,{timeout:12000});
+   await page.waitForFunction(()=>window.__galaxy.vertices===3320,{timeout:5000});
+   const activeBefore=await page.evaluate(()=>window.__galaxy.draws);
+   await wait(500);
+   const active=2*(await page.evaluate(()=>window.__galaxy.draws)-activeBefore);
+   assert.ok(active>=40,'gameplay should retain responsive animation');
+   if(shots) await page.screenshot({path:path.join(shots,theme+'-flight.png')});
+   // Aim with real mouse input at the enemy detected in the uploaded vertex buffer.
+   const right=Date.now()+12000;
+   while(Date.now()<right && !await page.evaluate(()=>window.__galaxy.flash)){
+    const enemy=await page.evaluate(()=>window.__galaxy.enemy);
+    if(enemy) await page.mouse.move(arena.x+enemy[0]*arena.w,arena.y+arena.h*.77);
+    await wait(80);
+   }
+   assert.equal(await page.evaluate(()=>window.__galaxy.flash),true,'actual mouse-driven enemy hit must render flash');
+   if(shots) await page.screenshot({path:path.join(shots,theme+'-burst.png')});
+   await page.mouse.move(10,180);
+   await page.waitForFunction(()=>document.querySelector('.particle-canvas')?.dataset.gameState==='idle',{timeout:10000});
+   assert.deepEqual(errors,[]);
+   console.log(theme, {idle,active,gameVertices:3320,enemyExplosion:true, restored:true,vertices:await page.evaluate(()=>window.__galaxy.vertices)});
+   await page.close();
+  }
+  const mobile=await browser.newPage();await mobile.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  await mobile.evaluateOnNewDocument(()=>localStorage.setItem('theme','dark'));
+  await mobile.goto(base+'/',{waitUntil:'networkidle0'});
+  assert.equal(await mobile.$eval('.particle-arena',e=>getComputedStyle(e).display),'none');
+  if(shots)await mobile.screenshot({path:path.join(shots,'mobile-idle.png')});
+  await mobile.close();
+  console.log('PARTICLE_FIELD_BROWSER_CHECKS_PASSED');
+ } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

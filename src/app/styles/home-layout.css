@@ -211,6 +211,27 @@
   pointer-events:none
 }
 
+.particle-flight-hint {
+  position:absolute;
+  right:5.5%;
+  bottom:104px;
+  width:43%;
+  color:var(--muted-foreground);
+  font-size:.625rem;
+  text-align:center;
+  letter-spacing:.08em;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .5s ease
+}
+
+.lab-home:has(.particle-canvas[data-game-state="active"]) .particle-flight-hint { opacity:.8 }
+
+@media (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  .particle-flight-hint { display:none }
+  .object-caption>span:last-child { display:none }
+}
+
 .lab-home:has(.particle-canvas[data-game-state="active"]) .hero-art,
 .lab-home:has(.particle-canvas[data-game-state="recovering"]) .hero-art {
   opacity:0;
@@ -222,7 +243,7 @@
 }
 
 @media(max-width:767px) {
-  .particle-arena,.hero-art { display:none }
+  .particle-arena,.hero-art,.particle-flight-hint { display:none }
 }
 
 .particle-canvas {

@@ -3,13 +3,14 @@
 import { useEffect, useRef } from 'react'
 import { FLIGHT_PARTICLES, ParticleFlight, flightTargets } from './particleFlight'
 
+const GAME_STARS = 920
+
 const vertex = `
 attribute vec3 aPosition;
 attribute float aSeed;
 attribute float aIndex;
 attribute vec4 aGame;
 uniform float uTime;
-uniform float uMode;
 uniform vec2 uPointer;
 uniform float uAspect;
 uniform float uPixelRatio;
@@ -24,64 +25,75 @@ varying float vAlpha;
 varying float vSeed;
 varying float vInfluence;
 varying float vEnemy;
+varying float vObject;
+varying float vFlash;
+varying float vDepth;
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 void main() {
-  float t = uTime * .10;
+  // The disk turns around its own axis, not around the camera.
   vec3 p = aPosition;
-  float wave = sin(p.y * 11.0 + t * 3.0 + aSeed * 2.0) * .065;
-  p *= 1.0 + wave;
-  float angle = atan(p.z, p.x);
-  vec3 ring = vec3((.85 + p.y * .27) * cos(angle), p.x * .18 + sin(angle * 3.0 + t) * .09, (.85 + p.y * .27) * sin(angle));
-  vec3 flow = vec3(p.x * 1.15, p.y * .55 + sin(p.x * 4.0 + t * 2.0) * .3, p.z * .6);
-  p = mix(p, ring, clamp(uMode, 0.0, 1.0));
-  p = mix(p, flow, clamp(uMode - 1.0, 0.0, 1.0));
-  float ry = t + uPointer.x * .14 + uScroll * .12;
-  p.xz = mat2(cos(ry), -sin(ry), sin(ry), cos(ry)) * p.xz;
-  float rx = -.24 + uPointer.y * .22;
-  p.yz = mat2(cos(rx), -sin(rx), sin(rx), cos(rx)) * p.yz;
-  float perspective = 2.9 / (2.9 - p.z);
-  vec2 orb = vec2(p.x * perspective * .88 / max(uAspect, 1.1), p.y * perspective * .82);
-  orb = orb * uScale + uOffset;
-
-  float isField = step(.975, aSeed);
-  vec2 dust = vec2(hash(aSeed * 813.7), hash(aSeed * 2137.1)) * 2.0 - 1.0;
-  dust += vec2(sin(t + aSeed * 80.0), cos(t * .7 + aSeed * 53.0)) * .003;
+  float r = length(p.xz);
+  float angle = uTime * (.035 + .045 * exp(-r * 3.0));
+  p.xz = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p.xz;
+  float tilt = .84 + sin(uTime * .045) * .13 + uPointer.y * .10;
+  p.yz = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * p.yz;
+  float roll = -.28 + uPointer.x * .07;
+  p.xy = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * p.xy;
+  float perspective = 3.4 / (3.4 - p.z);
+  float depth = smoothstep(-.9, .9, p.z);
+  vec2 orb = vec2(p.x / max(uAspect, 1.1), p.y) * perspective * .87 * uScale + uOffset;
+  float isField = step(.94, aSeed);
+  vec2 dust = vec2(hash(aIndex * 8.13), hash(aIndex * 21.37)) * 2.0 - 1.0;
+  float rarity = pow(hash(aIndex * 1.83 + .4), 7.0);
+  dust += vec2(uPointer.x, -uPointer.y) * (.008 + rarity * .035);
+  dust += vec2(sin(uTime * .08 + aSeed * 80.0), cos(uTime * .07 + aSeed * 53.0)) * .004;
   vec2 clipPosition = mix(orb, dust, isField);
-
   vec2 cursor = vec2(uPointer.x, -uPointer.y);
   vec2 fromCursor = clipPosition - cursor;
-  float cursorDistance = length(fromCursor);
-  float influence = (1.0 - smoothstep(.0, .34, cursorDistance)) * uPointerActive;
-  float ripple = sin(cursorDistance * 42.0 - uTime * 3.4) * .014;
-  clipPosition += normalize(fromCursor + vec2(.0001)) * influence * (.07 + ripple);
-  clipPosition.y += sin(uScroll * .8 + aSeed * 4.0) * .012 * (1.0 - isField);
+  float influence = (1.0 - smoothstep(0.0, .22, length(fromCursor))) * uPointerActive;
+  clipPosition += normalize(fromCursor + vec2(.0001)) * influence * (.012 + depth * .025);
+  clipPosition.y += uScroll * .013 * (1.0 - isField);
+  float core = exp(-r * 4.5);
+  float twinkle = .83 + .17 * sin(uTime * (.5 + aSeed) + aSeed * 73.0);
+  float initialSize = mix((1.05 + depth * .65 + rarity * 1.75) * perspective, .95 + rarity * 2.1, isField);
+  float initialAlpha = mix((.28 + depth * .24 + core * .34) * twinkle, .20 + rarity * .48, isField);
 
-  gl_Position = vec4(clipPosition, 0.0, 1.0);
-  gl_PointSize = (1.0 + aSeed * 1.15 + influence * 2.2) * uPixelRatio * mix(perspective, 1.0, isField);
-  vAlpha = mix((.18 + smoothstep(-1.0, 1.0, p.z) * .72) * (.55 + .45 * sin(aSeed * 30.0 + t)), .18, isField);
-  vSeed = aSeed;
-  vInfluence = influence;
-  // Unreserved particles become independent depth-layered stars drifting down the arena.
-  float particleIndex = max(0.0, aIndex - 2400.0);
-  float sizeSeed = hash(particleIndex * 5.73 + 2.1);
-  float depth = sizeSeed * sizeSeed;
-  float fallSpeed = .004 + depth * .038;
-  float sideSpeed = (hash(particleIndex * 3.91 + 8.4) - .5) * (.003 + depth * .018);
+  // Game starfield: about 75% far, 22% mid, 3% near. Near stars drift
+  // faster and occupy fewer pixels in total, leaving space around the craft.
+  float i = aIndex;
+  float layer = hash(i * 5.73 + 2.1);
+  float variation = hash(i * 7.37 + 3.8);
+  float mid = step(.75, layer);
+  float near = step(.97, layer);
+  float speed = mix(.014, .027, variation) + mid * .043 + near * .13;
+  float side = (hash(i * 3.91 + 8.4) - .5) * (.004 + mid * .007 + near * .02);
   vec2 rock = vec2(
-    fract(hash(particleIndex * 11.3) + uGameTime * sideSpeed),
-    1.06 - fract(hash(particleIndex * 17.7) + uGameTime * fallSpeed) * 1.12
+    fract(hash(i * 11.3) + uGameTime * side),
+    1.0 - fract(hash(i * 17.7) + uGameTime * speed)
   );
-  float sizePulse = .86 + (sin(uGameTime * (.7 + depth) + aSeed * 31.0) * .5 + .5) * .14;
-  float rockSize = (.68 + depth * 3.12) * sizePulse;
-  float rockAlpha = .045 + depth * .39;
-  vec2 target = mix(rock, aGame.xy, step(0.0, aGame.w));
-  float blend = uGameMix;
-  gl_Position.xy = mix(clipPosition, uArena.xy + target * uArena.zw, blend);
-  float targetAlpha = aGame.w < 0.0 ? rockAlpha : aGame.w;
+  float edgeFade = smoothstep(0.0, .06, rock.y) * smoothstep(0.0, .06, 1.0 - rock.y);
+  float rockSize = mix(1.0, 1.45, variation) + mid * 1.30 + near * 2.55;
+  float rockAlpha = (.28 + mid * .30 + near * .27) * edgeFade * twinkle;
+  // Only 920 of the thousands of decorative particles become background
+  // stars. Other reserved particles become ships, bullets, HUD and sparks.
+  rockAlpha *= step(${FLIGHT_PARTICLES}.0, aIndex) * (1.0 - step(${FLIGHT_PARTICLES + GAME_STARS}.0, aIndex));
+  float isObject = step(.001, aGame.w);
+  vec2 target = mix(rock, aGame.xy, isObject);
+  float targetAlpha = mix(rockAlpha, max(0.0, aGame.w), step(0.0, aGame.w));
   targetAlpha *= step(0.0, target.x) * step(target.x, 1.0) * step(0.0, target.y) * step(target.y, 1.0);
-  gl_PointSize = mix(gl_PointSize, (aGame.w < 0.0 ? rockSize : abs(aGame.z)) * uPixelRatio, blend);
-  vAlpha = mix(vAlpha, targetAlpha, blend);
-  vEnemy = step(aGame.z, -.1) * uGameMix;
+  float blend = smoothstep(0.0, 1.0, uGameMix);
+  gl_Position = vec4(mix(clipPosition, uArena.xy + target * uArena.zw, blend), 0.0, 1.0);
+  // Fade unneeded particles during the morph rather than compressing a
+  // whole galaxy into one opaque rectangle.
+  float targetSize = mix(rockSize, max(1.0, abs(aGame.z)), isObject);
+  gl_PointSize = mix(initialSize, targetSize, blend) * uPixelRatio;
+  vAlpha = mix(initialAlpha, targetAlpha, blend);
+  vSeed = aSeed;
+  vInfluence = influence * (1.0 - blend);
+  vEnemy = step(aGame.z, -.1) * blend;
+  vObject = isObject * blend;
+  vFlash = step(5.0, abs(aGame.z)) * vObject;
+  vDepth = mix(depth, mid * .62 + near * .38, blend);
 }`
 const fragment = `
 precision mediump float;
@@ -89,17 +101,29 @@ varying float vAlpha;
 varying float vSeed;
 varying float vInfluence;
 varying float vEnemy;
+varying float vObject;
+varying float vFlash;
+varying float vDepth;
 uniform float uDark;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.0;
   if (d > 1.0) discard;
-  vec3 lightColor = mix(vec3(.02, .20, .12), vec3(.10, .52, .31), vSeed);
-  vec3 darkColor = mix(vec3(.19, .65, .49), vec3(.72, 1.0, .82), vSeed);
+  vec3 lightColor = mix(vec3(.36, .65, .89), vec3(.68, .93, .91), vDepth);
+  vec3 darkColor = mix(vec3(.35, .58, .80), vec3(.67, .98, .86), vDepth);
+  float gold = smoothstep(.81, .96, vSeed);
+  darkColor = mix(darkColor, vec3(.97, .88, .71), gold * .43);
   vec3 color = mix(lightColor, darkColor, uDark);
-  color = mix(color, mix(vec3(.06, .48, .28), vec3(.82, 1.0, .88), uDark), vInfluence);
-  // Enemy planes and hostile shots use a dedicated red channel for immediate contrast.
-  color = mix(color, mix(vec3(.80, .025, .055), vec3(1.0, .16, .19), uDark), vEnemy);
-  gl_FragColor = vec4(color, (1.0 - d * d) * (vAlpha + vInfluence * .55) * mix(2.35, 1.0, uDark));
+  vec3 friendly = mix(vec3(.73, .99, 1.0), vec3(.70, 1.0, .92), uDark);
+  vec3 hostile = mix(vec3(1.0, .55, .30), vec3(1.0, .40, .24), uDark);
+  color = mix(color, friendly, vObject);
+  color = mix(color, hostile, vEnemy);
+  // A fading broad flash around a bright core; no large post-process pass.
+  color = mix(color, mix(vec3(1.0, .89, .60), vec3(1.0, .88, .55), uDark), vFlash * vEnemy);
+  float core = 1.0 - smoothstep(.14, .85, d);
+  float halo = pow(max(0.0, 1.0 - d), 2.8);
+  float shape = mix(halo * .35 + core * .65, 1.0 - smoothstep(.3, 1.0, d), vObject);
+  shape = mix(shape, halo * .70 + core * .30, vFlash);
+  gl_FragColor = vec4(color, shape * (vAlpha + vInfluence * .18));
 }`
 
 export function ParticleField() {
@@ -133,13 +157,25 @@ export function ParticleField() {
     }
     gl.useProgram(program)
     const mobileDevice = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
-    const count = mobileDevice ? 6000 : 22000
+    const count = mobileDevice ? 3600 : 12500
     const data = new Float32Array(count * 5)
+    // Seeded spiral arms with a thicker central bulge and scattered clusters.
+    // The independent point seeds drive size, warmth and twinkling in the GPU.
+    let state = 41729
+    const random = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+      return state / 4294967296
+    }
+    const noise = () => random() + random() + random() - 1.5
     for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2
-      const radius = Math.sqrt(1 - y * y)
-      const theta = i * 2.399963 + Math.sin(y * 18) * .12
-      data.set([Math.cos(theta) * radius, y, Math.sin(theta) * radius, ((i * 7919) % 1000) / 1000, i], i * 5)
+      const bulge = random() < .13
+      const r = bulge ? Math.pow(random(), .8) * .29 : Math.pow(random(), .66)
+      const arm = Math.floor(random() * 3) * Math.PI * 2 / 3
+      const theta = bulge || random() < .12
+        ? random() * Math.PI * 2
+        : arm + r * 5.6 + noise() * (.22 + .19 * r)
+      const thickness = bulge ? .26 : .025 + .13 * Math.exp(-r * 4.0)
+      data.set([Math.cos(theta) * r, noise() * thickness, Math.sin(theta) * r, random(), i], i * 5)
     }
     const buffer = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
@@ -163,7 +199,7 @@ export function ParticleField() {
     const gameAttribute = gl.getAttribLocation(program, 'aGame')
     gl.enableVertexAttribArray(gameAttribute)
     gl.vertexAttribPointer(gameAttribute, 4, gl.FLOAT, false, 16, 0)
-    const uniforms = Object.fromEntries(['uTime', 'uMode', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uGameMix', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
+    const uniforms = Object.fromEntries(['uTime', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uGameMix', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
     gl.enable(gl.BLEND)
     let canvasBounds = canvas.getBoundingClientRect()
     let arenaBounds = arena.getBoundingClientRect()
@@ -189,7 +225,7 @@ export function ParticleField() {
       gl.uniform1f(uniforms.uPixelRatio, dpr)
       const mobile = bounds.width < 768
       gl.uniform2f(uniforms.uOffset, mobile ? 0 : .39, mobile ? -.34 : .02)
-      gl.uniform1f(uniforms.uScale, mobile ? 1.06 : 1.12)
+      gl.uniform1f(uniforms.uScale, mobile ? .95 : 1.02)
       stop()
       measure()
     }
@@ -246,7 +282,7 @@ export function ParticleField() {
     intersection.observe(canvas)
     let frame = 0, time = 0, last = 0, lastDraw = -Infinity, px = 0, py = 0, pointerActive = 0, gameMix = 0, gameTime = 0
     let lastState = ''
-    let blendForDark: boolean | null = null
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE)
     const draw = (now: number) => {
       frame = 0
       if (document.hidden || scrolling || document.documentElement.hasAttribute("data-site-transition")) { last = 0; return }
@@ -264,16 +300,9 @@ export function ParticleField() {
       if (visible) {
         const frozen = reducedMotion.matches
         if (!frozen) time += delta
-        // Dwell and morph over a restrained 108 second cycle.
-        const phase = time / 36
-        const forms = [0, 1, 2]
-        const from = Math.floor(phase) % 3
-        const progress = Math.max(0, (phase % 1 - .5) * 2)
-        const eased = progress * progress * (3 - 2 * progress)
-        const currentMode = forms[from] + (forms[(from + 1) % 3] - forms[from]) * eased
         if (frozen) game.stop()
         if (game.running || gameMix > .001) game.update(frozen ? 0 : delta)
-        const targetMix = game.running ? 1 : 0
+        const targetMix = game.running || (inside && game.exploding) ? 1 : 0
         gameMix += (targetMix - gameMix) * (1 - Math.exp(-delta * (targetMix ? 1.7 : .9)))
         if (frozen) gameMix = 0
         if (gameMix > .001) gameTime += delta
@@ -282,25 +311,22 @@ export function ParticleField() {
           gl.bindBuffer(gl.ARRAY_BUFFER, gameBuffer)
           gl.bufferSubData(gl.ARRAY_BUFFER, 0, targetData)
         }
-        const gameState = game.running ? 'active' : gameMix > .02 ? 'recovering' : 'idle'
+        const gameState = (game.running || (inside && game.exploding)) ? 'active' : gameMix > .02 ? 'recovering' : 'idle'
         if (gameState !== lastState) { canvas.dataset.gameState = gameState; lastState = gameState }
         px += ((frozen ? 0 : pointer.x) - px) * .04
         py += ((frozen ? 0 : pointer.y) - py) * .04
         pointerActive += ((frozen ? 0 : pointer.active) - pointerActive) * .08
         gl.clear(gl.COLOR_BUFFER_BIT)
-        if (blendForDark !== isDark) {
-          gl.blendFunc(gl.SRC_ALPHA, isDark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA)
-          blendForDark = isDark
-        }
         gl.uniform1f(uniforms.uTime, time)
-        gl.uniform1f(uniforms.uMode, currentMode)
         gl.uniform2f(uniforms.uPointer, px, py)
         gl.uniform1f(uniforms.uPointerActive, pointerActive)
         gl.uniform1f(uniforms.uScroll, window.scrollY / Math.max(window.innerHeight, 1))
         gl.uniform1f(uniforms.uDark, isDark ? 1 : 0)
         gl.uniform1f(uniforms.uGameMix, gameMix)
         gl.uniform1f(uniforms.uGameTime, gameTime)
-        gl.drawArrays(gl.POINTS, 0, count)
+        // Once the transition is almost complete, all other decorative
+        // points are invisible. Avoid drawing them during gameplay.
+        gl.drawArrays(gl.POINTS, 0, gameMix > .975 ? FLIGHT_PARTICLES + GAME_STARS : count)
       }
       if (!reducedMotion.matches) frame = requestAnimationFrame(draw)
     }

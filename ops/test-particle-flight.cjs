@@ -1,0 +1,38 @@
+// Exercise the simulation without a browser, including the visible explosion data.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../src/components/home/particleFlight.ts'), 'utf8');
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+const mod = { exports: {} };
+new Function('exports', compiled)(mod.exports);
+const { ParticleFlight, flightTargets, FLIGHT_PARTICLES } = mod.exports;
+let seed = 41729;
+const game = new ParticleFlight(() => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296));
+const data = new Float32Array(FLIGHT_PARTICLES * 4);
+const points = () => {
+  flightTargets(game, data);
+  assert.ok(data.every(Number.isFinite));
+  return Array.from({length: FLIGHT_PARTICLES}, (_, index) => data.slice(index * 4, index * 4 + 4)).filter(p => p[3] > 0);
+};
+game.start(600, 480, 300, 360);
+game.enemies.push({x:300,y:160,phase:0,fireIn:10});
+assert.ok(points().some(p => p[2] < 0), 'enemy formed from particles');
+game.shots.push({x:300,y:180,vx:0,vy:-340,hostile:false});
+game.update(.05);
+assert.equal(game.enemies.length,0);
+assert.equal(game.score,100);
+assert.equal(game.sparks.length,64);
+assert.equal(game.explosions.length,1);
+assert.ok(points().some(p => p[2] <= -13 && p[3] > .8), 'visible hostile flash');
+const initial = game.sparks[0].x;
+for(let i=0;i<8;i++) game.update(.025);
+assert.notEqual(game.sparks[0].x,initial,'fragments travel');
+assert.ok(game.explosions[0].age>.15);
+assert.ok(!points().some(p=>p[2]<=-13),'flash fades before the shock ring');
+for(let i=0;i<40;i++) game.update(.025);
+assert.equal(game.exploding,false,'effect expires');
+game.stop();game.start(600,480,300,360);
+assert.equal(game.score,0);assert.equal(game.sparks.length,0);
+assert.equal(game.running,true);
+console.log('Particle flight: enemy collision, score, flash, ring, motion, fade and restart passed.');

@@ -18,6 +18,7 @@ export default function Home() {
       <div className="field-vignette" aria-hidden="true" />
       <section className="lab-hero" aria-labelledby="hero-title">
         <div className="particle-arena" aria-hidden="true" />
+        <p className="particle-flight-hint" aria-hidden="true">移动鼠标驾驶 · 自动射击 · 移出区域退出</p>
         <div className="hero-grid" aria-hidden="true" />
         <div className="lab-topline">
           <span>
@@ -73,7 +74,7 @@ export default function Home() {
             <br />X / Y / Z
           </div>
           <div className="object-caption">
-            <span className="live-dot" /> LIVE GENERATIVE ART<span>WEBGL</span>
+            <span className="live-dot" /> LIVE GENERATIVE ART<span>悬停试玩</span>
           </div>
         </div>
       </section>
