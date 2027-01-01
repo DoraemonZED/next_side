@@ -30,11 +30,9 @@ pnpm dev
 
 ## 部署 / 换服务器
 
-1. 获取主站代码。将备份的私有 `db/` 放在仓库同级（或通过 DB_DIR 指定目录）；首次仅有配置时，填写 `db/.env`。
-2. 在主站目录执行 `bash deploy.sh`。脚本按配置初始化两个资源仓库；已有目录不强制覆盖。构建候选镜像，旧服务停止后备份数据库，再启动和检查新容器（Docker init 回收 Git 子进程）。
-3. 安装 [主站自动部署](ops/README.md)；以后正常推送主站 main 即可自动更新，不需要 Jenkins。
+完整流程见 [服务器部署与迁移](docs/deployment.md)：服务器准备、目录、私有配置、Docker、Caddy 免费 HTTPS、Git 自动部署及数据恢复。生产使用两个容器（Next.js 与 Caddy），不需要 Nginx 或独立数据库服务。
 
-博客和游戏推送不需要重新构建主站：应用默认启动即检查，之后每 60 秒安全快进。具体配置和异常处理见 [资源仓库](docs/content-repositories.md)。
+博客与游戏的独立更新机制见 [资源仓库](docs/content-repositories.md)。
 
 ## 数据库升级
 
