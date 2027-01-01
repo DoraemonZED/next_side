@@ -28,10 +28,10 @@ const forbidden=['HIDDEN_NAME_SENTINEL','HIDDEN_ENGLISH_SENTINEL','hidden-sentin
       sections:[...document.querySelectorAll('.resume-section h2')].map(e=>e.textContent),
       projects:document.querySelectorAll('.resume-project').length,skills:document.querySelectorAll('.resume-skill-row').length,
       printEntries:document.querySelectorAll('.resume-print-only .cv-entry').length,
-      printVisible:visible('.resume-print-only'),edit:document.querySelectorAll('.resume-edit-link').length};
+      printVisible:visible('.resume-print-only'),edit:document.querySelectorAll('.resume-edit-link').length,printButtons:document.querySelectorAll('.resume-screen .cv-print').length,navPrint:document.querySelectorAll('.resume-nav .cv-print').length};
    });
    assert.ok(state.overflow<=1&&state.hero&&state.console&&!state.printVisible&&state.edit===0);
-   assert.equal(state.stats,4);assert.equal(state.projects,5);assert.equal(state.sections.length,5);
+   assert.equal(state.navPrint,0);assert.equal(state.printButtons,2);assert.equal(state.stats,4);assert.equal(state.projects,5);assert.equal(state.sections.length,5);
    assert.ok(state.skills>=16);assert.equal(state.printEntries,55);
    if(out){
      await page.screenshot({path:path.join(out,width+'-'+theme+'-hero.png')});
@@ -84,7 +84,7 @@ const forbidden=['HIDDEN_NAME_SENTINEL','HIDDEN_ENGLISH_SENTINEL','hidden-sentin
   const token=await new SignJWT({user:{id:1,username:'admin'}}).setProtectedHeader({alg:'HS256'}).setIssuedAt().setExpirationTime('10m').sign(new TextEncoder().encode('preview-only-resume-secret'));
   const admin=await browser.newPage();
   await admin.browserContext().setCookie({name:'session',value:token,url:base+'/',httpOnly:true});
-  await admin.goto(base+'/resume/',{waitUntil:'networkidle0'});assert.ok(await admin.$('.resume-edit-link'));
+  await admin.goto(base+'/resume/',{waitUntil:'networkidle0'});assert.ok(await admin.$('.resume-nav .resume-edit-link'));assert.equal(await admin.$('.resume-nav .cv-print'),null);
   await admin.click('.resume-nav .resume-edit-link');await admin.waitForSelector('.cv-editor');
   assert.ok(await admin.$('.cv-privacy'));
   await admin.goto(base+'/api/resume/content/',{waitUntil:'networkidle0'});assert.equal(await admin.$eval('body',e=>JSON.parse(e.innerText).document?.content?.profile?.email||JSON.parse(e.innerText).content?.profile?.email),'hidden-sentinel@example.invalid');

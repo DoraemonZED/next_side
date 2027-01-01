@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { FLIGHT_PARTICLES, ParticleFlight, flightTargets } from './particleFlight'
+import { FLIGHT_PARTICLES, REWARD_POINT_OFFSET, ParticleFlight, flightTargets } from './particleFlight'
 
 const GAME_STARS = 1380
 
@@ -28,6 +28,7 @@ varying float vInfluence;
 varying float vEnemy;
 varying float vObject;
 varying float vFlash;
+varying float vReward;
 varying float vDepth;
 
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
@@ -96,14 +97,17 @@ void main() {
   // Dissolve between two independent point layers. Do not pull thousands
   // of partially visible points into one place or scramble the ship shape.
   gl_Position = vec4(mix(clipPosition, uArena.xy + target * uArena.zw, uScene), 0.0, 1.0);
-  float targetSize = mix(rockSize, max(1.0, abs(aGame.z)), isObject);
+  float reward = step(${REWARD_POINT_OFFSET}.0, aGame.z) * isObject;
+  float diameter = abs(aGame.z) - reward * ${REWARD_POINT_OFFSET}.0;
+  float targetSize = mix(rockSize, max(1.0, diameter), isObject);
   gl_PointSize = mix(initialSize, targetSize, uScene) * uPixelRatio;
   vAlpha = mix(initialAlpha, targetAlpha, uScene) * uOpacity;
   vSeed = variation;
   vInfluence = influence * (1.0 - uScene) * uOpacity;
   vEnemy = step(aGame.z, -.1) * uScene;
   vObject = isObject * uScene;
-  vFlash = step(5.0, abs(aGame.z)) * vObject;
+  vFlash = step(5.0, diameter) * vObject;
+  vReward = reward * uScene;
   vDepth = mix(depth, starDepth, uScene);
 }`
 const fragment = `
@@ -114,6 +118,7 @@ varying float vInfluence;
 varying float vEnemy;
 varying float vObject;
 varying float vFlash;
+varying float vReward;
 varying float vDepth;
 
 uniform float uDark;
@@ -130,6 +135,7 @@ void main() {
   vec3 hostile = mix(vec3(.95, .56, .40), vec3(.95, .48, .34), uDark);
   color = mix(color, friendly, vObject);
   color = mix(color, hostile, vEnemy);
+  color = mix(color, vec3(.96, .80, .49), vReward);
   // Hit particles may be warm and bright for an instant, but not a
   // broad white flash. Every other point has a compact antialiased core.
   color = mix(color, vec3(.98, .66, .34), vFlash * vEnemy);

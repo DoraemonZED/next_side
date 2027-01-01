@@ -4,7 +4,7 @@ type EnemyKind = 'scout' | 'weaver' | 'carrier'
 type Enemy = { x: number; y: number; phase: number; fireIn: number; kind: EnemyKind; hp: number; hit: number }
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; duration: number; size: number; hostile: boolean }
 type Explosion = { x: number; y: number; age: number; hostile: boolean }
-type Energy = { x: number; y: number; age: number }
+type Energy = { x: number; y: number; kind: 'weapon' | 'shield' }
 
 const ENEMY = {
   scout: { speed: 29, sway: 18, fire: 1.65, hp: 1, radius: 13, score: 100 },
@@ -14,6 +14,7 @@ const ENEMY = {
 const WAVES: EnemyKind[][] = [
   ['scout'], ['weaver'], ['scout', 'scout'], ['carrier'],
   ['weaver', 'scout'], ['scout', 'carrier'], ['weaver', 'weaver'],
+  ['scout', 'weaver', 'scout'], ['carrier', 'weaver'], ['weaver', 'carrier', 'weaver'],
 ]
 const clamp = (value: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, value))
 
@@ -32,6 +33,10 @@ export class ParticleFlight {
   wave = 0
   kills = 0
   power = 0
+  shield = false
+  chain = 0
+  private chainTime = 0
+  private shieldGrace = 0
   age = 0
   get exploding() { return this.explosions.length > 0 || this.sparks.length > 0 }
   private spawnIn = .7
@@ -49,7 +54,8 @@ export class ParticleFlight {
     this.sparks = []
     this.explosions = []
     this.energy = []
-    this.score = this.wave = this.kills = this.power = 0
+    this.score = this.wave = this.kills = this.power = this.chain = this.chainTime = this.shieldGrace = 0
+    this.shield = false
     this.spawnIn = 1.8
     this.fireIn = this.age = 0
     this.running = true
@@ -80,11 +86,16 @@ export class ParticleFlight {
     const group = kinds.slice(0, room)
     if (!group.length) return
     this.wave++
-    const center = 38 + this.random() * Math.max(1, this.width - 76)
+    // Center each formation inside the arena, rather than clipping
+    // multiple wingmen onto the same edge.
+    const spacing = Math.min(61, (this.width - 52) / Math.max(1, group.length))
+    const margin = 26 + (group.length - 1) * spacing / 2
+    const center = margin + this.random() * Math.max(0, this.width - margin * 2)
     group.forEach((kind, index) => {
-      const offset = (index - (group.length - 1) / 2) * 61
+      const flank = index - (group.length - 1) / 2
+      const offset = flank * spacing
       this.enemies.push({
-        x: clamp(center + offset, 24, this.width - 24), y: 24 - index * 8,
+        x: clamp(center + offset, 24, this.width - 24), y: 24 - Math.abs(flank) * 14,
         kind, hp: ENEMY[kind].hp, phase: this.random() * Math.PI * 2,
         hit: 0, fireIn: .9 + index * .32
       })
@@ -103,6 +114,9 @@ export class ParticleFlight {
     if (!this.running) return
     this.age += dt
     this.power = Math.max(0, this.power - dt)
+    this.shieldGrace = Math.max(0, this.shieldGrace - dt)
+    this.chainTime = Math.max(0, this.chainTime - dt)
+    if (!this.chainTime) this.chain = 0
     const follow = 1 - Math.exp(-18 * dt)
     this.player.x += (clamp(this.target.x, 18, this.width - 18) - this.player.x) * follow
     this.player.y += (clamp(this.target.y, 24, this.height - 18) - this.player.y) * follow
@@ -116,24 +130,33 @@ export class ParticleFlight {
       this.fireIn = this.power > 0 ? .17 : .23
     }
     if (this.spawnIn <= 0) this.spawnWave()
+    // The opening is forgiving; later formations move and fire a little
+    // faster without suddenly turning the decorative scene into bullet hell.
+    const difficulty = 1 + Math.min(.38, Math.max(0, this.wave - 4) * .028)
     for (const enemy of this.enemies) {
       const spec = ENEMY[enemy.kind]
       enemy.hit = Math.max(0, enemy.hit - dt)
-      enemy.y += spec.speed * dt
+      enemy.y += spec.speed * dt * difficulty
       enemy.x = clamp(enemy.x + Math.sin(this.age * (enemy.kind === 'weaver' ? 2.0 : 1.3) + enemy.phase) * spec.sway * dt, 20, this.width - 20)
       enemy.fireIn -= dt
       if (enemy.fireIn <= 0) {
         const aim = Math.atan2(this.player.y - enemy.y, this.player.x - enemy.x)
         const angles = enemy.kind === 'carrier' ? [-.22, 0, .22] : [0]
         for (const angle of angles) {
-          const speed = enemy.kind === 'weaver' ? 120 : 107
+          const speed = (enemy.kind === 'weaver' ? 120 : 107) * difficulty
           this.shots.push({ x: enemy.x, y: enemy.y + 11, vx: Math.cos(aim + angle) * speed, vy: Math.sin(aim + angle) * speed, hostile: true })
         }
-        enemy.fireIn = spec.fire + this.random() * .45
+        enemy.fireIn = (spec.fire + this.random() * .45) / difficulty
       }
     }
     const lose = () => {
-      if (!this.running) return
+      if (!this.running || this.shieldGrace > 0) return
+      if (this.shield) {
+        this.shield = false
+        this.shieldGrace = .75
+        this.fragments(this.player.x, this.player.y, false, 24)
+        return
+      }
       this.running = false
       this.burst(this.player.x, this.player.y, false)
     }
@@ -160,8 +183,12 @@ export class ParticleFlight {
           if (enemy.hp <= 0) {
             this.enemies.splice(index, 1)
             this.burst(enemy.x, enemy.y, true)
-            this.score += ENEMY[enemy.kind].score
-            if (++this.kills % 3 === 0) this.energy.push({ x: enemy.x, y: enemy.y, age: 0 })
+            this.chain = Math.min(3, this.chain + 1)
+            this.chainTime = 3.8
+            this.score += ENEMY[enemy.kind].score * this.chain
+            if (++this.kills % 3 === 0) {
+              this.energy.push({ x: enemy.x, y: enemy.y, kind: this.kills % 6 === 0 ? 'shield' : 'weapon' })
+            }
           } else this.fragments(shot.x, shot.y, true, 8)
           return false
         }
@@ -170,10 +197,19 @@ export class ParticleFlight {
     })
     this.enemies = this.enemies.filter(enemy => enemy.y < this.height + 20)
     this.energy = this.energy.filter(core => {
-      core.age += dt
       core.y += 31 * dt
-      if (this.running && Math.hypot(this.player.x - core.x, this.player.y - core.y) < 22) {
-        this.power = 7
+      const dx = this.player.x - core.x, dy = this.player.y - core.y
+      const distance = Math.hypot(dx, dy)
+      // A short collection radius eases precise pickups on touchscreens.
+      if (this.running && distance < 72 && distance >= 19) {
+        const pull = Math.min(distance - 18, (72 - distance) * 3.2 * dt)
+        core.x += dx / distance * pull
+        core.y += dy / distance * pull
+      }
+      if (this.running && Math.hypot(this.player.x - core.x, this.player.y - core.y) < 19) {
+        if (core.kind === 'weapon') this.power = 7
+        else if (this.shield) this.score += 100
+        else this.shield = true
         this.fragments(core.x, core.y, false, 18)
         return false
       }
@@ -183,6 +219,9 @@ export class ParticleFlight {
 }
 
 export const FLIGHT_PARTICLES = 2400
+// Packed game attribute: negative diameter denotes a hostile point; the
+// reward band adds this offset so the shader can give pickups a warm accent.
+export const REWARD_POINT_OFFSET = 8
 const digits = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111']
 
 // The same points that form the background become planes, shots and score digits.
@@ -236,30 +275,68 @@ export function flightTargets(game: ParticleFlight, output: Float32Array) {
       dot(x + Math.sin(i * 1.9) * 1.7, y + 12 + i * 2.7, 2.0 - i * .12, alpha)
     }
   }
+  const drawDigit = (digit: number, x: number, y: number, spacing = 4, size = 3, alpha = .95) => {
+    const pattern = digits[digit]
+    for (let i = 0; i < 15; i++) if (pattern[i] === '1') {
+      dot(x + (i % 3) * spacing, y + Math.floor(i / 3) * spacing, size, alpha)
+    }
+  }
   const score = String(game.score).padStart(5, '0')
   for (let d = 0; d < score.length; d++) {
-    const pattern = digits[Number(score[d])]
-    for (let i = 0; i < 15; i++) if (pattern[i] === '1') {
-      dot(game.width - 20 - (score.length - d) * 17 + (i % 3) * 4, 20 + Math.floor(i / 3) * 4, 3.0, .95)
+    drawDigit(Number(score[d]), game.width - 20 - (score.length - d) * 17, 20)
+  }
+  const rewardDot = (x: number, y: number, size = 2, alpha = .78) => dot(x, y, REWARD_POINT_OFFSET + size, alpha)
+  const rewardStroke = (x: number, y: number, points: number[][], alpha = .84) => {
+    for (let i = 1; i < points.length; i++) {
+      const [ax, ay] = points[i - 1], [bx, by] = points[i]
+      const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2.5))
+      for (let j = 0; j < steps; j++) rewardDot(x + ax + (bx - ax) * j / steps, y + ay + (by - ay) * j / steps, 2.3, alpha)
+    }
+    const end = points[points.length - 1]
+    rewardDot(x + end[0], y + end[1], 2.3, alpha)
+  }
+  const pickupGlyph = (x: number, y: number, kind: Energy['kind']) => {
+    if (kind === 'weapon') {
+      // Two upward arrows: immediately distinguish twin-fire from a plane.
+      for (const offset of [-4, 4]) {
+        rewardStroke(x + offset, y, [[-3, -3], [0, -7], [3, -3]])
+        rewardStroke(x + offset, y, [[0, -7], [0, 7]])
+      }
+    } else {
+      rewardStroke(x, y, [[0, -8], [-6, -5], [-5, 3], [0, 7], [5, 3], [6, -5], [0, -8]])
+      rewardStroke(x, y, [[-3, 0], [-1, 3], [3, -2]])
     }
   }
-  if (game.running) plane(game.player.x, game.player.y)
-  game.enemies.forEach(enemy => plane(enemy.x, enemy.y, enemy))
-  // Collectible energy: a rotating four-point diamond and a small power meter.
-  game.energy.forEach(({x,y,age}) => {
-    const phase = age * 2
-    for (let i = 0; i < 16; i++) {
-      const a = phase + i * Math.PI / 8
-      const radius = 6 + 4 * Math.abs(Math.cos(a * 2))
-      dot(x + Math.cos(a) * radius, y + Math.sin(a) * radius, 2.7, .66)
+  if (game.chain > 1) {
+    rewardStroke(20, 27, [[-3, -3], [3, 3]])
+    rewardStroke(20, 27, [[3, -3], [-3, 3]])
+    drawDigit(game.chain, 28, 20, 3.5, REWARD_POINT_OFFSET + 2, .82)
+  }
+  if (game.running) {
+    plane(game.player.x, game.player.y)
+    if (game.shield) {
+      // A fine broken circle, visible only while the one-hit shield exists.
+      for (let i = 0; i < 32; i++) {
+        if (i % 8 === 0) continue
+        const a = i * Math.PI / 16
+        rewardDot(game.player.x + 25 * Math.cos(a), game.player.y + 25 * Math.sin(a), 1.6, .39)
+      }
     }
-    dot(x, y, 5.0, .55)
+  }
+  game.enemies.forEach(enemy => plane(enemy.x, enemy.y, enemy))
+  // Fixed, clean symbols in a four-corner particle frame, not a spinning
+  // blob. The hue separates pickups from friendly fire and hostile bullets.
+  game.energy.forEach(({x, y, kind}) => {
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      rewardStroke(x, y, [[sx * 8, sy * 12], [sx * 12, sy * 12], [sx * 12, sy * 8]], .56)
+    }
+    pickupGlyph(x, y, kind)
   })
   if (game.power > 0) {
-    for (let i=0; i<7; i++) {
-      dot(game.width - 90 + i * 9, 42, 3.0, game.power > i ? .72 : .14)
-    }
+    pickupGlyph(game.width - 104, 44, 'weapon')
+    for (let i = 0; i < 7; i++) rewardDot(game.width - 90 + i * 9, 44, 2.2, game.power > i ? .75 : .16)
   }
+  if (game.shield) pickupGlyph(game.width - 21, 44, 'shield')
   game.shots.forEach(shot => {
     const length = shot.hostile ? .032 : .030
     line(shot.x, shot.y, shot.x - shot.vx * length, shot.y - shot.vy * length, shot.hostile, shot.hostile ? 3.7 : 4.2)

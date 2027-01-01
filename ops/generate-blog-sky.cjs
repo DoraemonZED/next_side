@@ -21,56 +21,60 @@ function fbm(x,y,s,oct=5) {
   for(let k=0;k<oct;k++) { n+=noise(x*scale,y*scale,s+k*13)*weight; norm+=weight; scale*=2.03; weight*=.52 }
   return n/norm
 }
-// A broad diagonal galactic plane, interrupted by a genuine dark river,
-// narrow smoky filaments, and separate red/blue reflection complexes.
+// The Milky Way seen edge-on from Earth: two main luminous streams
+// and a fainter tributary, following the same diagonal galactic plane.
+// Long dark dust lanes divide the streams without breaking them into blobs.
 function field(x,y) {
-  const core = Math.exp(-(((x-.23)/.25)**2))
-  const cloudShape = fbm(x*8,y*9,7,5)
+  const core = Math.exp(-(((x-.59)/.28)**2))
+  const cloudShape = fbm(x*7,y*9,7,5)
   const detail = fbm(x*48,y*48,91,5)
-  const warpX = .12*(fbm(x*7+3,y*8,27)-.5)
-  const warpY = .13*(fbm(x*9-4,y*7,28)-.5)
-  const nx=x+warpX, ny=y+warpY
-  const spine=.86-.79*x+.035*Math.sin(x*13)
-  const width=.067+.115*core
-  const d=(ny-spine)/width
-  const band=Math.exp(-(Math.abs(d)**1.9))
-  const ridge=Math.exp(-(((d+.32+.4*(detail-.5))/.49)**2))
-  const river=.05+.22*Math.sin(nx*17)+1.3*(cloudShape-.5)
-  const lane=Math.exp(-(((d-river)/(.10+.20*detail))**2))
-  const branch=Math.exp(-(((d+.50+.22*Math.sin(nx*27)+.62*(detail-.5))/.115)**2))
-  const veins=fbm(nx*31+9,ny*36,2,6)
-  const darkKnot=clamp((veins-.44)*4.5)
-  const micro=fbm(nx*72,ny*94,71,5)
-  const fineDust=clamp((micro-.49)*2.9)
-  const extinction=clamp(1-lane*.92-branch*.74-darkKnot*.79-fineDust*.43,.018,1)
-  const fragments=clamp((cloudShape*.58+detail*.42-.25)*2.35)**1.9
-  const glow=band*(.10+.23*ridge+.25*core)*fragments*extinction
-  // Distinct compact, irregular hydrogen and reflection nebulae rather than
-  // covering much of the screen in a featureless white cloud.
-  const turbulence=fbm(nx*20+17,ny*23-8,119,6)
-  const filaments=clamp((turbulence-.31)*2.2)**1.55
-  function knot(cx,cy,rx,ry,seed) {
-    const dx=(nx-cx)/rx, dy=(ny-cy)/ry
-    const edge=fbm(nx*34+seed,ny*37-seed,seed,5)
-    return Math.exp(-((dx*dx+dy*dy)*1.3))*filaments*(.25+.75*clamp(edge*1.5))*extinction
-  }
-  const red=knot(.72,.18,.17,.091,61)+knot(.88,.29,.089,.07,77)+knot(.19,.60,.105,.089,31)+knot(.41,.44,.072,.045,14)
-  const blue=knot(.62,.12,.18,.075,101)+knot(.85,.19,.11,.14,42)+knot(.13,.73,.12,.13,51)+knot(.49,.49,.095,.075,9)
-  const violet=knot(.79,.12,.19,.105,121)+knot(.31,.66,.14,.07,44)+knot(.60,.28,.085,.066,11)
-  const warm=band*core*fragments*extinction*(.45+.52*ridge)
+  const spine=.10+.80*x+.025*Math.sin(x*8)
+  const width=.081+.089*core+.035*(fbm(x*5,9,81)-.3)
+  // Small correlated bends keep all three streams visually related.
+  const warp=.072*(fbm(x*5+3,y*6,27)-.5)+.034*(fbm(x*15,y*16,29)-.5)
+  const d=(y-spine-warp)/width
+  const band=Math.exp(-((Math.abs(d)/1.12)**2))
+  const bend=.17*Math.sin(x*15)+.35*(cloudShape-.5)
+  const ripple=.31*(fbm(x*15,y*11,63)-.5)+.12*Math.sin(x*26)
+  const r1=Math.exp(-(((d+.54+bend+ripple)/(.28+.18*cloudShape+.12*core))**2))
+  const r2=Math.exp(-(((d-.43+.7*bend-.7*ripple)/(.23+.28*cloudShape+.12*core))**2))
+  const r3=Math.exp(-(((d-1.0+.45*bend+ripple)/(.18+.13*detail))**2))
+  const river=.02+.15*Math.sin(x*22)+.75*(cloudShape-.5)+.22*ripple
+  const lane=Math.exp(-(((d-river)/(.09+.08*detail))**2))
+  const branch=Math.exp(-(((d-.78+.15*Math.sin(x*29)+.30*(detail-.5))/.11)**2))
+  // Stretch fine turbulent dust along the plane instead of making round knots.
+  const u=x*.82+y*.57, v=y-.80*x
+  const veins=fbm(u*15+9,v*48,2,5)
+  const darkKnot=clamp((veins-.51)*3.4)
+  const micro=fbm(u*62,v*96,71,4)
+  const fineDust=clamp((micro-.56)*2.5)
+  const extinction=clamp(1-lane*.76-branch*.56-darkKnot*.65-fineDust*.39,.045,1)
+  const filaments=clamp(.26+cloudShape*.45+detail*.55,0,1)*(.52+.65*clamp((fbm(u*16,v*30,81,5)-.23)*1.7))
+  const streams=(r1*.53+r2*.47+r3*.13)*filaments*extinction
+  const glow=streams*(.22+.49*core)+band*.18*extinction
+  // Tempered astronomical tint along connected streams: cooler blue
+  // at the ends, rose/violet nearby and a dusty golden galactic centre.
+  const blueWeight=.28+.52*Math.exp(-(((x-.15)/.25)**2))+.44*Math.exp(-(((x-.96)/.25)**2))
+  const redWeight=.21+.39*Math.exp(-(((x-.38)/.22)**2))
+  const violetWeight=.15+.34*Math.exp(-(((x-.78)/.26)**2))
+  const warmWeight=.20+.58*core
+  const blue=(r1+.20*r2+.43*r3)*filaments*extinction*blueWeight
+  const red=(r2+.35*r1)*filaments*extinction*redWeight
+  const violet=(r1*.48+r2*.32+r3*.58)*filaments*extinction*violetWeight
+  const warm=(r1*.62+r2*.70)*filaments*extinction*warmWeight
   return {glow,red,blue,violet,warm,band,extinction,core,cloudShape,detail}
 }
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const f=field(i/W,j/H)
-  const grain=(hash(i,j,23)-.5)*.025
-  const silver=f.glow*.65, warm=f.warm*.76
-  const red=f.red*1.37, blue=f.blue*1.52, violet=f.violet*1.20
+  const grain=(hash(i,j,23)-.5)*.019
+  const silver=f.glow*.51, warm=f.warm*.39
+  const red=f.red*.35, blue=f.blue*.46, violet=f.violet*.30
   const total=silver+warm+red+blue+violet
-  const alpha=clamp(total+grain*f.band,0,.83)
+  const alpha=clamp(total+grain*f.band,0,.68)
   const t=(j*W+i)*4
-  pixels[t]=alpha*clamp((silver*.71+warm*1.0+red*.98+blue*.16+violet*.62)/Math.max(total,.001))
-  pixels[t+1]=alpha*clamp((silver*.77+warm*.58+red*.17+blue*.48+violet*.18)/Math.max(total,.001))
-  pixels[t+2]=alpha*clamp((silver*.91+warm*.25+red*.35+blue*1.0+violet*.98)/Math.max(total,.001))
+  pixels[t]=alpha*clamp((silver*.66+warm*.95+red*.88+blue*.24+violet*.55)/Math.max(total,.001))
+  pixels[t+1]=alpha*clamp((silver*.72+warm*.63+red*.31+blue*.51+violet*.30)/Math.max(total,.001))
+  pixels[t+2]=alpha*clamp((silver*.85+warm*.36+red*.45+blue*.96+violet*.83)/Math.max(total,.001))
   pixels[t+3]=alpha
 }
 let state=0x3a84b21
@@ -128,7 +132,7 @@ Promise.all([
   source().webp({quality:81,alphaQuality:82}).toFile('public/blog-milky-way.webp'),
   // Same detailed sky, portrait crop centred on the bright galactic core.
   // Phones download fewer pixels without downscaling the individual stars.
-  source().extract({left:172,top:0,width:800,height:H})
+  source().extract({left:400,top:0,width:800,height:H})
     .webp({quality:79,alphaQuality:78}).toFile('public/blog-milky-way-portrait.webp')
 ]).then(results=>console.log('Generated Milky Way (wide / portrait):',results.map(r=>r.size).join(' / '),'bytes'))
   .catch(e=>{console.error(e);process.exitCode=1})

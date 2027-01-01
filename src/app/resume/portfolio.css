@@ -23,13 +23,14 @@
   background-size:58px 58px; mask-image:linear-gradient(black,transparent 900px);
 }
 .resume-wrap { position:relative; z-index:1; width:min(1440px,calc(100% - 40px)); margin:auto; padding:24px 0 84px; }
-.resume-nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; margin-bottom:18px; min-height:48px; }
+.resume-nav { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px 16px; margin-bottom:18px; min-height:48px; }
 .resume-back { color:var(--resume-muted); text-decoration:none; font-size:.75rem; }
 .resume-back:hover { color:var(--primary); }
 .resume-nav-links { display:flex; gap:4px; align-items:center; padding:5px; border:1px solid var(--line); border-radius:999px; background:var(--surface-glass); }
 .resume-nav-links a { padding:7px 12px; color:var(--resume-muted); text-decoration:none; font-size:.62rem; font-weight:650; white-space:nowrap; border-radius:99px; }
 .resume-nav-links a:hover { color:var(--primary); background:var(--primary-subtle); }
 .resume-nav-actions,.resume-profile-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.resume-nav-actions {justify-self:end}
 .resume-shell .cv-print,.resume-edit-link,.resume-cta {
   display:inline-flex; gap:8px; align-items:center; justify-content:center;
   padding:10px 15px; border:1px solid var(--line-strong); border-radius:9px;
@@ -257,14 +258,14 @@ body:has(.resume-project-dialog[open]) {overflow:hidden}
   .resume-content { grid-template-columns:minmax(0,1fr); margin-top:35px; }
   .resume-profile { position:static; display:block; }
   .resume-profile-card { max-width:none; }
-  .resume-nav {position:relative;top:auto;}
+  .resume-nav {position:relative;top:auto;display:flex;justify-content:space-between;}
   .resume-section {scroll-margin-top:calc(var(--site-header-height) + 20px)}
   .resume-section { margin-bottom:48px; }
 }
 @media(max-width:580px) {
   .resume-wrap { width:calc(100% - 20px); padding-top:14px; }
   .resume-nav { margin-bottom:12px; }.resume-nav-actions { gap:6px; }
-  .resume-nav-actions .cv-print,.resume-nav-actions .resume-edit-link { padding:8px 10px; font-size:.68rem; }
+  .resume-nav-actions .resume-edit-link { padding:8px 10px; font-size:.68rem; }
   .resume-hero { border-radius:22px; }
   .resume-hero-main { padding:30px 21px 20px; }
   .resume-hero h1 { font-size:clamp(2rem,9vw,2.9rem); }

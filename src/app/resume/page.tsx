@@ -163,7 +163,7 @@ export default async function ResumePage() {
         <nav className="resume-nav" aria-label="简历导航">
           <Link className="resume-back" href="/">← 返回首页</Link>
           <div className="resume-nav-links">{sections.map(s => <a key={s.category} href={'#' + sectionInfo[s.category].id}>{labels[s.category]}</a>)}</div>
-          <div className="resume-nav-actions"><PrintResume />{session && <Link className="resume-edit-link" href="/resume/edit">编辑简历</Link>}</div>
+          <div className="resume-nav-actions">{session && <Link className="resume-edit-link" href="/resume/edit">编辑简历</Link>}</div>
         </nav>
         <section className="resume-hero" aria-labelledby="resume-title">
           <div className="resume-hero-mesh" aria-hidden="true" />

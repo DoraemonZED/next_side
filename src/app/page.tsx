@@ -20,9 +20,9 @@ export default function Home() {
         <div className="particle-arena" aria-hidden="true" data-no-pull-refresh />
         <div className="particle-touch-controls">
           <button type="button" aria-pressed="false">触屏试玩</button>
-          <span className="particle-touch-help">按住拖动 · 能量双发</span>
+          <span className="particle-touch-help">拖动躲避 · 拾取武器或护盾</span>
         </div>
-        <p className="particle-flight-hint" aria-hidden="true">移动鼠标驾驶 · 自动射击 · 拾取能量双发 · 移出退出</p>
+        <p className="particle-flight-hint" aria-hidden="true">移动鼠标驾驶 · 自动射击 · 武器 / 护盾 · 连击加分 · 移出退出</p>
         <div className="hero-grid" aria-hidden="true" />
         <div className="lab-topline">
           <span>
