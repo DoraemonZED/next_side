@@ -337,6 +337,9 @@ export function flightTargets(game: ParticleFlight, output: Float32Array) {
     for (let i = 0; i < 7; i++) rewardDot(game.width - 90 + i * 9, 44, 2.2, game.power > i ? .75 : .16)
   }
   if (game.shield) pickupGlyph(game.width - 21, 44, 'shield')
+  // A stable prefix for outlines and indicators. Transient projectiles
+  // and debris after this boundary fade in place during scene assembly.
+  const assemblyEnd = index
   game.shots.forEach(shot => {
     const length = shot.hostile ? .032 : .030
     line(shot.x, shot.y, shot.x - shot.vx * length, shot.y - shot.vy * length, shot.hostile, shot.hostile ? 3.7 : 4.2)
@@ -362,4 +365,5 @@ export function flightTargets(game: ParticleFlight, output: Float32Array) {
     const fade = spark.life / spark.duration
     dot(spark.x, spark.y, (spark.hostile ? -1 : 1) * spark.size, fade ** .8)
   })
+  return assemblyEnd
 }

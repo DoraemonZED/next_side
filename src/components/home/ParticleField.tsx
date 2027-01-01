@@ -18,8 +18,8 @@ uniform vec2 uOffset;
 uniform float uScale;
 uniform float uScroll;
 uniform float uPointerActive;
-uniform float uScene;
-uniform float uOpacity;
+uniform float uMorph;
+uniform float uAssemblyEnd;
 uniform vec4 uArena;
 uniform float uGameTime;
 varying float vAlpha;
@@ -89,26 +89,52 @@ void main() {
   float edgeFade = smoothstep(0.0, .09, rock.y) * smoothstep(0.0, .09, 1.0 - rock.y);
   float rockSize = 1.10 + variation * .46 + pow(starDepth, 1.05) * 1.55;
   float rockAlpha = (.30 + starDepth * .45) * edgeFade * twinkle;
-  rockAlpha *= step(${FLIGHT_PARTICLES}.0, aIndex) * (1.0 - step(${FLIGHT_PARTICLES + GAME_STARS}.0, aIndex));
+  float gameStar = step(${FLIGHT_PARTICLES}.0, aIndex) * (1.0 - step(${FLIGHT_PARTICLES + GAME_STARS}.0, aIndex));
+  rockAlpha *= gameStar;
   float isObject = step(.001, aGame.w);
   vec2 target = mix(rock, aGame.xy, isObject);
   float targetAlpha = mix(rockAlpha, max(0.0, aGame.w), step(0.0, aGame.w));
   targetAlpha *= step(0.0, target.x) * step(target.x, 1.0) * step(0.0, target.y) * step(target.y, 1.0);
-  // Dissolve between two independent point layers. Do not pull thousands
-  // of partially visible points into one place or scramble the ship shape.
-  gl_Position = vec4(mix(clipPosition, uArena.xy + target * uArena.zw, uScene), 0.0, 1.0);
   float reward = step(${REWARD_POINT_OFFSET}.0, aGame.z) * isObject;
   float diameter = abs(aGame.z) - reward * ${REWARD_POINT_OFFSET}.0;
   float targetSize = mix(rockSize, max(1.0, diameter), isObject);
-  gl_PointSize = mix(initialSize, targetSize, uScene) * uPixelRatio;
-  vAlpha = mix(initialAlpha, targetAlpha, uScene) * uOpacity;
+
+  // Each visible game point owns one particle from the idle galaxy. The
+  // thousands of unused positions stay where they are, gently fading
+  // instead of collapsing onto the arena or the ship.
+  float assigned = max(gameStar, isObject);
+  float transient = step(uAssemblyEnd, i) * isObject;
+  float stagger = hash(i * 9.11 + 2.0) * .16;
+  float progress = smoothstep(stagger, .96 + .04 * variation, uMorph);
+  float travel = progress * assigned * (1.0 - transient);
+  vec2 destination = uArena.xy + target * uArena.zw;
+  vec2 path = destination - clipPosition;
+  vec2 perpendicular = vec2(-path.y, path.x) / max(length(path), .001);
+  float arc = (hash(i * 12.87 + .3) * 2.0 - 1.0) * min(.07, length(path) * .15);
+  float midway = sin(travel * 3.14159265);
+  vec2 position = mix(clipPosition, destination, travel) + perpendicular * arc * midway;
+
+  // Bullets and explosion debris do not fly in from arbitrary locations
+  // when they spawn during assembly. Fade their source out first, then
+  // reveal the live effect in place; this reverses cleanly on exit.
+  float effectProgress = smoothstep(.66, 1.0, uMorph);
+  float effectSwitch = step(.50, uMorph);
+  position = mix(position, mix(clipPosition, destination, effectSwitch), transient);
+  gl_Position = vec4(position, 0.0, 1.0);
+  float visualProgress = mix(travel, effectProgress, transient);
+  float idleFade = 1.0 - smoothstep(0.0, .86, uMorph);
+  float movingAlpha = mix(initialAlpha, targetAlpha, travel) * (1.0 - .24 * midway);
+  float effectAlpha = mix(initialAlpha * (1.0 - smoothstep(0.0, .40, uMorph)), targetAlpha * effectProgress, effectSwitch);
+  vAlpha = mix(initialAlpha * idleFade, movingAlpha, assigned);
+  vAlpha = mix(vAlpha, effectAlpha, transient);
+  gl_PointSize = mix(initialSize, targetSize, visualProgress) * (1.0 - .12 * midway) * uPixelRatio;
   vSeed = variation;
-  vInfluence = influence * (1.0 - uScene) * uOpacity;
-  vEnemy = step(aGame.z, -.1) * uScene;
-  vObject = isObject * uScene;
+  vInfluence = influence * (1.0 - uMorph);
+  vEnemy = step(aGame.z, -.1) * visualProgress;
+  vObject = isObject * visualProgress;
   vFlash = step(5.0, diameter) * vObject;
-  vReward = reward * uScene;
-  vDepth = mix(depth, starDepth, uScene);
+  vReward = reward * visualProgress;
+  vDepth = mix(depth, starDepth, visualProgress);
 }`
 const fragment = `
 precision mediump float;
@@ -124,7 +150,7 @@ varying float vDepth;
 uniform float uDark;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.0;
-  if (d > 1.0) discard;
+  if (d > 1.0 || vAlpha < .001) discard;
   // Cool silver-blue and muted cyan, with occasional warmer stars. The
   // accents are restrained enough not to compete with the foreground ships.
   vec3 distant = mix(vec3(.37, .48, .75), vec3(.42, .68, .82), vSeed);
@@ -224,7 +250,7 @@ export function ParticleField() {
     const gameAttribute = gl.getAttribLocation(program, 'aGame')
     gl.enableVertexAttribArray(gameAttribute)
     gl.vertexAttribPointer(gameAttribute, 4, gl.FLOAT, false, 16, 0)
-    const uniforms = Object.fromEntries(['uTime', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uScene', 'uOpacity', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
+    const uniforms = Object.fromEntries(['uTime', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uMorph', 'uAssemblyEnd', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
     gl.enable(gl.BLEND)
     let canvasBounds = canvas.getBoundingClientRect()
     let arenaBounds = arena.getBoundingClientRect()
@@ -355,7 +381,7 @@ export function ParticleField() {
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
     intersection.observe(canvas)
     let frame = 0, time = 0, last = 0, lastDraw = -Infinity, px = 0, py = 0, pointerActive = 0, gameMix = 0, gameTime = 0
-    let lastState = ''
+    let lastState = '', assemblyEnd = 0
     // Canvas uses premultiplied alpha. Source-over compositing prevents
     // overlapping stars and endpoints from accumulating into white blobs.
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -380,12 +406,15 @@ export function ParticleField() {
         if (touchPlaying && !game.running && !game.exploding) stop()
         if (game.running || gameMix > .001) game.update(frozen ? 0 : delta)
         const targetMix = game.running || (inside && game.exploding) ? 1 : 0
-        const dissolve = delta / (targetMix ? 1.15 : 1.4)
-        gameMix = Math.max(0, Math.min(1, gameMix + (targetMix ? dissolve : -dissolve)))
+        const transition = delta / (targetMix ? 1.35 : 1.55)
+        gameMix = Math.max(0, Math.min(1, gameMix + (targetMix ? transition : -transition)))
         if (frozen) gameMix = 0
         if (gameMix > .001) gameTime += delta
-        if (gameMix > .001) {
-          flightTargets(game, targetData)
+        // During recovery retain the last visible positions of the plane
+        // and other game silhouettes. They then really travel back to
+        // their galaxy positions, even after game.stop() hides the ship.
+        if (targetMix && gameMix > .001) {
+          assemblyEnd = flightTargets(game, targetData)
           gl.bindBuffer(gl.ARRAY_BUFFER, gameBuffer)
           gl.bufferSubData(gl.ARRAY_BUFFER, 0, targetData)
         }
@@ -401,19 +430,11 @@ export function ParticleField() {
         gl.uniform1f(uniforms.uScroll, window.scrollY / Math.max(window.innerHeight, 1))
         gl.uniform1f(uniforms.uDark, isDark ? 1 : 0)
         gl.uniform1f(uniforms.uGameTime, gameTime)
-        const blend = gameMix * gameMix * (3 - 2 * gameMix)
-        // Only the brief dissolve draws two layers. Stable idle and game
-        // use one point draw, just as before.
-        if (blend < 1) {
-          gl.uniform1f(uniforms.uScene, 0)
-          gl.uniform1f(uniforms.uOpacity, 1 - blend)
-          gl.drawArrays(gl.POINTS, 0, count)
-        }
-        if (blend > 0) {
-          gl.uniform1f(uniforms.uScene, 1)
-          gl.uniform1f(uniforms.uOpacity, blend)
-          gl.drawArrays(gl.POINTS, 0, FLIGHT_PARTICLES + GAME_STARS)
-        }
+        gl.uniform1f(uniforms.uMorph, gameMix)
+        gl.uniform1f(uniforms.uAssemblyEnd, assemblyEnd)
+        // A single draw for the entire transition: each vertex keeps its
+        // identity, and stable gameplay still uses the smaller draw range.
+        gl.drawArrays(gl.POINTS, 0, gameMix === 1 ? FLIGHT_PARTICLES + GAME_STARS : count)
       }
       if (!reducedMotion.matches) frame = requestAnimationFrame(draw)
     }

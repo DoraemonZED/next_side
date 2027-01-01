@@ -52,6 +52,23 @@ function field(x,y) {
   const filaments=clamp(.26+cloudShape*.45+detail*.55,0,1)*(.52+.65*clamp((fbm(u*16,v*30,81,5)-.23)*1.7))
   const streams=(r1*.53+r2*.47+r3*.13)*filaments*extinction
   const glow=streams*(.22+.49*core)+band*.18*extinction
+  // Wide, diffuse unresolved starlight lies behind the structured clouds.
+  // The broadest layer avoids the hard edge of the narrow ridges; a more
+  // textured second layer merges them into the surrounding sky.
+  const broadDistance=(y-spine-.25*warp)/(.22+.064*core)
+  const diffuse=Math.exp(-((broadDistance*.88)**2))
+  const hazeNoise=fbm(u*7+11,v*13,177,5)
+  const haloWide=diffuse*(.035+.064*hazeNoise+.025*core)
+  const innerDistance=(y-spine-warp)/(.15+.075*core)
+  const haloShape=Math.exp(-((innerDistance*.95)**2))
+  const mist=fbm(u*12+4,v*28-2,191,5)
+  const middle=haloShape*(.033+.12*mist+.040*core)*(.48+.52*extinction)
+  // Feather light beyond each ridge with a faint, dusty shoulder.
+  const shoulder=(
+    Math.exp(-(((d+.64+bend+ripple)/.82)**2))*.65+
+    Math.exp(-(((d-.73+.5*bend-.55*ripple)/.85)**2))*.58
+  )*(.018+.063*hazeNoise)*(.45+.55*extinction)
+  const halo=haloWide+middle+shoulder
   // Tempered astronomical tint along connected streams: cooler blue
   // at the ends, rose/violet nearby and a dusty golden galactic centre.
   const blueWeight=.28+.52*Math.exp(-(((x-.15)/.25)**2))+.44*Math.exp(-(((x-.96)/.25)**2))
@@ -62,19 +79,20 @@ function field(x,y) {
   const red=(r2+.35*r1)*filaments*extinction*redWeight
   const violet=(r1*.48+r2*.32+r3*.58)*filaments*extinction*violetWeight
   const warm=(r1*.62+r2*.70)*filaments*extinction*warmWeight
-  return {glow,red,blue,violet,warm,band,extinction,core,cloudShape,detail}
+  return {glow,red,blue,violet,warm,band,extinction,core,cloudShape,detail,halo,diffuse,haloShape}
 }
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const f=field(i/W,j/H)
   const grain=(hash(i,j,23)-.5)*.019
   const silver=f.glow*.51, warm=f.warm*.39
   const red=f.red*.35, blue=f.blue*.46, violet=f.violet*.30
-  const total=silver+warm+red+blue+violet
+  const haze=f.halo
+  const total=silver+warm+red+blue+violet+haze
   const alpha=clamp(total+grain*f.band,0,.68)
   const t=(j*W+i)*4
-  pixels[t]=alpha*clamp((silver*.66+warm*.95+red*.88+blue*.24+violet*.55)/Math.max(total,.001))
-  pixels[t+1]=alpha*clamp((silver*.72+warm*.63+red*.31+blue*.51+violet*.30)/Math.max(total,.001))
-  pixels[t+2]=alpha*clamp((silver*.85+warm*.36+red*.45+blue*.96+violet*.83)/Math.max(total,.001))
+  pixels[t]=alpha*clamp((silver*.66+warm*.95+red*.88+blue*.24+violet*.55+haze*.43)/Math.max(total,.001))
+  pixels[t+1]=alpha*clamp((silver*.72+warm*.63+red*.31+blue*.51+violet*.30+haze*.48)/Math.max(total,.001))
+  pixels[t+2]=alpha*clamp((silver*.85+warm*.36+red*.45+blue*.96+violet*.83+haze*.69)/Math.max(total,.001))
   pixels[t+3]=alpha
 }
 let state=0x3a84b21
@@ -104,6 +122,22 @@ for(let n=0;n<400000&&accepted<32000;n++){
   const c=tint<.58?[.86,.91,1]:tint<.83?[.73,.86,1]:[1,.87,.67]
   star(x*W,y*H,r,.23+bright*.60,c)
 }
+// Faint stars in the extended galactic halo spill beyond the bright dust
+// ridges. Their density and visibility fall smoothly with distance from
+// the plane, joining the galactic stars to the scattered field population.
+const mainSeed=state;
+state=0x9e514da7;
+let haloStars=0
+for(let n=0;n<95000&&haloStars<11000;n++){
+  const x=rnd(),y=rnd(),f=field(x,y)
+  const density=f.diffuse*.26+f.haloShape*.12
+  if(rnd()>density*(.62+.38*f.extinction))continue
+  haloStars++
+  const bright=rnd()**3.5, r=.39+bright*.55
+  const c=rnd()<.74?[.70,.79,.94]:[.91,.79,.67]
+  star(x*W,y*H,r,.085+bright*.37,c)
+}
+state=mainSeed;
 // Thousands of scattered field stars, visible even away from the band.
 // A small fraction radiate a soft halo; only these are large.
 for(let i=0;i<8000;i++){

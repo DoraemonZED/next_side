@@ -27,12 +27,12 @@ const forbidden=['HIDDEN_NAME_SENTINEL','HIDDEN_ENGLISH_SENTINEL','hidden-sentin
       console:visible('.resume-console'),stats:document.querySelectorAll('.resume-hero-stats>div').length,
       sections:[...document.querySelectorAll('.resume-section h2')].map(e=>e.textContent),
       projects:document.querySelectorAll('.resume-project').length,skills:document.querySelectorAll('.resume-skill-row').length,
-      printEntries:document.querySelectorAll('.resume-print-only .cv-entry').length,
+      printSections:[...document.querySelectorAll('.rp-section h2')].map(e=>e.textContent),
       printVisible:visible('.resume-print-only'),edit:document.querySelectorAll('.resume-edit-link').length,printButtons:document.querySelectorAll('.resume-screen .cv-print').length,navPrint:document.querySelectorAll('.resume-nav .cv-print').length};
    });
    assert.ok(state.overflow<=1&&state.hero&&state.console&&!state.printVisible&&state.edit===0);
    assert.equal(state.navPrint,0);assert.equal(state.printButtons,2);assert.equal(state.stats,4);assert.equal(state.projects,5);assert.equal(state.sections.length,5);
-   assert.ok(state.skills>=16);assert.equal(state.printEntries,55);
+   assert.ok(state.skills>=16);assert.equal(state.printSections.length,5);
    if(out){
      await page.screenshot({path:path.join(out,width+'-'+theme+'-hero.png')});
      for(const section of ['projects','stack','experience']){
@@ -67,8 +67,8 @@ const forbidden=['HIDDEN_NAME_SENTINEL','HIDDEN_ENGLISH_SENTINEL','hidden-sentin
    await page.keyboard.press('ArrowLeft');
    await page.waitForFunction(before=>document.querySelector('.carousel-3d__slide[data-position="0"] h3').textContent!==before,{},before);
    await page.emulateMediaType('print');
-   const print=await page.evaluate(()=>({screen:getComputedStyle(document.querySelector('.resume-screen')).display,print:getComputedStyle(document.querySelector('.resume-print-only')).display,entries:document.querySelectorAll('.resume-print-only .cv-entry').length}));
-   assert.equal(print.screen,'none');assert.equal(print.print,'block');assert.equal(print.entries,55);
+   const print=await page.evaluate(()=>({screen:getComputedStyle(document.querySelector('.resume-screen')).display,print:getComputedStyle(document.querySelector('.resume-print-only')).display,pages:document.querySelectorAll('.rp-page').length,content:getComputedStyle(document.querySelector('.rp-paper')).display}));
+   assert.equal(print.screen,'none');assert.equal(print.print,'block');assert.equal(print.content,'block');assert.equal(print.pages,2);
    if(out&&width===1440&&theme==='dark')await page.pdf({path:path.join(out,'resume-test-a4.pdf'),preferCSSPageSize:true,printBackground:true});
    assert.deepEqual(errors,[]);
    console.log(width,theme,state,print);
@@ -83,10 +83,31 @@ const forbidden=['HIDDEN_NAME_SENTINEL','HIDDEN_ENGLISH_SENTINEL','hidden-sentin
   const {SignJWT}=await import('jose');
   const token=await new SignJWT({user:{id:1,username:'admin'}}).setProtectedHeader({alg:'HS256'}).setIssuedAt().setExpirationTime('10m').sign(new TextEncoder().encode('preview-only-resume-secret'));
   const admin=await browser.newPage();
+  await admin.setViewport({width:1440,height:900});
   await admin.browserContext().setCookie({name:'session',value:token,url:base+'/',httpOnly:true});
   await admin.goto(base+'/resume/',{waitUntil:'networkidle0'});assert.ok(await admin.$('.resume-nav .resume-edit-link'));assert.equal(await admin.$('.resume-nav .cv-print'),null);
   await admin.click('.resume-nav .resume-edit-link');await admin.waitForSelector('.cv-editor');
+  await admin.waitForFunction(()=>!document.querySelector('[aria-label="页面切换中"]'));
   assert.ok(await admin.$('.cv-privacy'));
+  assert.ok(await admin.$eval('.cv-privacy input:not([type=checkbox])',e=>e.getBoundingClientRect().width>100));
+  const blocks=await admin.evaluate(()=>Object.fromEntries(['metrics','engineering','projects','skills','tools','work','education'].map(name=>[name,document.querySelectorAll('#edit-'+name+' .cv-edit-entry').length])));
+  assert.deepEqual(blocks,{metrics:4,engineering:8,projects:5,skills:16,tools:17,work:4,education:1});
+  assert.equal(await admin.$eval('#edit-metrics .cv-edit-entry',e=>e.querySelectorAll('input,textarea').length),3);
+  assert.equal(await admin.$eval('#edit-tools .cv-edit-entry',e=>e.querySelectorAll('input,textarea').length),2);
+  assert.equal(await admin.$eval('#edit-skills .cv-edit-entry',e=>e.querySelectorAll('input,textarea').length),5);
+  if(out)await admin.screenshot({path:path.join(out,'editor-template.png')});
+  // On the synthetic fixture only: make a real UI edit and save compact payload.
+  const metric=await admin.$('#edit-metrics .cv-edit-entry input:nth-of-type(1)');
+  await metric.focus();await admin.keyboard.press('End');await admin.keyboard.type('X');
+  await admin.waitForFunction(()=>!document.querySelector('.cv-editor-head button').disabled);
+  const saving=admin.waitForResponse(r=>new URL(r.url()).pathname==='/api/resume/content/'&&r.request().method()==='PUT');
+  await admin.$eval('.cv-editor-head button',e=>e.scrollIntoView({block:'center'}));await admin.click('.cv-editor-head button');
+  const saved=await saving;assert.equal(saved.status(),200);
+  const payload=JSON.parse(saved.request().postData());
+  assert.ok(!Object.hasOwn(payload.content.skills.find(e=>e.title&&e.subtitle&&!e.description&&!e.result),'period'));
+  const savedDoc=await saved.json();assert.ok(savedDoc.snapshotSynced);
+  await admin.waitForFunction(()=>document.querySelector('.cv-message')?.textContent.includes('已保存'));
+
   await admin.goto(base+'/api/resume/content/',{waitUntil:'networkidle0'});assert.equal(await admin.$eval('body',e=>JSON.parse(e.innerText).document?.content?.profile?.email||JSON.parse(e.innerText).content?.profile?.email),'hidden-sentinel@example.invalid');
   console.log('RESUME_VISUAL_PRIVACY_PRINT_EDITOR_CHECKS_PASSED');
  }finally{await browser.close()}

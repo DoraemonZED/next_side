@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { validateResume, normalizedResume, type ResumeDocument } from './resumeSchema'
+import { validateResume, normalizedResume, compactResumeContent, type ResumeDocument } from './resumeSchema'
 
 const key = 'RESUME_DATA_B64'
 const matches = /^\s*(?:export\s+)?RESUME_DATA_B64\s*=/
@@ -34,7 +34,7 @@ export function loadResumeSnapshot(dbPath: string): ResumeDocument | null {
 export function writeResumeSnapshot(dbPath: string, value: ResumeDocument): void {
   const dir = path.dirname(dbPath), target = path.join(dir, '.env')
   const previous = readEnv(target)
-  const encoded = Buffer.from(JSON.stringify(value), 'utf8').toString('base64')
+  const encoded = Buffer.from(JSON.stringify({revision:value.revision,content:compactResumeContent(value.content)}), 'utf8').toString('base64')
   const newline = previous.includes('\r\n') ? '\r\n' : '\n'
   // Preserve all unrelated lines, their newline style and trailing line endings.
   const lines = previous.split(/\r?\n/)

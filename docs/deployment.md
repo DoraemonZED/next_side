@@ -119,7 +119,8 @@ test ! -f /root/db/db.sqlite3 || chmod 600 /root/db/db.sqlite3
 | `QQ_EMAIL_PASS` | **必填**；SMTP 授权码，不是普通登录密码 |
 | `QQ_SMTP_HOST` | 默认 `smtp.qq.com` |
 | `QQ_SMTP_PORT` | 默认 587（STARTTLS）；按邮箱服务商配置 |
-| `LOGIN_VERIFICATION_EMAIL` | 验证码收件邮箱，不填默认发件账号 |
+| `LOGIN_VERIFICATION_EMAIL` | 验证码、简历访客提醒及备份收件邮箱，不填默认发件账号 |
+| `QQ_RESUME_VISIT_ENABLED` | 默认 true；设 false 停用简历访客每日首次访问提醒 |
 | `INITIAL_ADMIN_USERNAME` | 默认 admin，空用户表首次初始化使用 |
 | `INITIAL_ADMIN_PASSWORD` | **必填**；首次创建管理员的密码，已有用户时不会重置 |
 | `GITHUB_PAT` | 后台编辑博客/游戏并推送时必填；授权两个内容仓库的 Contents 读写权限即可。公开仓库匿名拉取不需要 |

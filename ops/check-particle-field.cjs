@@ -18,8 +18,11 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
    await page.setViewport({width:1440,height:900,deviceScaleFactor:1});
    await page.evaluateOnNewDocument(theme=>{
     localStorage.setItem('theme',theme);
-    window.__galaxy={draws:0,vertices:0,flash:false,enemy:null,shaderErrors:[]};
+    window.__galaxy={draws:0,vertices:0,flash:false,enemy:null,shaderErrors:[],morph:[]};
     const proto=WebGLRenderingContext.prototype;
+    const locations=new WeakMap(), getLocation=proto.getUniformLocation, setFloat=proto.uniform1f;
+    proto.getUniformLocation=function(program,name){const location=getLocation.call(this,program,name);if(location)locations.set(location,name);return location;};
+    proto.uniform1f=function(location,value){if(locations.get(location)==='uMorph'&&value>0.01&&value<0.99)window.__galaxy.morph.push(value);return setFloat.call(this,location,value);};
     const compile=proto.compileShader;
     proto.compileShader=function(shader) {
      compile.call(this,shader);
@@ -54,6 +57,7 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
    await page.waitForFunction(()=>document.querySelector('.particle-canvas')?.dataset.gameState==='active');
    await page.waitForFunction(()=>window.__galaxy.enemy!==null,{timeout:12000});
    await page.waitForFunction(()=>window.__galaxy.vertices===3780,{timeout:5000});
+   assert.ok(await page.evaluate(()=>window.__galaxy.morph.length>25),'enter must animate real intermediate particle assembly');
    const activeBefore=await page.evaluate(()=>window.__galaxy.draws);
    await wait(500);
    const active=2*(await page.evaluate(()=>window.__galaxy.draws)-activeBefore);
@@ -68,9 +72,11 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
    }
    assert.equal(await page.evaluate(()=>window.__galaxy.flash),true,'actual mouse-driven enemy hit must render flash');
    if(shots) await page.screenshot({path:path.join(shots,theme+'-burst.png')});
+   const entering=await page.evaluate(()=>window.__galaxy.morph.length);
    await page.mouse.move(10,180);
    await page.waitForFunction(()=>document.querySelector('.particle-canvas')?.dataset.gameState==='idle',{timeout:10000});
    assert.deepEqual(errors,[]);
+   assert.ok(await page.evaluate(n=>window.__galaxy.morph.length-n>25,entering),'exit must animate particles back to the galaxy');
    console.log(theme, {idle,active,gameVertices:3780,enemyExplosion:true, restored:true,vertices:await page.evaluate(()=>window.__galaxy.vertices)});
    await page.close();
   }

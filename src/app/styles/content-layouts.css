@@ -520,7 +520,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  --blog-sky-image: url('/blog-milky-way.webp?v=4');
+  --blog-sky-image: url('/blog-milky-way.webp?v=5');
   background: var(--blog-sky-image) center / cover no-repeat;
   opacity: 1;
 }
@@ -540,7 +540,7 @@
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .blog-particle-field { --blog-sky-image: url('/blog-milky-way-portrait.webp?v=4'); background-position: center; }
+  .blog-particle-field { --blog-sky-image: url('/blog-milky-way-portrait.webp?v=5'); background-position: center; }
 }
 
 /* Retire the old container-bound blurred ambient layers completely. */
