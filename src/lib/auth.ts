@@ -32,10 +32,20 @@ async function createSessionToken(payload: SessionPayload): Promise<string> {
     .sign(signingKey());
 }
 
+export function authCookieOptions() {
+  loadRuntimeEnv();
+  return {
+    httpOnly: true,
+    path: '/',
+    sameSite: 'lax' as const,
+    secure: process.env.SITE_HTTPS_ENABLED === 'true',
+  };
+}
+
 export async function setSessionCookie(user: SessionPayload['user']): Promise<Date> {
   const expires = new Date(Date.now() + getTokenExpiresIn());
   const token = await createSessionToken({ user });
-  (await cookies()).set('session', token, { expires, httpOnly: true, path: '/', sameSite: 'lax' });
+  (await cookies()).set('session', token, { ...authCookieOptions(), expires });
   return expires;
 }
 

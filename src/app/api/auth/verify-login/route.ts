@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-import { getLoginChallenge, setSessionCookie } from '@/lib/auth'
+import { authCookieOptions, getLoginChallenge, setSessionCookie } from '@/lib/auth'
 import db from '@/lib/db'
 
 interface ChallengeRow {
@@ -11,7 +11,7 @@ interface ChallengeRow {
 }
 
 const clearChallengeCookie = async () => {
-  (await cookies()).set('login_challenge', '', { expires: new Date(0), httpOnly: true, path: '/', sameSite: 'lax' })
+  (await cookies()).set('login_challenge', '', { ...authCookieOptions(), expires: new Date(0) })
 }
 
 /** Completes sign-in only after the password challenge's email code is verified. */

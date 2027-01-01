@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { randomInt } from 'node:crypto';
-import { createLoginChallengeToken } from '@/lib/auth';
+import { authCookieOptions, createLoginChallengeToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { sendLoginVerificationEmail } from '@/lib/backupService';
 
@@ -55,9 +55,7 @@ export async function POST(request: NextRequest) {
     const challenge = await createLoginChallengeToken({ id: user.id, username: user.username });
     (await cookies()).set('login_challenge', challenge, {
       expires: new Date(now + 10 * 60_000),
-      httpOnly: true,
-      path: '/',
-      sameSite: 'lax',
+      ...authCookieOptions(),
     });
 
     return NextResponse.json({ 

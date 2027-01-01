@@ -15,7 +15,7 @@ export function loadRuntimeEnv(): void {
   if (!fs.existsSync(filename)) return;
   const fields = parseEnv(fs.readFileSync(filename, 'utf8'));
   for (const [key, value] of Object.entries(fields)) {
-    if (!/^(JWT_|QQ_|INITIAL_ADMIN_|BLOG_|GAME_)/.test(key) && key !== 'LOGIN_VERIFICATION_EMAIL' && key !== 'GITHUB_PAT') continue;
+    if (!/^(JWT_|QQ_|INITIAL_ADMIN_|BLOG_|GAME_)/.test(key) && key !== 'LOGIN_VERIFICATION_EMAIL' && key !== 'GITHUB_PAT' && key !== 'SITE_HTTPS_ENABLED') continue;
     // Explicit process environment (including Docker --env-file) takes precedence.
     if (process.env[key] === undefined) process.env[key] = value;
   }

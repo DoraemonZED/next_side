@@ -203,7 +203,7 @@ main() {
   parent_dir="$(dirname "$repository_dir")"
 
   ENV_FILE="${DEPLOY_ENV_FILE:-$repository_dir/.env.local}"
-  HOST_PORT="${HOST_PORT:-80}"
+  HOST_PORT="${HOST_PORT:-}"
   STARTUP_TIMEOUT="${STARTUP_TIMEOUT:-120}"
   BLOG_DIR="${BLOG_DIR:-$parent_dir/blog}"
   GAME_DIR="${GAME_DIR:-$parent_dir/game}"
@@ -254,6 +254,8 @@ main() {
   fi
 
   prepare_runtime_env
+  HOST_PORT="${HOST_PORT:-$(env_value HOST_PORT)}"
+  HOST_PORT="${HOST_PORT:-80}"
 
   # ----- 5. 准备独立资源目录 -----
   initialize_content_repository BLOG "$BLOG_DIR"
@@ -278,7 +280,7 @@ main() {
   # Do not pass private resume content through docker inspect or into app process env.
   TEMP_ENV_FILE="$(mktemp)"
   chmod 600 "$TEMP_ENV_FILE"
-  grep -E '^(JWT_|QQ_|LOGIN_VERIFICATION_EMAIL=|INITIAL_ADMIN_|GITHUB_PAT=|BLOG_|GAME_)' "$ENV_FILE" > "$TEMP_ENV_FILE"
+  grep -E '^(JWT_|QQ_|LOGIN_VERIFICATION_EMAIL=|INITIAL_ADMIN_|GITHUB_PAT=|BLOG_|GAME_|SITE_HTTPS_ENABLED=)' "$ENV_FILE" > "$TEMP_ENV_FILE"
   echo '启动新服务……'
   NEW_CONTAINER_STARTED=true
   docker run -d --init --name "$CONTAINER_NAME" -u root -p "$HOST_PORT:3000" \
