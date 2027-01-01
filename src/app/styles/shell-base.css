@@ -125,6 +125,10 @@ html body[data-scroll-locked] .site-shell::before {
 
 .site-header__link.after\:bg-primary::after { background: var(--primary); }
 
+/* The curriculum is an independent static document, not an active app route.
+   Revert the framework anchor reset; both site themes use dark backgrounds. */
+.site-header__external-link { color-scheme: dark; color: revert; text-decoration: revert; font-weight: normal; white-space: nowrap; }
+
 .site-header button { border-radius: 4px; }
 
 .theme-switch { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 104px; height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--surface-raised) 82%, transparent); transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }

@@ -40,9 +40,9 @@ import { LoginDialog } from '@/components/LoginDialog'
 const navItems: { name: string; href: string; standalone?: boolean }[] = [
   { name: '首页', href: '/' },
   { name: '博客', href: '/blog' },
-  { name: '大模型学习', href: '/llm-learning/', standalone: true },
   { name: '游戏', href: '/games' },
   { name: '简历', href: '/resume' },
+  { name: '大模型学习', href: '/llm-learning/', standalone: true },
 ]
 
 interface HeaderProps {
@@ -183,8 +183,8 @@ export function Header({ initialAuthState }: HeaderProps) {
               </SheetHeader>
               <nav className="flex flex-col gap-4 mt-8">
                 {navItems.map((item) => {
-                  const NavLink = item.standalone ? 'a' : Link
-                  return <NavLink
+                  if (item.standalone) return <a key={item.href} href={item.href} className="site-header__external-link p-2" onClick={() => setIsOpen(false)}>{item.name}</a>
+                  return <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsOpen(false)}
@@ -194,7 +194,7 @@ export function Header({ initialAuthState }: HeaderProps) {
                     )}
                   >
                     {item.name}
-                  </NavLink>
+                  </Link>
                 })}
               </nav>
             </SheetContent>
@@ -207,8 +207,8 @@ export function Header({ initialAuthState }: HeaderProps) {
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-4 lg:space-x-6 text-sm font-medium ml-3 lg:ml-4">
             {navItems.map((item) => {
-              const NavLink = item.standalone ? 'a' : Link
-              return <NavLink
+              if (item.standalone) return <a key={item.href} href={item.href} className="site-header__external-link">{item.name}</a>
+              return <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
@@ -219,7 +219,7 @@ export function Header({ initialAuthState }: HeaderProps) {
                 )}
               >
                 {item.name}
-              </NavLink>
+              </Link>
             })}
           </nav>
         </div>
