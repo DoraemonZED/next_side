@@ -155,7 +155,7 @@
   align-items:center;
   gap:42px;
   border-radius:3px;
-  transition:box-shadow .3s,transform .3s
+  transition:transform .3s
 }
 
 .lab-button:hover {
@@ -502,7 +502,7 @@
   border-radius:5px;
   overflow:hidden;
   background:#0e1411;
-  transition:transform .4s,border-color .4s,box-shadow .4s
+  transition:transform .4s
 }
 
 .portal-card:hover {
@@ -674,7 +674,7 @@
   color:#c9b9f4;
   width:117px;
   height:117px;
-  filter:drop-shadow(0 0 22px #a18bea55);
+  filter:drop-shadow(0 0 14px #a18bea55);
   transform:rotate(-16deg);
   animation:float-object 6s ease-in-out infinite
 }
@@ -1353,4 +1353,14 @@ html:not(.dark) .lab-home .portal-card {
 html:not(.dark) .lab-home .portal-card:hover {
   border-color: color-mix(in srgb, var(--portal-accent) 58%, var(--line));
   box-shadow: var(--elevation-float);
+}
+
+/* Hover is a mouse affordance, not a sticky touch state. On touch use a short
+   compositor-only press response while retaining the actual card design. */
+@media (hover: none), (pointer: coarse) {
+  .lab-home .portal-card:hover { transform: none; box-shadow: var(--elevation-card); }
+  .lab-home .portal-card:active { transform: scale(.985); }
+  .lab-home .portal-card { transition: transform .14s ease; }
+  .lab-button:hover { transform: none; }
+  .lab-button:active { transform: scale(.98); }
 }

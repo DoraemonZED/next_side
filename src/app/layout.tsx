@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PageTransition } from "@/components/PageTransition";
 import { GlobalUI } from "@/components/GlobalUI";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { getSession } from "@/lib/auth";
@@ -45,6 +46,7 @@ export default async function RootLayout({
             </div>
           </PullToRefresh>
           <GlobalUI />
+          <PageTransition />
         </ThemeProvider>
       </body>
     </html>

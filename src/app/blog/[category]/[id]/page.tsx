@@ -26,6 +26,21 @@ export default async function BlogPostDetail(props: {
     notFound()
   }
 
+  // All current local blog illustrations are SVG. Reserve their intrinsic
+  // ratio before lazy loading so the page does not jump during a swipe.
+  // Only read exact local SVG filenames referenced by this article.
+  const names = [...new Set([...post.content.matchAll(/!\[[^\]]*\]\(\.\/([A-Za-z0-9_.-]+\.svg)(?:\s+[^)]*)?\)/gi)].map(match => match[1]))]
+  const imageDimensions: Record<string, { width: number; height: number }> = {}
+  await Promise.all(names.map(async name => {
+    const file = await blogService.readAsset(category, id, name)
+    const opening = file?.toString('utf8', 0, 4096).match(/<svg\b[^>]*>/i)?.[0]
+    if (!opening) return
+    const viewBox = opening.match(/\bviewBox=["']([^"']+)["']/i)?.[1]?.trim().split(/[\s,]+/).map(Number)
+    const width = Number(opening.match(/\bwidth=["']([0-9.]+)(?:px)?["']/i)?.[1]) || viewBox?.[2] || 0
+    const height = Number(opening.match(/\bheight=["']([0-9.]+)(?:px)?["']/i)?.[1]) || viewBox?.[3] || 0
+    if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) imageDimensions[`./${name}`] = { width, height }
+  }))
+
   return (
     <>
       <BlogParticleField />
@@ -72,7 +87,7 @@ export default async function BlogPostDetail(props: {
           <ArticleOutline content={post.content} />
           <div className="post-detail__article">
             <PostClientWrapper key={`${post.category}/${post.id}`} post={post}>
-              <BlogMarkdown content={post.content} category={post.category} postId={post.id} />
+              <BlogMarkdown content={post.content} category={post.category} postId={post.id} imageDimensions={imageDimensions} />
             </PostClientWrapper>
           </div>
         </div>

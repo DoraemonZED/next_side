@@ -53,7 +53,8 @@ const article = process.env.PERF_ARTICLE || '/blog/agent-development/agent-loop/
     assert.ok(home.drawsPerSecond <= 35, 'Idle mobile homepage must not draw at full refresh rate');
     await page.click('.hero-actions a');
     await page.waitForSelector('.blog-post-card');
-    assert.equal(await page.evaluate(() => window.perfCheck.masks), 0, 'Navigation must not show a forced page mask');
+    await page.waitForFunction(() => !document.querySelector('[aria-label="页面切换中"]'));
+    assert.ok(await page.evaluate(() => window.perfCheck.masks > 0), 'Intentional page transition must remain visible');
     const reading = await load(article, '.article-markdown');
     assert.ok(reading.jsCssBytes < 450 * 1024, 'Guest article bundle unexpectedly includes heavy editing/rendering code');
     assert.equal(reading.drawsPerSecond, 0, 'Mobile starfield should remain still during reading');

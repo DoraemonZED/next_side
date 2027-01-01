@@ -10,6 +10,7 @@ interface BlogMarkdownProps {
   content: string
   category: string
   postId: string
+  imageDimensions?: Record<string, { width: number; height: number }>
 }
 
 const assetUrl = (src: string, category: string, postId: string) => {
@@ -20,7 +21,7 @@ const assetUrl = (src: string, category: string, postId: string) => {
 }
 
 /** Renders blog Markdown as a fully styleable React tree. */
-export function BlogMarkdown({ content, category, postId }: BlogMarkdownProps) {
+export function BlogMarkdown({ content, category, postId, imageDimensions = {} }: BlogMarkdownProps) {
   const headingIds = new Map<number, string>(markdownHeadings(content).map((heading) => [heading.line, heading.id]))
   const heading = (tag: 'h1' | 'h2' | 'h3') => {
     const Heading = ({ node, children, ...props }: { node?: { position?: { start?: { line?: number } } }; children?: React.ReactNode }) => {
@@ -56,7 +57,18 @@ export function BlogMarkdown({ content, category, postId }: BlogMarkdownProps) {
           h3: heading('h3'),
           // Markdown can point to local files and arbitrary remote URLs, so Next/Image cannot safely infer dimensions here.
           // eslint-disable-next-line @next/next/no-img-element
-          img: ({ src, alt = '', ...props }) => <img src={typeof src === 'string' ? assetUrl(src, category, postId) : undefined} alt={alt} loading="lazy" decoding="async" {...props} />,
+          img: ({ src, alt = '', ...props }) => {
+            const dimensions = typeof src === 'string' ? imageDimensions[src] : undefined
+            return <img src={typeof src === 'string' ? assetUrl(src, category, postId) : undefined} alt={alt} loading="lazy" decoding="async" {...dimensions} {...props} />
+          },
+          pre: ({ node, children, ...props }) => {
+            // Syntax highlighting nests text in span nodes. Count the original
+            // text lines, not the highlighted spans, to reserve code height.
+            type TextNode = { type: string; value?: string; children?: TextNode[] }
+            const textOf = (n: TextNode): string => n.type === 'text' ? n.value || '' : (n.children || []).map(textOf).join('')
+            const lines = node ? Math.max(1, textOf(node).replace(/\n$/, '').split('\n').length) : 0
+            return <pre {...props} {...(lines ? { 'data-code-lines': lines, style: { '--code-lines': lines } as React.CSSProperties } : {})}>{children}</pre>
+          },
           code: ({ className, children, ...props }) => {
             const language = /language-([\w-]+)/.exec(className || '')?.[1]
             return <code className={className} data-language={language} {...props}>{children}</code>

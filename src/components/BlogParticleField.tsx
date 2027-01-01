@@ -165,6 +165,8 @@ export function BlogParticleField() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     let frame = 0
     let lastDraw = -Infinity
+    let scrolling = false
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined
     const start = performance.now()
     const resize = () => {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.25)
@@ -176,7 +178,7 @@ export function BlogParticleField() {
     }
     const render = (now: number) => {
       frame = 0
-      if (document.hidden) return
+      if (document.hidden || scrolling || document.documentElement.hasAttribute("data-site-transition")) return
       const animated = !mobile && !reduceMotion.matches
       if (animated && now - lastDraw < 1000 / 24 - 1) {
         frame = requestAnimationFrame(render)
@@ -199,17 +201,31 @@ export function BlogParticleField() {
       if (frame) cancelAnimationFrame(frame)
       frame = 0
       lastDraw = -Infinity
-      if (!document.hidden) frame = requestAnimationFrame(render)
+      if (!document.hidden && !scrolling && !document.documentElement.hasAttribute("data-site-transition")) frame = requestAnimationFrame(render)
     }
     const onResize = () => { resize(); wake() }
+    const onScroll = () => {
+      if (mobile) return
+      scrolling = true
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+      if (scrollTimer) clearTimeout(scrollTimer)
+      scrollTimer = setTimeout(() => { scrolling = false; wake() }, 120)
+    }
+    const onTransition = () => wake()
     resize()
     window.addEventListener("resize", onResize)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("site-transition-change", onTransition)
     document.addEventListener("visibilitychange", wake)
     reduceMotion.addEventListener("change", wake)
     wake()
     return () => {
       cancelAnimationFrame(frame)
+      if (scrollTimer) clearTimeout(scrollTimer)
       window.removeEventListener("resize", onResize)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("site-transition-change", onTransition)
       document.removeEventListener("visibilitychange", wake)
       reduceMotion.removeEventListener("change", wake)
       gl.deleteBuffer(buffer)

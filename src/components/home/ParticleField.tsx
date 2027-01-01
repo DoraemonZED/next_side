@@ -203,6 +203,7 @@ export function ParticleField() {
     const pointer = { x: 0, y: 0, active: 0 }
     let lastPointerAt = -Infinity
     const onPointer = (event: PointerEvent) => {
+      if (scrolling || document.documentElement.hasAttribute("data-site-transition")) return
       if (event.pointerType !== 'mouse') { pointer.active = 0; stop(); return }
       pointer.x = (event.clientX - canvasBounds.left) / canvasBounds.width * 2 - 1
       pointer.y = (event.clientY - canvasBounds.top) / canvasBounds.height * 2 - 1
@@ -219,7 +220,20 @@ export function ParticleField() {
     }
     const onPointerLeave = () => { pointer.active = 0; stop() }
     const onContact = (event: PointerEvent) => { if (event.pointerType !== 'mouse') onPointerLeave() }
-    const onScroll = () => { onPointerLeave(); measure() }
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined
+    let scrolling = false
+    const onScroll = () => {
+      // Do not read viewport geometry or update GL uniforms on every scroll
+      // event. Cache the geometry once the scrolling burst has ended.
+      onPointerLeave()
+      scrolling = true
+      if (scrollTimer) clearTimeout(scrollTimer)
+      scrollTimer = setTimeout(() => {
+        scrolling = false
+        measure()
+        wake()
+      }, 120)
+    }
     const onVisibility = () => { if (document.hidden) onPointerLeave() }
     window.addEventListener('pointermove', onPointer, { passive: true })
     window.addEventListener('pointerdown', onContact, { passive: true })
@@ -235,10 +249,10 @@ export function ParticleField() {
     let blendForDark: boolean | null = null
     const draw = (now: number) => {
       frame = 0
-      if (document.hidden) { last = 0; return }
+      if (document.hidden || scrolling || document.documentElement.hasAttribute("data-site-transition")) { last = 0; return }
       // From 60/120 Hz to 30 Hz for passive art; retain full rate in gameplay
       // or active desktop pointer interaction. Cap delta after background tabs.
-      const interactive = game.running || gameMix > .02 || (!mobileDevice && pointer.active > 0 && now - lastPointerAt < 300)
+      const interactive = game.running || gameMix > .02 || (!mobileDevice && inside && pointer.active > 0 && now - lastPointerAt < 300)
       const interval = interactive ? 1000 / 60 : 1000 / 30
       if (now - lastDraw < interval - 1) {
         frame = requestAnimationFrame(draw)
@@ -291,12 +305,21 @@ export function ParticleField() {
       if (!reducedMotion.matches) frame = requestAnimationFrame(draw)
     }
     const wake = () => {
-      if (!frame && !document.hidden) {
+      if (!frame && !document.hidden && !scrolling && !document.documentElement.hasAttribute("data-site-transition")) {
         last = 0
         lastDraw = -Infinity
         frame = requestAnimationFrame(draw)
       }
     }
+    const onTransition = () => {
+      if (document.documentElement.hasAttribute("data-site-transition")) {
+        onPointerLeave()
+        if (frame) cancelAnimationFrame(frame)
+        frame = 0
+        last = 0
+      } else wake()
+    }
+    window.addEventListener("site-transition-change", onTransition)
     document.addEventListener('visibilitychange', wake)
     reducedMotion.addEventListener('change', wake)
     window.addEventListener('resize', wake)
@@ -308,6 +331,8 @@ export function ParticleField() {
     wake()
     return () => {
       cancelAnimationFrame(frame)
+      if (scrollTimer) clearTimeout(scrollTimer)
+      window.removeEventListener("site-transition-change", onTransition)
       observer.disconnect()
       intersection.disconnect()
       renderTheme.disconnect()

@@ -136,7 +136,7 @@ function SortableCategoryItem({ cat, isActive, isAuthenticated, onDelete, onUpda
         <div
           {...attributes}
           {...listeners}
-          className="absolute -left-3 top-1/2 -translate-y-1/2 z-20 cursor-grab active:cursor-grabbing p-1 text-primary opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110"
+          className="absolute -left-3 top-1/2 -translate-y-1/2 z-20 cursor-grab active:cursor-grabbing p-1 text-primary opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-200 hover:scale-110"
           title="按住拖动排序"
         >
           <GripVertical className="h-4 w-4" />
@@ -144,13 +144,13 @@ function SortableCategoryItem({ cat, isActive, isAuthenticated, onDelete, onUpda
       )}
       <Button
         variant={isActive ? "secondary" : "ghost"}
-        className="flex-1 justify-between h-10 px-4 font-normal transition-all"
+        className="flex-1 justify-between h-10 px-4 font-normal transition-colors"
         asChild
       >
         <Link href={`/blog/${cat.directoryId}`}>
           <span className="truncate mr-2">{cat.name}</span>
           <span
-            className={`text-xs px-2 py-0.5 rounded-full border shrink-0 transition-all duration-200 ${
+            className={`text-xs px-2 py-0.5 rounded-full border shrink-0 transition-[opacity,transform] duration-200 ${
               isAuthenticated ? "group-hover:opacity-0 group-hover:scale-50" : ""
             } ${
               isActive
@@ -164,7 +164,7 @@ function SortableCategoryItem({ cat, isActive, isAuthenticated, onDelete, onUpda
       </Button>
 
       {isAuthenticated && (
-        <div className="opacity-0 group-hover:opacity-100 transition-all duration-200 absolute right-2 top-1/2 -translate-y-1/2 scale-50 group-hover:scale-100 flex items-center gap-0.5 bg-background/80 backdrop-blur shadow-sm border rounded-md p-0.5">
+        <div className="opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-200 absolute right-2 top-1/2 -translate-y-1/2 scale-50 group-hover:scale-100 flex items-center gap-0.5 bg-background/80 backdrop-blur shadow-sm border rounded-md p-0.5">
           <EditCategoryDialog cat={cat} onUpdate={onUpdate} />
           <Button
             variant="ghost"
@@ -311,7 +311,7 @@ export function CategoryList({ categories: initialCategories, currentCategory }:
           <div className={`blog-category-list__item group relative flex items-center gap-1 ${currentCategory === "all" ? "is-active" : ""}`}>
             <Button
               variant={currentCategory === "all" ? "secondary" : "ghost"}
-              className="flex-1 justify-between h-10 px-4 font-normal transition-all"
+              className="flex-1 justify-between h-10 px-4 font-normal transition-colors"
               asChild
             >
               <Link href="/blog">
@@ -356,7 +356,7 @@ export function CategoryList({ categories: initialCategories, currentCategory }:
               <div key={cat.directoryId} className={`blog-category-list__item group relative flex items-center gap-1 ${currentCategory === cat.directoryId ? "is-active" : ""}`}>
                 <Button
                   variant={currentCategory === cat.directoryId ? "secondary" : "ghost"}
-                  className="flex-1 justify-between h-10 px-4 font-normal transition-all"
+                  className="flex-1 justify-between h-10 px-4 font-normal transition-colors"
                   asChild
                 >
                   <Link href={`/blog/${cat.directoryId}`}>
