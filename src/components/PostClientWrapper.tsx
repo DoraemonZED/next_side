@@ -21,7 +21,6 @@ interface Post {
   category: string
   author: string
   content: string
-  categoryName: string
   title: string
 }
 

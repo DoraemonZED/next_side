@@ -1,0 +1,197 @@
+/* The “light” choice is intentionally a nocturne: a calmer blue night-sky
+   reading theme rather than a bright paper surface. Its translucent layers
+   leave enough depth for the shared galaxy field to read through. */
+
+html:not(.dark) {
+  --background: #071936;
+  --foreground: #eef4ff;
+  --card: rgb(18 48 83 / 84%);
+  --card-foreground: #eef4ff;
+  --popover: #112d50;
+  --popover-foreground: #eef4ff;
+  --primary: #8be3d7;
+  --primary-foreground: #061b33;
+  --primary-50: #e7fffb;
+  --primary-100: #c9f6ee;
+  --primary-200: #a8ebe0;
+  --primary-300: #87ddd1;
+  --primary-400: #8be3d7;
+  --primary-500: #62c6bc;
+  --primary-600: #419f99;
+  --primary-700: #2e7975;
+  --primary-800: #205d5b;
+  --primary-900: #164543;
+  --info: #8bc3ff;
+  --violet: #b8a8ff;
+  --coral: #f0a181;
+  --secondary: #102a4c;
+  --secondary-foreground: #d6e4f8;
+  --muted: #102746;
+  --muted-foreground: #aec2dc;
+  --accent: #183961;
+  --accent-foreground: #dff6ff;
+  --border: color-mix(in srgb, #dceaff 17%, transparent);
+  --input: color-mix(in srgb, #dceaff 22%, transparent);
+  --ring: #8be3d7;
+  --content1: #112d50;
+  --content2: #aec2dc;
+  --content3: #829bb9;
+  --surface-raised: color-mix(in srgb, var(--card) 92%, var(--background));
+  --surface-glass: rgb(18 48 83 / 70%);
+  --surface-muted: #102a4c;
+  --ink-muted: var(--muted-foreground);
+  --ink-subtle: #8ca6c4;
+  --line: var(--border);
+  --line-strong: color-mix(in srgb, var(--primary) 38%, transparent);
+  --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+  --primary-subtle: color-mix(in srgb, var(--primary) 6%, transparent);
+  --elevation-card: 0 22px 55px -40px rgb(0 7 22 / 72%);
+  --elevation-float: 0 34px 80px -48px rgb(0 7 22 / 88%);
+}
+
+html:not(.dark) body {
+  --site-ambient-background:
+    radial-gradient(ellipse 72% 44% at 53% 108%, rgb(146 93 147 / 27%), transparent 63%),
+    radial-gradient(ellipse 66% 52% at 5% 84%, rgb(67 117 202 / 20%), transparent 67%),
+    linear-gradient(180deg, #06162f 0%, #0a2750 53%, #142d54 76%, #322b4c 100%);
+}
+
+.dark body {
+  --site-ambient-background:
+    radial-gradient(ellipse 58% 46% at 88% -8%, rgb(66 86 157 / 16%), transparent 68%),
+    radial-gradient(ellipse 62% 52% at 4% 106%, rgb(20 104 112 / 12%), transparent 70%),
+    linear-gradient(180deg, #02050d 0%, #040b18 51%, #071326 100%);
+}
+
+body { background: var(--site-ambient-background); background-attachment: fixed; }
+
+@media (hover: none), (pointer: coarse) {
+  body { isolation: isolate; background: var(--background); }
+  body::before { position: fixed; inset: 0; z-index: -1; pointer-events: none; content: ""; background: var(--site-ambient-background); transform: translateZ(0); }
+}
+
+html:not(.dark) .site-header { border-color: var(--line); }
+
+html:not(.dark) .site-header__brand > span { border-color: var(--primary); }
+
+html:not(.dark) .site-footer { border-color: var(--line); }
+
+html:not(.dark) .site-footer__copy, html:not(.dark) .site-footer__links { color: var(--ink-muted); }
+
+html:not(.dark) .site-page__hero { border-color: var(--line); }
+
+html:not(.dark) .site-empty { border-color: var(--line); background: var(--surface-glass); }
+
+html:not(.dark) .blog-page article.group { border-color: var(--line); background: var(--surface-glass); }
+
+html:not(.dark) .blog-page article.group:hover { border-color: var(--line-strong); background: var(--surface-raised); }
+
+html:not(.dark) .blog-filters,
+html:not(.dark) .blog-category-list__nav,
+html:not(.dark) .post-detail__head {
+  background: var(--card) !important;
+}
+
+html:not(.dark) .game-card { border-color: var(--line); background: linear-gradient(135deg, var(--primary-soft), var(--surface-glass) 52%); }
+
+html:not(.dark) .game-card::before { background-image: linear-gradient(var(--primary-subtle) 1px,transparent 1px),linear-gradient(90deg,var(--primary-subtle) 1px,transparent 1px); }
+
+html:not(.dark) .game-card:hover { border-color: var(--line-strong); }
+
+html:not(.dark) .post-detail__head, html:not(.dark) .post-detail__tags { border-color: var(--line); }
+
+/* Colour roles: green signals a committed action; blue carries information,
+   violet structure and coral / amber reserve emphasis.  Pages opt into these
+   roles instead of repainting every component with the brand colour. */
+
+.site-page { --page-accent: var(--info); --page-accent-soft: var(--info-soft); --page-support: var(--violet); --page-support-soft: var(--violet-soft); }
+
+.games-page { position: relative; isolation: isolate; }
+
+.games-page::before { position: absolute; inset: 0; z-index: -1; content: ""; pointer-events: none; opacity: .72; background: radial-gradient(circle at 12% 20%, var(--info-soft), transparent 23%), radial-gradient(circle at 84% 14%, var(--violet-soft), transparent 25%), radial-gradient(circle at 55% 86%, var(--warning-soft), transparent 26%); filter: blur(20px); animation: page-colour-drift 14s ease-in-out infinite alternate; }
+
+.games-page .site-page__hero { border-color: color-mix(in srgb, var(--info) 26%, var(--line)); }
+
+.games-page .site-page__hero::after { background: linear-gradient(90deg, var(--info), var(--violet)); }
+
+.games-page .site-page__eyebrow, .games-page .site-page__title span { color: var(--info); }
+
+.games-page .site-page__icon { border-color: color-mix(in srgb, var(--info) 46%, var(--line)); color: var(--info); background: radial-gradient(circle, var(--info-soft), transparent 70%); box-shadow: 0 0 52px color-mix(in srgb, var(--info) 15%, transparent); }
+
+.games-page .game-card { border-color: color-mix(in srgb, var(--info) 24%, var(--line)) !important; background: linear-gradient(145deg, color-mix(in srgb, var(--info-soft) 75%, var(--surface-glass)), color-mix(in srgb, var(--violet-soft) 46%, var(--surface-glass)) 100%) !important; }
+
+.games-page .game-card:nth-child(3n + 2) { border-color: color-mix(in srgb, var(--violet) 30%, var(--line)) !important; }
+
+.games-page .game-card:nth-child(3n + 3) { border-color: color-mix(in srgb, var(--warning) 30%, var(--line)) !important; }
+
+.games-page .game-card::before { background-image: linear-gradient(color-mix(in srgb, var(--info) 14%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--violet) 14%, transparent) 1px, transparent 1px); }
+
+.games-page .game-card:hover { border-color: var(--info) !important; box-shadow: 0 28px 68px -44px color-mix(in srgb, var(--info) 70%, transparent); }
+
+.games-page .game-card:nth-child(3n + 2):hover { border-color: var(--violet) !important; box-shadow: 0 28px 68px -44px color-mix(in srgb, var(--violet) 70%, transparent); }
+
+.games-page .game-card:nth-child(3n + 3):hover { border-color: var(--warning) !important; box-shadow: 0 28px 68px -44px color-mix(in srgb, var(--warning) 70%, transparent); }
+
+.games-page .game-card [data-slot="button"] { border-color: color-mix(in srgb, var(--info) 34%, var(--line)); background: var(--info-soft); color: var(--info); transition: transform .28s cubic-bezier(.2,.8,.2,1), color .16s ease; }
+
+.games-page .game-card:nth-child(3n + 2) [data-slot="button"] { border-color: color-mix(in srgb, var(--violet) 34%, var(--line)); background: var(--violet-soft); color: var(--violet); }
+
+.games-page .game-card:nth-child(3n + 3) [data-slot="button"] { border-color: color-mix(in srgb, var(--warning) 34%, var(--line)); background: var(--warning-soft); color: var(--warning); }
+
+.games-page .game-card [data-slot="button"]:hover { color: var(--primary-foreground); background: var(--info); box-shadow: 0 10px 24px -13px color-mix(in srgb, var(--info) 78%, transparent); transform: translateY(-2px); }
+
+.blog-sidebar__protocol { border-color: color-mix(in srgb, var(--violet) 30%, var(--line)) !important; background: linear-gradient(145deg, var(--violet-soft), var(--surface-glass)) !important; }
+
+.blog-sidebar__protocol > svg, .blog-sidebar__protocol > span { color: var(--violet) !important; }
+
+.blog-sidebar__protocol::after { border-color: color-mix(in srgb, var(--violet) 36%, var(--line)) !important; }
+
+.blog-category-list__title svg, .blog-category-list__item.is-active [data-slot="button"] > span:last-child { color: var(--info) !important; }
+
+.blog-category-list__item.is-active [data-slot="button"] { background: var(--info-soft) !important; }
+
+.blog-category-list__item.is-active [data-slot="button"] > span:last-child { border-color: color-mix(in srgb, var(--info) 34%, var(--line)) !important; background: color-mix(in srgb, var(--info-soft) 72%, transparent) !important; }
+
+.blog-feed__masthead::after { background: linear-gradient(90deg, var(--info), var(--violet), var(--warning)) !important; }
+
+.blog-feed__masthead small, .blog-post-card__read, .blog-post-card__meta svg { color: var(--info) !important; }
+
+.blog-post-card::before { background: linear-gradient(105deg, color-mix(in srgb, var(--info-soft) 76%, var(--violet-soft)), transparent 58%) !important; }
+
+.blog-post-card:hover { border-color: color-mix(in srgb, var(--info) 34%, var(--line)) !important; }
+
+.blog-post-card__index strong, .blog-post-card__title a:hover { color: var(--info) !important; }
+
+.blog-filters { border-color: color-mix(in srgb, var(--info) 20%, var(--line)); background: linear-gradient(110deg, color-mix(in srgb, var(--info-soft) 38%, var(--surface-raised)), color-mix(in srgb, var(--violet-soft) 24%, var(--surface-raised))); }
+
+.blog-filters__search:focus-visible { border-color: color-mix(in srgb, var(--info) 45%, var(--line)) !important; background: color-mix(in srgb, var(--info-soft) 58%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent) !important; }
+
+.blog-filters__control { color: var(--ink-muted) !important; transition: color .22s ease, background .22s ease, border-color .22s ease, transform .22s cubic-bezier(.2,.8,.2,1) !important; }
+
+.blog-filters__control[data-sort="date"] { color: var(--info) !important; }
+
+.blog-filters__control[data-sort="views"] { color: var(--violet) !important; }
+
+.blog-filters__control[data-sort="likes"] { color: var(--warning) !important; }
+
+.blog-filters__control[data-sort-order="asc"] { color: var(--coral) !important; }
+
+.blog-filters__control[data-sort-order="desc"] { color: var(--info) !important; }
+
+.blog-filters__control:hover { border-color: color-mix(in srgb, var(--violet) 38%, var(--line)) !important; background: var(--violet-soft) !important; color: var(--violet) !important; transform: none; }
+
+.blog-sort-menu[data-state] { animation: none !important; }
+
+[data-slot="dropdown-menu-content"] [data-sort="date"] { color: var(--info); }
+
+[data-slot="dropdown-menu-content"] [data-sort="views"] { color: var(--violet); }
+
+[data-slot="dropdown-menu-content"] [data-sort="likes"] { color: var(--warning); }
+
+.blog-post-card__meta span:first-child { color: var(--info); }
+
+.blog-post-card__meta span:first-child svg { color: var(--info) !important; }
+
+.blog-post-card__meta span:last-child { color: var(--ink-subtle); }
+
+.blog-post-card__meta span:last-child svg { color: var(--violet) !important; }

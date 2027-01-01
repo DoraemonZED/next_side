@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import db from '@/lib/db';
 import { blogGitService } from '@/lib/blogGitService';
-import { withBlogLock } from '@/lib/blogLock';
+import { withContentLock } from '@/lib/contentLock';
 import { requiredPathSegment, runtimeDataDirectory } from '@/lib/runtimePaths';
 import { readContentFile, requiredContentSegment, resolveContentFile, safeContentSegment } from './contentPaths';
 
@@ -108,19 +108,33 @@ async function refreshPostIndex(s: Store): Promise<number> {
   })(source);
   return source.length;
 }
-async function mutation<T>(fn: (s: Store) => Promise<T>) { return withBlogLock(async () => { const pulledChanges = await blogGitService.pullBeforeWrite(); const s = await store(); if (pulledChanges) await refreshPostIndex(s); const result = await fn(s); await blogGitService.commitAndPush(); return result; }); }
+async function mutation<T>(fn: (s: Store) => Promise<T>) { return withContentLock('blog', async () => { const pulledChanges = await blogGitService.pullBeforeWrite(); const s = await store(); if (pulledChanges) await refreshPostIndex(s); const result = await fn(s); await blogGitService.commitAndPush(); return result; }); }
 const meta = (p: Post, c: StoredCategory): PostMeta => ({ ...p, categoryName: c.name, ...metric(c.slug,p.id) });
 function indexedMeta(row: IndexRow, category: StoredCategory): PostMeta { return { id: row.post_id, category: row.category_id, categoryName: category.name, directoryId: row.post_id, title: row.title, date: row.published_at, updatedAt: row.updated_at, author: row.author, summary: row.summary, tags: row.tags, views: row.views, likes: row.likes, shares: row.shares }; }
 function indexOrder(field: PostSortField) { return field === 'date' ? 'published_at' : field; }
 
+async function queryPosts(category: string | undefined, page: number, pageSize: number, q: string, field: PostSortField, order: PostSortOrder): Promise<PaginatedPosts> {
+  const s=await store(), query=q.trim().toLowerCase(), current=Math.max(1,page);
+  const resolved=category===undefined ? undefined : findCategory(s,category)?.directoryId??category;
+  const clauses: string[] = [], params: string[] = [];
+  if (resolved!==undefined) { clauses.push('i.category_id=?'); params.push(resolved); }
+  if (query) { clauses.push('(LOWER(i.title) LIKE ? OR LOWER(i.tags) LIKE ?)'); params.push(`%${query}%`, `%${query}%`); }
+  const where=clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const total=(db.prepare(`SELECT COUNT(*) AS count FROM post_index i ${where}`).get(...params) as {count:number}).count;
+  const rows=db.prepare(`SELECT i.*, COALESCE(m.views,0) AS views, COALESCE(m.likes,0) AS likes, COALESCE(m.shares,0) AS shares FROM post_index i LEFT JOIN post_metrics m ON m.category_id=i.metric_category_id AND m.post_id=i.post_id ${where} ORDER BY ${indexOrder(field)} ${order.toUpperCase()}, i.title ${order.toUpperCase()} LIMIT ? OFFSET ?`).all(...params,pageSize,(current-1)*pageSize) as IndexRow[];
+  const categories=new Map(s.categories.map(c=>[c.directoryId,c]));
+  const posts=rows.flatMap(row=>{const c=resolved===undefined ? categories.get(row.category_id) : findCategory(s,resolved);return c?[indexedMeta(row,c)]:[];});
+  return {posts,total,page:current,pageSize,totalPages:Math.ceil(total/pageSize)};
+}
+async function incrementMetric(category: string, postId: string, kind: 'views'|'likes'|'shares') {
+  const safe=id(postId,'文章目录 ID'), c=findCategory(await store(),id(category,'分类目录 ID'));
+  if(!c)return 0;
+  metricRow(c.slug,safe);
+  db.prepare(`UPDATE post_metrics SET ${kind}=${kind}+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?`).run(c.slug,safe);
+  return metric(c.slug,safe)[kind];
+}
+
 export const blogService = {
-  /** Removes metric rows whose category/article file no longer exists on disk. */
-  async cleanupMissingPostMetrics(): Promise<number> {
-    const before = (db.prepare('SELECT COUNT(*) AS count FROM post_metrics').get() as { count: number }).count;
-    await refreshPostIndex(await store());
-    const after = (db.prepare('SELECT COUNT(*) AS count FROM post_metrics').get() as { count: number }).count;
-    return Math.max(0, before - after);
-  },
   async refreshPostIndex(): Promise<number> { return refreshPostIndex(await store()); },
   async getCategories(): Promise<Category[]> {
     const s = await store();
@@ -186,19 +200,11 @@ export const blogService = {
       return { category: c.directoryId, posts: ids.length, normalizedPosts, metricsInitialized: ids.length };
     });
   },
-  async getAllPosts(page=1,pageSize=10,q='',field:PostSortField='date',order:PostSortOrder='desc'){
-    const s=await store();
-    const query=q.trim().toLowerCase(), current=Math.max(1,page), where=query?'WHERE LOWER(i.title) LIKE ? OR LOWER(i.tags) LIKE ?':'', params=query?[`%${query}%`,`%${query}%`]:[];
-    const total=(db.prepare(`SELECT COUNT(*) AS count FROM post_index i ${where}`).get(...params) as {count:number}).count;
-    const rows=db.prepare(`SELECT i.*, COALESCE(m.views,0) AS views, COALESCE(m.likes,0) AS likes, COALESCE(m.shares,0) AS shares FROM post_index i LEFT JOIN post_metrics m ON m.category_id=i.metric_category_id AND m.post_id=i.post_id ${where} ORDER BY ${indexOrder(field)} ${order.toUpperCase()}, i.title ${order.toUpperCase()} LIMIT ? OFFSET ?`).all(...params,pageSize,(current-1)*pageSize) as IndexRow[];
-    const categories=new Map(s.categories.map(c=>[c.directoryId,c]));
-    return {posts:rows.flatMap(row=>{const c=categories.get(row.category_id);return c?[indexedMeta(row,c)]:[];}),total,page:current,pageSize,totalPages:Math.ceil(total/pageSize)};
+  getAllPosts(page=1,pageSize=10,q='',field:PostSortField='date',order:PostSortOrder='desc') {
+    return queryPosts(undefined,page,pageSize,q,field,order);
   },
-  async getPostsByCategory(category:string,page=1,pageSize=10,q='',field:PostSortField='date',order:PostSortOrder='desc'){
-    const s=await store(); const resolved=findCategory(s,category)?.directoryId??category,query=q.trim().toLowerCase(),current=Math.max(1,page),where=query?'WHERE i.category_id=? AND (LOWER(i.title) LIKE ? OR LOWER(i.tags) LIKE ?)':'WHERE i.category_id=?',params=query?[resolved,`%${query}%`,`%${query}%`]:[resolved];
-    const total=(db.prepare(`SELECT COUNT(*) AS count FROM post_index i ${where}`).get(...params) as {count:number}).count;
-    const rows=db.prepare(`SELECT i.*, COALESCE(m.views,0) AS views, COALESCE(m.likes,0) AS likes, COALESCE(m.shares,0) AS shares FROM post_index i LEFT JOIN post_metrics m ON m.category_id=i.metric_category_id AND m.post_id=i.post_id ${where} ORDER BY ${indexOrder(field)} ${order.toUpperCase()}, i.title ${order.toUpperCase()} LIMIT ? OFFSET ?`).all(...params,pageSize,(current-1)*pageSize) as IndexRow[];
-    const c=findCategory(s,resolved); return {posts:c?rows.map(row=>indexedMeta(row,c)):[],total,page:current,pageSize,totalPages:Math.ceil(total/pageSize)};
+  getPostsByCategory(category:string,page=1,pageSize=10,q='',field:PostSortField='date',order:PostSortOrder='desc') {
+    return queryPosts(category,page,pageSize,q,field,order);
   },
   async getPostDetail(category:string,postId:string):Promise<PostDetail|null>{try{const s=await store(),c=findCategory(s,category);if(!c)return null;const p=await post(c,id(postId,'文章目录 ID'));return p?{...meta(p,c),content:p.content}:null;}catch(e){console.error(e);return null;}},
   async listAssets(category: string, postId: string): Promise<BlogAsset[]> {
@@ -251,8 +257,7 @@ export const blogService = {
     });
   },
   async readAsset(category:string,postId:string,file:string){try{const s=await store(),c=findCategory(s,category);return c?await readContentFile(root,[c.directoryId,id(postId,'文章目录 ID'),requiredContentSegment(file,'资源文件名')]):null;}catch{return null;}},
-  async incrementViews(category:string,postId:string){const safe=id(postId,'文章目录 ID'),c=findCategory(await store(),id(category,'分类目录 ID'));if(!c)return 0;metricRow(c.slug,safe);db.prepare('UPDATE post_metrics SET views=views+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?').run(c.slug,safe);return metric(c.slug,safe).views;},
-  async incrementLikes(category:string,postId:string){const safe=id(postId,'文章目录 ID'),c=findCategory(await store(),id(category,'分类目录 ID'));if(!c)return 0;metricRow(c.slug,safe);db.prepare('UPDATE post_metrics SET likes=likes+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?').run(c.slug,safe);return metric(c.slug,safe).likes;},
-  async incrementShares(category:string,postId:string){const safe=id(postId,'文章目录 ID'),c=findCategory(await store(),id(category,'分类目录 ID'));if(!c)return 0;metricRow(c.slug,safe);db.prepare('UPDATE post_metrics SET shares=shares+1, updated_at=CURRENT_TIMESTAMP WHERE category_id=? AND post_id=?').run(c.slug,safe);return metric(c.slug,safe).shares;},
-  extractSummary: summary,
+  incrementViews(category:string,postId:string) { return incrementMetric(category,postId,'views'); },
+  incrementLikes(category:string,postId:string) { return incrementMetric(category,postId,'likes'); },
+  incrementShares(category:string,postId:string) { return incrementMetric(category,postId,'shares'); },
 };

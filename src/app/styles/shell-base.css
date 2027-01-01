@@ -1,0 +1,223 @@
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* 增强滚动惯性效果 */
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+    /* Decorative full-bleed layers must not create a second, horizontal page. */
+    overflow-x: clip;
+  }
+  html {
+    /* Typography scale: 16px on small screens, gently increasing on wide
+       desktops, then capped at 20px so 4K layouts remain readable without
+       turning long-form content into oversized display type. */
+    font-size: clamp(1rem, 0.875rem + 0.25vw, 1.25rem);
+    /* 优化滚动性能 */
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+    /* Reserve the native scrollbar gutter so viewport-width layouts do not
+       shift as a page or modal changes the scrollable state. */
+    scrollbar-gutter: stable;
+  }
+}
+
+/* --- Custom Scrollbar --- */
+
+html,
+body {
+  scrollbar-width: auto;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 76%, var(--background)) var(--background);
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+::-webkit-scrollbar-track {
+  background: var(--background);
+  box-shadow: inset 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 76%, var(--background));
+  border-radius: 5px;
+  border: 2px solid var(--background);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Shared visual language: the portal pages, content pages and shell all use the
+   same dark field, mint signal and monospace metadata established by the home. */
+
+.site-header {
+  border-bottom: 1px solid rgba(183, 247, 207, .11);
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+/* Radix locks body scrolling for modal dialogs and adds a scrollbar margin. */
+
+html body[data-scroll-locked] {
+  /* `scrollbar-gutter: stable` already reserves this space. Radix's default
+     extra margin would otherwise shrink the page whenever a dialog opens. */
+  margin-right: 0 !important;
+}
+
+/* `react-remove-scroll` locks the body with overflow:hidden. A sticky child
+   then treats that locked body as its scroll container and jumps above the
+   viewport at non-zero scroll positions. Keep the site shell pinned only for
+   the brief locked state; it returns to normal sticky positioning on close. */
+
+html body[data-scroll-locked] .site-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+html body[data-scroll-locked] .site-shell::before {
+  flex: 0 0 var(--site-header-height);
+  display: block;
+  height: var(--site-header-height);
+  content: "";
+}
+
+.site-header__inner {
+  width: min(100% - 2rem, 1440px);
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .site-header__inner {
+    width: min(100% - 3rem, 1440px);
+  }
+}
+
+.site-header__brand { color: var(--foreground); text-decoration: none; }
+
+.site-header__brand > span {
+  display: grid; width: 29px; height: 29px; place-items: center;
+  overflow: hidden; border: 1px solid var(--primary); border-radius: 7px;
+}
+
+.site-header__brand > span img { display: block; width: 100%; height: 100%; }
+
+.site-header__brand b { font: 800 0.625rem/1 var(--font-geist-mono); letter-spacing: .11em; }
+
+.site-header__brand i { color: var(--muted-foreground); font-style: normal; font-weight: 500; }
+
+.site-header__link { color: var(--muted-foreground); font-family: var(--font-geist-mono); font-size: 0.6875rem; letter-spacing: .08em; }
+
+.site-header__link:hover, .site-header__link.text-foreground { color: var(--primary); }
+
+.site-header__link.after\:bg-primary::after { background: var(--primary); }
+
+.site-header button { border-radius: 4px; }
+
+.theme-switch { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 104px; height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--surface-raised) 82%, transparent); transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+
+.theme-switch::before { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border: 1px solid var(--line-strong); border-radius: 6px; background: var(--primary-subtle); box-shadow: 0 7px 16px -13px var(--background); content: ""; transform: translateX(0); transition: transform .28s cubic-bezier(.2,.8,.2,1), background .2s ease, border-color .2s ease; }
+
+.theme-switch[data-theme="system"]::before { transform: translateX(100%); }
+
+.theme-switch[data-theme="light"]::before { transform: translateX(200%); }
+
+.theme-switch:hover { border-color: var(--line-strong); background: var(--surface-raised); box-shadow: var(--elevation-card); }
+
+.theme-switch button { position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center; border: 0; border-radius: 6px !important; background: transparent; color: var(--ink-subtle); cursor: pointer; transition: color .2s ease, transform .2s ease; }
+
+.theme-switch button:hover { color: var(--foreground); transform: translateY(-1px); }
+
+.theme-switch button[aria-checked="true"] { color: var(--primary); }
+
+.theme-switch button:focus-visible { outline: 1px solid var(--primary); outline-offset: 2px; }
+
+.reading-progress { position: fixed; top: var(--site-header-height); right: 0; left: 0; z-index: 49; height: 2px; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+
+.reading-progress i { display: block; width: 100%; height: 100%; transform-origin: left center; background: linear-gradient(90deg, var(--info), var(--primary) 48%, var(--violet)); box-shadow: 0 0 12px color-mix(in srgb, var(--info) 40%, transparent); transition: transform .12s linear; }
+
+.header-identity { position: relative; display: flex; width: auto; height: 40px; align-items: center; gap: 9px; padding: 3px 8px 3px 3px; border: 1px solid var(--line) !important; border-radius: 10px !important; background: color-mix(in srgb, var(--surface-raised) 80%, transparent) !important; color: var(--foreground); transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease; }
+
+.header-identity::before { position: absolute; inset: 0; border: 1px solid transparent; border-radius: inherit; background: linear-gradient(135deg, var(--primary-subtle), transparent 54%); content: ""; opacity: .78; pointer-events: none; }
+
+.header-identity:hover { border-color: var(--line-strong) !important; background: var(--surface-raised) !important; box-shadow: var(--elevation-card); transform: translateY(-1px); }
+
+.header-identity__avatar { position: relative; z-index: 1; width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: 7px; }
+
+.header-identity__fallback { position: relative; overflow: hidden; background: var(--primary-subtle); color: var(--primary); font-family: var(--font-geist-mono); font-size: 0.625rem; font-weight: 800; letter-spacing: -.06em; }
+
+.header-identity__fallback::before, .header-identity__fallback::after { position: absolute; content: ""; }
+
+.header-identity__fallback::before { inset: 3px; border: 1px solid var(--line-strong); border-radius: 3px; }
+
+.header-identity__fallback::after { width: 35px; height: 1px; top: 5px; left: -6px; background: var(--primary); transform: rotate(-42deg); opacity: .8; }
+
+.header-identity__fallback span { position: relative; z-index: 1; }
+
+.header-identity__copy { position: relative; z-index: 1; display: grid; gap: 2px; min-width: 47px; text-align: left; }
+
+.header-identity__copy strong { color: var(--foreground); font: 650 0.625rem/1 var(--font-geist-mono); letter-spacing: .04em; }
+
+.header-identity__copy small { color: var(--ink-subtle); font: 700 0.4375rem/1 var(--font-geist-mono); letter-spacing: .12em; }
+
+.header-identity__status { position: absolute; z-index: 2; right: 5px; bottom: 5px; width: 6px; height: 6px; border: 1px solid var(--surface-raised); border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--primary-subtle); }
+
+@media (max-width: 640px) {
+  .header-identity { width: 38px; padding: 2px; }
+  .header-identity__avatar { width: 32px; height: 32px; }
+  .header-identity__copy { display: none; }
+  .header-identity__status { right: 2px; bottom: 2px; } }
+
+.site-footer {
+  border-top: 1px solid rgba(183, 247, 207, .11);
+  background: var(--background);
+}
+
+.site-footer__inner { max-width: 1800px; }
+
+.site-footer__copy, .site-footer__links { color: #6f7b73; font: 0.5625rem/1.5 var(--font-geist-mono); letter-spacing: .11em; }
+
+.site-footer__links a { color: inherit; text-decoration: none; transition: color .2s ease; }
+
+.site-footer__links a:hover { color: var(--primary); }
+
+.site-page { min-height: 64vh; }
+
+.site-page__hero {
+  position: relative; padding-bottom: 34px; border-bottom: 1px solid rgba(183, 247, 207, .14);
+}
+
+.site-page__hero::after {
+  position: absolute; right: 0; bottom: -1px; width: min(24vw, 250px); height: 1px;
+  content: ""; background: var(--primary);
+}
+
+.site-page__eyebrow { margin: 0; color: var(--primary); font: 0.625rem/1.3 var(--font-geist-mono); letter-spacing: .18em; }
+
+.site-page__title { margin: 0; color: var(--foreground); font-size: clamp(2.4375rem, 5vw, 4.5rem); line-height: 1.08; letter-spacing: -.06em; font-weight: 650; }
+
+.site-page__title span { color: var(--primary); }
+
+.site-page__description { max-width: 650px; margin: 0; color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.9; letter-spacing: .02em; }
+
+.site-page__icon { display: grid; place-items: center; border: 1px solid rgba(183, 247, 207, .26); border-radius: 50%; color: var(--primary); background: radial-gradient(circle, rgba(183,247,207,.16), transparent 70%); box-shadow: 0 0 45px rgba(183,247,207,.08); }
+
+.site-empty {
+  border: 1px solid rgba(183, 247, 207, .13); border-radius: 4px;
+  background: linear-gradient(135deg, rgba(183,247,207,.07), rgba(255,255,255,.018));
+}
+
+.site-empty { color: var(--muted-foreground); }

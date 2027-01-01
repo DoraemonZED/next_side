@@ -1,7 +1,6 @@
 import type Database from 'better-sqlite3'
 import { emptyResume, normalizedResume, resumeCategories, profileFields, visibilityFields,
-  entryFields, validateResume, type ResumeContent, type ResumeDocument, type ResumeCategory, type ResumeEntry } from './resumeSchema'
-import { migrateLegacyResume } from './resumeLegacy'
+  entryFields, validateResume, type ResumeDocument, type ResumeCategory, type ResumeEntry } from './resumeSchema'
 import { loadResumeSnapshot, writeResumeSnapshot } from './resumeSnapshot'
 
 export class ResumeConflictError extends Error {
@@ -59,24 +58,11 @@ export function repairResumeSnapshot(db: Database.Database, dbPath: string): boo
 export function initializeResume(db: Database.Database, dbPath: string): void {
   db.transaction(() => {
     if (readUnlocked(db)) return
-    const legacyTable = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resume_content'").get()
-    const legacy = legacyTable ? db.prepare('SELECT content FROM resume_content WHERE id=1').get() as { content: string } | undefined : undefined
-    let initial: ResumeDocument
-    if (legacy) {
-      // Existing DB data outranks an external snapshot, and is never deleted.
-      let content: ResumeContent
-      try { content = migrateLegacyResume(JSON.parse(legacy.content)) } catch {
-        throw new Error('旧简历迁移失败，原始数据库记录保留。')
-      }
-      if (!validateResume(content)) throw new Error('旧简历字段无法通过迁移校验，原始数据保留。')
-      initial = { revision: 1, content: normalizedResume(content) }
-    } else {
-      initial = loadResumeSnapshot(dbPath) ?? { revision: 1, content: emptyResume() }
-    }
+    const initial = loadResumeSnapshot(dbPath) ?? { revision: 1, content: emptyResume() }
     writeUnlocked(db, initial)
     const verified = readUnlocked(db)
     if (!verified || JSON.stringify(verified) !== JSON.stringify(initial))
-      throw new Error('简历迁移核验失败，事务已回滚。')
+      throw new Error('简历初始化核验失败，事务已回滚。')
   }).immediate()
   repairResumeSnapshot(db, dbPath)
 }

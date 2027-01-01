@@ -7,7 +7,7 @@ const ts = require('typescript')
 const Database = require('better-sqlite3')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'moke-resume-test-'))
 try {
-  for (const name of ['resumeStorage', 'resumeLegacy', 'resumeSchema', 'resumeSnapshot']) {
+  for (const name of ['resumeStorage', 'resumeSchema', 'resumeSnapshot']) {
     const source = fs.readFileSync(path.join(__dirname, '../src/lib', name + '.ts'), 'utf8')
     fs.writeFileSync(path.join(tmp, name + '.js'), ts.transpileModule(source, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true }
@@ -16,20 +16,17 @@ try {
   const {initializeResume,readResume,updateResume,ResumeConflictError} = require(path.join(tmp, 'resumeStorage.js'))
   const file = path.join(tmp, 'db.sqlite3')
   const config = path.join(tmp, '.env')
-  const schema = fs.readFileSync(path.join(__dirname, '../migrations/009_create_resume_tables.sql'), 'utf8')
+  const schema = fs.readFileSync(path.join(__dirname, '../migrations/schema.sql'), 'utf8')
   fs.writeFileSync(config, 'JWT_SECRET=test-only-configuration\n', {mode:0o600})
   let db = new Database(file)
   db.exec(schema)
-  db.exec('CREATE TABLE resume_content(id INTEGER PRIMARY KEY, content TEXT NOT NULL)')
-  const legacy = JSON.stringify({profile:{name:'private synthetic',phone:'12345'},site:{contactEmail:'hidden@example.test'},hero:{summary:['public synthetic']},history:[{type:'education',title:'Synthetic school'}],projects:[],skillGroups:[],engineering:[]})
-  db.prepare('INSERT INTO resume_content VALUES(1,?)').run(legacy)
   initializeResume(db,file)
   const first = readResume(db)
-  assert.equal(first.content.education.length,1)
-  assert.equal(first.content.profile.name,'private synthetic')
-  assert.equal(first.content.profile.showEmail,false)
-  assert.equal(db.prepare('SELECT content FROM resume_content').get().content,legacy)
+  first.content.profile.name='private synthetic'
+  first.content.profile.email='hidden@example.test'
   first.content.profile.summary='revised summary'
+  first.content.education.push({title:'Synthetic school',subtitle:'',period:'',description:'',details:'',tags:'',result:''})
+  assert.equal(first.content.profile.showEmail,false)
   const result=updateResume(db,file,first.content,first.revision)
   assert.equal(result.snapshotSynced,true)
   assert.throws(()=>updateResume(db,file,first.content,first.revision),ResumeConflictError)
@@ -43,5 +40,5 @@ try {
   assert.deepEqual(readResume(db),result.document)
   assert.equal(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name='resume_content'").get().n,0)
   db.close()
-  console.log('PASS: legacy migration, hidden fields, revision conflict, private snapshot and empty-db recovery')
+  console.log('PASS: initialization, hidden fields, revision conflict, private snapshot and empty-db recovery')
 } finally { fs.rmSync(tmp,{recursive:true,force:true}) }

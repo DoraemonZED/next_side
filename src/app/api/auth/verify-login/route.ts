@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-import { createSessionToken, getLoginChallenge, getTokenExpiresIn } from '@/lib/auth'
+import { getLoginChallenge, setSessionCookie } from '@/lib/auth'
 import db from '@/lib/db'
 
 interface ChallengeRow {
@@ -43,13 +43,7 @@ export async function POST(request: NextRequest) {
     db.prepare('DELETE FROM login_challenges WHERE user_id = ?').run(challenge.user.id)
     await clearChallengeCookie()
     const user = challenge.user
-    const session = await createSessionToken({ user })
-    ;(await cookies()).set('session', session, {
-      expires: new Date(Date.now() + getTokenExpiresIn()),
-      httpOnly: true,
-      path: '/',
-      sameSite: 'lax',
-    })
+    await setSessionCookie(user)
     return NextResponse.json({ message: '登录成功', user })
   } catch (error) {
     console.error('Login verification error:', error)

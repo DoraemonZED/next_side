@@ -31,7 +31,7 @@ BACKUP_CONTAINER='next-deploy-backup'
 CANDIDATE_IMAGE=''
 LOCK_DIR=''
 TEMP_ENV_FILE=''
-LEGACY_TEMP_ENV_FILE=''
+DB_BACKUP_DIR=''
 OLD_CONTAINER_RUNNING=false
 OLD_CONTAINER_RENAMED=false
 NEW_CONTAINER_STARTED=false
@@ -47,6 +47,15 @@ cleanup() {
     # 新容器未通过健康检查时，先移除它。
     [[ "$NEW_CONTAINER_STARTED" != true ]] || docker rm -f "$CONTAINER_NAME" >/dev/null
 
+    # A failed candidate may already have applied SQL migrations. Preserve
+    # its state, restore the coherent old backup, then restart the old image.
+    if [[ "$NEW_CONTAINER_STARTED" == true && -n "$DB_BACKUP_DIR" ]]; then
+      if ! restore_runtime_database; then
+        echo "数据库回退失败；旧容器保留，需从私有备份核对后恢复。" >&2
+        OLD_CONTAINER_RUNNING=false
+      fi
+    fi
+
     # 旧容器已改名时恢复其名称；原本在运行时也恢复运行状态。
     if [[ "$OLD_CONTAINER_RENAMED" == true ]]; then
       echo '部署失败，正在恢复旧容器……' >&2
@@ -60,7 +69,6 @@ cleanup() {
 
   # 临时环境文件、候选镜像和目录锁都不应该遗留。
   [[ -z "$TEMP_ENV_FILE" ]] || rm -f "$TEMP_ENV_FILE"
-  [[ -z "$LEGACY_TEMP_ENV_FILE" ]] || rm -f "$LEGACY_TEMP_ENV_FILE"
   [[ -z "$CANDIDATE_IMAGE" ]] || docker image rm "$CANDIDATE_IMAGE" >/dev/null 2>&1
   [[ -z "$LOCK_DIR" ]] || rmdir "$LOCK_DIR"
   exit "$exit_status"
@@ -138,12 +146,25 @@ prepare_runtime_env() {
 
 # Copy a coherent rollback backup while the old container is stopped.
 backup_runtime_database() {
-  local backup="$DB_DIR/deploy-backups/$(date +%Y%m%d-%H%M%S)-$$"
   [[ -f "$DB_DIR/db.sqlite3" ]] || return 0
+  local backup="$DB_DIR/deploy-backups/$(date +%Y%m%d-%H%M%S)-$$"
   (umask 077; mkdir -p "$backup"; for part in db.sqlite3 db.sqlite3-wal db.sqlite3-shm .env; do
     [[ ! -f "$DB_DIR/$part" ]] || { cp "$DB_DIR/$part" "$backup/$part"; chmod 600 "$backup/$part"; }
   done)
+  DB_BACKUP_DIR="$backup"
   echo "已保存私有部署前备份。"
+}
+
+restore_runtime_database() {
+  local failed="$DB_BACKUP_DIR/failed-candidate"
+  (umask 077; mkdir -m 700 "$failed" || exit 1
+    # Retain any changes made by the failed candidate for later recovery.
+    for part in db.sqlite3 db.sqlite3-wal db.sqlite3-shm .env; do
+      [[ ! -f "$DB_DIR/$part" ]] || mv "$DB_DIR/$part" "$failed/$part" || exit 1
+    done
+    for part in db.sqlite3 db.sqlite3-wal db.sqlite3-shm .env; do
+      [[ ! -f "$DB_BACKUP_DIR/$part" ]] || cp -p "$DB_BACKUP_DIR/$part" "$DB_DIR/$part" || exit 1
+    done)
 }
 
 # 使用容器内的 HTTP 请求检查 Next.js 已经就绪。
@@ -208,9 +229,20 @@ main() {
     echo '存在未提交的已跟踪文件修改，请先处理后再部署。' >&2
     exit 1
   }
-  git pull --ff-only
+  if [[ "${NEXT_SITE_SKIP_PULL:-0}" != 1 ]]; then
+    local previous_revision
+    previous_revision="$(git rev-parse HEAD)"
+    git pull --ff-only
+    if [[ "$(git rev-parse HEAD)" != "$previous_revision" ]]; then
+      # The Git pull may have updated this script. Release the lock and use it.
+      rmdir "$LOCK_DIR"
+      LOCK_DIR=''
+      trap - EXIT INT TERM
+      NEXT_SITE_SKIP_PULL=1 exec bash "$repository_dir/deploy.sh"
+    fi
+  fi
 
-  # ----- 4. 读取环境变量；旧容器存在且 .env.local 缺失时沿用其环境变量。 -----
+  # ----- 4. 私有配置与现有容器检查。 -----
   local old_container_exists=false
   if docker container inspect "$BACKUP_CONTAINER" >/dev/null 2>&1; then
     echo "存在上次遗留的 $BACKUP_CONTAINER，请检查并恢复或移除后重试。" >&2
@@ -221,13 +253,6 @@ main() {
     OLD_CONTAINER_RUNNING="$(docker inspect --format '{{.State.Running}}' "$CONTAINER_NAME")"
   fi
 
-  if [[ ! -f "$DB_DIR/.env" && ! -f "$ENV_FILE" && "$old_container_exists" == true && -z "${DEPLOY_ENV_FILE:-}" ]]; then
-    echo '未找到 .env.local，沿用旧容器的环境变量。'
-    LEGACY_TEMP_ENV_FILE="$(mktemp)"
-    chmod 600 "$LEGACY_TEMP_ENV_FILE"
-    docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME" | grep -E '^(JWT_|QQ_|LOGIN_VERIFICATION_EMAIL=|INITIAL_ADMIN_|GITHUB_PAT=|BLOG_|GAME_)' > "$LEGACY_TEMP_ENV_FILE"
-    ENV_FILE="$LEGACY_TEMP_ENV_FILE"
-  fi
   prepare_runtime_env
 
   # ----- 5. 准备独立资源目录 -----
@@ -256,7 +281,7 @@ main() {
   grep -E '^(JWT_|QQ_|LOGIN_VERIFICATION_EMAIL=|INITIAL_ADMIN_|GITHUB_PAT=|BLOG_|GAME_)' "$ENV_FILE" > "$TEMP_ENV_FILE"
   echo '启动新服务……'
   NEW_CONTAINER_STARTED=true
-  docker run -d --name "$CONTAINER_NAME" -u root -p "$HOST_PORT:3000" \
+  docker run -d --init --name "$CONTAINER_NAME" -u root -p "$HOST_PORT:3000" \
     --mount "type=bind,source=$BLOG_DIR,target=/app/blog" \
     --mount "type=bind,source=$GAME_DIR,target=/app/game" \
     --mount "type=bind,source=$DB_DIR,target=/app/db" \

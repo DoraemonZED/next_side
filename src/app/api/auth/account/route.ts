@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-import { createSessionToken, getSession, getTokenExpiresIn } from '@/lib/auth'
+import { getSession, setSessionCookie } from '@/lib/auth'
 import db from '@/lib/db'
 
 interface UserRow {
@@ -11,17 +10,6 @@ interface UserRow {
 }
 
 const usernamePattern = /^[A-Za-z0-9._-]{3,32}$/
-
-async function refreshSession(user: { id: number; username: string }) {
-  const expires = new Date(Date.now() + getTokenExpiresIn())
-  const session = await createSessionToken({ user })
-  ;(await cookies()).set('session', session, {
-    expires,
-    httpOnly: true,
-    path: '/',
-    sameSite: 'lax',
-  })
-}
 
 /** Updates the signed-in account after verifying the current password. */
 export async function POST(request: NextRequest) {
@@ -50,7 +38,7 @@ export async function POST(request: NextRequest) {
 
       db.prepare('UPDATE users SET username = ? WHERE id = ?').run(username, user.id)
       const updatedUser = { id: user.id, username }
-      await refreshSession(updatedUser)
+      await setSessionCookie(updatedUser)
       return NextResponse.json({ message: '用户名已更新', user: updatedUser })
     }
 
@@ -63,7 +51,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ message: '新密码不能与当前密码相同' }, { status: 400 })
       }
       db.prepare('UPDATE users SET password = ? WHERE id = ?').run(bcrypt.hashSync(newPassword, 12), user.id)
-      await refreshSession({ id: user.id, username: user.username })
+      await setSessionCookie({ id: user.id, username: user.username })
       return NextResponse.json({ message: '密码已更新' })
     }
 

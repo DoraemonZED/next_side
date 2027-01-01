@@ -1,8 +1,7 @@
 import { contentConfig, contentGitFailureReason, type ContentKind } from './contentGitService';
 import { blogGitService } from './blogGitService';
 import { gameGitService } from './gameGitService';
-import { withBlogLock } from './blogLock';
-import { withGameLock } from './gameLock';
+import { withContentLock } from './contentLock';
 
 const DEFAULT_INTERVAL_SECONDS = 60;
 const WARNING_INTERVAL_MS = 10 * 60 * 1000;
@@ -57,7 +56,6 @@ export function startContentAutoSync(kind: ContentKind): void {
   const interval: number = configuredInterval;
   const state: SyncState = { needsIndex: kind === 'blog', lastWarningAt: 0, running: false };
   states[kind] = state;
-  const withLock = kind === 'blog' ? withBlogLock : withGameLock;
   const service = kind === 'blog' ? blogGitService : gameGitService;
   const label = kind === 'blog' ? '博客' : '游戏';
 
@@ -70,7 +68,7 @@ export function startContentAutoSync(kind: ContentKind): void {
     if (state.running) return;
     state.running = true;
     try {
-      await withLock(async () => {
+      await withContentLock(kind, async () => {
         const changed = await service.pullBeforeWrite({ automatic: true });
         if (kind === 'blog') {
           if (changed) state.needsIndex = true;

@@ -49,8 +49,9 @@ if [[ "$failed_revision" == "$target" && "$failed_at" =~ ^[0-9]+$ ]] &&
 fi
 
 log "New target ${target:0:12} (last successful ${deployed:0:12}); deploying."
-# deploy.sh already builds the new image before stopping the current service.
-if bash ./deploy.sh; then
+# Deploy with the script belonging to the target revision, not the previous one.
+git merge --ff-only "$target"
+if NEXT_SITE_SKIP_PULL=1 bash ./deploy.sh; then
   actual="$(git rev-parse HEAD)"
   printf '%s\n' "$actual" > "$STATE/deployed-revision.tmp"
   mv "$STATE/deployed-revision.tmp" "$STATE/deployed-revision"

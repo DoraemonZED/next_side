@@ -3,10 +3,7 @@ import { getSession } from '@/lib/auth';
 import { blogService, isBlogDirectoryId } from '@/lib/blogService';
 
 export async function POST(request: NextRequest) {
-  const session = await getSession();
-  if (!session) {
-    return NextResponse.json({ message: '未登录' }, { status: 401 });
-  }
+  if (!await getSession()) return NextResponse.json({ message: '未登录' }, { status: 401 });
 
   try {
     const { name, directoryId, description } = await request.json();
@@ -18,21 +15,14 @@ export async function POST(request: NextRequest) {
     }
 
     const success = await blogService.createCategory(name, directoryId, description);
-    if (success) {
-      return NextResponse.json({ message: '分类创建成功' });
-    } else {
-      return NextResponse.json({ message: '分类创建失败' }, { status: 500 });
-    }
+    return NextResponse.json({ message: success ? '分类创建成功' : '分类创建失败' }, { status: success ? 200 : 500 });
   } catch {
     return NextResponse.json({ message: '服务器错误' }, { status: 500 });
   }
 }
 
 export async function PATCH(request: NextRequest) {
-  const session = await getSession();
-  if (!session) {
-    return NextResponse.json({ message: '未登录' }, { status: 401 });
-  }
+  if (!await getSession()) return NextResponse.json({ message: '未登录' }, { status: 401 });
 
   try {
     const { categoryId, ...data } = await request.json();
@@ -41,21 +31,14 @@ export async function PATCH(request: NextRequest) {
     }
 
     const success = await blogService.updateCategory(categoryId, data);
-    if (success) {
-      return NextResponse.json({ message: '分类更新成功' });
-    } else {
-      return NextResponse.json({ message: '分类更新失败' }, { status: 500 });
-    }
+    return NextResponse.json({ message: success ? '分类更新成功' : '分类更新失败' }, { status: success ? 200 : 500 });
   } catch {
     return NextResponse.json({ message: '服务器错误' }, { status: 500 });
   }
 }
 
 export async function DELETE(request: NextRequest) {
-  const session = await getSession();
-  if (!session) {
-    return NextResponse.json({ message: '未登录' }, { status: 401 });
-  }
+  if (!await getSession()) return NextResponse.json({ message: '未登录' }, { status: 401 });
 
   try {
     const { searchParams } = new URL(request.url);
@@ -65,11 +48,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const success = await blogService.deleteCategory(categoryId);
-    if (success) {
-      return NextResponse.json({ message: '分类删除成功' });
-    } else {
-      return NextResponse.json({ message: '分类删除失败' }, { status: 500 });
-    }
+    return NextResponse.json({ message: success ? '分类删除成功' : '分类删除失败' }, { status: success ? 200 : 500 });
   } catch {
     return NextResponse.json({ message: '服务器错误' }, { status: 500 });
   }

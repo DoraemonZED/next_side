@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { blogGitService } from '@/lib/blogGitService';
 import { blogService } from '@/lib/blogService';
-import { withBlogLock } from '@/lib/blogLock';
+import { withContentLock } from '@/lib/contentLock';
 
 export const runtime = 'nodejs';
 
@@ -12,7 +12,7 @@ export async function POST() {
   }
 
   try {
-    const result = await withBlogLock(async () => {
+    const result = await withContentLock('blog', async () => {
       const syncResult = await blogGitService.sync();
       const indexedPosts = await blogService.refreshPostIndex();
       return {

@@ -24,12 +24,19 @@ interface LoginChallengePayload extends JWTPayload {
 }
 
 /** Creates the signed HTTP-only session value stored in the browser cookie. */
-export async function createSessionToken(payload: SessionPayload): Promise<string> {
+async function createSessionToken(payload: SessionPayload): Promise<string> {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(`${expiryHours()}h`)
     .sign(signingKey());
+}
+
+export async function setSessionCookie(user: SessionPayload['user']): Promise<Date> {
+  const expires = new Date(Date.now() + getTokenExpiresIn());
+  const token = await createSessionToken({ user });
+  (await cookies()).set('session', token, { expires, httpOnly: true, path: '/', sameSite: 'lax' });
+  return expires;
 }
 
 /** Creates a short-lived signed marker used between password and email-code verification. */

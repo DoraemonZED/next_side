@@ -3,6 +3,8 @@ import path from 'node:path';
 import AdmZip from 'adm-zip';
 import { runtimeDataDirectory } from '@/lib/runtimePaths';
 import { contentRoot, readContentFile, requiredContentSegment, safeContentSegment } from './contentPaths';
+import { gameGitService } from './gameGitService';
+import { withContentLock } from './contentLock';
 
 const GAME_ROOT = runtimeDataDirectory('game');
 const GAME_LIST_PATH = path.join(GAME_ROOT, 'games.json');
@@ -44,11 +46,15 @@ function validateGameStore(value: unknown): GameStore {
   };
 }
 
+async function readGameStore(): Promise<GameStore> {
+  return validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8')));
+}
+
 async function ensureGameStore(): Promise<GameStore> {
   await fs.mkdir(GAME_ROOT, { recursive: true });
   await contentRoot(GAME_ROOT);
   try {
-    return validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8')));
+    return await readGameStore();
   } catch (error) {
     if (!isMissingFile(error)) throw error;
     const initial: GameStore = { version: 1, games: [] };
@@ -99,10 +105,20 @@ async function extractZip(buffer: Buffer, destination: string): Promise<void> {
   await fs.access(path.join(destination, 'index.html'));
 }
 
+/** Keep the clean pull, filesystem mutation and Git writeback in one repository lock. */
+export async function withGameMutation<T>(work: () => Promise<T>): Promise<T> {
+  return withContentLock('game', async () => {
+    await gameGitService.pullBeforeWrite();
+    const result = await work();
+    await gameGitService.commitAndPush();
+    return result;
+  });
+}
+
 export const gameService = {
   async getGames(): Promise<GameInfo[]> {
     // Read-only requests must not create an untracked manifest during startup/sync.
-    try { return validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8'))).games; }
+    try { return (await readGameStore()).games; }
     catch (error) { if (isMissingFile(error)) return []; throw error; }
   },
 
@@ -141,7 +157,7 @@ export const gameService = {
 
   async deleteGame(name: string): Promise<void> {
     const normalizedName = requiredContentSegment(name, '游戏目录');
-    const store = validateGameStore(JSON.parse((await readContentFile(GAME_ROOT, ['games.json'])).toString('utf8')));
+    const store = await readGameStore();
     if (!store.games.some(game => game.name === normalizedName)) throw new Error('游戏不存在于清单');
     await fs.rm(gameDirectory(normalizedName), { recursive: true, force: true });
     await fs.rm(path.join(GAME_ROOT, `${normalizedName}.zip`), { force: true });
