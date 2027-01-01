@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { GameInfo } from "@/lib/gameService"
 import { useAuthStore } from "@/store/useAuthStore"
 import { useUIStore } from "@/store/useUIStore"
+import { GameInstallButton, isGameApp } from "./GameInstallButton"
 
 export function GamesClient({ initialGames }: { initialGames: GameInfo[] }) {
   const [games, setGames] = useState(initialGames)
@@ -24,7 +25,8 @@ export function GamesClient({ initialGames }: { initialGames: GameInfo[] }) {
   const { showConfirm, showToast } = useUIStore()
 
   const handleStartGame = (gameName: string) => {
-    window.open(`/api/game/${encodeURIComponent(gameName)}/`, '_blank', 'noopener,noreferrer')
+    if (isGameApp()) window.location.assign(`/games/play/${encodeURIComponent(gameName)}/`)
+    else window.open(`/api/game/${encodeURIComponent(gameName)}/`, '_blank', 'noopener,noreferrer')
   }
 
   const handleUpload = async () => {
@@ -106,6 +108,7 @@ export function GamesClient({ initialGames }: { initialGames: GameInfo[] }) {
         <p className="site-page__eyebrow">02 / PLAYGROUND</p>
         <h1 className="site-page__title">认真，玩点不一样<span>。</span></h1>
         <p className="site-page__description">上传独立网页游戏，保留 ZIP 源包，并通过 GitHub 管理版本。</p>
+        <GameInstallButton />
         {isAuthenticated && (
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>

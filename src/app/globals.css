@@ -9,3 +9,10 @@
 @import "./styles/theme-variants.css";
 @import "./styles/dialogs.css";
 @import "./styles/refinements-motion.css";
+
+/* The installed games app keeps navigation focused on its own list. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .site-shell:has(.games-page) > .site-header,
+  .site-shell:has(.games-page) > .site-footer,
+  .games-page .game-install-entry { display: none; }
+}
