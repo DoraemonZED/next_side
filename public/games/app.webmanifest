@@ -1,7 +1,7 @@
 {
   "id": "/games/",
-  "name": "墨客游戏",
-  "short_name": "墨客游戏",
+  "name": "小游戏",
+  "short_name": "小游戏",
   "description": "墨客的独立网页游戏实验室",
   "lang": "zh-CN",
   "start_url": "/games/",

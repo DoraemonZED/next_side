@@ -11,7 +11,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ gam
   const src = "/api/game/" + encodeURIComponent(gameName) + "/"
   return new Response(`<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1714"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/games/app.webmanifest"><title>墨客游戏</title>
+<meta name="theme-color" content="#0b1714"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/games/app.webmanifest"><title>小游戏</title>
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0b1714;color:#d8f2e5;font:14px system-ui,sans-serif}
 body{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}

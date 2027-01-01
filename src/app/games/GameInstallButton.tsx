@@ -72,30 +72,30 @@ export function GameInstallButton() {
     <div className="game-install-entry flex flex-col items-center gap-2">
       <Button variant="outline" onClick={install} disabled={busy || installed}>
         <Download className="mr-2 h-4 w-4" />
-        {installed ? "游戏应用已安装" : "安装游戏应用"}
+        {installed ? "小游戏已安装" : "安装小游戏"}
       </Button>
-      <p className="text-xs text-muted-foreground">添加到主屏幕，独立窗口畅玩，无浏览器地址栏</p>
+      <p className="text-xs text-muted-foreground">独立窗口畅玩 · iPhone 无法直接添加，需手动添加到主屏幕</p>
       <Dialog open={guide !== null} onOpenChange={open => !open && setGuide(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {guide === "desktop" ? <MonitorDown className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}
-              安装墨客游戏
+              安装小游戏
             </DialogTitle>
-            <DialogDescription>安装到主屏幕或桌面，不需要下载原生 App。</DialogDescription>
+            <DialogDescription>{guide === "ios" ? "iPhone 无法通过网页直接添加到主屏幕，请按以下步骤手动添加。" : "安装到主屏幕或桌面，不需要下载原生 App。"}</DialogDescription>
           </DialogHeader>
           {guide === "ios" ? (
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
               <li>使用 Safari 打开当前游戏列表。</li>
               <li>点击分享按钮，选择<strong>添加到主屏幕</strong>。</li>
               <li>如有“打开为网页 App”开关，请保持开启，然后点击添加。</li>
-              <li>从主屏幕打开“墨客游戏”，即可独立畅玩。</li>
+              <li>从主屏幕打开“小游戏”，即可独立畅玩。</li>
             </ol>
           ) : guide === "android" ? (
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
               <li>打开 Chrome 的右上角菜单。</li>
               <li>选择<strong>安装应用</strong>或添加到主屏幕。</li>
-              <li>确认后，从桌面图标打开墨客游戏。</li>
+              <li>确认后，从桌面图标打开小游戏。</li>
             </ol>
           ) : (
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
