@@ -193,18 +193,19 @@ export function flightTargets(game: ParticleFlight, output: Float32Array) {
     if (index >= FLIGHT_PARTICLES) return
     output.set([x / game.width, 1 - y / game.height, size, alpha], index++ * 4)
   }
-  const line = (x1: number, y1: number, x2: number, y2: number, hostile = false, size = 2, alpha = .75) => {
-    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 2.05))
+  const line = (x1: number, y1: number, x2: number, y2: number, hostile = false, size = 2, alpha = .75, spacing = 2.05) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / spacing))
     for (let i = 0; i <= steps; i++) dot(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps, hostile ? -size : size, alpha)
   }
   const plane = (x: number, y: number, enemy?: Enemy) => {
     const hostile = Boolean(enemy)
-    const breath = .42 + .12 * Math.sin(game.age * 2.6 + (enemy?.phase ?? 0))
-    const opacity = Math.min(.8, breath + (enemy?.hit ?? 0) * 2.4)
+    // A faint but stable particle silhouette. Damage feedback is handled
+    // by the sparks, not by pulsing the entire aircraft every frame.
+    const opacity = hostile ? .47 : .45
     const lines = (points: number[][], size: number) => {
       for (let i = 1; i < points.length; i++) {
         const [ax, ay] = points[i - 1], [bx, by] = points[i]
-        line(x + ax, y + ay, x + bx, y + by, hostile, size, opacity)
+        line(x + ax, y + ay, x + bx, y + by, hostile, size * .78, opacity, 2.45)
       }
     }
     if (enemy) {
@@ -222,17 +223,17 @@ export function flightTargets(game: ParticleFlight, output: Float32Array) {
           [4, -5], [14, -12], [18, -7], [6, 4], [0, 14]], 2.7)
         lines([[-14, -7], [-5, -1], [0, 8], [5, -1], [14, -7]], 2.2)
       }
-      dot(x, y - 1, -4.6, opacity + .12)
+      dot(x, y - 1, -3.2, opacity + .07)
       return
     }
     lines([[0, -21], [5, -5], [19, 10], [8, 7], [4, 13], [0, 9], [-4, 13],
       [-8, 7], [-19, 10], [-5, -5], [0, -21]], 2.7)
     lines([[-14, 7], [-4, 0], [0, -12], [4, 0], [14, 7]], 2.2)
     lines([[0, -8], [0, 8]], 2.6)
-    dot(x, y - 4, 4.6, opacity + .17)
+    dot(x, y - 4, 3.2, opacity + .09)
     for (let i = 0; i < 7; i++) {
-      const alpha = .40 * (1 - i / 7) * (.8 + .2 * Math.sin(game.age*8+i))
-      dot(x + Math.sin(i * 1.9) * 2.4, y + 12 + i * 2.7, 2.6 - i * .2, alpha)
+      const alpha = .30 * (1 - i / 7)
+      dot(x + Math.sin(i * 1.9) * 1.7, y + 12 + i * 2.7, 2.0 - i * .12, alpha)
     }
   }
   const score = String(game.score).padStart(5, '0')
@@ -267,11 +268,10 @@ export function flightTargets(game: ParticleFlight, output: Float32Array) {
   game.explosions.forEach(explosion => {
     const { x, y, age, hostile } = explosion
     const sign = hostile ? -1 : 1
-    // Initial flash lasts just a fraction of a second; a distinct expanding
-    // shock ring remains after the flash and fades into the fragments.
+    // A compact hot center and expanding ring keep the blast readable.
+    // Avoid large fuzzy sprites, even in the moment of impact.
     if (age < .15) {
-      dot(x, y, sign * (13 + age * 48), (1 - age / .15) * .97)
-      dot(x, y, sign * 6, 1 - age / .15)
+      dot(x, y, sign * 5.2, (1 - age / .15) * .92)
     }
     const progress = age / .62
     const radius = 4 + 45 * (1 - Math.exp(-age * 5))

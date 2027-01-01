@@ -1,6 +1,8 @@
 import Link from 'next/link'
-import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Layers3, Mail, MapPin, Phone, Terminal, Wrench } from 'lucide-react'
+import { ArrowDown, BriefcaseBusiness, Code2, GraduationCap, Layers3, Mail, MapPin, Phone, Terminal, Wrench } from 'lucide-react'
 import PrintResume from './PrintResume'
+import ResumeProjects from './ResumeProjects'
+import ResumeMotion from './ResumeMotion'
 import { getSession } from '@/lib/auth'
 import { getResumeContent } from '@/lib/resumeContent'
 import type { ResumeEntry, ResumeCategory, ResumeContent } from '@/lib/resumeSchema'
@@ -38,7 +40,7 @@ function EntryText({ item }: { item: ResumeEntry }) {
   </>
 }
 function SectionHead({ category, index, count }: { category: ResumeCategory; index: number; count: number }) {
-  return <header className="resume-section-head">
+  return <header className="resume-section-head" data-reveal>
     <span className="resume-section-index">{pad(index)}</span>
     <div><p>{sectionInfo[category].en}</p><h2 id={sectionInfo[category].id + '-title'}>{labels[category]}</h2></div>
     <span className="resume-section-count">{pad(count)} / ENTRIES</span>
@@ -46,28 +48,15 @@ function SectionHead({ category, index, count }: { category: ResumeCategory; ind
 }
 function CapabilityGrid({ entries }: { entries: ResumeEntry[] }) {
   const icons = [Code2, Layers3, Terminal, BriefcaseBusiness, Wrench]
+  const accents = ['mint','blue','violet','amber']
   return <div className="resume-capabilities">
     {entries.map((item, index) => {
       const Icon = icons[index % icons.length]
-      return <article key={index} className={index === 0 ? 'resume-capability is-featured' : 'resume-capability'}>
-        <div className="resume-capability-head"><span className="resume-card-icon"><Icon size={19} aria-hidden="true" /></span><span className="resume-card-index">{pad(index + 1)}</span></div>
-        <h3>{item.title || item.subtitle}</h3>
+      return <article key={index} data-reveal data-tone={accents[index % 4]} className={index === 0 ? 'resume-capability is-featured' : 'resume-capability'}>
+        <div className="resume-capability-head"><span className="resume-card-icon"><Icon size={21} aria-hidden="true" /></span><h3>{item.title || item.subtitle}</h3><span className="resume-card-index">{pad(index + 1)}</span></div>
         <EntryText item={item} />
       </article>
     })}
-  </div>
-}
-function ProjectGrid({ entries }: { entries: ResumeEntry[] }) {
-  return <div className="resume-projects">
-    {entries.map((item, index) => <article className="resume-project" key={index} data-tone={['mint','blue','violet','amber'][index % 4]}>
-      <div className="resume-project-top"><span><i /> PROJECT / {pad(index + 1)}</span>{item.period && <time>{item.period}</time>}<ArrowUpRight aria-hidden="true" size={18} /></div>
-      <h3>{item.title || item.subtitle}</h3>
-      {item.title && item.subtitle && <p className="resume-entry-subtitle">{item.subtitle}</p>}
-      {item.description && <p className="resume-entry-description">{item.description}</p>}
-      {item.result && <div className="resume-project-result"><small>成果 / OUTCOME</small><strong>{item.result}</strong></div>}
-      <Tags value={item.tags} />
-      {item.details && <details className="resume-project-details"><summary>查看实施细节 <ArrowDown size={14} aria-hidden="true" /></summary><Details value={item.details} /></details>}
-    </article>)}
   </div>
 }
 function SkillMatrix({ entries }: { entries: ResumeEntry[] }) {
@@ -87,7 +76,7 @@ function SkillMatrix({ entries }: { entries: ResumeEntry[] }) {
   }
   return <>
     <div className="resume-stack">
-      {matrix.map(([name, items], index) => <article className="resume-skill-group" key={name} data-tone={['blue','violet','amber','mint'][index % 4]}>
+      {matrix.map(([name, items], index) => <article className="resume-skill-group" data-reveal key={name} data-tone={['blue','violet','amber','mint'][index % 4]}>
         <header><span className="resume-card-icon"><Layers3 size={17} aria-hidden="true" /></span><h3>{name}</h3><small>{pad(items.length)}</small></header>
         <div className="resume-skill-rows">{items.map((item, i) => {
           const results = lines(item.result), last = results.at(-1)
@@ -99,7 +88,7 @@ function SkillMatrix({ entries }: { entries: ResumeEntry[] }) {
               {(numeric ? results.slice(0, -1) : results).map((result, r) => <p className="resume-skill-result" key={r}>{result}</p>)}
               <Details value={item.details} /><Tags value={item.tags} />
             </div>
-            {numeric && <span className="resume-skill-level" title="熟练度">{last}</span>}
+            {numeric && <div className="resume-skill-score"><span className="resume-skill-level" title="熟练度">{last}</span><meter min={0} max={100} value={Number(last)} aria-label={item.title + '熟练度'} /></div>}
           </div>
         })}</div>
       </article>)}
@@ -109,7 +98,7 @@ function SkillMatrix({ entries }: { entries: ResumeEntry[] }) {
 }
 function Timeline({ entries, learning }: { entries: ResumeEntry[]; learning: boolean }) {
   return <div className="resume-timeline" data-tone={learning ? 'amber' : 'blue'}>
-    {entries.map((item, index) => <article className="resume-timeline-item" key={index}>
+    {entries.map((item, index) => <article className="resume-timeline-item" data-reveal key={index}>
       <div className="resume-timeline-rail" aria-hidden="true"><span>{pad(index + 1)}</span></div>
       <div className="resume-timeline-card"><header><span className="resume-card-icon">{learning ? <GraduationCap size={19} aria-hidden="true" /> : <BriefcaseBusiness size={19} aria-hidden="true" />}</span><h3>{item.title || item.subtitle}</h3></header><EntryText item={item} /></div>
     </article>)}
@@ -165,9 +154,10 @@ export default async function ResumePage() {
   const sections = order.map(category => ({ category, entries: validEntries(content[category]).filter(e => category !== 'engineering' || !eligibleMetrics.includes(e)) })).filter(s => s.entries.length)
   const groupNames = [...new Set(content.skills.map(e => e.subtitle).filter(Boolean))].slice(0, 4)
   const firstSection = sections[0]?.category
-  const publicContact = Boolean((p.showEmail && p.email) || (p.showPhone && p.phone) )
+  const publicContact = Boolean((p.showEmail && p.email) || (p.showPhone && p.phone))
   return <>
     <div className="resume-screen resume-shell">
+      <ResumeMotion />
       <div className="resume-noise" aria-hidden="true" />
       <div className="resume-wrap">
         <nav className="resume-nav" aria-label="简历导航">
@@ -206,10 +196,10 @@ export default async function ResumePage() {
         <div className="resume-content">
           <aside className="resume-profile">
             <div className="resume-profile-card">
-              <div className="resume-avatar"><Code2 size={32} aria-hidden="true" /><i /></div>
+              <div className="resume-profile-head"><div className="resume-avatar"><Code2 size={30} aria-hidden="true" /><i /></div><div>
               <p className="resume-profile-role">PROFILE / ABOUT</p>
               <h2>{name || '职业档案'}</h2>
-              {englishName && <p className="resume-profile-english">{englishName}</p>}
+              {englishName && <p className="resume-profile-english">{englishName}</p>}</div></div>
               {p.title && <p className="resume-profile-title">{p.title}</p>}
               <div className="resume-profile-meta">
                 {p.experience && <span><BriefcaseBusiness size={15}/>{p.experience}</span>}
@@ -219,16 +209,16 @@ export default async function ResumePage() {
                 {p.showEmail && p.email && <a href={'mailto:' + p.email}><Mail size={15}/>{p.email}</a>}
                 {p.showPhone && p.phone && <a href={'tel:' + p.phone.replace(/[^+\d]/g, '')}><Phone size={15}/>{p.phone}</a>}
               </div>}
-              <div className="resume-profile-links"><p>PAGE INDEX</p>{sections.map(s => <a key={s.category} href={'#' + sectionInfo[s.category].id}><span>{labels[s.category]}</span><ArrowUpRight size={13} /></a>)}</div>
+              {p.availability && <div className="resume-profile-status"><p><i /> STATUS / 职业状态</p><div>{p.availability}</div></div>}
               <div className="resume-profile-actions"><PrintResume />{session && <Link href="/resume/edit" className="resume-edit-link">编辑简历</Link>}</div>
             </div>
-            {p.availability && <div className="resume-status"><p><i /> STATUS / 职业状态</p><div>{p.availability}</div></div>}
+
           </aside>
           <div className="resume-main">
             {sections.map(({category, entries}, index) => <section className="resume-section" data-tone={sectionInfo[category].tone} key={category} id={sectionInfo[category].id} aria-labelledby={sectionInfo[category].id + '-title'}>
               <SectionHead category={category} index={index + 1} count={entries.length} />
               {category === 'engineering' ? <CapabilityGrid entries={entries} /> :
-                category === 'projects' ? <ProjectGrid entries={entries} /> :
+                category === 'projects' ? <ResumeProjects entries={entries} /> :
                 category === 'skills' ? <SkillMatrix entries={entries} /> :
                 <Timeline entries={entries} learning={category === 'education'} />}
             </section>)}

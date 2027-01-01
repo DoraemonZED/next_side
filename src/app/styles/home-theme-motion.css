@@ -22,10 +22,6 @@ html:not(.dark) .lab-home .lab-explore::after {
   box-shadow:0 0 0 5px #176c4908,0 0 18px #176c4926
 }
 
-html:not(.dark) .lab-home .field-vignette {
-  background:linear-gradient(90deg,var(--background) 0%,color-mix(in srgb,var(--background) 91%,transparent) 31%,transparent 63%),radial-gradient(circle at 72% 48%,transparent 0 26%,transparent 43%,color-mix(in srgb,var(--background) 60%,transparent) 100%)
-}
-
 html:not(.dark) .lab-home .lab-topline,
 html:not(.dark) .lab-home .hero-description,
 html:not(.dark) .lab-home .section-subtitle,
@@ -65,11 +61,6 @@ html:not(.dark) .lab-home .lab-text-link {
 
 html:not(.dark) .lab-home .coordinate-left span {
   color:#718178
-}
-
-html:not(.dark) .lab-home .orb-halo {
-  background:radial-gradient(ellipse,#20845718,transparent 66%);
-  box-shadow:inset 0 0 80px #176c490b,0 0 110px #176c490d
 }
 
 html:not(.dark) .lab-home .orb-orbit {

@@ -33,8 +33,8 @@ if(screenshots) fs.mkdirSync(screenshots,{recursive:true});
       if(data?.length===9600){
         const s=window.__scene;s.cockpit=null;s.enemy=null;
         for(let i=0;i<data.length;i+=4){
-          if(data[i+3]>.05 && Math.abs(data[i+2]-4.6)<.01)s.cockpit=[data[i],data[i+1]];
-          if(data[i+3]>.05 && Math.abs(data[i+2]+4.6)<.01)s.enemy=[data[i],data[i+1]];
+          if(data[i+3]>.05 && Math.abs(data[i+2]-3.2)<.01)s.cockpit=[data[i],data[i+1]];
+          if(data[i+3]>.05 && Math.abs(data[i+2]+3.2)<.01)s.enemy=[data[i],data[i+1]];
           if(data[i+3]>.05 && data[i+2]<=-5)s.flash=true;
         }
       }

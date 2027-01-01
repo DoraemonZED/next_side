@@ -37,12 +37,35 @@ const forbidden=['HIDDEN_NAME_SENTINEL','HIDDEN_ENGLISH_SENTINEL','hidden-sentin
      await page.screenshot({path:path.join(out,width+'-'+theme+'-hero.png')});
      for(const section of ['projects','stack','experience']){
        await page.$eval('#'+section,e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+       await new Promise(r=>setTimeout(r,650));
        await page.screenshot({path:path.join(out,width+'-'+theme+'-'+section+'.png')});
      }
    }
-   const detail=await page.$('.resume-project-details');
-   await detail.$eval('summary',e=>e.scrollIntoView({block:'center',behavior:'instant'}));
-   await detail.$eval('summary',e=>e.click());assert.ok(await detail.evaluate(e=>e.open));
+   // Restored original 3D carousel, keyboard navigation, and project detail.
+   await page.$eval('#projects',e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+   await page.waitForSelector('.resume-project-gallery[data-entered]');
+   await new Promise(r=>setTimeout(r,650));
+   const activeTitle=()=>page.$eval('.carousel-3d__slide[data-position="0"] h3',e=>e.textContent);
+   const first=await activeTitle();
+   await page.click('[aria-label="下一个项目"]');
+   await page.waitForFunction(first=>document.querySelector('.carousel-3d__slide[data-position="0"] h3').textContent!==first,{},first);
+   await new Promise(r=>setTimeout(r,800));
+   const second=await activeTitle();
+   await page.click('.carousel-3d__slide[data-position="0"] .resume-project-open');
+   await page.waitForSelector('.resume-project-dialog[open]');
+   assert.equal(await page.$eval('.resume-project-dialog h2',e=>e.textContent),second);
+   if(out)await page.screenshot({path:path.join(out,width+'-'+theme+'-dialog.png')});
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('.resume-project-dialog[open]'));
+   if(width>900) {
+     const side=await page.$eval('.resume-profile',e=>({height:e.getBoundingClientRect().height,top:e.getBoundingClientRect().top,sticky:getComputedStyle(e).position}));
+     assert.equal(side.sticky,'sticky');assert.ok(side.height<360,'profile must be compact');
+     assert.ok(side.top>=65&&side.top<220,'profile must remain pinned');
+   }
+   const before=await activeTitle();
+   await page.focus('.carousel-3d');
+   await page.keyboard.press('ArrowLeft');
+   await page.waitForFunction(before=>document.querySelector('.carousel-3d__slide[data-position="0"] h3').textContent!==before,{},before);
    await page.emulateMediaType('print');
    const print=await page.evaluate(()=>({screen:getComputedStyle(document.querySelector('.resume-screen')).display,print:getComputedStyle(document.querySelector('.resume-print-only')).display,entries:document.querySelectorAll('.resume-print-only .cv-entry').length}));
    assert.equal(print.screen,'none');assert.equal(print.print,'block');assert.equal(print.entries,55);

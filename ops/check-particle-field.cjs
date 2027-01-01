@@ -33,7 +33,7 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
       const v=window.__galaxy;
       v.enemy=null;
       for(let i=0;i<data.length;i+=4){
-       if(data[i+3]>0 && Math.abs(data[i+2]+4.6)<.01) v.enemy=[data[i],data[i+1]];
+       if(data[i+3]>0 && Math.abs(data[i+2]+3.2)<.01) v.enemy=[data[i],data[i+1]];
        if(data[i+3]>.05 && data[i+2]<=-5) v.flash=true;
       }
      }

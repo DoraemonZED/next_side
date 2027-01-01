@@ -21,50 +21,56 @@ function fbm(x,y,s,oct=5) {
   for(let k=0;k<oct;k++) { n+=noise(x*scale,y*scale,s+k*13)*weight; norm+=weight; scale*=2.03; weight*=.52 }
   return n/norm
 }
-// Parametric galactic latitude plus turbulent, multi-scale dust. The
-// galactic core is a wide mottled cloud, not a narrow glowing stripe.
+// A broad diagonal galactic plane, interrupted by a genuine dark river,
+// narrow smoky filaments, and separate red/blue reflection complexes.
 function field(x,y) {
-  const core = Math.exp(-Math.pow((x-.24)/.225,2))
-  const cloudShape = fbm(x*7,y*7,7)
-  const detail = fbm(x*42,y*42,91,5)
-  const warp = .24*(fbm(x*7+3,y*5,27)-.5)
-  const spine = .79 - .67*x + .045*Math.sin(x*9.3)
-  const width = .125 + .125*core + .065*(cloudShape-.35)
-  const d = (y-spine-warp)/width
-  const band = Math.exp(-Math.pow(Math.abs(d),1.75))
-  const ridge = Math.exp(-Math.pow((d+.26+.50*(detail-.5))/.62,2))
-  const laneCenter = .01+.27*Math.sin(x*15+1)+1.10*(cloudShape-.5)
-  const lane = Math.exp(-Math.pow((d-laneCenter)/(.10+.31*detail),2))
-  const branch = Math.exp(-Math.pow((d+.43+.27*Math.sin(x*22)+.52*(detail-.5))/.145,2))
-  const darkKnot = clamp((fbm(x*19+9,y*19,2,5)-.53)*3.4)
-  const extinction = clamp(1-lane*(.64+.34*detail)-branch*.52-darkKnot*.64,.075,1)
-  const filaments = clamp(.18 + 1.75*cloudShape + .80*detail-.53,0,1.20)
-  const glow = band*(.21+.32*ridge+.53*core)*filaments*extinction*(.57+.87*detail)
-  // Distinct emission complexes along the outer lane: the violet-pink
-  // northern wisps and cooler blue-green reflected light near the core.
-  const turbulent = fbm(x*13+17,y*13-8,119,6)
-  const edge = clamp((turbulent-.27)*1.9)*(.60+.40*detail)
-  const nebulaA = Math.exp(-Math.pow((x-.79)/.24,2)-Math.pow((y-(.20+.14*(cloudShape-.5)))/.15,2))*edge*extinction
-  const nebulaB = Math.exp(-Math.pow((x-.11)/.22,2)-Math.pow((y-(.76+.22*(cloudShape-.5)))/.20,2))*edge*extinction
-  const nebulaC = Math.exp(-Math.pow((x-.32)/.17,2)-Math.pow((y-.57)/.14,2))*edge*extinction
-  const warm=band*core*clamp(.70+.70*(detail-.5)*2)*extinction
-  return {glow,nebulaA,nebulaB,nebulaC,warm,band,extinction,core,cloudShape,detail}
+  const core = Math.exp(-(((x-.23)/.25)**2))
+  const cloudShape = fbm(x*8,y*9,7,5)
+  const detail = fbm(x*48,y*48,91,5)
+  const warpX = .12*(fbm(x*7+3,y*8,27)-.5)
+  const warpY = .13*(fbm(x*9-4,y*7,28)-.5)
+  const nx=x+warpX, ny=y+warpY
+  const spine=.86-.79*x+.035*Math.sin(x*13)
+  const width=.067+.115*core
+  const d=(ny-spine)/width
+  const band=Math.exp(-(Math.abs(d)**1.9))
+  const ridge=Math.exp(-(((d+.32+.4*(detail-.5))/.49)**2))
+  const river=.05+.22*Math.sin(nx*17)+1.3*(cloudShape-.5)
+  const lane=Math.exp(-(((d-river)/(.10+.20*detail))**2))
+  const branch=Math.exp(-(((d+.50+.22*Math.sin(nx*27)+.62*(detail-.5))/.115)**2))
+  const veins=fbm(nx*31+9,ny*36,2,6)
+  const darkKnot=clamp((veins-.44)*4.5)
+  const micro=fbm(nx*72,ny*94,71,5)
+  const fineDust=clamp((micro-.49)*2.9)
+  const extinction=clamp(1-lane*.92-branch*.74-darkKnot*.79-fineDust*.43,.018,1)
+  const fragments=clamp((cloudShape*.58+detail*.42-.25)*2.35)**1.9
+  const glow=band*(.10+.23*ridge+.25*core)*fragments*extinction
+  // Distinct compact, irregular hydrogen and reflection nebulae rather than
+  // covering much of the screen in a featureless white cloud.
+  const turbulence=fbm(nx*20+17,ny*23-8,119,6)
+  const filaments=clamp((turbulence-.31)*2.2)**1.55
+  function knot(cx,cy,rx,ry,seed) {
+    const dx=(nx-cx)/rx, dy=(ny-cy)/ry
+    const edge=fbm(nx*34+seed,ny*37-seed,seed,5)
+    return Math.exp(-((dx*dx+dy*dy)*1.3))*filaments*(.25+.75*clamp(edge*1.5))*extinction
+  }
+  const red=knot(.72,.18,.17,.091,61)+knot(.88,.29,.089,.07,77)+knot(.19,.60,.105,.089,31)+knot(.41,.44,.072,.045,14)
+  const blue=knot(.62,.12,.18,.075,101)+knot(.85,.19,.11,.14,42)+knot(.13,.73,.12,.13,51)+knot(.49,.49,.095,.075,9)
+  const violet=knot(.79,.12,.19,.105,121)+knot(.31,.66,.14,.07,44)+knot(.60,.28,.085,.066,11)
+  const warm=band*core*fragments*extinction*(.45+.52*ridge)
+  return {glow,red,blue,violet,warm,band,extinction,core,cloudShape,detail}
 }
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const f=field(i/W,j/H)
-  const grain=(hash(i,j,23)-.5)*.024
-  // Accumulate three coloured, translucent radiance components. Dark
-  // knots remain true dark dust rather than grey paint over the stars.
-  const light = f.glow*.87
-  const warm = f.warm*.17
-  const magenta=f.nebulaA*.48+f.nebulaC*.19
-  const cyan=f.nebulaB*.54
-  const total=light+warm+magenta+cyan
-  const alpha=clamp(total+grain*f.band,0,.78)
+  const grain=(hash(i,j,23)-.5)*.025
+  const silver=f.glow*.65, warm=f.warm*.76
+  const red=f.red*1.37, blue=f.blue*1.52, violet=f.violet*1.20
+  const total=silver+warm+red+blue+violet
+  const alpha=clamp(total+grain*f.band,0,.83)
   const t=(j*W+i)*4
-  pixels[t]=alpha*clamp((light*.72+warm*.99+magenta*.70+cyan*.29)/Math.max(total,.001))
-  pixels[t+1]=alpha*clamp((light*.77+warm*.75+magenta*.33+cyan*.67)/Math.max(total,.001))
-  pixels[t+2]=alpha*clamp((light*.88+warm*.51+magenta*.87+cyan*.87)/Math.max(total,.001))
+  pixels[t]=alpha*clamp((silver*.71+warm*1.0+red*.98+blue*.16+violet*.62)/Math.max(total,.001))
+  pixels[t+1]=alpha*clamp((silver*.77+warm*.58+red*.17+blue*.48+violet*.18)/Math.max(total,.001))
+  pixels[t+2]=alpha*clamp((silver*.91+warm*.25+red*.35+blue*1.0+violet*.98)/Math.max(total,.001))
   pixels[t+3]=alpha
 }
 let state=0x3a84b21
@@ -86,9 +92,9 @@ function star(x,y,r,a,col) {
 // follows the gas and dust, and a nonuniform luminosity distribution keeps
 // the sky photographic rather than a mechanically uniform dot pattern.
 let accepted=0
-for(let n=0;n<220000&&accepted<26000;n++){
+for(let n=0;n<400000&&accepted<32000;n++){
   const x=rnd(),y=rnd(),f=field(x,y)
-  if(rnd()>f.band*(.28+f.glow*.83)*f.extinction)continue
+  if(rnd()>f.band*(.39+f.glow*.90)*f.extinction)continue
   accepted++
   const bright=rnd()**3.2, tint=rnd(), r=.53+bright*.66
   const c=tint<.58?[.86,.91,1]:tint<.83?[.73,.86,1]:[1,.87,.67]
@@ -96,10 +102,10 @@ for(let n=0;n<220000&&accepted<26000;n++){
 }
 // Thousands of scattered field stars, visible even away from the band.
 // A small fraction radiate a soft halo; only these are large.
-for(let i=0;i<6800;i++){
+for(let i=0;i<8000;i++){
   const x=rnd()*W,y=rnd()*H, bright=rnd()**4
   const c=rnd()<.77?[.79,.89,1]:rnd()<.67?[1,.88,.72]:[.80,.73,1]
-  const r=.57+bright*1.22
+  const r=.61+bright*1.19
   if(bright>.55)star(x,y,r*2.25,.036+bright*.055,c)
   star(x,y,r,.27+bright*.59,c)
 }

@@ -17,10 +17,21 @@ if(out)fs.mkdirSync(out,{recursive:true});
    await page.setViewport(mobile?{width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true}:{width:1440,height:900,deviceScaleFactor:1});
    await page.evaluateOnNewDocument(theme=>{
     localStorage.setItem('theme',theme);
-    window.__sky={draws:0,count:0,errors:[]};
+    window.__sky={draws:0,count:0,errors:[],samples:[]};
     const p=WebGLRenderingContext.prototype,compile=p.compileShader,draw=p.drawArrays;
     p.compileShader=function(s){compile.call(this,s);if(!this.getShaderParameter(s,this.COMPILE_STATUS))window.__sky.errors.push(this.getShaderInfoLog(s))};
-    p.drawArrays=function(...args){window.__sky.draws++;window.__sky.count=args[2];return draw.apply(this,args)};
+    p.drawArrays=function(...args){
+      window.__sky.draws++;window.__sky.count=args[2];const result=draw.apply(this,args);
+      // Only diagnostic runs read back the framebuffer. Cache sparse bright
+      // star pixels, then test their positions/intensities over time.
+      if(window.__sky.capture&&window.__sky.samples.length<3&&window.__sky.draws%3===0){
+        const w=this.drawingBufferWidth,h=this.drawingBufferHeight,pixels=new Uint8Array(w*h*4);
+        this.readPixels(0,0,w,h,this.RGBA,this.UNSIGNED_BYTE,pixels);
+        const bright=[];for(let i=3;i<pixels.length;i+=4)if(pixels[i]>120)bright.push((i-3)/4);
+        window.__sky.samples.push(bright);
+      }
+      return result;
+    };
    },theme);
    for(const [name,route,selector] of [['list','/blog/','.blog-post-card'],['article','/blog/agent-development/agent-loop/','.article-markdown']]){
     assert.equal((await page.goto(base+route,{waitUntil:'networkidle0'})).status(),200);
@@ -36,7 +47,16 @@ if(out)fs.mkdirSync(out,{recursive:true});
     },asset);
     assert.ok(info.width>=(mobile?800:1000)&&info.height>=600);
     assert.ok(info.draws>0&&info.draws<=(mobile?7:19));
-    assert.ok(info.count<=(mobile?24:68));assert.deepEqual(info.errors,[]);
+    assert.equal(info.count,mobile?64:180);assert.deepEqual(info.errors,[]);
+    await page.evaluate(()=>{window.__sky.samples=[];window.__sky.capture=true;});
+    await page.waitForFunction(()=>window.__sky.samples.length===3);
+    const flashing=await page.evaluate(()=>{
+      window.__sky.capture=false;
+      const [start,,end]=window.__sky.samples.map(s=>new Set(s));
+      return {before:start.size,after:end.size,changed:[...start].filter(v=>!end.has(v)).length+[...end].filter(v=>!start.has(v)).length};
+    });
+    assert.ok(flashing.before>10&&flashing.after>10&&flashing.changed>12,'visible asynchronous star scintillation');
+    console.log('scintillation',flashing);
     if(out)await page.screenshot({path:path.join(out,theme+'-'+(mobile?'mobile':'desktop')+'-'+name+'.png')});
     console.log(theme,mobile?'mobile':'desktop',name,info);
     if(name==='article'){

@@ -62,7 +62,6 @@ export default function Home() {
           </div>
         </div>
         <div className="hero-art">
-          <div className="orb-halo" aria-hidden="true" />
           <div className="orb-orbit orbit-one" aria-hidden="true" />
           <div className="orb-orbit orbit-two" aria-hidden="true" />
           <div className="art-coordinate coordinate-top">

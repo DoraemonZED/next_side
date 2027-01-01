@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 
 // The Milky Way, including the thousands of distant stars, is a single
-// original pre-rendered texture. Only a few nearer stars need GPU animation.
+// original pre-rendered texture. Only selected foreground stars need GPU animation.
 const vertexShader = `
   attribute float aIndex;
   uniform float uTime;
@@ -15,16 +15,16 @@ const vertexShader = `
   void main() {
     vec2 position = vec2(hash(aIndex * 1.71 + 3.0), hash(aIndex * 4.13 + 8.0));
     float phase = hash(aIndex * 2.89) * 6.2831853;
-    float speed = mix(.23, .66, hash(aIndex * 6.31));
+    float speed = mix(.9, 1.85, hash(aIndex * 6.31));
     // The sky stands still; individual stars brighten briefly and fade
     // asynchronously, rather than all points pulsing or flying past.
-    float flash = pow(max(0.0, sin(uTime * speed + phase)), 16.0);
-    float brightness = .20 + hash(aIndex * 8.7) * .22;
-    float size = mix(1.15, 2.2, pow(hash(aIndex * 9.17), 3.5));
+    float flash = pow(max(0.0, sin(uTime * speed + phase)), 8.0);
+    float brightness = .26 + hash(aIndex * 8.7) * .22;
+    float size = mix(1.5, 2.9, pow(hash(aIndex * 9.17), 3.0));
     vColor = mix(vec3(.68,.82,1.0), vec3(1.0,.88,.72), step(.85, hash(aIndex * 3.97)));
-    vBrightness = brightness + flash * .53;
+    vBrightness = brightness + flash * .78;
     vFlash = flash;
-    gl_PointSize = (size + flash * 3.2) * uPixelRatio;
+    gl_PointSize = (size + flash * 4.5) * uPixelRatio;
     gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);
   }
 `
@@ -36,10 +36,10 @@ const fragmentShader = `
   void main() {
     vec2 p = gl_PointCoord - vec2(.5);
     float d = length(p);
-    float halo = exp(-d*d*17.0) * .24;
-    float core = 1.0 - smoothstep(.055, .23, d);
+    float halo = exp(-d*d*20.0) * .30;
+    float core = 1.0 - smoothstep(.065, .26, d);
     float edge = 1.0 - smoothstep(.39, .5, d);
-    float alpha = ((core * .84 + halo) * vBrightness + halo * vFlash * .24) * edge;
+    float alpha = ((core * .91 + halo) * vBrightness + halo * vFlash * .30) * edge;
     gl_FragColor = vec4(vColor, alpha);
   }
 `
@@ -82,7 +82,7 @@ export function BlogParticleField() {
     }
 
     const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
-    const particleCount = mobile ? 24 : 68
+    const particleCount = mobile ? 64 : 180
     const indices = Float32Array.from({ length: particleCount }, (_, index) => index + 1)
     const buffer = gl.createBuffer()
     if (!buffer) { gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment); return }

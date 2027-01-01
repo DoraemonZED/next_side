@@ -18,7 +18,8 @@ uniform vec2 uOffset;
 uniform float uScale;
 uniform float uScroll;
 uniform float uPointerActive;
-uniform float uGameMix;
+uniform float uScene;
+uniform float uOpacity;
 uniform vec4 uArena;
 uniform float uGameTime;
 varying float vAlpha;
@@ -28,17 +29,17 @@ varying float vEnemy;
 varying float vObject;
 varying float vFlash;
 varying float vDepth;
-varying float vGlint;
+
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 void main() {
   // The disk turns around its own axis, not around the camera.
   vec3 p = aPosition;
   float r = length(p.xz);
-  float angle = uTime * (.026 + .033 * exp(-r * 3.0));
+  float angle = uTime * (.006 + .010 * exp(-r * 3.0));
   p.xz = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p.xz;
-  float tilt = .84 + sin(uTime * .045) * .13 + uPointer.y * .10;
+  float tilt = .84 + sin(uTime * .014) * .037 + uPointer.y * .027;
   p.yz = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * p.yz;
-  float roll = -.28 + uPointer.x * .07;
+  float roll = -.28 + uPointer.x * .023;
   p.xy = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * p.xy;
   float perspective = 3.4 / (3.4 - p.z);
   float depth = smoothstep(-.9, .9, p.z);
@@ -57,20 +58,20 @@ void main() {
   vec2 cursor = vec2(uPointer.x, -uPointer.y);
   vec2 fromCursor = clipPosition - cursor;
   float influence = (1.0 - smoothstep(0.0, .22, length(fromCursor))) * uPointerActive;
-  clipPosition += normalize(fromCursor + vec2(.0001)) * influence * (.009 + depth * .019);
+  clipPosition += normalize(fromCursor + vec2(.0001)) * influence * (.003 + depth * .006);
   clipPosition.y += uScroll * .013 * (1.0 - isField);
   float core = exp(-r * 5.0);
   float shimmer = sin(uTime * (.45 + variation * .65) + i * 2.13);
-  float twinkle = 1.0 - rarity * (.10 + .13 * shimmer);
-  float initialSize = mix((.92 + variation * .44 + depth * .30 + rarity * 1.65) * perspective,
-                          .82 + variation * .48 + rarity * 2.0, isField);
+  float twinkle = 1.0 - rarity * (.065 + .065 * shimmer);
+  float initialSize = mix((.96 + variation * .42 + depth * .25 + rarity * 1.10) * perspective,
+                          .95 + variation * .38 + rarity * 1.25, isField);
   float initialAlpha = mix((.21 + depth * .17 + core * .10 + rarity * .28) * twinkle,
                            (.16 + rarity * .55) * twinkle, isField);
 
   // A smooth depth distribution, not fixed near/far bands. Every particle
   // stays a distinct point instead of becoming a large cloudy sprite.
   float starDepth = pow(depthSeed, 4.4);
-  float speed = .006 + variation * .007 + pow(starDepth, 1.12) * .042;
+  float speed = .004 + variation * .005 + pow(starDepth, 1.12) * .027;
   float side = (hash(i * 3.91 + 8.4) - .5) * (.002 + starDepth * .007);
   float initialY = hash(i * 17.7);
   float initialX = hash(i * 11.3);
@@ -85,27 +86,25 @@ void main() {
     1.0 - fract(initialY + uGameTime * speed)
   );
   float edgeFade = smoothstep(0.0, .09, rock.y) * smoothstep(0.0, .09, 1.0 - rock.y);
-  float rockSize = 1.18 + variation * .42 + pow(starDepth, 1.05) * 2.4;
+  float rockSize = 1.10 + variation * .46 + pow(starDepth, 1.05) * 1.55;
   float rockAlpha = (.30 + starDepth * .45) * edgeFade * twinkle;
   rockAlpha *= step(${FLIGHT_PARTICLES}.0, aIndex) * (1.0 - step(${FLIGHT_PARTICLES + GAME_STARS}.0, aIndex));
   float isObject = step(.001, aGame.w);
   vec2 target = mix(rock, aGame.xy, isObject);
   float targetAlpha = mix(rockAlpha, max(0.0, aGame.w), step(0.0, aGame.w));
   targetAlpha *= step(0.0, target.x) * step(target.x, 1.0) * step(0.0, target.y) * step(target.y, 1.0);
-  float blend = smoothstep(0.0, 1.0, uGameMix);
-  gl_Position = vec4(mix(clipPosition, uArena.xy + target * uArena.zw, blend), 0.0, 1.0);
-  // Fade unneeded particles during the morph rather than compressing a
-  // whole galaxy into one opaque rectangle.
+  // Dissolve between two independent point layers. Do not pull thousands
+  // of partially visible points into one place or scramble the ship shape.
+  gl_Position = vec4(mix(clipPosition, uArena.xy + target * uArena.zw, uScene), 0.0, 1.0);
   float targetSize = mix(rockSize, max(1.0, abs(aGame.z)), isObject);
-  gl_PointSize = mix(initialSize, targetSize, blend) * uPixelRatio;
-  vAlpha = mix(initialAlpha, targetAlpha, blend);
+  gl_PointSize = mix(initialSize, targetSize, uScene) * uPixelRatio;
+  vAlpha = mix(initialAlpha, targetAlpha, uScene) * uOpacity;
   vSeed = variation;
-  vInfluence = influence * (1.0 - blend);
-  vEnemy = step(aGame.z, -.1) * blend;
-  vObject = isObject * blend;
+  vInfluence = influence * (1.0 - uScene) * uOpacity;
+  vEnemy = step(aGame.z, -.1) * uScene;
+  vObject = isObject * uScene;
   vFlash = step(5.0, abs(aGame.z)) * vObject;
-  vDepth = mix(depth, starDepth, blend);
-  vGlint = smoothstep(.84, .99, rarity) * (1.0 - vObject);
+  vDepth = mix(depth, starDepth, uScene);
 }`
 const fragment = `
 precision mediump float;
@@ -116,7 +115,7 @@ varying float vEnemy;
 varying float vObject;
 varying float vFlash;
 varying float vDepth;
-varying float vGlint;
+
 uniform float uDark;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.0;
@@ -127,20 +126,15 @@ void main() {
   vec3 nearColor = mix(vec3(.60, .79, .94), vec3(.72, .94, .89), vSeed);
   vec3 color = mix(distant, nearColor, vDepth);
   color = mix(color, vec3(.96, .83, .66), smoothstep(.90, .99, vSeed) * .66);
-  color = mix(color, vec3(.78, .87, .96), vGlint * .37);
   vec3 friendly = mix(vec3(.73, .99, 1.0), vec3(.70, 1.0, .92), uDark);
   vec3 hostile = mix(vec3(.95, .56, .40), vec3(.95, .48, .34), uDark);
   color = mix(color, friendly, vObject);
   color = mix(color, hostile, vEnemy);
-  // A fading broad flash around a bright core; no large post-process pass.
-  color = mix(color, mix(vec3(1.0, .89, .60), vec3(1.0, .88, .55), uDark), vFlash * vEnemy);
-  float core = 1.0 - smoothstep(.14, .85, d);
-  float halo = pow(max(0.0, 1.0 - d), 2.8);
-  float shape = mix(halo * .18 + core * .82, 1.0 - smoothstep(.3, 1.0, d), vObject);
-  shape = mix(shape, halo * .70 + core * .30, vFlash);
-  vec2 uv = abs(gl_PointCoord - .5) * 2.0;
-  float glint = (1.0 - smoothstep(.03, .19, min(uv.x, uv.y))) * (1.0 - smoothstep(.22, .98, max(uv.x, uv.y)));
-  shape = max(shape, glint * vGlint * .32);
+  // Hit particles may be warm and bright for an instant, but not a
+  // broad white flash. Every other point has a compact antialiased core.
+  color = mix(color, vec3(.98, .66, .34), vFlash * vEnemy);
+  float shape = 1.0 - smoothstep(.28, .94, d);
+  shape = mix(shape, 1.0 - smoothstep(.22, .84, d), vObject);
   gl_FragColor = vec4(color, shape * (vAlpha + vInfluence * .18));
 }`
 
@@ -224,7 +218,7 @@ export function ParticleField() {
     const gameAttribute = gl.getAttribLocation(program, 'aGame')
     gl.enableVertexAttribArray(gameAttribute)
     gl.vertexAttribPointer(gameAttribute, 4, gl.FLOAT, false, 16, 0)
-    const uniforms = Object.fromEntries(['uTime', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uGameMix', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
+    const uniforms = Object.fromEntries(['uTime', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uScene', 'uOpacity', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
     gl.enable(gl.BLEND)
     let canvasBounds = canvas.getBoundingClientRect()
     let arenaBounds = arena.getBoundingClientRect()
@@ -255,7 +249,10 @@ export function ParticleField() {
     const resize = () => {
       home.dataset.touchLayout = String(touchDevice && touchWide.matches && !reducedMotion.matches)
       const bounds = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, mobileDevice && home.dataset.touchLayout !== 'true' ? 1 : 1.5)
+      // Keep the individual stars crisp on Retina displays instead of
+      // resampling a low-resolution canvas into fuzzy patches. Limit
+      // handheld passive rendering to 1.5x and desktop/tablet to 2x.
+      const dpr = Math.min(window.devicePixelRatio || 1, mobileDevice && home.dataset.touchLayout !== 'true' ? 1.5 : 2)
       canvas.width = Math.max(1, Math.round(bounds.width * dpr))
       canvas.height = Math.max(1, Math.round(bounds.height * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -353,7 +350,9 @@ export function ParticleField() {
     intersection.observe(canvas)
     let frame = 0, time = 0, last = 0, lastDraw = -Infinity, px = 0, py = 0, pointerActive = 0, gameMix = 0, gameTime = 0
     let lastState = ''
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE)
+    // Canvas uses premultiplied alpha. Source-over compositing prevents
+    // overlapping stars and endpoints from accumulating into white blobs.
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     const draw = (now: number) => {
       frame = 0
       if (document.hidden || scrolling || document.documentElement.hasAttribute("data-site-transition")) { last = 0; return }
@@ -375,8 +374,8 @@ export function ParticleField() {
         if (touchPlaying && !game.running && !game.exploding) stop()
         if (game.running || gameMix > .001) game.update(frozen ? 0 : delta)
         const targetMix = game.running || (inside && game.exploding) ? 1 : 0
-        const morphRate = targetMix ? 1.7 : .9
-        gameMix += (targetMix - gameMix) * (1 - Math.exp(-delta * morphRate))
+        const dissolve = delta / (targetMix ? 1.15 : 1.4)
+        gameMix = Math.max(0, Math.min(1, gameMix + (targetMix ? dissolve : -dissolve)))
         if (frozen) gameMix = 0
         if (gameMix > .001) gameTime += delta
         if (gameMix > .001) {
@@ -395,11 +394,20 @@ export function ParticleField() {
         gl.uniform1f(uniforms.uPointerActive, pointerActive)
         gl.uniform1f(uniforms.uScroll, window.scrollY / Math.max(window.innerHeight, 1))
         gl.uniform1f(uniforms.uDark, isDark ? 1 : 0)
-        gl.uniform1f(uniforms.uGameMix, gameMix)
         gl.uniform1f(uniforms.uGameTime, gameTime)
-        // Once the transition is almost complete, all other decorative
-        // points are invisible. Avoid drawing them during gameplay.
-        gl.drawArrays(gl.POINTS, 0, gameMix > .975 ? FLIGHT_PARTICLES + GAME_STARS : count)
+        const blend = gameMix * gameMix * (3 - 2 * gameMix)
+        // Only the brief dissolve draws two layers. Stable idle and game
+        // use one point draw, just as before.
+        if (blend < 1) {
+          gl.uniform1f(uniforms.uScene, 0)
+          gl.uniform1f(uniforms.uOpacity, 1 - blend)
+          gl.drawArrays(gl.POINTS, 0, count)
+        }
+        if (blend > 0) {
+          gl.uniform1f(uniforms.uScene, 1)
+          gl.uniform1f(uniforms.uOpacity, blend)
+          gl.drawArrays(gl.POINTS, 0, FLIGHT_PARTICLES + GAME_STARS)
+        }
       }
       if (!reducedMotion.matches) frame = requestAnimationFrame(draw)
     }
