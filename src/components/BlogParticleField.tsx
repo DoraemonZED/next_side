@@ -138,7 +138,7 @@ export function BlogParticleField() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const gl = canvas.getContext("webgl", { alpha: true, antialias: false })
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" })
     if (!gl) return
     const vertex = createShader(gl, gl.VERTEX_SHADER, vertexShader)
     const fragment = createShader(gl, gl.FRAGMENT_SHADER, fragmentShader)
@@ -150,7 +150,8 @@ export function BlogParticleField() {
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
 
-    const particleCount = window.matchMedia("(max-width: 620px)").matches ? 96 : 2000
+    const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+    const particleCount = mobile ? 96 : 2000
     const indices = new Float32Array(particleCount)
     for (let index = 0; index < particleCount; index += 1) indices[index] = index + 1
     const buffer = gl.createBuffer()
@@ -163,9 +164,10 @@ export function BlogParticleField() {
     const pixelRatioLocation = gl.getUniformLocation(program, "uPixelRatio")
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     let frame = 0
+    let lastDraw = -Infinity
     const start = performance.now()
     const resize = () => {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.25)
       canvas.width = Math.round(window.innerWidth * pixelRatio)
       canvas.height = Math.round(window.innerHeight * pixelRatio)
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -173,24 +175,43 @@ export function BlogParticleField() {
       gl.uniform1f(pixelRatioLocation, pixelRatio)
     }
     const render = (now: number) => {
+      frame = 0
+      if (document.hidden) return
+      const animated = !mobile && !reduceMotion.matches
+      if (animated && now - lastDraw < 1000 / 24 - 1) {
+        frame = requestAnimationFrame(render)
+        return
+      }
+      lastDraw = now
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.useProgram(program)
-      gl.uniform1f(timeLocation, reduceMotion.matches ? 0 : (now - start) / 1000)
+      gl.uniform1f(timeLocation, animated ? (now - start) / 1000 : 0)
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
       gl.enableVertexAttribArray(indexLocation)
       gl.vertexAttribPointer(indexLocation, 1, gl.FLOAT, false, 0, 0)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE)
       gl.drawArrays(gl.POINTS, 0, particleCount)
-      if (!reduceMotion.matches) frame = requestAnimationFrame(render)
+      if (animated) frame = requestAnimationFrame(render)
     }
+    const wake = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+      lastDraw = -Infinity
+      if (!document.hidden) frame = requestAnimationFrame(render)
+    }
+    const onResize = () => { resize(); wake() }
     resize()
-    window.addEventListener("resize", resize)
-    render(start)
+    window.addEventListener("resize", onResize)
+    document.addEventListener("visibilitychange", wake)
+    reduceMotion.addEventListener("change", wake)
+    wake()
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", onResize)
+      document.removeEventListener("visibilitychange", wake)
+      reduceMotion.removeEventListener("change", wake)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
       gl.deleteShader(vertex)

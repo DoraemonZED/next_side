@@ -1330,10 +1330,10 @@ html:not(.dark) .post-detail__head, html:not(.dark) .post-detail__tags { border-
 .resume-capabilities article:nth-child(3n + 2) .resume-capability__icon { color: var(--violet); background: var(--violet-soft); }.resume-capabilities article:nth-child(3n + 3) .resume-capability__icon { color: var(--warning); background: var(--warning-soft); }
 .resume-capabilities article:nth-child(3n + 2):hover { border-color: color-mix(in srgb, var(--violet) 58%, var(--line)); }.resume-capabilities article:nth-child(3n + 3):hover { border-color: color-mix(in srgb, var(--warning) 58%, var(--line)); }
 
-.request-mask { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--background) 76%, transparent); backdrop-filter: blur(12px) saturate(1.15); animation: request-mask-in .4s cubic-bezier(.22,.75,.22,1) both; }
-.request-mask.is-leaving { animation: request-mask-out .4s cubic-bezier(.4,0,.3,1) both; }
-.request-mask__panel { position: relative; display: flex; align-items: center; gap: 16px; min-width: min(310px, calc(100vw - 36px)); padding: 17px 21px; border: 1px solid color-mix(in srgb, var(--info) 31%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--surface-raised) 90%, transparent); box-shadow: 0 30px 90px -42px color-mix(in srgb, var(--info) 52%, transparent); animation: request-panel-in .45s cubic-bezier(.22,.75,.22,1) both; }
-.request-mask.is-leaving .request-mask__panel { animation: request-panel-out .36s cubic-bezier(.4,0,.3,1) both; }
+.request-mask { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--background) 76%, transparent); backdrop-filter: none; animation: request-mask-in .18s cubic-bezier(.22,.75,.22,1) both; }
+.request-mask.is-leaving { animation: request-mask-out .18s cubic-bezier(.4,0,.3,1) both; }
+.request-mask__panel { position: relative; display: flex; align-items: center; gap: 16px; min-width: min(310px, calc(100vw - 36px)); padding: 17px 21px; border: 1px solid color-mix(in srgb, var(--info) 31%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--surface-raised) 90%, transparent); box-shadow: 0 30px 90px -42px color-mix(in srgb, var(--info) 52%, transparent); animation: request-panel-in .18s cubic-bezier(.22,.75,.22,1) both; }
+.request-mask.is-leaving .request-mask__panel { animation: request-panel-out .18s cubic-bezier(.4,0,.3,1) both; }
 .request-mask__mark { position: relative; display: grid; width: 38px; height: 38px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, var(--violet) 42%, var(--line)); border-radius: 12px; background: linear-gradient(135deg, var(--info-soft), var(--violet-soft)); }.request-mask__mark::before { width: 13px; height: 13px; border: 2px solid var(--info); border-right-color: var(--warning); border-bottom-color: var(--violet); border-radius: 50%; content: ""; animation: request-spinner .86s linear infinite; }.request-mask__mark i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--warning); opacity: .85; }.request-mask__mark i:nth-child(1) { top: 6px; right: 6px; }.request-mask__mark i:nth-child(2) { bottom: 7px; left: 7px; background: var(--info); }.request-mask__mark i:nth-child(3) { right: 7px; bottom: 7px; background: var(--violet); }
 .request-mask__panel strong { display: flex; align-items: center; gap: 8px; color: var(--info); font: 700 0.6875rem/1 var(--font-geist-mono); letter-spacing: .12em; }
 .request-mask__activity { display: inline-flex; align-items: center; gap: 2px; height: 8px; }.request-mask__activity i { display: block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; animation: request-activity-bounce .8s ease-in-out infinite; }.request-mask__activity i:nth-child(2) { animation-delay: .12s; }.request-mask__activity i:nth-child(3) { animation-delay: .24s; }
@@ -1361,4 +1361,11 @@ html:not(.dark) .post-detail__head, html:not(.dark) .post-detail__tags { border-
   .site-page__title { font-size: 2.375rem; }
   .games-page .site-page__title { font-size: 2rem; }
   .site-footer__copy, .site-footer__links { font-size: 0.5rem; }
+}
+
+/* Touch devices should scroll without repeatedly blurring the moving content
+   beneath a translucent sticky header or animating a full-page color layer. */
+@media (pointer: coarse), (max-width: 767px) {
+  .site-header { background: var(--background); backdrop-filter: none; }
+  .games-page::before { animation: none; filter: none; }
 }

@@ -56,7 +56,7 @@ export function BlogMarkdown({ content, category, postId }: BlogMarkdownProps) {
           h3: heading('h3'),
           // Markdown can point to local files and arbitrary remote URLs, so Next/Image cannot safely infer dimensions here.
           // eslint-disable-next-line @next/next/no-img-element
-          img: ({ src, alt = '', ...props }) => <img src={typeof src === 'string' ? assetUrl(src, category, postId) : undefined} alt={alt} {...props} />,
+          img: ({ src, alt = '', ...props }) => <img src={typeof src === 'string' ? assetUrl(src, category, postId) : undefined} alt={alt} loading="lazy" decoding="async" {...props} />,
           code: ({ className, children, ...props }) => {
             const language = /language-([\w-]+)/.exec(className || '')?.[1]
             return <code className={className} data-language={language} {...props}>{children}</code>

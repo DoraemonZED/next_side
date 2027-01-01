@@ -35,7 +35,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
     // 只有在页面顶部才启用下拉刷新
-    if (window.scrollY === 0 && !isRefreshingRef.current) {
+    if (e.touches.length === 1 && window.scrollY === 0 && !isRefreshingRef.current) {
       startY.current = e.touches[0].clientY;
       isPullingRef.current = true;
     }
@@ -96,17 +96,26 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const container = containerRef.current;
     if (!container) return;
 
-    // 使用 passive: false 以便可以调用 preventDefault
-    document.addEventListener("touchstart", handleTouchStart, { passive: true });
-    document.addEventListener("touchmove", handleTouchMove, { passive: false });
-    document.addEventListener("touchend", handleTouchEnd, { passive: true });
-    document.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+    // Ordinary reading scrolls stay compositor-driven. Only a single-finger
+    // pull beginning at the top needs a cancelable touchmove listener.
+    const detachMove = () => document.removeEventListener("touchmove", handleTouchMove);
+    const start = (event: TouchEvent) => {
+      detachMove();
+      isPullingRef.current = false;
+      handleTouchStart(event);
+      if (isPullingRef.current) document.addEventListener("touchmove", handleTouchMove, { passive: false });
+    };
+    const end = () => { detachMove(); void handleTouchEnd(); };
+    const cancel = () => { detachMove(); handleTouchCancel(); };
+    document.addEventListener("touchstart", start, { passive: true });
+    document.addEventListener("touchend", end, { passive: true });
+    document.addEventListener("touchcancel", cancel, { passive: true });
 
     return () => {
-      document.removeEventListener("touchstart", handleTouchStart);
-      document.removeEventListener("touchmove", handleTouchMove);
-      document.removeEventListener("touchend", handleTouchEnd);
-      document.removeEventListener("touchcancel", handleTouchCancel);
+      detachMove();
+      document.removeEventListener("touchstart", start);
+      document.removeEventListener("touchend", end);
+      document.removeEventListener("touchcancel", cancel);
     };
   }, [handleTouchStart, handleTouchMove, handleTouchEnd, handleTouchCancel]);
 

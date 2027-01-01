@@ -132,7 +132,8 @@ export function ParticleField() {
       shaders.forEach(s => gl.deleteShader(s)); gl.deleteProgram(program); return
     }
     gl.useProgram(program)
-    const count = window.innerWidth < 768 ? 10000 : 22000
+    const mobileDevice = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+    const count = mobileDevice ? 6000 : 22000
     const data = new Float32Array(count * 5)
     for (let i = 0; i < count; i++) {
       const y = 1 - (i / (count - 1)) * 2
@@ -180,7 +181,7 @@ export function ParticleField() {
     }
     const resize = () => {
       const bounds = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, mobileDevice ? 1 : 1.5)
       canvas.width = Math.max(1, Math.round(bounds.width * dpr))
       canvas.height = Math.max(1, Math.round(bounds.height * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -192,7 +193,7 @@ export function ParticleField() {
       stop()
       measure()
     }
-    const observer = new ResizeObserver(resize)
+    const observer = new ResizeObserver(() => { resize(); wake() })
     observer.observe(canvas)
     observer.observe(arena)
     resize()
@@ -200,11 +201,13 @@ export function ParticleField() {
     const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)')
     let isDark = document.documentElement.classList.contains('dark')
     const pointer = { x: 0, y: 0, active: 0 }
+    let lastPointerAt = -Infinity
     const onPointer = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') { pointer.active = 0; stop(); return }
       pointer.x = (event.clientX - canvasBounds.left) / canvasBounds.width * 2 - 1
       pointer.y = (event.clientY - canvasBounds.top) / canvasBounds.height * 2 - 1
       pointer.active = 1
+      lastPointerAt = performance.now()
       const eligible = finePointer.matches && !reducedMotion.matches && canvasBounds.width >= 768
       const within = eligible && event.clientX >= arenaBounds.left && event.clientX <= arenaBounds.right
         && event.clientY >= Math.max(canvasBounds.top, arenaBounds.top) && event.clientY <= Math.min(window.innerHeight, arenaBounds.bottom)
@@ -224,20 +227,27 @@ export function ParticleField() {
     window.addEventListener('blur', onPointerLeave)
     document.addEventListener('visibilitychange', onVisibility)
     document.documentElement.addEventListener('mouseleave', onPointerLeave)
-    const themeObserver = new MutationObserver(() => {
-      isDark = document.documentElement.classList.contains('dark')
-    })
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     let visible = true
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
     intersection.observe(canvas)
-    let frame = 0, time = 0, last = 0, px = 0, py = 0, pointerActive = 0, gameMix = 0, gameTime = 0
+    let frame = 0, time = 0, last = 0, lastDraw = -Infinity, px = 0, py = 0, pointerActive = 0, gameMix = 0, gameTime = 0
     let lastState = ''
     let blendForDark: boolean | null = null
     const draw = (now: number) => {
-      const delta = Math.min((now - last) / 1000, .05)
+      frame = 0
+      if (document.hidden) { last = 0; return }
+      // From 60/120 Hz to 30 Hz for passive art; retain full rate in gameplay
+      // or active desktop pointer interaction. Cap delta after background tabs.
+      const interactive = game.running || gameMix > .02 || (!mobileDevice && pointer.active > 0 && now - lastPointerAt < 300)
+      const interval = interactive ? 1000 / 60 : 1000 / 30
+      if (now - lastDraw < interval - 1) {
+        frame = requestAnimationFrame(draw)
+        return
+      }
+      const delta = last ? Math.min((now - last) / 1000, .05) : 0
       last = now
-      if (visible && !document.hidden) {
+      lastDraw = now
+      if (visible) {
         const frozen = reducedMotion.matches
         if (!frozen) time += delta
         // Dwell and morph over a restrained 108 second cycle.
@@ -248,14 +258,16 @@ export function ParticleField() {
         const eased = progress * progress * (3 - 2 * progress)
         const currentMode = forms[from] + (forms[(from + 1) % 3] - forms[from]) * eased
         if (frozen) game.stop()
-        game.update(frozen ? 0 : delta)
+        if (game.running || gameMix > .001) game.update(frozen ? 0 : delta)
         const targetMix = game.running ? 1 : 0
         gameMix += (targetMix - gameMix) * (1 - Math.exp(-delta * (targetMix ? 1.7 : .9)))
         if (frozen) gameMix = 0
         if (gameMix > .001) gameTime += delta
-        flightTargets(game, targetData)
-        gl.bindBuffer(gl.ARRAY_BUFFER, gameBuffer)
-        if (gameMix > .001) gl.bufferSubData(gl.ARRAY_BUFFER, 0, targetData)
+        if (gameMix > .001) {
+          flightTargets(game, targetData)
+          gl.bindBuffer(gl.ARRAY_BUFFER, gameBuffer)
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, targetData)
+        }
         const gameState = game.running ? 'active' : gameMix > .02 ? 'recovering' : 'idle'
         if (gameState !== lastState) { canvas.dataset.gameState = gameState; lastState = gameState }
         px += ((frozen ? 0 : pointer.x) - px) * .04
@@ -276,14 +288,32 @@ export function ParticleField() {
         gl.uniform1f(uniforms.uGameTime, gameTime)
         gl.drawArrays(gl.POINTS, 0, count)
       }
-      frame = requestAnimationFrame(draw)
+      if (!reducedMotion.matches) frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const wake = () => {
+      if (!frame && !document.hidden) {
+        last = 0
+        lastDraw = -Infinity
+        frame = requestAnimationFrame(draw)
+      }
+    }
+    document.addEventListener('visibilitychange', wake)
+    reducedMotion.addEventListener('change', wake)
+    window.addEventListener('resize', wake)
+    const renderTheme = new MutationObserver(() => {
+      isDark = document.documentElement.classList.contains('dark')
+      wake()
+    })
+    renderTheme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    wake()
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       intersection.disconnect()
-      themeObserver.disconnect()
+      renderTheme.disconnect()
+      document.removeEventListener('visibilitychange', wake)
+      reducedMotion.removeEventListener('change', wake)
+      window.removeEventListener('resize', wake)
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('pointerdown', onContact)
       window.removeEventListener('scroll', onScroll)

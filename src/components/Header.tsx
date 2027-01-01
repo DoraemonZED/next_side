@@ -92,10 +92,13 @@ export function Header({ initialAuthState }: HeaderProps) {
 
   React.useEffect(() => {
     // Keep an active authenticated session alive with a periodic server-side refresh.
+    if (!isAuthenticated) return
     void checkAuth()
-    const refreshInterval = window.setInterval(() => void checkAuth(), 30 * 60 * 1000)
+    const refreshInterval = window.setInterval(() => {
+      if (!document.hidden) void checkAuth()
+    }, 30 * 60 * 1000)
     return () => window.clearInterval(refreshInterval)
-  }, [checkAuth])
+  }, [checkAuth, isAuthenticated])
 
   const handleBackup = async () => {
     if (!recipientEmail) {

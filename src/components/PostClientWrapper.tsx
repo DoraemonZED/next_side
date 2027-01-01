@@ -1,12 +1,20 @@
 'use client'
 
 import React, { useState, useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import { Button } from "@/components/ui/button"
 import { User, Share2, ThumbsUp, Edit2, Eye } from "lucide-react"
-import { BlogEditor } from "@/components/BlogEditor"
-import { BlogMarkdown } from "@/components/BlogMarkdown"
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
+
+const BlogEditor = dynamic(() => import('@/components/BlogEditor').then(m => m.BlogEditor), {
+  ssr: false,
+  loading: () => <p role="status">正在加载编辑器…</p>,
+})
+const EditablePreview = dynamic(() => import('@/components/BlogMarkdown').then(m => m.BlogMarkdown), {
+  ssr: false,
+  loading: () => <p role="status">正在加载预览…</p>,
+})
 
 interface Post {
   id: string
@@ -17,7 +25,7 @@ interface Post {
   title: string
 }
 
-export function PostClientWrapper({ post }: { post: Post }) {
+export function PostClientWrapper({ post, children }: { post: Post; children: React.ReactNode }) {
   const [isEditing, setIsEditing] = useState(false)
   const [content, setContent] = useState(post.content)
   const [isSaving, setIsSaving] = useState(false)
@@ -138,7 +146,7 @@ export function PostClientWrapper({ post }: { post: Post }) {
             postId={post.id}
           />
         ) : (
-          <BlogMarkdown content={content} category={post.category} postId={post.id} />
+          content === post.content ? children : <EditablePreview content={content} category={post.category} postId={post.id} />
         )}
       </div>
     </>

@@ -30,7 +30,7 @@ export function NewPostButton({ category }: NewPostButtonProps) {
       >
         <Plus className="h-4 w-4" /> 新建文章
       </Button>
-      {!isAllCategory && (
+      {!isAllCategory && open && (
         <PostFormDialog
           mode="create"
           open={open}

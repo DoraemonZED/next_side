@@ -3,7 +3,6 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import SmoothScroll from "@/components/SmoothScroll";
 import { GlobalUI } from "@/components/GlobalUI";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { getSession } from "@/lib/auth";
@@ -38,16 +37,14 @@ export default async function RootLayout({
           defaultTheme="dark"
           enableSystem
         >
-          <SmoothScroll>
-            <PullToRefresh>
-              <div className="site-shell relative flex min-h-screen flex-col">
-                <Header initialAuthState={initialAuthState} />
-                <main className="flex-1">{children}</main>
-                <Footer />
-              </div>
-            </PullToRefresh>
-            <GlobalUI />
-          </SmoothScroll>
+          <PullToRefresh>
+            <div className="site-shell relative flex min-h-screen flex-col">
+              <Header initialAuthState={initialAuthState} />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
+          </PullToRefresh>
+          <GlobalUI />
         </ThemeProvider>
       </body>
     </html>

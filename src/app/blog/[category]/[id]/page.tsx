@@ -5,6 +5,8 @@ import { blogService } from "@/lib/blogService"
 import { formatViews } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import { PostClientWrapper } from "@/components/PostClientWrapper"
+import { BlogMarkdown } from "@/components/BlogMarkdown"
+import "katex/dist/katex.min.css"
 import { BackToTop } from "@/components/BackToTop"
 import { ArticleOutline } from "@/components/ArticleOutline"
 import { ReadingProgress } from "@/components/ReadingProgress"
@@ -69,7 +71,9 @@ export default async function BlogPostDetail(props: {
         <div className="post-detail__reading-grid">
           <ArticleOutline content={post.content} />
           <div className="post-detail__article">
-            <PostClientWrapper post={post} />
+            <PostClientWrapper key={`${post.category}/${post.id}`} post={post}>
+              <BlogMarkdown content={post.content} category={post.category} postId={post.id} />
+            </PostClientWrapper>
           </div>
         </div>
       </div>

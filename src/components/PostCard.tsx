@@ -117,7 +117,7 @@ export function PostCard({ article }: PostCardProps) {
         </div>
 
         <h2 className="blog-post-card__title text-xl md:text-2xl font-bold group-hover:text-primary transition-colors leading-tight">
-          <Link href={`/blog/${article.category}/${article.id}`}>{article.title}</Link>
+          <Link prefetch={false} href={`/blog/${article.category}/${article.id}`}>{article.title}</Link>
         </h2>
 
         <p className="blog-post-card__summary text-sm md:text-base text-muted-foreground leading-relaxed line-clamp-3">
@@ -126,7 +126,7 @@ export function PostCard({ article }: PostCardProps) {
 
         <div className="blog-post-card__footer">
           <Button variant="link" className="blog-post-card__read w-fit p-0 h-auto text-primary" asChild>
-            <Link href={`/blog/${article.category}/${article.id}`}>阅读全文 <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+            <Link prefetch={false} href={`/blog/${article.category}/${article.id}`}>阅读全文 <ArrowUpRight className="h-3.5 w-3.5" /></Link>
           </Button>
           <div className="blog-post-card__meta">
             <span className="flex items-center gap-1" title="点赞" aria-label={`点赞 ${formatViews(article.likes)}`}>
@@ -149,13 +149,13 @@ export function PostCard({ article }: PostCardProps) {
         </div>
       </div>
 
-      <PostFormDialog
+      {isAuthenticated && isEditDialogOpen && <PostFormDialog
         mode="edit"
         open={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}
         category={article.category}
         article={article}
-      />
+      />}
     </article>
   );
 }
