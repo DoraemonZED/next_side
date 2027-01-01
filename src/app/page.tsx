@@ -18,6 +18,10 @@ export default function Home() {
       <div className="field-vignette" aria-hidden="true" />
       <section className="lab-hero" aria-labelledby="hero-title">
         <div className="particle-arena" aria-hidden="true" />
+        <div className="particle-touch-controls">
+          <button type="button" aria-pressed="false">触屏试玩</button>
+          <span className="particle-touch-help">按住拖动 · 自动射击</span>
+        </div>
         <p className="particle-flight-hint" aria-hidden="true">移动鼠标驾驶 · 自动射击 · 移出区域退出</p>
         <div className="hero-grid" aria-hidden="true" />
         <div className="lab-topline">

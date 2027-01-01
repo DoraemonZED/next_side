@@ -133,7 +133,9 @@ export function ParticleField() {
     const canvas = canvasRef.current
     if (!canvas) return
     const arena = canvas.parentElement?.querySelector<HTMLElement>('.particle-arena')
-    if (!arena) return
+    const home = canvas.parentElement
+    const touchButton = home?.querySelector<HTMLButtonElement>('.particle-touch-controls button')
+    if (!arena || !home || !touchButton) return
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' })
     if (!gl) return
     const shaders: WebGLShader[] = []
@@ -156,7 +158,12 @@ export function ParticleField() {
       shaders.forEach(s => gl.deleteShader(s)); gl.deleteProgram(program); return
     }
     gl.useProgram(program)
-    const mobileDevice = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+    const touchDevice = navigator.maxTouchPoints > 0 || window.matchMedia('(any-pointer: coarse)').matches
+    const landscape = window.matchMedia('(orientation: landscape) and (min-width: 600px)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)')
+    const mobileDevice = touchDevice || window.matchMedia('(max-width: 767px)').matches
+    home.dataset.touchLayout = String(touchDevice && landscape.matches && !reducedMotion.matches)
     const count = mobileDevice ? 3600 : 12500
     const data = new Float32Array(count * 5)
     // Seeded spiral arms with a thicker central bulge and scattered clusters.
@@ -203,21 +210,40 @@ export function ParticleField() {
     gl.enable(gl.BLEND)
     let canvasBounds = canvas.getBoundingClientRect()
     let arenaBounds = arena.getBoundingClientRect()
-    let inside = false
-    const stop = () => { game.stop(); inside = false }
+    let inside = false, touchPlaying = false
+    let activeTouch: number | null = null
+    const setTouchPlaying = (playing: boolean) => {
+      touchPlaying = playing
+      home.dataset.touchPlaying = String(playing)
+      arena.dataset.touchActive = String(playing)
+      touchButton.setAttribute('aria-pressed', String(playing))
+      touchButton.textContent = playing ? '退出试玩' : '触屏试玩'
+      if (!playing && activeTouch !== null) {
+        if (arena.hasPointerCapture(activeTouch)) arena.releasePointerCapture(activeTouch)
+        activeTouch = null
+      }
+    }
+    const stop = () => { game.stop(); inside = false; if (touchPlaying) setTouchPlaying(false) }
     const measure = () => {
       canvasBounds = canvas.getBoundingClientRect()
       arenaBounds = arena.getBoundingClientRect()
       game.width = Math.max(1, arenaBounds.width)
       game.height = Math.max(1, arenaBounds.height)
+      if (home.dataset.touchLayout === 'true') {
+        const x = (arenaBounds.left + arenaBounds.width / 2 - canvasBounds.left) / canvasBounds.width * 2 - 1
+        const y = 1 - (arenaBounds.top + arenaBounds.height / 2 - canvasBounds.top) / canvasBounds.height * 2
+        gl.uniform2f(uniforms.uOffset, x, y)
+        gl.uniform1f(uniforms.uScale, Math.min(1.02, arenaBounds.height / Math.max(canvasBounds.height, 1) * 1.12))
+      }
       gl.uniform4f(uniforms.uArena,
         (arenaBounds.left - canvasBounds.left) / canvasBounds.width * 2 - 1,
         1 - (arenaBounds.bottom - canvasBounds.top) / canvasBounds.height * 2,
         arenaBounds.width / canvasBounds.width * 2, arenaBounds.height / canvasBounds.height * 2)
     }
     const resize = () => {
+      home.dataset.touchLayout = String(touchDevice && landscape.matches && !reducedMotion.matches)
       const bounds = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, mobileDevice ? 1 : 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, mobileDevice && home.dataset.touchLayout !== 'true' ? 1 : 1.5)
       canvas.width = Math.max(1, Math.round(bounds.width * dpr))
       canvas.height = Math.max(1, Math.round(bounds.height * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -233,14 +259,18 @@ export function ParticleField() {
     observer.observe(canvas)
     observer.observe(arena)
     resize()
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)')
     let isDark = document.documentElement.classList.contains('dark')
     const pointer = { x: 0, y: 0, active: 0 }
     let lastPointerAt = -Infinity
     const onPointer = (event: PointerEvent) => {
       if (scrolling || document.documentElement.hasAttribute("data-site-transition")) return
-      if (event.pointerType !== 'mouse') { pointer.active = 0; stop(); return }
+      if (event.pointerType !== 'mouse') {
+        if (touchPlaying && activeTouch === event.pointerId) {
+          game.target = { x: event.clientX - arenaBounds.left, y: event.clientY - arenaBounds.top - 27 }
+        }
+        return
+      }
+      if (touchPlaying) return
       pointer.x = (event.clientX - canvasBounds.left) / canvasBounds.width * 2 - 1
       pointer.y = (event.clientY - canvasBounds.top) / canvasBounds.height * 2 - 1
       pointer.active = 1
@@ -255,7 +285,36 @@ export function ParticleField() {
       game.target = { x: event.clientX - arenaBounds.left, y: event.clientY - arenaBounds.top }
     }
     const onPointerLeave = () => { pointer.active = 0; stop() }
-    const onContact = (event: PointerEvent) => { if (event.pointerType !== 'mouse') onPointerLeave() }
+    const onMouseLeave = () => { if (!touchPlaying) onPointerLeave() }
+    const onContact = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' && !touchPlaying) onPointerLeave()
+    }
+    const onToggleTouch = () => {
+      if (touchPlaying) { stop(); return }
+      if (home.dataset.touchLayout !== 'true' || scrolling || reducedMotion.matches) return
+      measure()
+      if (arenaBounds.width < 100 || arenaBounds.height < 100) return
+      game.start(arenaBounds.width, arenaBounds.height, arenaBounds.width / 2, arenaBounds.height * .76)
+      setTouchPlaying(true)
+      inside = true
+      wake()
+    }
+    const onTouchStart = (event: PointerEvent) => {
+      if (!touchPlaying || event.pointerType === 'mouse' || activeTouch !== null) return
+      activeTouch = event.pointerId
+      arena.setPointerCapture(event.pointerId)
+      game.target = { x: event.clientX - arenaBounds.left, y: event.clientY - arenaBounds.top - 27 }
+    }
+    const onTouchEnd = (event: PointerEvent) => {
+      if (activeTouch !== event.pointerId) return
+      if (arena.hasPointerCapture(event.pointerId)) arena.releasePointerCapture(event.pointerId)
+      activeTouch = null
+    }
+    touchButton.addEventListener('click', onToggleTouch)
+    arena.addEventListener('pointerdown', onTouchStart)
+    arena.addEventListener('pointerup', onTouchEnd)
+    arena.addEventListener('pointercancel', onTouchEnd)
+    arena.addEventListener('lostpointercapture', onTouchEnd)
     let scrollTimer: ReturnType<typeof setTimeout> | undefined
     let scrolling = false
     const onScroll = () => {
@@ -276,7 +335,7 @@ export function ParticleField() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('blur', onPointerLeave)
     document.addEventListener('visibilitychange', onVisibility)
-    document.documentElement.addEventListener('mouseleave', onPointerLeave)
+    document.documentElement.addEventListener('mouseleave', onMouseLeave)
     let visible = true
     const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
     intersection.observe(canvas)
@@ -300,10 +359,12 @@ export function ParticleField() {
       if (visible) {
         const frozen = reducedMotion.matches
         if (!frozen) time += delta
-        if (frozen) game.stop()
+        if (frozen) stop()
+        if (touchPlaying && !game.running && !game.exploding) stop()
         if (game.running || gameMix > .001) game.update(frozen ? 0 : delta)
         const targetMix = game.running || (inside && game.exploding) ? 1 : 0
-        gameMix += (targetMix - gameMix) * (1 - Math.exp(-delta * (targetMix ? 1.7 : .9)))
+        const morphRate = home.dataset.touchLayout === 'true' ? (targetMix ? 3.7 : 1.8) : (targetMix ? 1.7 : .9)
+        gameMix += (targetMix - gameMix) * (1 - Math.exp(-delta * morphRate))
         if (frozen) gameMix = 0
         if (gameMix > .001) gameTime += delta
         if (gameMix > .001) {
@@ -347,7 +408,9 @@ export function ParticleField() {
     }
     window.addEventListener("site-transition-change", onTransition)
     document.addEventListener('visibilitychange', wake)
-    reducedMotion.addEventListener('change', wake)
+    const onTouchLayoutChange = () => { resize(); wake() }
+    reducedMotion.addEventListener('change', onTouchLayoutChange)
+    landscape.addEventListener('change', onTouchLayoutChange)
     window.addEventListener('resize', wake)
     const renderTheme = new MutationObserver(() => {
       isDark = document.documentElement.classList.contains('dark')
@@ -363,14 +426,20 @@ export function ParticleField() {
       intersection.disconnect()
       renderTheme.disconnect()
       document.removeEventListener('visibilitychange', wake)
-      reducedMotion.removeEventListener('change', wake)
+      reducedMotion.removeEventListener('change', onTouchLayoutChange)
+      landscape.removeEventListener('change', onTouchLayoutChange)
       window.removeEventListener('resize', wake)
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('pointerdown', onContact)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('blur', onPointerLeave)
       document.removeEventListener('visibilitychange', onVisibility)
-      document.documentElement.removeEventListener('mouseleave', onPointerLeave)
+      document.documentElement.removeEventListener('mouseleave', onMouseLeave)
+      touchButton.removeEventListener('click', onToggleTouch)
+      arena.removeEventListener('pointerdown', onTouchStart)
+      arena.removeEventListener('pointerup', onTouchEnd)
+      arena.removeEventListener('pointercancel', onTouchEnd)
+      arena.removeEventListener('lostpointercapture', onTouchEnd)
       gl.deleteBuffer(buffer)
       gl.deleteBuffer(gameBuffer)
       shaders.forEach(s => gl.deleteShader(s))

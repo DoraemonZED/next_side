@@ -34,6 +34,8 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
   }, []);
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
+    // Active flight controls own this gesture; it must not refresh the page.
+    if (e.target instanceof Element && e.target.closest('.particle-arena[data-touch-active="true"]')) return;
     // 只有在页面顶部才启用下拉刷新
     if (e.touches.length === 1 && window.scrollY === 0 && !isRefreshingRef.current) {
       startY.current = e.touches[0].clientY;
