@@ -25,11 +25,12 @@ function fbm(x,y,s,oct=5) {
 // and a fainter tributary, following the same diagonal galactic plane.
 // Long dark dust lanes divide the streams without breaking them into blobs.
 function field(x,y) {
-  const core = Math.exp(-(((x-.59)/.28)**2))
+  // The central Galactic bulge is broad and uneven, not a set of parallel bars.
+  const core = Math.exp(-(((x-.59)/.27)**2))
   const cloudShape = fbm(x*7,y*9,7,5)
   const detail = fbm(x*48,y*48,91,5)
   const spine=.10+.80*x+.025*Math.sin(x*8)
-  const width=.081+.089*core+.035*(fbm(x*5,9,81)-.3)
+  const width=.082+.107*core+.046*(fbm(x*5,9,81)-.38)
   // Small correlated bends keep all three streams visually related.
   const warp=.072*(fbm(x*5+3,y*6,27)-.5)+.034*(fbm(x*15,y*16,29)-.5)
   const d=(y-spine-warp)/width
@@ -40,8 +41,13 @@ function field(x,y) {
   const r2=Math.exp(-(((d-.43+.7*bend-.7*ripple)/(.23+.28*cloudShape+.12*core))**2))
   const r3=Math.exp(-(((d-1.0+.45*bend+ripple)/(.18+.13*detail))**2))
   const river=.02+.15*Math.sin(x*22)+.75*(cloudShape-.5)+.22*ripple
-  const lane=Math.exp(-(((d-river)/(.09+.08*detail))**2))
-  const branch=Math.exp(-(((d-.78+.15*Math.sin(x*29)+.30*(detail-.5))/.11)**2))
+  // The central dust lane meanders and occasionally opens into a gap;
+  // its branch fades in and out rather than tracing a second hard line.
+  const laneWidth=.065+.13*cloudShape+.05*core
+  const lanePresence=.67+.33*fbm(x*13+7,y*9,161,4)
+  const lane=Math.exp(-(((d-river)/laneWidth)**2))*lanePresence
+  const branchPresence=.28+.70*fbm(x*8+13,y*11,169,4)
+  const branch=Math.exp(-(((d-.78+.15*Math.sin(x*29)+.30*(detail-.5))/(.075+.075*cloudShape))**2))*branchPresence
   // Stretch fine turbulent dust along the plane instead of making round knots.
   const u=x*.82+y*.57, v=y-.80*x
   const veins=fbm(u*15+9,v*48,2,5)
@@ -84,11 +90,14 @@ function field(x,y) {
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const f=field(i/W,j/H)
   const grain=(hash(i,j,23)-.5)*.019
-  const silver=f.glow*.51, warm=f.warm*.39
-  const red=f.red*.35, blue=f.blue*.46, violet=f.violet*.30
-  const haze=f.halo
+  // Dim the diffuse unresolved light ONLY. Resolved star points are added
+  // in the later passes at their original brightness, so they remain the
+  // main visual subject instead of a bright ribbon of cloud.
+  const silver=f.glow*.32, warm=f.warm*.22
+  const red=f.red*.19, blue=f.blue*.275, violet=f.violet*.165
+  const haze=f.halo*.60
   const total=silver+warm+red+blue+violet+haze
-  const alpha=clamp(total+grain*f.band,0,.68)
+  const alpha=clamp(total+grain*f.band,0,.46)
   const t=(j*W+i)*4
   pixels[t]=alpha*clamp((silver*.66+warm*.95+red*.88+blue*.24+violet*.55+haze*.43)/Math.max(total,.001))
   pixels[t+1]=alpha*clamp((silver*.72+warm*.63+red*.31+blue*.51+violet*.30+haze*.48)/Math.max(total,.001))
@@ -140,7 +149,7 @@ for(let n=0;n<95000&&haloStars<11000;n++){
 state=mainSeed;
 // Thousands of scattered field stars, visible even away from the band.
 // A small fraction radiate a soft halo; only these are large.
-for(let i=0;i<8000;i++){
+for(let i=0;i<10500;i++){
   const x=rnd()*W,y=rnd()*H, bright=rnd()**4
   const c=rnd()<.77?[.79,.89,1]:rnd()<.67?[1,.88,.72]:[.80,.73,1]
   const r=.61+bright*1.19
@@ -163,10 +172,10 @@ for(let i=0;i<W*H;i++){
 }
 const source = () => sharp(out,{raw:{width:W,height:H,channels:4}})
 Promise.all([
-  source().webp({quality:81,alphaQuality:82}).toFile('public/blog-milky-way.webp'),
+  source().webp({quality:79,alphaQuality:78}).toFile('public/blog-milky-way.webp'),
   // Same detailed sky, portrait crop centred on the bright galactic core.
   // Phones download fewer pixels without downscaling the individual stars.
   source().extract({left:400,top:0,width:800,height:H})
-    .webp({quality:79,alphaQuality:78}).toFile('public/blog-milky-way-portrait.webp')
+    .webp({quality:78,alphaQuality:76}).toFile('public/blog-milky-way-portrait.webp')
 ]).then(results=>console.log('Generated Milky Way (wide / portrait):',results.map(r=>r.size).join(' / '),'bytes'))
   .catch(e=>{console.error(e);process.exitCode=1})
