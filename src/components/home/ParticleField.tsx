@@ -28,13 +28,13 @@ varying float vEnemy;
 varying float vObject;
 varying float vFlash;
 varying float vDepth;
-varying float vNebula;
+varying float vGlint;
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 void main() {
   // The disk turns around its own axis, not around the camera.
   vec3 p = aPosition;
   float r = length(p.xz);
-  float angle = uTime * (.035 + .045 * exp(-r * 3.0));
+  float angle = uTime * (.026 + .033 * exp(-r * 3.0));
   p.xz = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p.xz;
   float tilt = .84 + sin(uTime * .045) * .13 + uPointer.y * .10;
   p.yz = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * p.yz;
@@ -43,56 +43,50 @@ void main() {
   float perspective = 3.4 / (3.4 - p.z);
   float depth = smoothstep(-.9, .9, p.z);
   vec2 orb = vec2(p.x / max(uAspect, 1.1), p.y) * perspective * .87 * uScale + uOffset;
-  float isField = step(.94, aSeed);
-  vec2 dust = vec2(hash(aIndex * 8.13), hash(aIndex * 21.37)) * 2.0 - 1.0;
-  float rarity = pow(hash(aIndex * 1.83 + .4), 7.0);
-  dust += vec2(uPointer.x, -uPointer.y) * (.008 + rarity * .035);
-  dust += vec2(sin(uTime * .08 + aSeed * 80.0), cos(uTime * .07 + aSeed * 53.0)) * .004;
+  float isField = step(.88, aSeed);
+  float i = aIndex;
+  float depthSeed = hash(i * 5.73 + 2.1);
+  float variation = hash(i * 7.37 + 3.8);
+  // Apparent brightness, size and drift vary continuously; only a small
+  // fraction of the field belongs to the close, brighter end of the curve.
+  float rarity = pow(depthSeed, 5.0);
+  vec2 dust = vec2(hash(i * 8.13), hash(i * 21.37)) * 2.0 - 1.0;
+  dust += vec2(uPointer.x, -uPointer.y) * (.004 + rarity * .018);
+  dust += vec2(sin(uTime * .035 + i * 1.62), cos(uTime * .027 + i * 2.73)) * .004;
   vec2 clipPosition = mix(orb, dust, isField);
   vec2 cursor = vec2(uPointer.x, -uPointer.y);
   vec2 fromCursor = clipPosition - cursor;
   float influence = (1.0 - smoothstep(0.0, .22, length(fromCursor))) * uPointerActive;
-  clipPosition += normalize(fromCursor + vec2(.0001)) * influence * (.012 + depth * .025);
+  clipPosition += normalize(fromCursor + vec2(.0001)) * influence * (.009 + depth * .019);
   clipPosition.y += uScroll * .013 * (1.0 - isField);
-  float core = exp(-r * 4.5);
-  float twinkle = .83 + .17 * sin(uTime * (.5 + aSeed) + aSeed * 73.0);
-  // Soft luminous dust traces the arms, without hiding the individual stars.
-  // A warmer central bulge and cooler outskirts give the galaxy more depth.
-  float idleHaze = step(.91, hash(aIndex * 2.93 + .7)) * (1.0 - isField);
-  float initialSize = mix((1.05 + depth * .65 + rarity * 1.75) * perspective, .95 + rarity * 2.1, isField);
-  initialSize = mix(initialSize, (9.0 + core * 15.0 + rarity * 6.0) * perspective, idleHaze);
-  float initialAlpha = mix((.25 + depth * .22 + core * .31) * twinkle, .20 + rarity * .48, isField);
-  initialAlpha = mix(initialAlpha, .037 + core * .059, idleHaze);
+  float core = exp(-r * 5.0);
+  float shimmer = sin(uTime * (.45 + variation * .65) + i * 2.13);
+  float twinkle = 1.0 - rarity * (.10 + .13 * shimmer);
+  float initialSize = mix((.92 + variation * .44 + depth * .30 + rarity * 1.65) * perspective,
+                          .82 + variation * .48 + rarity * 2.0, isField);
+  float initialAlpha = mix((.21 + depth * .17 + core * .10 + rarity * .28) * twinkle,
+                           (.16 + rarity * .55) * twinkle, isField);
 
-  // Continuous depth, not discrete layers: a skewed distribution leaves
-  // many small distant stars and increasingly fewer, larger foreground ones.
-  float i = aIndex;
-  float distanceSeed = hash(i * 5.73 + 2.1);
-  float variation = hash(i * 7.37 + 3.8);
-  float starDepth = pow(distanceSeed, 4.4);
-  float speed = .008 + variation * .008 + pow(starDepth, 1.15) * .062;
-  float side = (hash(i * 3.91 + 8.4) - .5) * (.003 + starDepth * .009);
+  // A smooth depth distribution, not fixed near/far bands. Every particle
+  // stays a distinct point instead of becoming a large cloudy sprite.
+  float starDepth = pow(depthSeed, 4.4);
+  float speed = .006 + variation * .007 + pow(starDepth, 1.12) * .042;
+  float side = (hash(i * 3.91 + 8.4) - .5) * (.002 + starDepth * .007);
+  float initialY = hash(i * 17.7);
+  float initialX = hash(i * 11.3);
+  // A diffuse concentration of distant POINTS across the field; no large
+  // sprites or painted fog. The nearest stars remain randomly scattered.
+  float lane = .24 + initialY * .44 + .08 * sin(initialY * 6.0);
+  float spread = (hash(i * 3.51) + hash(i * 13.73) - 1.0) * .43;
+  initialX = mix(initialX, lane + spread,
+                 step(.70, hash(i * 6.92)) * (1.0 - smoothstep(.10, .55, starDepth)));
   vec2 rock = vec2(
-    fract(hash(i * 11.3) + uGameTime * side),
-    1.0 - fract(hash(i * 17.7) + uGameTime * speed)
+    fract(initialX + uGameTime * side),
+    1.0 - fract(initialY + uGameTime * speed)
   );
-  float edgeFade = smoothstep(0.0, .08, rock.y) * smoothstep(0.0, .08, 1.0 - rock.y);
-  float rockSize = .78 + variation * .46 + pow(starDepth, 1.05) * 3.8;
-  float rockAlpha = (.22 + starDepth * .48) * edgeFade * twinkle;
-  // Two diffuse, uneven filaments drift behind the stars. Still individual
-  // point sprites; no bitmap or expensive fullscreen post-processing.
-  float cloudIndex = i - ${FLIGHT_PARTICLES}.0;
-  float cloud = step(850.0, cloudIndex) * (1.0 - step(${GAME_STARS}.0, cloudIndex));
-  float cloudBand = step(.58, hash(i * 8.41));
-  float cloudX = hash(i * 1.71 + 8.0);
-  float cloudNoise = hash(i * 2.48) + hash(i * 9.73) + hash(i * 12.37) - 1.5;
-  float cloudRidge = mix(.16 + .66 * cloudX + .085 * sin(cloudX * 9.0),
-                         .84 - .56 * cloudX + .10 * sin(cloudX * 8.0 + 2.0), cloudBand);
-  vec2 cloudPosition = vec2(cloudX, fract(cloudRidge + cloudNoise * .24 - uGameTime * (.004 + .003 * cloudBand)));
-  float cloudFade = smoothstep(0.0, .12, cloudPosition.y) * smoothstep(0.0, .12, 1.0-cloudPosition.y);
-  rock = mix(rock, cloudPosition, cloud);
-  rockSize = mix(rockSize, 5.5 + variation * 22.0, cloud);
-  rockAlpha = mix(rockAlpha, (.05 + variation * .075) * cloudFade, cloud);
+  float edgeFade = smoothstep(0.0, .09, rock.y) * smoothstep(0.0, .09, 1.0 - rock.y);
+  float rockSize = 1.18 + variation * .42 + pow(starDepth, 1.05) * 2.4;
+  float rockAlpha = (.30 + starDepth * .45) * edgeFade * twinkle;
   rockAlpha *= step(${FLIGHT_PARTICLES}.0, aIndex) * (1.0 - step(${FLIGHT_PARTICLES + GAME_STARS}.0, aIndex));
   float isObject = step(.001, aGame.w);
   vec2 target = mix(rock, aGame.xy, isObject);
@@ -105,13 +99,13 @@ void main() {
   float targetSize = mix(rockSize, max(1.0, abs(aGame.z)), isObject);
   gl_PointSize = mix(initialSize, targetSize, blend) * uPixelRatio;
   vAlpha = mix(initialAlpha, targetAlpha, blend);
-  vSeed = mix(aSeed, .12 + variation * .32 + cloudBand * .50, cloud * blend * (1.0 - isObject));
+  vSeed = variation;
   vInfluence = influence * (1.0 - blend);
   vEnemy = step(aGame.z, -.1) * blend;
   vObject = isObject * blend;
   vFlash = step(5.0, abs(aGame.z)) * vObject;
   vDepth = mix(depth, starDepth, blend);
-  vNebula = mix(idleHaze * (1.0 - core * .60), cloud * (1.0 - isObject), blend);
+  vGlint = smoothstep(.84, .99, rarity) * (1.0 - vObject);
 }`
 const fragment = `
 precision mediump float;
@@ -122,18 +116,18 @@ varying float vEnemy;
 varying float vObject;
 varying float vFlash;
 varying float vDepth;
-varying float vNebula;
+varying float vGlint;
 uniform float uDark;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.0;
   if (d > 1.0) discard;
-  vec3 lightColor = mix(vec3(.36, .65, .89), vec3(.68, .93, .91), vDepth);
-  vec3 darkColor = mix(vec3(.37, .58, .85), vec3(.68, .96, .88), vDepth);
-  float gold = smoothstep(.81, .96, vSeed);
-  darkColor = mix(darkColor, vec3(.97, .88, .71), gold * .43);
-  vec3 color = mix(lightColor, darkColor, uDark);
-  vec3 nebula = mix(vec3(.24, .60, .69), vec3(.57, .38, .86), smoothstep(.28, .79, vSeed));
-  color = mix(color, nebula, vNebula * .78);
+  // Cool silver-blue and muted cyan, with occasional warmer stars. The
+  // accents are restrained enough not to compete with the foreground ships.
+  vec3 distant = mix(vec3(.37, .48, .75), vec3(.42, .68, .82), vSeed);
+  vec3 nearColor = mix(vec3(.60, .79, .94), vec3(.72, .94, .89), vSeed);
+  vec3 color = mix(distant, nearColor, vDepth);
+  color = mix(color, vec3(.96, .83, .66), smoothstep(.90, .99, vSeed) * .66);
+  color = mix(color, vec3(.78, .87, .96), vGlint * .37);
   vec3 friendly = mix(vec3(.73, .99, 1.0), vec3(.70, 1.0, .92), uDark);
   vec3 hostile = mix(vec3(.95, .56, .40), vec3(.95, .48, .34), uDark);
   color = mix(color, friendly, vObject);
@@ -142,9 +136,11 @@ void main() {
   color = mix(color, mix(vec3(1.0, .89, .60), vec3(1.0, .88, .55), uDark), vFlash * vEnemy);
   float core = 1.0 - smoothstep(.14, .85, d);
   float halo = pow(max(0.0, 1.0 - d), 2.8);
-  float shape = mix(halo * .35 + core * .65, 1.0 - smoothstep(.3, 1.0, d), vObject);
+  float shape = mix(halo * .18 + core * .82, 1.0 - smoothstep(.3, 1.0, d), vObject);
   shape = mix(shape, halo * .70 + core * .30, vFlash);
-  shape = mix(shape, pow(max(0.0, 1.0 - d), 2.0), vNebula);
+  vec2 uv = abs(gl_PointCoord - .5) * 2.0;
+  float glint = (1.0 - smoothstep(.03, .19, min(uv.x, uv.y))) * (1.0 - smoothstep(.22, .98, max(uv.x, uv.y)));
+  shape = max(shape, glint * vGlint * .32);
   gl_FragColor = vec4(color, shape * (vAlpha + vInfluence * .18));
 }`
 
@@ -188,8 +184,8 @@ export function ParticleField() {
     home.dataset.touchLayout = String(touchDevice && touchWide.matches && !reducedMotion.matches)
     const count = mobileDevice ? 4600 : 12500
     const data = new Float32Array(count * 5)
-    // Seeded spiral arms with a thicker central bulge and scattered clusters.
-    // The independent point seeds drive size, warmth and twinkling in the GPU.
+    // A seeded disk with broad, uneven spiral arms and a modest central bulge.
+    // Scattered field stars remain independent of the galaxy’s rotation.
     let state = 41729
     const random = () => {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0
@@ -197,13 +193,13 @@ export function ParticleField() {
     }
     const noise = () => random() + random() + random() - 1.5
     for (let i = 0; i < count; i++) {
-      const bulge = random() < .13
-      const r = bulge ? Math.pow(random(), .8) * .29 : Math.pow(random(), .66)
-      const arm = Math.floor(random() * 3) * Math.PI * 2 / 3
-      const theta = bulge || random() < .12
+      const bulge = random() < .08
+      const r = bulge ? Math.pow(random(), .63) * .32 : Math.pow(random(), .69)
+      const arm = random() < .54 ? 0 : Math.PI
+      const theta = bulge || random() < .28
         ? random() * Math.PI * 2
-        : arm + r * 5.6 + noise() * (.22 + .19 * r)
-      const thickness = bulge ? .26 : .025 + .13 * Math.exp(-r * 4.0)
+        : arm + r * 5.3 + .14 * Math.sin(r * 9 + arm) + noise() * (.27 + .25 * r)
+      const thickness = bulge ? .19 : .024 + .10 * Math.exp(-r * 4.0)
       data.set([Math.cos(theta) * r, noise() * thickness, Math.sin(theta) * r, random(), i], i * 5)
     }
     const buffer = gl.createBuffer()

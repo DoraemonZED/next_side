@@ -27,13 +27,14 @@ if(out)fs.mkdirSync(out,{recursive:true});
     await page.waitForSelector(selector);
     await page.waitForFunction(()=>window.__sky.draws>1);
     const bg=await page.$eval('.blog-particle-field',e=>getComputedStyle(e).backgroundImage);
-    assert.ok(bg.includes('/blog-milky-way.webp'));
-    const info=await page.evaluate(async()=>{
-      const pic=new Image();pic.src='/blog-milky-way.webp';await pic.decode();
+    const asset = mobile ? '/blog-milky-way-portrait.webp' : '/blog-milky-way.webp';
+    assert.ok(bg.includes(asset));
+    const info=await page.evaluate(async(asset)=>{
+      const pic=new Image();pic.src=asset;await pic.decode();
       const start=window.__sky.draws;await new Promise(r=>setTimeout(r,1000));
       return {width:pic.naturalWidth,height:pic.naturalHeight,draws:window.__sky.draws-start,count:window.__sky.count,errors:window.__sky.errors};
-    });
-    assert.ok(info.width>=1000&&info.height>=600);
+    },asset);
+    assert.ok(info.width>=(mobile?800:1000)&&info.height>=600);
     assert.ok(info.draws>0&&info.draws<=(mobile?7:19));
     assert.ok(info.count<=(mobile?24:68));assert.deepEqual(info.errors,[]);
     if(out)await page.screenshot({path:path.join(out,theme+'-'+(mobile?'mobile':'desktop')+'-'+name+'.png')});

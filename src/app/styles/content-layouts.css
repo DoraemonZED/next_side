@@ -520,11 +520,28 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  background: url('/blog-milky-way.webp') center / cover no-repeat;
-  opacity: .83;
+  --blog-sky-image: url('/blog-milky-way.webp?v=2');
+  background: var(--blog-sky-image) center / cover no-repeat;
+  opacity: 1;
 }
 
-html:not(.dark) .blog-particle-field { opacity: .94; }
+/* The archive is an open night sky. While reading, put a very soft
+   centre scrim behind the document and retain the radiant sky at the edges. */
+.blog-particle-field:has(+ .post-detail) {
+  background-image:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--background) 57%, transparent) 24% 88%, transparent 100%),
+    var(--blog-sky-image);
+}
+@media (max-width: 767px) {
+  .blog-particle-field { background-position: 30% center; }
+  .blog-particle-field:has(+ .post-detail) {
+    background-image: linear-gradient(color-mix(in srgb, var(--background) 53%, transparent), color-mix(in srgb, var(--background) 53%, transparent)), var(--blog-sky-image);
+  }
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .blog-particle-field { --blog-sky-image: url('/blog-milky-way-portrait.webp?v=2'); background-position: center; }
+}
 
 /* Retire the old container-bound blurred ambient layers completely. */
 
