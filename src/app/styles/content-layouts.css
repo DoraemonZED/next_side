@@ -511,7 +511,7 @@
   .post-detail__outline nav { grid-template-columns: 1fr; }
   .post-detail__body { margin-top: 26px; } }
 
-/* Fixed, Earth-view Milky Way texture with occasional GPU star twinkles. */
+/* Fixed, Earth-view Milky Way texture with small Canvas 2D star twinkles. */
 
 .blog-particle-field {
   position: fixed;
@@ -539,8 +539,15 @@
   }
 }
 
-@media (max-width: 767px) and (orientation: portrait) {
-  .blog-particle-field { --blog-sky-image: url('/blog-milky-way-portrait.webp?v=6'); background-position: center; }
+/* Mobile browsers use opaque RGB JPEGs: no unpremultiplied alpha-WebP
+   layers can become an overexposed slab of colour on older GPU compositors. */
+@media (max-width: 767px), (pointer: coarse) {
+  .blog-particle-field { --blog-sky-image: url('/blog-milky-way-blue.jpg?v=1'); background-color: #071936; }
+  .dark .blog-particle-field { --blog-sky-image: url('/blog-milky-way-dark.jpg?v=1'); background-color: #030813; }
+}
+@media (max-width: 767px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) {
+  .blog-particle-field { --blog-sky-image: url('/blog-milky-way-portrait-blue.jpg?v=1'); background-position: center; }
+  .dark .blog-particle-field { --blog-sky-image: url('/blog-milky-way-portrait-dark.jpg?v=1'); }
 }
 
 /* Retire the old container-bound blurred ambient layers completely. */

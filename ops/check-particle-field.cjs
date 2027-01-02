@@ -80,12 +80,30 @@ if (shots) fs.mkdirSync(shots,{recursive:true});
    console.log(theme, {idle,active,gameVertices:3780,enemyExplosion:true, restored:true,vertices:await page.evaluate(()=>window.__galaxy.vertices)});
    await page.close();
   }
-  const mobile=await browser.newPage();await mobile.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
-  await mobile.evaluateOnNewDocument(()=>localStorage.setItem('theme','dark'));
-  await mobile.goto(base+'/',{waitUntil:'networkidle0'});
-  assert.equal(await mobile.$eval('.particle-arena',e=>getComputedStyle(e).display),'none');
-  if(shots)await mobile.screenshot({path:path.join(shots,'mobile-idle.png')});
-  await mobile.close();
+  for(const theme of ['dark','light']){
+   const mobile=await browser.newPage();await mobile.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+   await mobile.evaluateOnNewDocument(theme=>{
+     localStorage.setItem('theme',theme);
+     window.__glAttempts=0;
+     const getContext=HTMLCanvasElement.prototype.getContext;
+     HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2'){window.__glAttempts++;return null}return getContext.call(this,type,...args)};
+   },theme);
+   await mobile.goto(base+'/',{waitUntil:'networkidle0'});
+   await mobile.waitForSelector('.particle-canvas[data-renderer="canvas2d"]');
+   assert.equal(await mobile.$eval('.particle-arena',e=>getComputedStyle(e).display),'none');
+   await wait(250);
+   const distribution=await mobile.$eval('.particle-canvas',c=>{
+     const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data,tiles=new Set();let lit=0,opaque=0;
+     for(let i=3;i<data.length;i+=4){if(data[i]>20){lit++;const n=(i-3)/4;tiles.add(Math.floor((n%c.width)/32)+'-'+Math.floor(Math.floor(n/c.width)/32))}if(data[i]>240)opaque++}
+     return {lit,tiles:tiles.size,opaque,glAttempts:window.__glAttempts};
+   });
+   assert.ok(distribution.lit>1000&&distribution.tiles>100,'distributed visible stars when GPU rendering is not available');
+   assert.equal(distribution.glAttempts,0,'handheld rendering does not depend on GL');
+   assert.ok(distribution.opaque<distribution.lit*.1,'no dense overexposed particle field');
+   if(shots)await mobile.screenshot({path:path.join(shots,theme+'-mobile-idle.png')});
+   console.log(theme,'mobile compatibility',distribution);
+   await mobile.close();
+  }
   console.log('PARTICLE_FIELD_BROWSER_CHECKS_PASSED');
  } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

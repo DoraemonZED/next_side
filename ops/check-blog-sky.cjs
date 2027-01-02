@@ -18,27 +18,27 @@ if(out)fs.mkdirSync(out,{recursive:true});
    await page.evaluateOnNewDocument(theme=>{
     localStorage.setItem('theme',theme);
     window.__sky={draws:0,count:0,errors:[],samples:[]};
-    const p=WebGLRenderingContext.prototype,compile=p.compileShader,draw=p.drawArrays;
-    p.compileShader=function(s){compile.call(this,s);if(!this.getShaderParameter(s,this.COMPILE_STATUS))window.__sky.errors.push(this.getShaderInfoLog(s))};
-    p.drawArrays=function(...args){
-      window.__sky.draws++;window.__sky.count=args[2];const result=draw.apply(this,args);
-      // Only diagnostic runs read back the framebuffer. Cache sparse bright
-      // star pixels, then test their positions/intensities over time.
-      if(window.__sky.capture&&window.__sky.samples.length<3&&window.__sky.draws%3===0){
-        const w=this.drawingBufferWidth,h=this.drawingBufferHeight,pixels=new Uint8Array(w*h*4);
-        this.readPixels(0,0,w,h,this.RGBA,this.UNSIGNED_BYTE,pixels);
-        const bright=[];for(let i=3;i<pixels.length;i+=4)if(pixels[i]>120)bright.push((i-3)/4);
-        window.__sky.samples.push(bright);
+    const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,arc=proto.arc;
+    proto.arc=function(...args){if(this.canvas.classList.contains('blog-particle-field'))window.__sky.arcs=(window.__sky.arcs||0)+1;return arc.apply(this,args)};
+    proto.clearRect=function(...args){
+      if(this.canvas.classList.contains('blog-particle-field')){
+        window.__sky.draws++;window.__sky.count=window.__sky.arcs||0;window.__sky.arcs=0;
+        if(window.__sky.capture&&window.__sky.samples.length<3&&window.__sky.draws%3===0){
+          const w=this.canvas.width,h=this.canvas.height,pixels=this.getImageData(0,0,w,h).data;
+          const bright=[];for(let i=3;i<pixels.length;i+=4)if(pixels[i]>85)bright.push((i-3)/4);
+          window.__sky.samples.push(bright);
+        }
       }
-      return result;
+      return clear.apply(this,args);
     };
    },theme);
-   for(const [name,route,selector] of [['list','/blog/','.blog-post-card'],['article','/blog/agent-development/agent-loop/','.article-markdown']]){
+   for(const [name,route,selector] of [['list','/blog/','.blog-page'],['article','/blog/agent-development/agent-loop/','.article-markdown']]){
     assert.equal((await page.goto(base+route,{waitUntil:'networkidle0'})).status(),200);
     await page.waitForSelector(selector);
+    await page.waitForSelector('.blog-particle-field[data-renderer="canvas2d"]');
     await page.waitForFunction(()=>window.__sky.draws>1);
     const bg=await page.$eval('.blog-particle-field',e=>getComputedStyle(e).backgroundImage);
-    const asset = mobile ? '/blog-milky-way-portrait.webp' : '/blog-milky-way.webp';
+    const asset = mobile ? '/blog-milky-way-portrait-'+(theme==='dark'?'dark':'blue')+'.jpg' : '/blog-milky-way.webp';
     assert.ok(bg.includes(asset));
     const info=await page.evaluate(async(asset)=>{
       const pic=new Image();pic.src=asset;await pic.decode();
@@ -47,7 +47,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
     },asset);
     assert.ok(info.width>=(mobile?800:1000)&&info.height>=600);
     assert.ok(info.draws>0&&info.draws<=(mobile?7:19));
-    assert.equal(info.count,mobile?64:180);assert.deepEqual(info.errors,[]);
+    assert.ok(info.count>=(mobile?64:180)&&info.count<=(mobile?128:360));assert.deepEqual(info.errors,[]);
     await page.evaluate(()=>{window.__sky.samples=[];window.__sky.capture=true;});
     await page.waitForFunction(()=>window.__sky.samples.length===3);
     const flashing=await page.evaluate(()=>{

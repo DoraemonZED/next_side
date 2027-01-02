@@ -177,5 +177,5 @@ Promise.all([
   // Phones download fewer pixels without downscaling the individual stars.
   source().extract({left:400,top:0,width:800,height:H})
     .webp({quality:78,alphaQuality:76}).toFile('public/blog-milky-way-portrait.webp')
-]).then(results=>console.log('Generated Milky Way (wide / portrait):',results.map(r=>r.size).join(' / '),'bytes'))
+]).then(async results=>{console.log('Generated Milky Way (wide / portrait):',results.map(r=>r.size).join(' / '),'bytes');await require('./generate-blog-sky-compat.cjs')()})
   .catch(e=>{console.error(e);process.exitCode=1})

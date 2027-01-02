@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Script from "next/script";
+import { GAME_INSTALL_BRIDGE_SCRIPT } from "@/lib/gameInstall";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/Header";
@@ -33,6 +35,7 @@ export default async function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning data-scroll-behavior="smooth">
       <body className="antialiased">
+        <Script id="game-install-bridge" strategy="beforeInteractive">{GAME_INSTALL_BRIDGE_SCRIPT}</Script>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

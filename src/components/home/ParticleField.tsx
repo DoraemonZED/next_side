@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { galaxyPoints, particleRandom } from './particleRandom'
+import { mountPassiveGalaxy } from './passiveGalaxy'
 import { FLIGHT_PARTICLES, REWARD_POINT_OFFSET, ParticleFlight, flightTargets } from './particleFlight'
 
 const GAME_STARS = 1380
@@ -10,6 +12,9 @@ attribute vec3 aPosition;
 attribute float aSeed;
 attribute float aIndex;
 attribute vec4 aGame;
+attribute vec4 aRandom0;
+attribute vec4 aRandom1;
+attribute vec4 aRandom2;
 uniform float uTime;
 uniform vec2 uPointer;
 uniform float uAspect;
@@ -22,16 +27,16 @@ uniform float uMorph;
 uniform float uAssemblyEnd;
 uniform vec4 uArena;
 uniform float uGameTime;
-varying float vAlpha;
-varying float vSeed;
-varying float vInfluence;
-varying float vEnemy;
-varying float vObject;
-varying float vFlash;
-varying float vReward;
-varying float vDepth;
+varying mediump float vAlpha;
+varying mediump float vSeed;
+varying mediump float vInfluence;
+varying mediump float vEnemy;
+varying mediump float vObject;
+varying mediump float vFlash;
+varying mediump float vReward;
+varying mediump float vDepth;
 
-float hash(float n) { return fract(sin(n) * 43758.5453123); }
+// Seed values are computed in JavaScript, avoiding low-precision sin/fract GPU clustering.
 void main() {
   // The disk turns around its own axis, not around the camera.
   vec3 p = aPosition;
@@ -47,12 +52,12 @@ void main() {
   vec2 orb = vec2(p.x / max(uAspect, 1.1), p.y) * perspective * .87 * uScale + uOffset;
   float isField = step(.88, aSeed);
   float i = aIndex;
-  float depthSeed = hash(i * 5.73 + 2.1);
-  float variation = hash(i * 7.37 + 3.8);
+  float depthSeed = aRandom0.x;
+  float variation = aRandom0.y;
   // Apparent brightness, size and drift vary continuously; only a small
   // fraction of the field belongs to the close, brighter end of the curve.
   float rarity = pow(depthSeed, 5.0);
-  vec2 dust = vec2(hash(i * 8.13), hash(i * 21.37)) * 2.0 - 1.0;
+  vec2 dust = vec2(aRandom0.z, aRandom0.w) * 2.0 - 1.0;
   dust += vec2(uPointer.x, -uPointer.y) * (.004 + rarity * .018);
   dust += vec2(sin(uTime * .035 + i * 1.62), cos(uTime * .027 + i * 2.73)) * .004;
   vec2 clipPosition = mix(orb, dust, isField);
@@ -73,15 +78,15 @@ void main() {
   // stays a distinct point instead of becoming a large cloudy sprite.
   float starDepth = pow(depthSeed, 4.4);
   float speed = .004 + variation * .005 + pow(starDepth, 1.12) * .027;
-  float side = (hash(i * 3.91 + 8.4) - .5) * (.002 + starDepth * .007);
-  float initialY = hash(i * 17.7);
-  float initialX = hash(i * 11.3);
+  float side = (aRandom1.x - .5) * (.002 + starDepth * .007);
+  float initialY = aRandom1.y;
+  float initialX = aRandom1.z;
   // A diffuse concentration of distant POINTS across the field; no large
   // sprites or painted fog. The nearest stars remain randomly scattered.
   float lane = .24 + initialY * .44 + .08 * sin(initialY * 6.0);
-  float spread = (hash(i * 3.51) + hash(i * 13.73) - 1.0) * .43;
+  float spread = (aRandom1.w + aRandom2.x - 1.0) * .43;
   initialX = mix(initialX, lane + spread,
-                 step(.70, hash(i * 6.92)) * (1.0 - smoothstep(.10, .55, starDepth)));
+                 step(.70, aRandom2.y) * (1.0 - smoothstep(.10, .55, starDepth)));
   vec2 rock = vec2(
     fract(initialX + uGameTime * side),
     1.0 - fract(initialY + uGameTime * speed)
@@ -104,13 +109,13 @@ void main() {
   // instead of collapsing onto the arena or the ship.
   float assigned = max(gameStar, isObject);
   float transient = step(uAssemblyEnd, i) * isObject;
-  float stagger = hash(i * 9.11 + 2.0) * .16;
+  float stagger = aRandom2.z * .16;
   float progress = smoothstep(stagger, .96 + .04 * variation, uMorph);
   float travel = progress * assigned * (1.0 - transient);
   vec2 destination = uArena.xy + target * uArena.zw;
   vec2 path = destination - clipPosition;
   vec2 perpendicular = vec2(-path.y, path.x) / max(length(path), .001);
-  float arc = (hash(i * 12.87 + .3) * 2.0 - 1.0) * min(.07, length(path) * .15);
+  float arc = (aRandom2.w * 2.0 - 1.0) * min(.07, length(path) * .15);
   float midway = sin(travel * 3.14159265);
   vec2 position = mix(clipPosition, destination, travel) + perpendicular * arc * midway;
 
@@ -138,14 +143,14 @@ void main() {
 }`
 const fragment = `
 precision mediump float;
-varying float vAlpha;
-varying float vSeed;
-varying float vInfluence;
-varying float vEnemy;
-varying float vObject;
-varying float vFlash;
-varying float vReward;
-varying float vDepth;
+varying mediump float vAlpha;
+varying mediump float vSeed;
+varying mediump float vInfluence;
+varying mediump float vEnemy;
+varying mediump float vObject;
+varying mediump float vFlash;
+varying mediump float vReward;
+varying mediump float vDepth;
 
 uniform float uDark;
 void main() {
@@ -172,16 +177,48 @@ void main() {
 
 export function ParticleField() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [mode, setMode] = useState<'pending' | 'passive' | 'interactive'>('pending')
+  useEffect(() => {
+    const media = matchMedia('(min-width: 768px) and (min-height: 600px)')
+    const choose = () => {
+      const touch = navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches
+      setMode(touch && (Math.min(screen.width, screen.height) < 600 || !media.matches) ? 'passive' : 'interactive')
+    }
+    choose()
+    media.addEventListener('change', choose)
+    window.addEventListener('resize', choose)
+    return () => { media.removeEventListener('change', choose); window.removeEventListener('resize', choose) }
+  }, [])
 
   useEffect(() => {
+    if (mode === 'pending') return
     const canvas = canvasRef.current
     if (!canvas) return
     const arena = canvas.parentElement?.querySelector<HTMLElement>('.particle-arena')
     const home = canvas.parentElement
     const touchButton = home?.querySelector<HTMLButtonElement>('.particle-touch-controls button')
     if (!arena || !home || !touchButton) return
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' })
-    if (!gl) return
+    const touchDevice = navigator.maxTouchPoints > 0 || window.matchMedia('(any-pointer: coarse)').matches
+    const touchWide = window.matchMedia('(min-width: 768px) and (min-height: 600px)')
+    // Phones never run the hover/flight game. Avoid GPU-driver issues entirely
+    // for their decorative field, without touching desktop/tablet game behavior.
+    if (mode === 'passive') {
+      return mountPassiveGalaxy(canvas, home)
+    }
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power', premultipliedAlpha: true })
+    if (!gl) return mountPassiveGalaxy(canvas, home)
+    canvas.dataset.renderer = 'webgl'
+    const fallback = () => {
+      // A canvas that already acquired GL cannot acquire 2D. Use a fresh sibling
+      // and remove it on teardown rather than leaving a blank screen.
+      const replacement = document.createElement('canvas')
+      replacement.className = canvas.className
+      replacement.setAttribute('aria-hidden','true')
+      canvas.style.display = 'none'
+      canvas.after(replacement)
+      const cleanup = mountPassiveGalaxy(replacement, home)
+      return () => { cleanup?.(); replacement.remove(); canvas.style.removeProperty('display') }
+    }
     const shaders: WebGLShader[] = []
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type)
@@ -194,40 +231,20 @@ export function ParticleField() {
     const vs = compile(gl.VERTEX_SHADER, vertex)
     const fs = compile(gl.FRAGMENT_SHADER, fragment)
     const program = gl.createProgram()
-    if (!vs || !fs || !program) { shaders.forEach(s => gl.deleteShader(s)); return }
+    if (!vs || !fs || !program) { shaders.forEach(s => gl.deleteShader(s)); if(program)gl.deleteProgram(program); return fallback() }
     gl.attachShader(program, vs)
     gl.attachShader(program, fs)
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      shaders.forEach(s => gl.deleteShader(s)); gl.deleteProgram(program); return
+      shaders.forEach(s => gl.deleteShader(s)); gl.deleteProgram(program); return fallback()
     }
     gl.useProgram(program)
-    const touchDevice = navigator.maxTouchPoints > 0 || window.matchMedia('(any-pointer: coarse)').matches
-    const touchWide = window.matchMedia('(min-width: 768px) and (min-height: 600px)')
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)')
     const mobileDevice = touchDevice || window.matchMedia('(max-width: 767px)').matches
     home.dataset.touchLayout = String(touchDevice && touchWide.matches && !reducedMotion.matches)
     const count = mobileDevice ? 4600 : 12500
-    const data = new Float32Array(count * 5)
-    // A seeded disk with broad, uneven spiral arms and a modest central bulge.
-    // Scattered field stars remain independent of the galaxy’s rotation.
-    let state = 41729
-    const random = () => {
-      state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-      return state / 4294967296
-    }
-    const noise = () => random() + random() + random() - 1.5
-    for (let i = 0; i < count; i++) {
-      const bulge = random() < .08
-      const r = bulge ? Math.pow(random(), .63) * .32 : Math.pow(random(), .69)
-      const arm = random() < .54 ? 0 : Math.PI
-      const theta = bulge || random() < .28
-        ? random() * Math.PI * 2
-        : arm + r * 5.3 + .14 * Math.sin(r * 9 + arm) + noise() * (.27 + .25 * r)
-      const thickness = bulge ? .19 : .024 + .10 * Math.exp(-r * 4.0)
-      data.set([Math.cos(theta) * r, noise() * thickness, Math.sin(theta) * r, random(), i], i * 5)
-    }
+    const data = galaxyPoints(count)
     const buffer = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
@@ -240,6 +257,15 @@ export function ParticleField() {
     const indexAttribute = gl.getAttribLocation(program, 'aIndex')
     gl.enableVertexAttribArray(indexAttribute)
     gl.vertexAttribPointer(indexAttribute, 1, gl.FLOAT, false, 20, 16)
+    const noiseBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, noiseBuffer)
+    const randomValues = Float32Array.from({length: count * 12}, (_, i) => particleRandom(Math.floor(i / 12), i % 12))
+    gl.bufferData(gl.ARRAY_BUFFER, randomValues, gl.STATIC_DRAW)
+    for (let i = 0; i < 3; i++) {
+      const location = gl.getAttribLocation(program, 'aRandom' + i)
+      gl.enableVertexAttribArray(location)
+      gl.vertexAttribPointer(location, 4, gl.FLOAT, false, 48, i * 16)
+    }
     const game = new ParticleFlight()
     const gameData = new Float32Array(count * 4)
     for (let i = FLIGHT_PARTICLES; i < count; i++) gameData[i * 4 + 3] = -1
@@ -251,6 +277,7 @@ export function ParticleField() {
     gl.enableVertexAttribArray(gameAttribute)
     gl.vertexAttribPointer(gameAttribute, 4, gl.FLOAT, false, 16, 0)
     const uniforms = Object.fromEntries(['uTime', 'uPointer', 'uAspect', 'uPixelRatio', 'uOffset', 'uScale', 'uScroll', 'uPointerActive', 'uDark', 'uArena', 'uMorph', 'uAssemblyEnd', 'uGameTime'].map(key => [key, gl.getUniformLocation(program, key)]))
+    gl.clearColor(0, 0, 0, 0)
     gl.enable(gl.BLEND)
     let canvasBounds = canvas.getBoundingClientRect()
     let arenaBounds = arena.getBoundingClientRect()
@@ -487,11 +514,12 @@ export function ParticleField() {
       arena.removeEventListener('pointerup', onTouchEnd)
       arena.removeEventListener('pointercancel', onTouchEnd)
       arena.removeEventListener('lostpointercapture', onTouchEnd)
+      gl.deleteBuffer(noiseBuffer)
       gl.deleteBuffer(buffer)
       gl.deleteBuffer(gameBuffer)
       shaders.forEach(s => gl.deleteShader(s))
       gl.deleteProgram(program)
     }
-  }, [])
-  return <canvas ref={canvasRef} className="particle-canvas" aria-hidden="true" />
+  }, [mode])
+  return <canvas key={mode} ref={canvasRef} className="particle-canvas" aria-hidden="true" />
 }
