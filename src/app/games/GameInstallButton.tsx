@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { Download, Smartphone, MonitorDown, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
   GAME_INSTALL_CHANGE, detectInstallGuide, gameInstallWindow, getGameInstallState,
-  isGameApp, subscribeGameInstallState, type InstallGuide,
+  isGameApp, requestGameInstall, subscribeGameInstallState, type InstallGuide, type GameInstallOutcome,
 } from "@/lib/gameInstall"
 
 export { isGameApp } from "@/lib/gameInstall"
@@ -15,6 +15,7 @@ const guideLabels: Record<InstallGuide, string> = {
   ios: "iPhone / iPad",
   huawei: "鸿蒙 / 华为浏览器",
   android: "Android / Chrome",
+  edge: "手机 Edge / 卓易通",
   desktop: "电脑浏览器",
 }
 
@@ -22,7 +23,8 @@ export function GameInstallButton() {
   const installState = useSyncExternalStore(subscribeGameInstallState, getGameInstallState, () => "guide")
   const [guide, setGuide] = useState<InstallGuide | null>(null)
   const [busy, setBusy] = useState(false)
-  const [confirmed, setConfirmed] = useState(false)
+  const [feedback, setFeedback] = useState<GameInstallOutcome | "waiting" | "manual" | null>(null)
+  const cancelAttempt = useRef<(() => void) | null>(null)
   const [copyStatus, setCopyStatus] = useState("")
   const [gameURL, setGameURL] = useState("/games/")
 
@@ -30,6 +32,7 @@ export function GameInstallButton() {
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("/games/sw.js", { scope: "/games/" }).catch(() => { /* Installation guide still works. */ })
     }
+    return () => { cancelAttempt.current?.() }
   }, [])
 
   const openGuide = () => {
@@ -37,27 +40,27 @@ export function GameInstallButton() {
     setGuide(detectInstallGuide(navigator.userAgent, navigator.platform, navigator.maxTouchPoints))
   }
 
-  const install = async () => {
+  const install = () => {
     if (isGameApp()) return
     const gameWindow = gameInstallWindow()
     const prompt = gameWindow.__gameInstallPrompt
     if (!prompt) {
+      if (!feedback) setFeedback("manual")
       openGuide()
       return
     }
-    // Consume this handle once and call prompt() during the user's click.
-    gameWindow.__gameInstallPrompt = null
-    window.dispatchEvent(new Event(GAME_INSTALL_CHANGE))
+    cancelAttempt.current?.()
     setBusy(true)
+    setFeedback("waiting")
     setGuide(null)
-    try {
-      await prompt.prompt()
-      const choice = await prompt.userChoice
-      if (choice.outcome === "accepted") setConfirmed(true)
-    } catch {
-      openGuide()
-    } finally {
+    // Use the native API immediately, while user activation is still live.
+    cancelAttempt.current = requestGameInstall(prompt, result => {
       setBusy(false)
+      setFeedback(result)
+    })
+    if (gameWindow.__gameInstallPrompt === prompt) {
+      gameWindow.__gameInstallPrompt = null
+      window.dispatchEvent(new Event(GAME_INSTALL_CHANGE))
     }
   }
 
@@ -72,15 +75,24 @@ export function GameInstallButton() {
 
   const installed = installState === "installed"
   const available = installState === "ready"
+  const message = installed ? "安装成功，可从主屏幕图标打开小游戏。"
+    : feedback === "waiting" ? "正在等待浏览器安装确认。若没有弹窗，可查看手动添加方法。"
+    : feedback === "accepted" ? "浏览器已接受安装请求，但尚未确认系统安装完成。请查看桌面是否出现小游戏图标。"
+    : feedback === "dismissed" ? "浏览器已结束安装请求（未接受）。如果没有出现弹窗，可能是当前浏览器或系统兼容层不支持直接安装。"
+    : feedback === "unconfirmed" ? "未收到浏览器的安装结果。若弹窗仍在等待，请先确认；若未出现弹窗，请查看对应浏览器的添加方法。"
+    : feedback === "error" ? "浏览器未能打开安装窗口。请查看手动添加方法，或使用支持 PWA 的浏览器。"
+    : feedback === "manual" ? "当前浏览器未提供一键安装接口，请按设备指引手动添加。"
+    : available ? "点击即可打开浏览器安装确认" : "如浏览器未提供安装入口，请查看对应设备的添加方法"
   return (
     <div className="game-install-entry flex flex-col items-center gap-2">
-      <Button variant="outline" onClick={install} disabled={busy || installed || confirmed}>
+      <Button variant="outline" onClick={install} disabled={(!installed && busy) || installed}>
         <Download className="mr-2 h-4 w-4" />
-        {installed ? "小游戏已安装" : confirmed ? "已确认安装" : available ? "安装小游戏" : "安装 / 添加到桌面"}
+        {installed ? "小游戏已安装" : busy ? "等待安装确认…" : available ? "安装小游戏" : "安装 / 添加到桌面"}
       </Button>
-      <p className="text-xs text-muted-foreground">
-        {installed || confirmed ? "从主屏幕图标打开小游戏" : available ? "点击即可打开浏览器安装确认" : "如浏览器未提供安装入口，请查看对应设备的添加方法"}
+      <p className="max-w-sm text-center text-xs leading-5 text-muted-foreground" role="status" aria-live="polite" data-install-result={installed ? "installed" : feedback ?? "idle"}>
+        {message}
       </p>
+      {!installed && feedback && <Button variant="link" size="sm" onClick={openGuide}>查看手动添加方法</Button>}
       <Dialog open={guide !== null} onOpenChange={open => !open && setGuide(null)}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
@@ -112,6 +124,16 @@ export function GameInstallButton() {
               </ol>
               <p className="text-muted-foreground">华为浏览器提供的是网站桌面快捷方式，不一定像原生应用一样独立全屏。若菜单没有该选项，也没有安装弹窗，当前浏览器不能通过本网页安装。</p>
               <a className="text-xs underline" href="https://consumer.huawei.com/cn/support/content/zh-cn16032141/" target="_blank" rel="noreferrer">华为官方操作图示</a>
+            </div>
+          ) : guide === "edge" ? (
+            <div className="space-y-2 text-sm leading-6">
+              <ol className="list-decimal space-y-2 pl-5">
+                <li>用 Edge 正常浏览模式打开游戏列表，打开浏览器菜单。</li>
+                <li>查找<strong>添加到手机</strong>或<strong>添加到主屏幕</strong>（不同版本名称可能不同）。</li>
+                <li>如果没有该入口，尝试鸿蒙原生浏览器的添加至桌面。</li>
+              </ol>
+              <p className="text-muted-foreground">安卓版 Edge 通常只会创建浏览器快捷方式。通过卓易通运行时，能否添加到鸿蒙桌面还取决于兼容层；更改默认浏览器不会解决安装能力问题。</p>
+              <a className="text-xs underline" href="https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps-chromium/webappmanifests" target="_blank" rel="noreferrer">微软官方 PWA 支持说明</a>
             </div>
           ) : guide === "android" ? (
             <div className="space-y-2 text-sm leading-6">
