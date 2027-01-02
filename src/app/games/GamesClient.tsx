@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import type { GameInfo } from "@/lib/gameService"
+import { isLandscapeGame } from "@/lib/gamePresentation"
 import { useAuthStore } from "@/store/useAuthStore"
 import { useUIStore } from "@/store/useUIStore"
 import { GameInstallButton, isGameApp } from "./GameInstallButton"
@@ -25,7 +26,7 @@ export function GamesClient({ initialGames }: { initialGames: GameInfo[] }) {
   const { showConfirm, showToast } = useUIStore()
 
   const handleStartGame = (gameName: string) => {
-    if (isGameApp()) window.location.assign(`/games/play/${encodeURIComponent(gameName)}/`)
+    if (isLandscapeGame(gameName) || isGameApp()) window.location.assign(`/games/play/${encodeURIComponent(gameName)}/`)
     else window.open(`/api/game/${encodeURIComponent(gameName)}/`, '_blank', 'noopener,noreferrer')
   }
 

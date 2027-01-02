@@ -89,7 +89,8 @@ export function GameInstallButton() {
               <li>使用 Safari 打开当前游戏列表。</li>
               <li>点击分享按钮，选择<strong>添加到主屏幕</strong>。</li>
               <li>如有“打开为网页 App”开关，请保持开启，然后点击添加。</li>
-              <li>从主屏幕打开“小游戏”，即可独立畅玩。</li>
+              <li>从主屏幕打开“小游戏”，即可独立畅玩，不显示浏览器地址栏。</li>
+              <li>横屏游戏请横握设备；iPhone 的网页 App 可能仍显示系统状态栏和底部手势条。</li>
             </ol>
           ) : guide === "android" ? (
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
